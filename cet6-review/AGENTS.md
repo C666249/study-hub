@@ -1,14 +1,14 @@
 # Six · CET-6 长期英语学习与复盘工作规范
 
-状态：2026-11-30 V1.4 更新。此文件是 Six 项目的唯一长期 AI 工作入口；面向 ChatGPT Chat、Work、Codex 及其他具备文件/GitHub 访问能力的 AI。不要依赖旧聊天记录或某个 AI 的记忆。用户当次明确要求优先，经过用户确认的长期规则更新本文件并记录日期。
+状态：2026-11-30 V1.5 更新。此文件是 Six 项目的唯一长期 AI 工作入口；面向 ChatGPT Chat、Work、Codex 及其他具备文件/GitHub 访问能力的 AI。不要依赖旧聊天记录或某个 AI 的记忆。用户当次明确要求优先，经过用户确认的长期规则更新本文件并记录日期。
 
 ## 0. 接手项目（每次先读）
 
 - 本项目是面向手机优先的长期六级翻译、写作、阅读学习复盘工具，不是一次性讲义，也不是只给标准答案的翻译器。
 - 当前规范源： https://github.com/C666249/study-hub/blob/master/cet6-review/AGENTS.md
 - 当前代码与内容源：C666249/study-hub，master，cet6-review/。
-- 当前参考实现：V1.4，源码 https://github.com/C666249/study-hub/blob/master/cet6-review/v1.4/index.html ，网页 https://c666249.github.io/study-hub/cet6-review/v1.4/ 。
-- 历史版本登记： https://github.com/C666249/study-hub/blob/master/cet6-review/VERSIONS.md 。V1.0–V1.4 为独立版本（交付后冻结），不能改动或重定向。
+- 当前参考实现：V1.5，源码 https://github.com/C666249/study-hub/blob/master/cet6-review/v1.5/index.html ，网页 https://c666249.github.io/study-hub/cet6-review/v1.5/ 。
+- 历史版本登记： https://github.com/C666249/study-hub/blob/master/cet6-review/VERSIONS.md 。V1.0–V1.5 为独立版本（交付后冻结），不能改动或重定向。
 - FMV 全局入口： https://github.com/C666249/FMV/blob/main/AGENTS.md ；发布规则： https://github.com/C666249/FMV/blob/main/design/web/release-version-contract.md 。涉及 UI、动效、发布时先读取。
 - 发布目标当前仍为 Study Hub；Web Lab 尚未建立或指定。未来若用户指定 Web Lab 发布，新建项目路径，在新仓库项目 AGENTS.md 放置本规范的链接，更新本节目标和版本登记；不复制出两份相互冲突的规范，不迁移或覆盖已交付的旧页面。
 - 若无法访问仓库或没有写入/部署权限，先读取用户可提供的规范与源码，交付可审查的数据/补丁，明确未提交或未部署；不能声称已经上线。
@@ -41,13 +41,14 @@
 
 ### C. 语法专题
 - 从本次真实错误和用户明确询问的问题提炼专题；概念、判断规则、结构、完整英文例句、中文译义、为什么如此、错误对照都要具备。
-- 区分词性与句子成分、短语内部修饰关系与整句功能。用不同颜色标记核心成分（主语/中心词、谓语/动词、宾语、修饰语、副词、形容词等）；每种颜色同时有清楚的文字标签，避免仅靠颜色判断。颜色只用于解析区必要部分，不让正文碎成彩色标签。
+- 区分词性与句子成分、短语内部修饰关系与整句功能。用不同颜色标记核心成分（主语/中心词、谓语/动词、宾语、修饰语、副词、形容词等）；每种颜色同时有清楚的文字标签，避免仅靠颜色判断。语法专题例句只出现一次：保留彩色成分块，按实际换行加大行距，在对应色块下方以同色小号文字标注句子成分；禁止再复制整段英文作为标签列表。跨行短语按真实布局测量，标签避免碰撞，中文释义及判断规则保留。
 - 对 of、名词修饰名词、副词修饰形容词、reducing food waste 等非谓语问题，讲清多种情境中的功能，使用对照例句而非绝对化规则；本轮没有涉及的专题不机械重复。尤其检查主谓宾/主系表、时态、冠词、从句、并列、逻辑连接词等实际错因。
 
 ### D. 译文分析
 - 分析用户提供的整篇参考译文，不以 AI 重译代替。每句默认仅显示可点击编号（01、02……）、正常字号英文原句、下方小号中文对译，不在上方重复中文题干；默认收起，仍可逐词查词。
 - 点击编号就地展开/收起句法释义：英文各行缓缓分开下沉、减速停住。依据实际字体、宽度、浏览器真实换行定位标注，按需留出行间空间，短语间可轻微横向拉开；不能遮字、固定硬拆行、截断正文或横向滚动。收起恢复自然行距；快速反向从当前状态继续，减少动画模式直接切换。
-- 句法使用下划线、双线、波浪线、括号/方括号式几何线条及简短成分标签，颜色克制，无大面积背景。跨行短语按实际片段绘制，避免标签碰撞，必要时增加标注行。正文字符、空格、标点不变；编号与查词入口分离。展开后保留主干、重点结构、搭配及详细解释；长句说明从句、并列、非谓语逻辑主语和目的/结果。
+- 句法以括号分块为主，不用满屏下划线或波浪线。默认 () 状语/修饰、[] 主语、{} 谓语或分词短语、【】宾语/表语；连接词按语境可单独标注。括号是附加标记，不改变原文字符和标点；横向宽度和行距缓慢减速展开。标签直接在相应块下方，跨行短语只标一次并按真实宽度避免碰撞。
+- 两级展开：点编号只展开轻量句法结构，再点查看详细解析展开主干、重点结构、搭配与长说明。当前展开句滚动较深时，右下浮出快捷操作（收起解析/本句、回句首），不遮住底部导航；长解析底部提供仅保留结构、回句首、收起本句。再次点击当前子级句子 Tab 收起本句并定位句首；关闭长内容前定位当前句，避免跳到下一句。编号、查词和快捷操作相互独立。
 - 参考句子拆分必须完整，重新拼接应与参考译文逐字一致；包括标点、连字符、所有格。对参考中不自然表达保持原文并单独说明。
 
 ## 3. 全局点击查词（不可缺少）
@@ -61,7 +62,7 @@
 
 ## 4. 网页体验与 FMV
 
-- 手机优先（360/390/430px），也支持桌面。沿用 V1.4 四个主 Tab、连续阅读、原译黑字局部红/棕、绿色订正、蓝色参考、编号驱动的行间句法标注；不凭空重做已经确认的设计。
+- 手机优先（360/390/430px），也支持桌面。沿用 V1.5 四个主 Tab、连续阅读、原译黑字局部红/棕、绿色订正、蓝色参考、编号驱动的括号分块和语法专题行间彩色标签；不凭空重做已经确认的设计。
 - 主 Tab 共享凝胶高亮片；子级章节 Tab 在主栏下渐显，按题型/专题生成真实章节，点击平滑定位，手动滚动自动高亮当前章节并保持可见，参考 Study Hub whole-building 的场次导航。切换 Tab 保留阅读位置。避免长页反复手动找第几句。
 - 使用 FMV 实际常用组件与文档，SVG/几何图标，禁止字符图标、点击后残留矩形阴影；按需用弹性/共享元素、词义遮蔽条、真实视口动效，不以动效干扰文字阅读。
 - 学习进度、词汇收藏、练习答案、反思笔记本地持久化；跨设备同步仅在用户要求且有安全方案时实现。已有本地数据不得被新题误覆盖。
@@ -74,9 +75,9 @@
 ## 6. 内容数据与版本管理
 
 遵循 FMV Version / Content / Live，不把新增一篇练习当成新的完整网站版本。
-- 现有 V1.4 仍是单文件实现，内嵌 LESSONS 数据，交付后冻结。下一次确有新功能/架构升级时创建独立版本或数据驱动学习库，分离渲染器、课程 JSON、字典和索引；不修改原 V1.0–V1.4。数据层尚未迁移，不声称 V1.4 已支持独立课程文件。
+- 现有 V1.5 仍是单文件实现，内嵌 LESSONS 数据，交付后冻结。下一次确有新功能/架构升级时创建独立版本或数据驱动学习库，分离渲染器、课程 JSON、字典和索引；不修改原 V1.0–V1.5。数据层尚未迁移，不声称 V1.5 已支持独立课程文件。
 - 建议未来数据目录：lessons/<stable-id>.json 与 lessons/index.json；id 例如 cet6-2025-12-set1-translation，写作/阅读使用独立类型及必要题号。每条有 schemaVersion、考试年月套数、题型、题名、来源标记、内容修订、兼容渲染器版本，及评分/解析/词典/练习内容。保持旧题目 URL、版本 URL、进度 key 稳定。已有内容修订保留可追踪历史。
-- 对照 V1.4 实际 LESSONS 字段：id,type,date,title,score,max,range,summary,sentences,grammar,words,quiz,reference,expressions,grammarDeep,referenceAnalysis,dictionary。sentences 含 cn/mine/good/reference/issues/tip/errorSpans（原文字符 start/end、kind、fragment）；expressions 含 title/desc/items；grammarDeep 含 title/tag/concept/examples/trap，examples 含 parts/cn/why；referenceAnalysis 含 pattern/parts/core/translation/notes/phrases/rows/inlineLabels（与 parts 对齐）；dictionary 词条含 ipa/senses/context/base；quiz 为题干、选项、正确索引、解析。迁移时保留兼容关系，不直接假设新 schema 已实现。
+- 对照 V1.5 实际 LESSONS 字段：id,type,date,title,score,max,range,summary,sentences,grammar,words,quiz,reference,expressions,grammarDeep,referenceAnalysis,dictionary。sentences 含 cn/mine/good/reference/issues/tip/errorSpans（原文字符 start/end、kind、fragment）；expressions 含 title/desc/items；grammarDeep 含 title/tag/concept/examples/trap，examples 含 parts/cn/why；referenceAnalysis 含 pattern/parts/core/translation/notes/phrases/rows/inlineLabels（与 parts 对齐）、bracketParts（连续语义块，与原参考译文逐字一致）；dictionary 词条含 ipa/senses/context/base；quiz 为题干、选项、正确索引、解析。迁移时保留兼容关系，不直接假设新 schema 已实现。
 - 新增内容（Content）：只追加课程数据和索引，使用单独明确的学习库入口并交付题目直达链接。UI/功能变化（Version）：建立独立版本目录与 Pages URL，冻结旧资源及内容快照。Live：仅明确授权的可变目录可以同步；绝不能让历史地址指向新版。
 - 不为每篇学习资料新建 GitHub 仓库，不重复复制大型静态资源。新发布仓库如 Web Lab 可以托管新版本及内容库；规范仍由本文件集中维护，除非用户明确要求迁移规范源并建立固定入口映射。
 
@@ -98,3 +99,5 @@
 - 2026-11-30：依据已完成 V1.0–V1.3、用户确认的四栏复盘、全局查词、双层导航、FMV 三类更新机制，首次固化工作流。未迁移网页、未修改旧快照、未创建 Web Lab。写作与阅读模板待进一步确认。
 
 - 2026-11-30 V1.4：原译默认黑色、错处标红、次级棕色提示不自然；译文分析去掉顶部重复中文，点击编号按真实换行缓慢展开行距与线条标注；保留全局查词和双层导航。V1.0–V1.3 保持不变。
+
+- 2026-11-30 V1.5：参考译文改为括号主导分块，结构层/详细解析分离，增加当前句 Tab、悬浮快捷操作及底部收起入口。语法专题例句不再重复英文，使用同色小号行间成分标签。V1.0–V1.4 保持不变。

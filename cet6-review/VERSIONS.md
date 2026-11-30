@@ -9,3 +9,4 @@ Published versions are immutable. Never overwrite or redirect a version-specific
 | V1.2 | 3709ac6 | v1.2/ |
 | V1.3 | Clean reading, global lookup, chapter navigation | v1.3/ |
 | V1.4 | Measured inline syntax annotations and error-only original highlighting | v1.4/ |
+| V1.5 | Bracket syntax, layered details, inline grammar labels, anchored collapse | v1.5/ |
