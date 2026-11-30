@@ -1,14 +1,14 @@
 # Six · CET-6 长期英语学习与复盘工作规范
 
-状态：2026-11-30 V1.8 更新。此文件是 Six 项目的唯一长期 AI 工作入口；面向 ChatGPT Chat、Work、Codex 及其他具备文件/GitHub 访问能力的 AI。不要依赖旧聊天记录或某个 AI 的记忆。用户当次明确要求优先，经过用户确认的长期规则更新本文件并记录日期。
+状态：2026-12-01 V1.9 更新。此文件是 Six 项目的唯一长期 AI 工作入口；面向 ChatGPT Chat、Work、Codex 及其他具备文件/GitHub 访问能力的 AI。不要依赖旧聊天记录或某个 AI 的记忆。用户当次明确要求优先，经过用户确认的长期规则更新本文件并记录日期。
 
 ## 0. 接手项目（每次先读）
 
 - 本项目是面向手机优先的长期六级翻译、写作、阅读学习复盘工具，不是一次性讲义，也不是只给标准答案的翻译器。
 - 当前规范源： https://github.com/C666249/study-hub/blob/master/cet6-review/AGENTS.md
 - 当前代码与内容源：C666249/study-hub，master，cet6-review/。
-- 当前参考实现：V1.8，源码 https://github.com/C666249/study-hub/blob/master/cet6-review/v1.8/index.html ，网页 https://c666249.github.io/study-hub/cet6-review/v1.8/ 。
-- 历史版本登记： https://github.com/C666249/study-hub/blob/master/cet6-review/VERSIONS.md 。V1.0–V1.8 为独立版本（交付后冻结），不能改动或重定向。
+- 当前参考实现：V1.9，源码 https://github.com/C666249/study-hub/blob/master/cet6-review/v1.9/index.html ，网页 https://c666249.github.io/study-hub/cet6-review/v1.9/ 。
+- 历史版本登记： https://github.com/C666249/study-hub/blob/master/cet6-review/VERSIONS.md 。V1.0–V1.9 为独立版本（交付后冻结），不能改动或重定向。
 - FMV 全局入口： https://github.com/C666249/FMV/blob/main/AGENTS.md ；发布规则： https://github.com/C666249/FMV/blob/main/design/web/release-version-contract.md 。涉及 UI、动效、发布时先读取。
 - 发布目标当前仍为 Study Hub；Web Lab 尚未建立或指定。未来若用户指定 Web Lab 发布，新建项目路径，在新仓库项目 AGENTS.md 放置本规范的链接，更新本节目标和版本登记；不复制出两份相互冲突的规范，不迁移或覆盖已交付的旧页面。
 - 若无法访问仓库或没有写入/部署权限，先读取用户可提供的规范与源码，交付可审查的数据/补丁，明确未提交或未部署；不能声称已经上线。
@@ -62,8 +62,9 @@
 
 ## 4. 网页体验与 FMV
 
-- 手机优先（360/390/430px），也支持桌面。沿用 V1.8 四个主 Tab、连续阅读、原译黑字局部红/棕、绿色订正、蓝色参考、编号驱动的括号与线条混合标注和语法专题行间彩色标签；不凭空重做已经确认的设计。
+- 手机优先（360/390/430px），也支持桌面。沿用 V1.9 四个主 Tab、连续阅读、原译黑字局部红/棕、绿色订正、蓝色参考、编号驱动的括号与线条混合标注和语法专题行间彩色标签；不凭空重做已经确认的设计。
 - 精批阅读页顶部只保留紧凑套题标识（本题显示 2025 第1套）及必要返回入口，紧接主 Tab 与子 Tab；题名、模拟分数和长摘要在复盘库保留，阅读页不重复展示。删除 Tab 下全局说明性长段落及冗余图例；保留专题自身教学内容、来源说明及实际句法标签。
+- 双端响应式是默认必验项，不需用户再次要求。手机沿用已确认的布局、字号、手势与动画；双层吸顶 Tab 背景必须覆盖整个视口左右边缘，不露底色或正文，内部控件仍保留边距和圆角。电脑 ≥1000px 使用宽屏布局：适当边距、原译/订正/参考三栏对照，表达双栏、语法参考与原译对照双栏、译文与中文对译并列、词库多列；长文本控制可读行长，不只是将手机版居中。1280/1440/1920 与 360/390/430 宽度检查无横向溢出、Tab 吸顶、查词、展开/收起和滚动定位；记录浏览器与真机未测项。
 - 主 Tab 共享凝胶高亮片；子级章节 Tab 在主栏下渐显，按题型/专题生成真实章节，点击平滑定位，手动滚动自动高亮当前章节并保持可见，参考 Study Hub whole-building 的场次导航。切换 Tab 保留阅读位置。避免长页反复手动找第几句。
 - 使用 FMV 实际常用组件与文档，SVG/几何图标，禁止字符图标、点击后残留矩形阴影；按需用弹性/共享元素、词义遮蔽条、真实视口动效，不以动效干扰文字阅读。
 - 学习进度、词汇收藏、练习答案、反思笔记本地持久化；跨设备同步仅在用户要求且有安全方案时实现。已有本地数据不得被新题误覆盖。
@@ -76,9 +77,9 @@
 ## 6. 内容数据与版本管理
 
 遵循 FMV Version / Content / Live，不把新增一篇练习当成新的完整网站版本。
-- 现有 V1.8 仍是单文件实现，内嵌 LESSONS 数据，交付后冻结。下一次确有新功能/架构升级时创建独立版本或数据驱动学习库，分离渲染器、课程 JSON、字典和索引；不修改原 V1.0–V1.8。数据层尚未迁移，不声称 V1.8 已支持独立课程文件。
+- 现有 V1.9 仍是单文件实现，内嵌 LESSONS 数据，交付后冻结。下一次确有新功能/架构升级时创建独立版本或数据驱动学习库，分离渲染器、课程 JSON、字典和索引；不修改原 V1.0–V1.9。数据层尚未迁移，不声称 V1.9 已支持独立课程文件。
 - 建议未来数据目录：lessons/<stable-id>.json 与 lessons/index.json；id 例如 cet6-2025-12-set1-translation，写作/阅读使用独立类型及必要题号。每条有 schemaVersion、考试年月套数、题型、题名、来源标记、内容修订、兼容渲染器版本，及评分/解析/词典/练习内容。保持旧题目 URL、版本 URL、进度 key 稳定。已有内容修订保留可追踪历史。
-- 对照 V1.8 实际 LESSONS 字段：id,type,date,title,score,max,range,summary,sentences,grammar,words,quiz,reference,expressions,grammarDeep,referenceAnalysis,dictionary。sentences 含 cn/mine/good/reference/issues/tip/errorSpans（原文字符 start/end、kind、fragment）；expressions 含 title/desc/items；grammarDeep 含 title/tag/concept/examples/trap/wrongExamples；examples 含 parts/cn/why/source/sentence，wrongExamples 含 fragment/why/sentence；referenceAnalysis 含 pattern/parts/core/translation/notes/phrases/rows/inlineLabels（与 parts 对齐）、bracketParts（连续语义块，与原参考译文逐字一致）；dictionary 词条含 ipa/senses/context/base；quiz 为题干、选项、正确索引、解析。迁移时保留兼容关系，不直接假设新 schema 已实现。
+- 对照 V1.9 实际 LESSONS 字段：id,type,date,title,score,max,range,summary,sentences,grammar,words,quiz,reference,expressions,grammarDeep,referenceAnalysis,dictionary。sentences 含 cn/mine/good/reference/issues/tip/errorSpans（原文字符 start/end、kind、fragment）；expressions 含 title/desc/items；grammarDeep 含 title/tag/concept/examples/trap/wrongExamples；examples 含 parts/cn/why/source/sentence，wrongExamples 含 fragment/why/sentence；referenceAnalysis 含 pattern/parts/core/translation/notes/phrases/rows/inlineLabels（与 parts 对齐）、bracketParts（连续语义块，与原参考译文逐字一致）；dictionary 词条含 ipa/senses/context/base；quiz 为题干、选项、正确索引、解析。迁移时保留兼容关系，不直接假设新 schema 已实现。
 - 新增内容（Content）：只追加课程数据和索引，使用单独明确的学习库入口并交付题目直达链接。UI/功能变化（Version）：建立独立版本目录与 Pages URL，冻结旧资源及内容快照。Live：仅明确授权的可变目录可以同步；绝不能让历史地址指向新版。
 - 不为每篇学习资料新建 GitHub 仓库，不重复复制大型静态资源。新发布仓库如 Web Lab 可以托管新版本及内容库；规范仍由本文件集中维护，除非用户明确要求迁移规范源并建立固定入口映射。
 
@@ -108,3 +109,5 @@
 - 2026-11-30 V1.7：以 V1.6 功能与内容为基线，恢复 V1.5 括号观感并保留横线/波浪线，去掉三角与菱形，按句生成图例；采用同一几何中心线和首尾词防断行。保留真实参考译文例句、手写原译错因对照及非当前句先跳转/当前句再收起机制，不使用右下悬浮按钮。V1.0–V1.6 保持不变。
 
 - 2026-11-30 V1.8：以 V1.7 功能为基线，〔〕六角括号取代【】，〈〉尖角括号取代波浪线，保留花括号和单横线；统一几何中心与正文 x-height 中线、首尾词防断行。精批页顶部简化为套题标识，去掉重复评分摘要与 Tab 下全局引导文字，复盘库仍保留评分数据。真实参考例句/手写原译错误对照、按句图例、无悬浮收起键与 Tab 收起机制不变。V1.0–V1.7 保持不变。
+
+- 2026-12-01 V1.9：手机双层吸顶 Tab 背景全宽覆盖，其他手机样式保留；桌面解除 900/850px 窄宽限制，按屏幕宽度重排对照列与阅读区。原内容、句法符号、查词及收起机制不变。V1.0–V1.8 冻结。

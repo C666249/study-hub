@@ -1,0 +1,33 @@
+name: Six V1.9 Responsive Smoke
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'cet6-review/v1.9/**'
+      - 'cet6-review/tests/responsive-v19.mjs'
+      - '.github/workflows/six-responsive.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Responsive browser checks
+        run: |
+          python3 -m http.server 8765 >/tmp/six-http.log 2>&1 &
+          sleep 1
+          node cet6-review/tests/responsive-v19.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: six-responsive-screenshots
+          path: six-responsive-screenshots/
