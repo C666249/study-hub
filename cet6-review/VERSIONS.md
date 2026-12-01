@@ -14,3 +14,4 @@ Published versions are immutable. Never overwrite or redirect a version-specific
 | V1.7 | V1.5-style aligned brackets, hybrid lines, per-sentence legend; V1.6 features retained | v1.7/ |
 | V1.8 | Hex and angle brackets, aligned center, compact reading header | v1.8/ |
 | V1.9 | Full-width sticky mobile background, responsive desktop reading layout | v1.9/ |
+| V2.0 | Writing-specific review, independent lesson files and content library | v2.0/ |
