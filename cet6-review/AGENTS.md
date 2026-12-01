@@ -1,14 +1,14 @@
 # Six · CET-6 长期英语学习与复盘工作规范
 
-状态：2026-12-01 V2.0 更新。此文件是 Six 项目的唯一长期 AI 工作入口；面向 ChatGPT Chat、Work、Codex 及其他具备文件/GitHub 访问能力的 AI。不要依赖旧聊天记录或某个 AI 的记忆。用户当次明确要求优先，经过用户确认的长期规则更新本文件并记录日期。
+状态：2026-12-01 V2.1 更新。此文件是 Six 项目的唯一长期 AI 工作入口；面向 ChatGPT Chat、Work、Codex 及其他具备文件/GitHub 访问能力的 AI。不要依赖旧聊天记录或某个 AI 的记忆。用户当次明确要求优先，经过用户确认的长期规则更新本文件并记录日期。
 
 ## 0. 接手项目（每次先读）
 
 - 本项目是面向手机优先的长期六级翻译、写作、阅读学习复盘工具，不是一次性讲义，也不是只给标准答案的翻译器。
 - 当前规范源： https://github.com/C666249/study-hub/blob/master/cet6-review/AGENTS.md
 - 当前代码与内容源：C666249/study-hub，master，cet6-review/。
-- 当前参考实现：V2.0，源码 https://github.com/C666249/study-hub/blob/master/cet6-review/v2.0/index.html ，网页 https://c666249.github.io/study-hub/cet6-review/v2.0/ 。
-- 历史版本登记： https://github.com/C666249/study-hub/blob/master/cet6-review/VERSIONS.md 。V1.0–V2.0 为独立版本（交付后冻结），不能改动或重定向。
+- 当前参考实现：V2.1，源码 https://github.com/C666249/study-hub/blob/master/cet6-review/v2.1/index.html ，网页 https://c666249.github.io/study-hub/cet6-review/v2.1/ 。
+- 历史版本登记： https://github.com/C666249/study-hub/blob/master/cet6-review/VERSIONS.md 。V1.0–V2.1 为独立版本（交付后冻结），不能改动或重定向。
 - FMV 全局入口： https://github.com/C666249/FMV/blob/main/AGENTS.md ；发布规则： https://github.com/C666249/FMV/blob/main/design/web/release-version-contract.md 。涉及 UI、动效、发布时先读取。
 - 发布目标当前仍为 Study Hub；Web Lab 尚未建立或指定。未来若用户指定 Web Lab 发布，新建项目路径，在新仓库项目 AGENTS.md 放置本规范的链接，更新本节目标和版本登记；不复制出两份相互冲突的规范，不迁移或覆盖已交付的旧页面。
 - 若无法访问仓库或没有写入/部署权限，先读取用户可提供的规范与源码，交付可审查的数据/补丁，明确未提交或未部署；不能声称已经上线。
@@ -76,7 +76,7 @@
 
 ## 6. 内容数据与版本管理
 
-遵循 FMV Version / Content / Live。V2.0 已支持翻译及写作，冻结渲染器 v2.0/app.js、style.css，独立题目修订 lessons/<id>/r1.js（SIX_LESSONS 数组）。V2.0/index.html 固定加载两个题目修订，历史 URL 不改；独立增量内容库 https://c666249.github.io/study-hub/cet6-review/library/ 按用户授权更新 library/index.html 课程清单及 lessons/index.json，不复制整个网站。每个题目 ID 稳定，修订另建 r2.js，不覆盖旧档案。深链 #review/sentences/<id>；进度按 ID 保存在原 localStorage key。写作新增 requiredOpening、prompt、wordCount、revisedWordCount、paragraphs、modelParagraphs、referenceSentences、assessment、transcriptionNote，语法例句从 referenceSentences 校验。词典缺项明确报告，不编造。V1.0–V1.9 历史单文件保持不变；后续功能变动创建新的冻结渲染器，内容更新只增加档案及索引。
+遵循 FMV Version / Content / Live。V2.0 已支持翻译及写作，冻结渲染器 v2.1/app.js、style.css，独立题目修订 lessons/<id>/r1.js（SIX_LESSONS 数组）。V2.0/index.html 固定加载两个题目修订，历史 URL 不改；独立增量内容库 https://c666249.github.io/study-hub/cet6-review/library/ 按用户授权更新 library/index.html 课程清单及 lessons/index.json，不复制整个网站。每个题目 ID 稳定，修订另建 r2.js，不覆盖旧档案。深链 #review/sentences/<id>；进度按 ID 保存在原 localStorage key。写作新增 requiredOpening、prompt、wordCount、revisedWordCount、paragraphs、modelParagraphs、referenceSentences、assessment、transcriptionNote，语法例句从 referenceSentences 校验。词典缺项明确报告，不编造。V1.0–V1.9 历史单文件保持不变；后续功能变动创建新的冻结渲染器，内容更新只增加档案及索引。
 
 ## 7. 每次交付闭环
 
@@ -108,3 +108,7 @@
 - 2026-12-01 V1.9：手机双层吸顶 Tab 背景全宽覆盖，其他手机样式保留；桌面解除 900/850px 窄宽限制，按屏幕宽度重排对照列与阅读区。原内容、句法符号、查词及收起机制不变。V1.0–V1.8 冻结。
 
 - 2026-12-01 V2.0：首次加入2025年12月第1套写作，新增五栏、题目独立修订文件和增量学习库，翻译数据不变；写作 UI 初版待实际使用确认。
+
+## 10. 全局搜索（V2.1）
+
+搜索不再仅筛选整题。建立跨题型词典、核心词汇、题目、精批、表达、语法、范文/译文、篇章与练习的真实索引；支持英文大小写、中文释义、短语及多词匹配。即时显示具体结果、来源、数量及分类；词典优先、重复词条去重并保留命中来源。点击词典结果直接打开原有释义弹窗，不离开当前阅读页；收藏写入对应题目。点击内容结果跳转对应题目、Tab、章节或练习题，使用已有导航。无结果给出明确提示，英文可外部查词。手机与桌面均需验证输入、点击、回退、关闭和无结果；不覆盖 V2.0 历史快照。持续更新入口 library 使用 V2.1 引擎。

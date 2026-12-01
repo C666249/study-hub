@@ -1,0 +1,27 @@
+name: Six V2.1 Search Smoke
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'cet6-review/v2.1/**'
+      - 'cet6-review/tests/search-v21.mjs'
+      - '.github/workflows/six-search.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 >/tmp/six-http.log 2>&1 &
+          sleep 1
+          node cet6-review/tests/search-v21.mjs
