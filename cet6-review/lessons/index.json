@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "renderer": "v2.1",
+  "renderer": "v2.2",
   "lessons": [
     {
       "id": "cet6-2025-12-01-translation",
@@ -13,6 +13,12 @@
       "type": "写作",
       "revision": 1,
       "path": "cet6-2025-12-01-writing/r1.js"
+    },
+    {
+      "id": "cet6-2025-12-02-translation",
+      "type": "翻译",
+      "revision": 1,
+      "path": "cet6-2025-12-02-translation/r1.js"
     }
   ]
 }

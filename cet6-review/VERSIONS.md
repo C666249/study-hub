@@ -16,3 +16,4 @@ Published versions are immutable. Never overwrite or redirect a version-specific
 | V1.9 | Full-width sticky mobile background, responsive desktop reading layout | v1.9/ |
 | V2.0 | Writing-specific review, independent lesson files and content library | v2.0/ |
 | V2.1 | Global indexed search, clickable dictionary and content destinations | v2.1/ |
+| V2.2 | Data-driven translation chapter labels; second translation lesson | v2.2/ |
