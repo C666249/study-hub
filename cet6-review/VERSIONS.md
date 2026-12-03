@@ -17,3 +17,5 @@ Published versions are immutable. Never overwrite or redirect a version-specific
 | V2.0 | Writing-specific review, independent lesson files and content library | v2.0/ |
 | V2.1 | Global indexed search, clickable dictionary and content destinations | v2.1/ |
 | V2.2 | Data-driven translation chapter labels; second translation lesson | v2.2/ |
+
+| V2.3 | Unified global word favorites | v2.3/ |
