@@ -49,18 +49,28 @@ jobs:
           umask 077
           keyfile=$(mktemp "$RUNNER_TEMP/studyhub.XXXXXX")
           trap 'rm -f "$keyfile"' EXIT
-          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$keyfile"
+          echo 'Decode the fixed keystore'
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n' | base64 --decode > "$keyfile"
+          [[ -s "$keyfile" ]] || { echo 'Decoded keystore is empty'; exit 1; }
           tools="$ANDROID_HOME/build-tools/35.0.0"
-          unsigned=android/app/build/outputs/apk/release/app-release-unsigned.apk
-          "$tools/zipalign" -P 16 -f 4 "$unsigned" "$RUNNER_TEMP/aligned.apk"
-          badging=$("$tools/aapt" dump badging "$unsigned" | sed -n '1p')
-          package=$(sed -n "s/^.*name='\([^']*\)'.*$/\1/p" <<< "$badging")
-          code=$(sed -n "s/^.*versionCode='\([^']*\)'.*$/\1/p" <<< "$badging")
-          version=$(sed -n "s/^.*versionName='\([^']*\)'.*$/\1/p" <<< "$badging")
-          [[ "$package" = io.github.c666249.studyhub && "$code" =~ ^[1-9][0-9]*$ && "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          output=android/app/build/outputs/apk/release
+          metadata="$output/output-metadata.json"
+          echo 'Read the Gradle APK metadata'
+          package=$(jq -er .applicationId "$metadata")
+          code=$(jq -er '.elements[0].versionCode' "$metadata")
+          version=$(jq -er '.elements[0].versionName' "$metadata")
+          unsigned="$output/$(jq -er '.elements[0].outputFile' "$metadata")"
+          [[ "$package" = io.github.c666249.studyhub && "$code" =~ ^[1-9][0-9]*$ && "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] \
+            || { echo 'Unexpected application ID or Android version'; exit 1; }
+          echo "Verify Android manifest for $package $version ($code)"
+          badging=$("$tools/aapt2" dump badging "$unsigned")
+          grep -Fq "package: name='$package' versionCode='$code' versionName='$version'" <<< "$badging" \
+            || { echo 'Packaged manifest does not match Gradle metadata'; exit 1; }
           [[ -z "$(git ls-remote --tags origin "refs/tags/study-hub-v$version")" ]] || { echo 'This version tag already exists'; exit 1; }
           asset="StudyHub-$version.apk"
           mkdir -p "$RUNNER_TEMP/studyhub-release"
+          echo 'Align the APK and sign using the fixed channel key'
+          "$tools/zipalign" -P 16 -f 4 "$unsigned" "$RUNNER_TEMP/aligned.apk"
           "$tools/apksigner" sign --ks "$keyfile" --ks-key-alias "$KEY_ALIAS" --ks-pass env:KS_PASSWORD --key-pass env:KEY_PASSWORD \
             --out "$RUNNER_TEMP/studyhub-release/$asset" "$RUNNER_TEMP/aligned.apk"
           signed="$RUNNER_TEMP/studyhub-release/$asset"
