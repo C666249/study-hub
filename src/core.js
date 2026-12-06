@@ -2,6 +2,7 @@
 // Shared between tests (Node.js) and browser (HTML script tag)
 
 function isAnswerCorrect(userAnswer, correctAnswer, type) {
+    if (type === 'short') return userAnswer === '已复习';
     if (!userAnswer || !correctAnswer) return false;
     if (type === 'multiple') {
         return userAnswer.split('').sort().join('') === correctAnswer.split('').sort().join('');

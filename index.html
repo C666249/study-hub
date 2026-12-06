@@ -164,6 +164,8 @@ body { overscroll-behavior-y: none; }
 .image-viewer-close { position: absolute; top: max(14px, env(safe-area-inset-top)); right: 14px; width: 40px; height: 40px; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; color: #fff; background: rgba(15,23,42,.8); font-size: 24px; line-height: 1; }
 </style>
 <script src="src/ai-history.js"></script>
+<script src="src/question-bank.js"></script>
+<script src="src/question-bank-ui.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
 <script>mermaid.initialize({startOnLoad:false,theme:"neutral",securityLevel:"loose"});</script>
 </head>
@@ -231,6 +233,7 @@ function saveFavorites(ids) { localStorage.setItem(FAVORITES_KEY, JSON.stringify
 // CORE LOGIC (from src/core.js — tested)
 // ============================================================
 function isAnswerCorrect(userAnswer, correctAnswer, type) {
+    if (type === 'short') return userAnswer === '已复习';
     if (!userAnswer || !correctAnswer) return false;
     if (type === 'multiple') return userAnswer.split('').sort().join('') === correctAnswer.split('').sort().join('');
     return userAnswer === correctAnswer;
@@ -242,6 +245,7 @@ function escapeContentHtml(value) {
 }
 function sanitizeMediaSrc(value) {
     if (typeof value !== 'string') return '';
+    if (Object.hasOwn(activeBankMedia, value)) return activeBankMedia[value];
     const src = value.trim().replace(/\\/g, '/');
     if (!src.startsWith('data/media/')) return '';
     if (src.includes('..') || src.includes('?') || src.includes('#')) return '';
@@ -335,7 +339,7 @@ function searchQuestions(query, questions) {
     });
 }
 function getQuestionsByTag(tag, questions) { return !tag ? [...questions] : questions.filter(q => (q.tags||[]).includes(tag)); }
-function getKnowledgePointStats(qs) { const s={}; qs.forEach(q => (q.tags||[]).forEach(t => s[t]=(s[t]||0)+1)); return s; }
+function getKnowledgePointStats(qs) { const s=Object.create(null); qs.forEach(q => (q.tags||[]).forEach(t => s[t]=(s[t]||0)+1)); return s; }
 function extractSortNum(v) {
     if (typeof v === 'number') return v;
     const s = String(v);
@@ -434,39 +438,39 @@ const SUBJECT_LIST = ['马原', '行政法', '刑法', '行测'];
 
 // 所有科目通过 fetch JSON 动态加载
 const SUBJECT_DATA = Object.fromEntries(SUBJECT_LIST.map(s => [s, null]));
+let subjectRequest = 0;
 
-async function switchSubject(subject) {
-    if (currentSubject === subject) return;
+function showSubject(subject, questions) {
     currentSubject = subject;
     STORAGE_KEY = 'studyhub_progress_' + subject;
     WRONG_KEY = 'studyhub_wrong_' + subject;
     FAVORITES_KEY = 'studyhub_fav_' + subject;
-    searchQuery = '';
+    ALL_QUESTIONS.length = 0;
+    ALL_QUESTIONS.push(...questions);
+    localStorage.setItem('studyhub_last_subject', subject);
+    goHome();
+}
 
-    // 已加载 → 直接切换
-    if (SUBJECT_DATA[subject] && SUBJECT_DATA[subject].length > 0) {
-        ALL_QUESTIONS.length = 0;
-        ALL_QUESTIONS.push(...SUBJECT_DATA[subject]);
-        goHome();
-        return;
-    }
-
-    // 尝试 fetch JSON（Netlify 部署后生效）
+async function switchSubject(subject) {
+    const request = ++subjectRequest;
     try {
-        const resp = await fetch('data/' + subject + '.json');
-        if (resp.ok) {
-            const data = await resp.json();
-            SUBJECT_DATA[subject] = data;
-            ALL_QUESTIONS.length = 0;
-            ALL_QUESTIONS.push(...data);
-            goHome();
+        if (localBankCatalog.has(subject)) {
+            const bank = await QuestionBank.get(localBankCatalog.get(subject).id);
+            if (!bank) throw new Error('未找到导入的题库');
+            if (request === subjectRequest) selectLocalBank(bank);
             return;
         }
-    } catch(e) { /* fetch 失败 → 显示空状态 */ }
-
-    // 无数据 → 空状态
-    ALL_QUESTIONS.length = 0;
-    goHome();
+        if (!SUBJECT_LIST.includes(subject)) return;
+        if (!SUBJECT_DATA[subject]) {
+            const response = await fetch('data/' + subject + '.json');
+            SUBJECT_DATA[subject] = response.ok ? await response.json() : [];
+        }
+        if (request !== subjectRequest) return;
+        activeBankMedia = emptyMedia;
+        showSubject(subject, SUBJECT_DATA[subject]);
+    } catch (error) {
+        if (request === subjectRequest) showToast(`题库读取失败：${escapeContentHtml(error.message)}`, 'warn');
+    }
 }
 
 // ============================================================
@@ -486,7 +490,7 @@ function startPractice(opts = {}) {
     currentMultipleSelections = {};
 
     let pool = [...ALL_QUESTIONS];
-    if (opts.hw && opts.hw !== 'all') { const n = parseInt(opts.hw); pool = pool.filter(q => isNaN(n) ? q.homework === opts.hw : q.homework === n); }
+    if (opts.hw && opts.hw !== 'all') pool = pool.filter(q => String(q.homework) === String(opts.hw));
     if (opts.type && opts.type !== 'all') pool = pool.filter(q => q.type === opts.type);
     if (opts.tag) pool = getQuestionsByTag(opts.tag, pool);
     if (opts.wrongOnly) { const ids = getWrongQuestions(); pool = pool.filter(q => ids.includes(q.id)); }
@@ -643,18 +647,18 @@ function handleSearchInput(val) {
             练习全部 ${results.length} 题
         </button>
         <div class="text-xs text-gray-400 mb-2">
-            匹配知识点：${Object.entries(kpStats).map(([k,v]) => '<span class="inline-block px-2 py-0.5 bg-red-50 text-red-500 rounded-full mr-1">'+k+'('+v+')</span>').join(' ')}
+            匹配知识点：${Object.entries(kpStats).map(([k,v]) => '<span class="inline-block px-2 py-0.5 bg-red-50 text-red-500 rounded-full mr-1">'+escapeContentHtml(k)+'('+v+')</span>').join(' ')}
         </div>
         <div class="space-y-1.5 max-h-48 overflow-y-auto">
             ${results.slice(0, 8).map(r => {
-                const hw = '作业'+r.homework;
+                const hw = typeof r.homework === 'number' ? `作业${r.homework}` : r.homework;
                 const preview = r.question.length > 35 ? r.question.substring(0,35)+'…' : r.question;
                 return `<button onclick="document.getElementById('search-input').value='';startPractice({searchIds:'${results.map(r=>r.id).join(',')}',startId:'${r.id}'})"
                     class="w-full text-left text-xs text-gray-600 py-1.5 px-2 bg-gray-50 rounded-lg flex items-center gap-2 hover:bg-gray-100 transition-all">
                     <span class="shrink-0 w-5 h-5 rounded-md bg-red-100 text-red-500 flex items-center justify-center" style="font-size:10px">${r.type==='judge'?'判':r.type==='multiple'?'多':'单'}</span>
                     <span class="truncate">${escHtml(preview)}</span>
-                    <span class="shrink-0 text-gray-400">${hw}</span>
-                    ${(r.tags||[]).map(t=>'<span class="shrink-0 px-1.5 py-0.5 rounded text-red-400 bg-red-50" style="font-size:10px">'+t+'</span>').join('')}
+                    <span class="shrink-0 text-gray-400">${escapeContentHtml(hw)}</span>
+                    ${(r.tags||[]).map(t=>'<span class="shrink-0 px-1.5 py-0.5 rounded text-red-400 bg-red-50" style="font-size:10px">'+escapeContentHtml(t)+'</span>').join('')}
                 </button>`;
             }).join('')}
             ${results.length > 8 ? '<div class="text-xs text-gray-400 text-center py-1">还有 '+(results.length-8)+' 题…</div>' : ''}
@@ -680,7 +684,7 @@ function renderHome() {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
     const wrong = getWrongQuestions();
     const favs = getFavorites();
-    const allAnswered = Object.keys(saved).length;
+    const allAnswered = ALL_QUESTIONS.filter(q => Object.hasOwn(saved, q.id) && saved[q.id]).length;
     const allWrong = wrong.length;
     const allFav = favs.length;
     const total = ALL_QUESTIONS.length;
@@ -689,34 +693,30 @@ function renderHome() {
 
     // 动态作业列表
     const hwGroups = getHwGroups([...new Set(ALL_QUESTIONS.map(q => q.homework))]);
-    const hwStats = {};
+    const hwStats = Object.create(null);
     const meta = SUBJECT_META[currentSubject] || {};
     const hwLabels = meta.homeworkLabels || {};
     hwGroups.forEach(g => g.items.forEach(hw => {
         const qs = ALL_QUESTIONS.filter(q => q.homework === hw);
         const ans = qs.filter(q => saved[q.id]).length;
         const wr = qs.filter(q => wrong.includes(q.id)).length;
-        hwStats[hw] = { total: qs.length, answered: ans, wrong: wr, label: hwLabels[hw] || (typeof hw === 'number' ? '作业'+hw : String(hw)) };
+        hwStats[hw] = { total: qs.length, answered: ans, wrong: wr, label: Object.hasOwn(hwLabels, hw) ? hwLabels[hw] : (typeof hw === 'number' ? '作业'+hw : String(hw)) };
     }));
 
     // 暂无数据的科目显示占位
     if (total === 0) {
-        const emptyTabs = SUBJECT_LIST.map(s => {
-            const active = currentSubject === s;
-            return '<button onclick="switchSubject(\''+s+'\')" class="shrink-0 px-5 py-2.5 rounded-full text-sm font-bold transition-all shadow-md '+(active?'bg-red-500 text-white shadow-red-200':'bg-white/70 text-gray-500')+'">'+s+'</button>';
-        }).join('');
         const emptyBody = `
         <div class="max-w-md mx-auto px-4 py-4 space-y-4">
             <div class="sticky top-0 z-20 pt-2 pb-1">
-                <div class="flex gap-1.5 overflow-x-auto">${emptyTabs}</div>
+                <div class="flex gap-1.5 overflow-x-auto">${subjectTabs()}</div>
             </div>
-            <div class="text-center pt-2"><h1 class="text-2xl font-extrabold">${currentSubject}</h1></div>
+            ${questionBankControls()}
+            <div class="text-center pt-2"><h1 class="text-2xl font-extrabold break-words">${escapeContentHtml(subjectLabel(currentSubject))}</h1></div>
             <div class="text-center py-12">
                 <div class="text-5xl mb-4">📦</div>
                 <div class="text-gray-400 text-sm mb-2">题库数据准备中</div>
-                <div class="text-gray-500 text-xs">Trae 正在生成 JSON…</div>
+                <div class="text-gray-500 text-xs">可导入本地 Study Hub 题库 JSON</div>
             </div>
-            <div class="text-center text-xs text-gray-300 pb-6">study-hub v1.0 · ${currentSubject}</div>
         </div>`;
         if (isDark) return `<div class="home-dark"><div class="aurora aurora-1"></div><div class="aurora aurora-2"></div><div class="aurora aurora-3"></div><div class="stars" id="home-stars"></div>${emptyBody}</div>`;
         return emptyBody;
@@ -728,18 +728,16 @@ function renderHome() {
         <!-- Sticky Tabs Bar -->
         <div class="sticky top-0 z-20 pt-2 pb-1" style="background: linear-gradient(180deg, #fef2f2 0%, #fef2f2 85%, transparent 100%);">
             <div class="flex gap-1.5 overflow-x-auto scrollbar-hide">
-                ${SUBJECT_LIST.map(s => {
-                    const active = currentSubject === s;
-                    return `<button onclick="switchSubject('${s}')"
-                        class="shrink-0 px-5 py-2.5 rounded-full text-sm font-bold transition-all shadow-md ${active ? 'bg-red-500 text-white shadow-red-200' : 'bg-white/70 text-gray-500 hover:bg-white hover:text-gray-600 shadow-none'}">${s}</button>`;
-                }).join('')}
+                ${subjectTabs()}
             </div>
         </div>
+
+        ${questionBankControls()}
 
         <!-- Header -->
         <div class="text-center pt-2 pb-1">
             <div class="flex items-center justify-center gap-2">
-                <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight">${currentSubject}</h1>
+                <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight min-w-0 break-words">${escapeContentHtml(subjectLabel(currentSubject))}</h1>
                 <button onclick="toggleTheme()" class="shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-sm bg-white/60 hover:bg-white transition-all" title="切换深色/浅色">${isDark?'☀️':'🌙'}</button>
             </div>
             <div class="flex justify-center gap-4 mt-2 text-xs text-gray-500">
@@ -767,14 +765,14 @@ function renderHome() {
             </div>
             <div id="hw-section" class="space-y-2.5 ${collapsedSections.has('hw-section')?'hidden':''}">
                 ${hwGroups.map((group, gi) => {
-                    const gkSafe = group.key.replace(/#/g, '_');
+                    const gkSafe = Array.from(group.key, character => character.codePointAt(0).toString(16)).join('_');
                     const gCollapsed = collapsedSections.has('hwgroup-'+gkSafe);
                     const isLast = gi === hwGroups.length - 1;
                     return `
                     <!-- Group header -->
                     <div class="flex items-center gap-1.5 cursor-pointer select-none pt-1" onclick="toggleSection('hwgroup-${gkSafe}')">
                         <span id="hwgroup-${gkSafe}_arrow" class="text-xs transition-transform duration-200" style="display:inline-block;transform:rotate(${gCollapsed?'-90deg':'0deg'})">▼</span>
-                        <span class="text-xs font-bold text-gray-500 tracking-wide">${group.label}</span>
+                        <span class="text-xs font-bold text-gray-500 tracking-wide">${escapeContentHtml(group.label)}</span>
                         <span class="text-xs text-gray-400">(${group.items.length})</span>
                     </div>
                     <div id="hwgroup-${gkSafe}" class="space-y-2 ${gCollapsed?'hidden':''}">
@@ -787,7 +785,7 @@ function renderHome() {
                             <div class="glass-card p-4" ${hasQ ? `onclick="document.getElementById('hw_${gkSafe}_${i}_d').classList.toggle('hidden')"` : ''}>
                                 <div class="flex items-center justify-between">
                                     <div>
-                                        <div class="font-bold text-sm text-gray-800">${s.label}</div>
+                                        <div class="font-bold text-sm text-gray-800">${escapeContentHtml(s.label)}</div>
                                         <div class="text-xs text-gray-400 mt-0.5">${hasQ ? s.total+'题 · 已答'+s.answered+' · 错题'+s.wrong : '即将上线'}</div>
                                     </div>
                                     ${hasQ ? `
@@ -801,9 +799,9 @@ function renderHome() {
                                     <div class="bg-emerald-500 h-1.5 rounded-full progress-bar" style="width:${pct}%"></div>
                                 </div>
                                 <div id="hw_${gkSafe}_${i}_d" class="hidden mt-3 pt-3 border-t border-gray-100 space-y-1.5">
-                                    <button onclick="event.stopPropagation();startPractice({hw:'${hw}',shuffle:false})" class="w-full py-2.5 bg-emerald-500 text-white rounded-xl text-sm font-medium hover:bg-emerald-600 transition-all">全部刷题</button>
-                                    <button onclick="event.stopPropagation();startPractice({hw:'${hw}',shuffle:true})" class="w-full py-2.5 bg-blue-500 text-white rounded-xl text-sm font-medium hover:bg-blue-600 transition-all">随机挑战</button>
-                                    <button onclick="event.stopPropagation();startPractice({hw:'${hw}',wrongOnly:true,resetWrong:true})" class="w-full py-2.5 bg-rose-50 text-rose-500 rounded-xl text-sm font-medium hover:bg-rose-100 transition-all">错题重做</button>
+                                    <button onclick="event.stopPropagation();startPractice({hw:${escapeContentHtml(JSON.stringify(hw))},shuffle:false})" class="w-full py-2.5 bg-emerald-500 text-white rounded-xl text-sm font-medium hover:bg-emerald-600 transition-all">全部刷题</button>
+                                    <button onclick="event.stopPropagation();startPractice({hw:${escapeContentHtml(JSON.stringify(hw))},shuffle:true})" class="w-full py-2.5 bg-blue-500 text-white rounded-xl text-sm font-medium hover:bg-blue-600 transition-all">随机挑战</button>
+                                    <button onclick="event.stopPropagation();startPractice({hw:${escapeContentHtml(JSON.stringify(hw))},wrongOnly:true,resetWrong:true})" class="w-full py-2.5 bg-rose-50 text-rose-500 rounded-xl text-sm font-medium hover:bg-rose-100 transition-all">错题重做</button>
                                 </div>` : ''}
                             </div>`;
                         }).join('')}
@@ -825,11 +823,11 @@ function renderHome() {
                 ${Object.entries(kpStats).sort((a,b) => extractSortNum(a[0]) - extractSortNum(b[0])).map(([name, cnt], i) => {
                     const c = KP_COLORS[i % KP_COLORS.length];
                     return `
-                    <button onclick="startPractice({tag:'${name}'})"
+                    <button onclick="startPractice({tag:${escapeContentHtml(JSON.stringify(name))}})"
                         class="tag-card w-full ${c.bg} ${c.text} border ${c.border} rounded-2xl p-3.5 flex items-center gap-3 text-left">
                         <span class="text-lg shrink-0 w-8 h-8 rounded-lg ${c.bg} ${c.text} flex items-center justify-center font-bold">${i+1}</span>
                         <div class="flex-1 min-w-0">
-                            <div class="font-bold text-sm">${name}</div>
+                            <div class="font-bold text-sm">${escapeContentHtml(name)}</div>
                         </div>
                         <span class="text-xs font-bold opacity-50 shrink-0">${cnt} 题 ›</span>
                     </button>`;
@@ -880,7 +878,6 @@ function renderHome() {
             </div>
         </div>
 
-        <div class="text-center text-xs text-gray-300 pb-6">study-hub v1.0 · ${currentSubject} · Netlify 自动部署</div>
     </div>`;
     if (isDark) {
         return `<div class="home-dark"><div class="aurora aurora-1"></div><div class="aurora aurora-2"></div><div class="aurora aurora-3"></div><div class="stars" id="home-stars"></div>${homeBody}</div>`;
@@ -982,6 +979,8 @@ function renderQuiz() {
             <div class="font-bold text-orange-700 text-sm mb-2">📝 参考答案：</div>
             <div class="text-orange-800 text-sm leading-relaxed">${escHtml(q.answer||q.explanation||'暂无参考答案')}</div>
         </div>
+        ${hasExplanation ? `<div class="mt-3 text-sm text-gray-600">${explanationBody}</div>` : ''}
+        ${hasDetail ? `<div class="mt-3 text-sm text-gray-600">${detailBody}</div>` : ''}
         ${!isAns ? `<button onclick="submitAnswer('${q.id}','已复习')" class="mt-3 w-full py-3 bg-orange-400 text-white rounded-xl font-medium text-sm">标记为已复习</button>` : `<button onclick="resetAnswer('${q.id}')" class="mt-3 w-full py-2.5 bg-blue-500 text-white rounded-xl text-sm">重新复习</button>`}`;
     }
 
@@ -1007,9 +1006,9 @@ function renderQuiz() {
             <div class="glass-card p-5 mb-4 fade-in">
                 <div class="flex items-center gap-1.5 mb-3 flex-wrap">
                     ${isExamMode?'<span class="px-2 py-0.5 bg-red-100 text-red-500 rounded-full text-xs font-bold">考试</span>':''}
-                    <span class="px-2 py-0.5 bg-amber-50 text-amber-600 rounded-full text-xs font-bold">${getHwLabel(q.homework)}</span>
+                    <span class="px-2 py-0.5 bg-amber-50 text-amber-600 rounded-full text-xs font-bold">${escapeContentHtml(getHwLabel(q.homework))}</span>
                     <span class="px-2 py-0.5 ${tc.bg} ${tc.text} rounded-full text-xs font-bold">${typeLabels[q.type]||q.type}</span>
-                    ${(q.tags||[]).map(t => '<span class="px-2 py-0.5 bg-red-50 text-red-400 rounded-full text-xs">'+t+'</span>').join('')}
+                    ${(q.tags||[]).map(t => '<span class="px-2 py-0.5 bg-red-50 text-red-400 rounded-full text-xs">'+escapeContentHtml(t)+'</span>').join('')}
                 </div>
 
                 <div class="text-base text-gray-800 leading-relaxed mb-5">${questionBody}</div>
@@ -1152,7 +1151,7 @@ function formatExplanation(expl) {
     const parts = expl.split(/(?=[A-E][.．]\s*(?:正确|错误))/);
     return parts.map(p => {
         const m = p.match(/^([A-E])[.．]\s*(正确|错误)[.。]\s*(.+)/);
-        if (!m) return p.trim();
+        if (!m) return escapeContentHtml(p.trim());
         const icon = m[2] === '正确' ? '✓' : '✗';
         const cls = m[2] === '正确' ? 'text-emerald-600' : 'text-rose-500';
         return '<span class="inline-block mr-3 mb-1"><b class="'+cls+'">'+icon+' '+m[1]+'</b> '+escHtml(m[3].trim())+'</span>';
@@ -1363,7 +1362,7 @@ function showQuestionNav() {
     questionList.forEach(function(q, i) {
         var ua = userAnswers[q.id], isAns = !!ua, bg = 'bg-gray-100 text-gray-500';
         if (isAns) {
-            var correct = q.type === 'multiple' ? ua.split('').sort().join('') === q.answer.split('').sort().join('') : ua === q.answer;
+            var correct = isAnswerCorrect(ua, q.answer, q.type);
             bg = correct ? 'bg-emerald-100 text-emerald-600' : 'bg-rose-100 text-rose-500';
         }
         if (i === currentQuestionIndex) bg += ' ring-2 ring-indigo-400';
@@ -1438,21 +1437,28 @@ function render() {
     else if (currentView === 'result') app.innerHTML = renderResult();
 }
 
-// 初始化：按 SUBJECT_LIST 顺序尝试加载第一个可用的科目
 (async function init() {
+    render();
+    try {
+        await loadQuestionBankCatalog();
+    } catch (error) { console.warn('本地题库目录读取失败', error); }
+    if (subjectRequest !== 0) return;
+    const last = localStorage.getItem('studyhub_last_subject');
+    if (localBankCatalog.has(last)) {
+        await switchSubject(last);
+        return;
+    }
+    if (SUBJECT_LIST.includes(last)) {
+        await switchSubject(last);
+        return;
+    }
     for (const subj of SUBJECT_LIST) {
         try {
             const resp = await fetch('data/' + subj + '.json');
             if (resp.ok) {
                 const data = await resp.json();
                 SUBJECT_DATA[subj] = data;
-                ALL_QUESTIONS.length = 0;
-                ALL_QUESTIONS.push(...data);
-                currentSubject = subj;
-                STORAGE_KEY = 'studyhub_progress_' + subj;
-                WRONG_KEY = 'studyhub_wrong_' + subj;
-                FAVORITES_KEY = 'studyhub_fav_' + subj;
-                render();
+                if (subjectRequest === 0) showSubject(subj, data);
                 return;
             }
         } catch(e) { /* 继续尝试下一个科目 */ }

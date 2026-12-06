@@ -1,0 +1,106 @@
+name: Study Hub Android signed release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: studyhub-android-stable
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      CHANNEL_BRANCH: studyhub-android-channel
+      EXPECTED_CERT: ${{ vars.STUDY_HUB_CERT_SHA256 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Test and build the existing Android application
+        run: |
+          set -euo pipefail
+          node --test tests/core.test.js tests/question-bank.test.js tests/android-contract.test.js tests/android-update-contract.test.js
+          node tools/validate-question-bank.js docs/examples/intro.studyhub.json
+          node tools/validate-question-bank.js docs/examples/diagram.studyhub.json
+          bash android/gradlew -p android :app:assembleRelease --no-daemon
+      - name: Sign and verify APK
+        id: apk
+        env:
+          KEYSTORE_BASE64: ${{ secrets.STUDY_HUB_KEYSTORE_BASE64 }}
+          KS_PASSWORD: ${{ secrets.STUDY_HUB_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.STUDY_HUB_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.STUDY_HUB_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_CERT" =~ ^[0-9a-f]{64}$ ]] || { echo 'Configure the fixed Study Hub certificate fingerprint first'; exit 1; }
+          for variable in KEYSTORE_BASE64 KS_PASSWORD KEY_PASSWORD KEY_ALIAS; do
+            [[ -n "${!variable}" ]] || { echo "Missing $variable"; exit 1; }
+          done
+          umask 077
+          keyfile=$(mktemp "$RUNNER_TEMP/studyhub.XXXXXX")
+          trap 'rm -f "$keyfile"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$keyfile"
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          unsigned=android/app/build/outputs/apk/release/app-release-unsigned.apk
+          "$tools/zipalign" -P 16 -f 4 "$unsigned" "$RUNNER_TEMP/aligned.apk"
+          badging=$("$tools/aapt" dump badging "$unsigned" | sed -n '1p')
+          package=$(sed -n "s/^.*name='\([^']*\)'.*$/\1/p" <<< "$badging")
+          code=$(sed -n "s/^.*versionCode='\([^']*\)'.*$/\1/p" <<< "$badging")
+          version=$(sed -n "s/^.*versionName='\([^']*\)'.*$/\1/p" <<< "$badging")
+          [[ "$package" = io.github.c666249.studyhub && "$code" =~ ^[1-9][0-9]*$ && "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ -z "$(git ls-remote --tags origin "refs/tags/study-hub-v$version")" ]] || { echo 'This version tag already exists'; exit 1; }
+          asset="StudyHub-$version.apk"
+          mkdir -p "$RUNNER_TEMP/studyhub-release"
+          "$tools/apksigner" sign --ks "$keyfile" --ks-key-alias "$KEY_ALIAS" --ks-pass env:KS_PASSWORD --key-pass env:KEY_PASSWORD \
+            --out "$RUNNER_TEMP/studyhub-release/$asset" "$RUNNER_TEMP/aligned.apk"
+          signed="$RUNNER_TEMP/studyhub-release/$asset"
+          cert=$("$tools/apksigner" verify --print-certs -Werr "$signed" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+          [[ "$cert" = "$EXPECTED_CERT" ]] || { echo 'Signed certificate does not match the Study Hub channel'; exit 1; }
+          sha=$(sha256sum "$signed" | cut -d ' ' -f1)
+          bytes=$(stat -c '%s' "$signed")
+          jq -n --arg package "$package" --arg version "$version" --argjson code "$code" --arg cert "$cert" --arg sha "$sha" \
+            --argjson bytes "$bytes" --arg commit "$GITHUB_SHA" \
+            --arg url "https://github.com/$GH_REPO/releases/download/study-hub-v$version/$asset" \
+            '{schemaVersion:1,channel:"stable",packageName:$package,versionName:$version,versionCode:$code,certificateSha256:$cert,sha256:$sha,bytes:$bytes,commit:$commit,apkUrl:$url}' \
+            > "$RUNNER_TEMP/studyhub-release/stable.json"
+          printf 'version=%s\nasset=%s\nsha=%s\ncode=%s\n' "$version" "$asset" "$sha" "$code" >> "$GITHUB_OUTPUT"
+      - name: Publish immutable release and advance the channel
+        env:
+          VERSION: ${{ steps.apk.outputs.version }}
+          ASSET: ${{ steps.apk.outputs.asset }}
+          SHA: ${{ steps.apk.outputs.sha }}
+          CODE: ${{ steps.apk.outputs.code }}
+        run: |
+          set -euo pipefail
+          endpoint="repos/$GH_REPO/contents/stable.json"
+          directory="$RUNNER_TEMP/studyhub-release"
+          ref=$(git ls-remote origin "refs/heads/$CHANNEL_BRANCH")
+          old=''
+          if [[ -n "$ref" ]]; then
+            old=$(gh api "$endpoint?ref=$CHANNEL_BRANCH")
+            previous=$(jq -r .content <<< "$old" | base64 --decode)
+            jq -e --arg cert "$EXPECTED_CERT" --argjson code "$CODE" '.certificateSha256 == $cert and .versionCode < $code' <<< "$previous" >/dev/null
+          fi
+          tag="study-hub-v$VERSION"
+          gh release create "$tag" "$directory/$ASSET" "$directory/stable.json" --target "$GITHUB_SHA" \
+            --title "Study Hub Android $VERSION" --notes "Study Hub Android stable · $GITHUB_SHA" --latest=false
+          gh release download "$tag" --pattern "$ASSET" --dir "$RUNNER_TEMP/studyhub-verification"
+          printf '%s  %s\n' "$SHA" "$RUNNER_TEMP/studyhub-verification/$ASSET" | sha256sum -c -
+          if [[ -z "$ref" ]]; then
+            gh api "repos/$GH_REPO/git/refs" -f ref="refs/heads/$CHANNEL_BRANCH" -f sha="$GITHUB_SHA" >/dev/null
+          fi
+          jq -n --arg branch "$CHANNEL_BRANCH" --arg message "Release Study Hub $VERSION" \
+            --arg content "$(base64 -w0 "$directory/stable.json")" --arg old "$(jq -r '.sha // empty' <<< "$old")" \
+            '{branch:$branch,message:$message,content:$content} + (if $old == "" then {} else {sha:$old} end)' \
+            | gh api --method PUT "$endpoint" --input - >/dev/null
+          gh api "$endpoint?ref=$CHANNEL_BRANCH" --jq .content | base64 --decode | diff - "$directory/stable.json"

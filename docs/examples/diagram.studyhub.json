@@ -1,0 +1,22 @@
+{
+  "format": "studyhub.question-bank",
+  "version": 1,
+  "id": "example-image-bank",
+  "title": "内嵌图片测试",
+  "subject": "图像",
+  "media": {
+    "pixel": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aNb8AAAAASUVORK5CYII="
+  },
+  "questions": [
+    {
+      "id": "q1", "type": "single", "homework": "像素", "tags": [],
+      "question": "这张测试图的原始尺寸是多少？",
+      "questionContent": [
+        { "type": "text", "text": "这张测试图的原始尺寸是多少？" },
+        { "type": "image", "src": "pixel", "alt": "PNG 测试图", "caption": "用于测试单文件图片导入" }
+      ],
+      "options": { "A": "1 × 1 像素", "B": "2 × 2 像素" }, "answer": "A",
+      "explanation": "图片 PNG 文件头记录的宽度和高度均为 1。"
+    }
+  ]
+}

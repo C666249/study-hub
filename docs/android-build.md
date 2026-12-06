@@ -5,7 +5,7 @@
 - `applicationId`: `io.github.c666249.studyhub`
 - `namespace`: `io.github.c666249.studyhub`
 - 启动 Activity: `io.github.c666249.studyhub.MainActivity`
-- 当前版本: `1.0.1` (`versionCode 2`)
+- 正式签名版本从 `1.1.0`（`versionCode 3`）开始。
 
 这个 application ID 是 Study Hub 的永久身份。后续版本不得改回
 `com.studyhub.app`，也不得复用其他模板项目的 application ID，否则 Android
@@ -21,6 +21,8 @@ https://c666249.github.io/study-hub/
 
 因此 GitHub Pages 部署完成后，题库、科目和页面更新会在 App 下次加载页面时
 生效。网页的 `localStorage` 保存在这个 application ID 自己的 Android 数据目录中。
+
+首页「导入题库」打开 Android 系统文件选择器。题库 JSON 保存到这个 WebView 的 IndexedDB。浏览器端和 App 端各自导入同一份文件。参见 [题库 JSON 规范](question-bank-import.md)。
 
 App 使用沉浸式全屏：状态栏和导航栏默认隐藏；用户从屏幕边缘滑动时，系统栏会
 临时出现，随后由 Android 自动隐藏。
@@ -50,9 +52,14 @@ $env:JAVA_HOME='C:\Program Files\Eclipse Adoptium\jdk-21.0.11.10-hotspot'
 android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
-## 发布前必须完成
+## 发布和应用内更新
 
-- 在真机上验证启动、返回键、做题进度和网络失败页面。
-- 创建并妥善保存唯一的 release 签名密钥。
-- 固定使用同一签名，并逐次增加 `versionCode`。
-- 构建 release APK；debug APK 只用于当前验收。
+在 GitHub Actions 手动运行 [Study Hub Android signed release](https://github.com/C666249/study-hub/actions/workflows/studyhub-android-release.yml)，选 `master` 分支。每次先增加 `versionCode` 和 `versionName`。工作流使用固定 Stable 证书签名，核对包名、证书和 APK SHA-256，再创建独立的 `study-hub-v<版本>` Release，并更新 `studyhub-android-channel` 分支的 `stable.json`。
+
+已有正式版从首页点击「检查更新」。首次允许 Study Hub 发起安装时，Android 会要求授权。返回 App 再检查更新并按系统提示确认。更新校验通过后，APK 交给系统安装会话，下载缓存随后清理。升级继续使用原包名、签名和 WebView 数据目录。
+
+旧版 debug APK 的证书与正式 Stable 渠道不同。系统提示签名冲突时，先备份需要保留的学习记录，再按需处理旧安装。Android 卸载会清除该应用的本地数据。
+
+### 签名配置
+
+仓库 Actions Secrets 使用 `STUDY_HUB_KEYSTORE_BASE64`、`STUDY_HUB_KEYSTORE_PASSWORD`、`STUDY_HUB_KEY_PASSWORD`、`STUDY_HUB_KEY_ALIAS`。Actions 变量 `STUDY_HUB_CERT_SHA256` 存放正式证书小写 SHA-256。发布频道首次建立后继续使用同一密钥，维护加密备份。证书变化、版本倒退或复用已有发布标签会停止发布。

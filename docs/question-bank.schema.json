@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Study Hub Question Bank v1",
+  "type": "object",
+  "required": ["format", "version", "id", "title", "subject", "questions"],
+  "properties": {
+    "format": { "const": "studyhub.question-bank" },
+    "version": { "const": 1 },
+    "id": { "$ref": "#/$defs/id" },
+    "title": { "$ref": "#/$defs/text", "maxLength": 120 },
+    "subject": { "$ref": "#/$defs/text", "maxLength": 80 },
+    "questions": { "type": "array", "minItems": 1, "maxItems": 5000, "items": { "$ref": "#/$defs/question" } },
+    "media": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": { "type": "string", "maxLength": 4194304, "pattern": "^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$" }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$" },
+    "text": { "type": "string", "pattern": "\\S", "maxLength": 12000 },
+    "blocks": {
+      "type": "array", "minItems": 1, "maxItems": 60,
+      "items": {
+        "oneOf": [
+          { "type": "object", "required": ["type", "text"], "properties": { "type": { "const": "text" }, "text": { "$ref": "#/$defs/text" } } },
+          { "type": "object", "required": ["type", "src"], "properties": { "type": { "const": "image" }, "src": { "$ref": "#/$defs/id" }, "alt": { "type": "string", "maxLength": 300 }, "caption": { "type": "string", "maxLength": 300 } } }
+        ]
+      }
+    },
+    "question": {
+      "type": "object",
+      "required": ["id", "type", "homework", "tags", "question", "answer", "explanation"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "type": { "enum": ["single", "multiple", "judge", "short"] },
+        "homework": { "oneOf": [{ "$ref": "#/$defs/text", "maxLength": 100 }, { "type": "integer", "minimum": 1 }] },
+        "tags": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 80 } },
+        "question": { "$ref": "#/$defs/text" },
+        "answer": { "$ref": "#/$defs/text" },
+        "explanation": { "$ref": "#/$defs/text" },
+        "detail": { "type": "string", "maxLength": 20000 },
+        "options": {
+          "type": ["object", "null"], "minProperties": 2,
+          "propertyNames": { "pattern": "^[A-H]$" },
+          "additionalProperties": { "type": "string", "maxLength": 8000 }
+        },
+        "questionContent": { "$ref": "#/$defs/blocks" },
+        "explanationContent": { "$ref": "#/$defs/blocks" },
+        "detailContent": { "$ref": "#/$defs/blocks" },
+        "optionContent": {
+          "type": "object",
+          "propertyNames": { "pattern": "^[A-H]$" },
+          "additionalProperties": { "$ref": "#/$defs/blocks" }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "enum": ["single", "multiple"] } } },
+          "then": { "required": ["options"], "properties": { "options": { "type": "object" }, "answer": { "pattern": "^[A-H]{1,8}$" } } },
+          "else": { "properties": { "options": { "type": "null" }, "optionContent": false } }
+        },
+        { "if": { "properties": { "type": { "const": "single" } } }, "then": { "properties": { "answer": { "maxLength": 1 } } } },
+        { "if": { "properties": { "type": { "const": "judge" } } }, "then": { "properties": { "answer": { "enum": ["对", "错"] } } } }
+      ]
+    }
+  }
+}

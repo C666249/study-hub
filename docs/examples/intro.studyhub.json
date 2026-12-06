@@ -1,0 +1,31 @@
+{
+  "format": "studyhub.question-bank",
+  "version": 1,
+  "id": "example-science-intro",
+  "title": "科学复习样例",
+  "subject": "科学",
+  "questions": [
+    {
+      "id": "q1", "type": "single", "homework": "物态变化", "tags": ["相变"],
+      "question": "冰变成液态水属于哪一种物态变化？",
+      "options": { "A": "熔化", "B": "凝固", "C": "汽化" }, "answer": "A",
+      "explanation": "冰由固态变成液态，这一过程叫熔化。凝固是液态变成固态，汽化是液态变成气态。"
+    },
+    {
+      "id": "q2", "type": "multiple", "homework": "物态变化", "tags": ["相变"],
+      "question": "下列哪些过程的初态为液态？",
+      "options": { "A": "液态水结冰", "B": "冰融化", "C": "液态水蒸发" }, "answer": "AC",
+      "explanation": "A 和 C 都从液态水开始。B 从固态冰开始。"
+    },
+    {
+      "id": "q3", "type": "judge", "homework": "物态变化", "tags": [],
+      "question": "冰融化时由固态变为气态。", "answer": "错",
+      "explanation": "熔化的终态为液态。固态直接变为气态属于升华。"
+    },
+    {
+      "id": "q4", "type": "short", "homework": "物态变化", "tags": [],
+      "question": "区分凝固和熔化。", "answer": "凝固为液态变固态，熔化为固态变液态。",
+      "explanation": "区分这两个过程时，先看物体的初态，再核对终态。"
+    }
+  ]
+}

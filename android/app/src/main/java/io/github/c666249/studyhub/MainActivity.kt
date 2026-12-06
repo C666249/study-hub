@@ -15,9 +15,13 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
+import android.webkit.WebChromeClient
+import android.webkit.ValueCallback
 import android.webkit.WebViewClient
 
 class MainActivity : Activity() {
+    private val update by lazy { StudyHubUpdate(this) }
+    private var documentCallback: ValueCallback<Array<Uri>>? = null
     private lateinit var webView: WebView
     private var showingOfflinePage = false
 
@@ -25,13 +29,14 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         hideSystemBars()
+        update.cleanInterruptedDownload()
 
         webView = WebView(this).apply {
             settings.apply {
                 javaScriptEnabled = true
                 domStorageEnabled = true
                 allowFileAccess = false
-                allowContentAccess = false
+                allowContentAccess = true
                 mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
                 cacheMode = WebSettings.LOAD_DEFAULT
                 loadWithOverviewMode = true
@@ -39,6 +44,28 @@ class MainActivity : Activity() {
                 userAgentString = "$userAgentString StudyHubAndroid/${BuildConfig.VERSION_NAME}"
             }
             webViewClient = StudyHubWebViewClient()
+            webChromeClient = object : WebChromeClient() {
+                override fun onShowFileChooser(
+                    view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams
+                ): Boolean {
+                    if (view.url?.let { isStudyHubUrl(Uri.parse(it)) } != true ||
+                        params.mode != FileChooserParams.MODE_OPEN || params.acceptTypes.none { it.contains("json", ignoreCase = true) }) {
+                        callback.onReceiveValue(null)
+                        return true
+                    }
+                    documentCallback?.onReceiveValue(null)
+                    documentCallback = callback
+                    val picker = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+                        .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/json", "text/plain", "application/octet-stream"))
+                    try {
+                        startActivityForResult(picker, JSON_DOCUMENT_REQUEST)
+                    } catch (_: android.content.ActivityNotFoundException) {
+                        documentCallback = null
+                        callback.onReceiveValue(null)
+                    }
+                    return true
+                }
+            }
         }
 
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
@@ -76,10 +103,22 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        documentCallback?.onReceiveValue(null)
+        documentCallback = null
         webView.stopLoading()
         webView.webViewClient = WebViewClient()
         webView.destroy()
         super.onDestroy()
+    }
+
+    @Deprecated("Document picker callback for this Activity")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != JSON_DOCUMENT_REQUEST) return
+        val callback = documentCallback
+        documentCallback = null
+        val uri = data?.data?.takeIf { resultCode == RESULT_OK && it.scheme == "content" }
+        callback?.onReceiveValue(uri?.let { arrayOf(it) })
     }
 
     @Suppress("DEPRECATION")
@@ -134,6 +173,10 @@ class MainActivity : Activity() {
             request: WebResourceRequest?
         ): Boolean {
             val uri = request?.url ?: return false
+            if (request.isForMainFrame && isStudyHubUrl(uri) && uri.getQueryParameter("studyhub-action") == "check-update") {
+                if (request.hasGesture()) update.check()
+                return true
+            }
             if (isStudyHubUrl(uri)) return false
             openExternal(uri)
             return true
@@ -176,6 +219,7 @@ class MainActivity : Activity() {
     }
 
     companion object {
+        private const val JSON_DOCUMENT_REQUEST = 302
         private const val STUDY_HUB_HOST = "c666249.github.io"
         private const val STUDY_HUB_PATH = "/study-hub/"
         private const val STUDY_HUB_URL = "https://c666249.github.io/study-hub/"
