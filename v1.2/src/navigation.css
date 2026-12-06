@@ -20,6 +20,7 @@
 .hub-mine h2 { margin: 0 8px 4px; font-size: 14px; font-weight: 700; }
 .hub-mine button, .hub-mine a { text-align: left; padding: 10px; min-height: 44px; border-radius: 9px; color: inherit; }
 .hub-mine button:hover, .hub-mine a:hover { background: rgba(166,70,74,.08); }
+.hub-mine .hub-danger { color: #a32939; }
 .hub-mine [role="status"] { margin: 0 10px; font-size: 13px; }
 .hub-mine [role="status"]:empty { display: none; }
 .hub-dark .hub-tabs { background: #241d2a; border-color: #473845; }
@@ -29,4 +30,5 @@
 .hub-dark .hub-mine { color: #ffe8ea; }
 .hub-dark:has(.hub-mine) { background: #221b28 !important; }
 .hub-dark .hub-mine section { background: #312637; border-color: #4a3a50; }
+.hub-dark .hub-mine .hub-danger { color: #ffc7ca; }
 @media(prefers-reduced-motion: reduce) { .hub-rail button:active { transform: none; } }

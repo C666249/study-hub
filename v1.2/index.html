@@ -598,6 +598,7 @@ function renderMine() {
         <section aria-labelledby="mine-data"><h2 id="mine-data">学习记录</h2>
             <button type="button" onclick="exportData()">备份学习记录</button>
             <button type="button" onclick="document.getElementById('import-file').click()">恢复学习记录</button>
+            <button type="button" class="hub-danger" onclick="resetAll()">重置当前题库进度</button>
             <input type="file" id="import-file" accept=".json,application/json" onchange="importData(this)" hidden>
         </section>
         <section aria-labelledby="mine-app"><h2 id="mine-app">应用</h2>
@@ -784,7 +785,6 @@ function renderHome() {
         <div class="text-center pt-2 pb-1">
             <div class="flex items-center justify-center gap-2">
                 <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight min-w-0 break-words">${escapeContentHtml(subjectLabel(currentSubject))}</h1>
-                <button onclick="toggleTheme()" class="shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-sm bg-white/60 hover:bg-white transition-all" title="切换深色/浅色">${isDark?'☀️':'🌙'}</button>
             </div>
             <div class="flex justify-center gap-4 mt-2 text-xs text-gray-500">
                 <span>已答 <b class="text-emerald-500">${allAnswered}</b></span>
@@ -916,7 +916,6 @@ function renderHome() {
             <button onclick="startExam()" class="w-full py-3 bg-gradient-to-r from-rose-500 to-amber-500 text-white rounded-xl font-bold text-sm hover:from-rose-600 hover:to-amber-600 transition-all">
                 🎯 模拟考试（${total}题）
             </button>
-            <button onclick="resetAll()" class="w-full py-2.5 mt-2 bg-gray-100 text-gray-400 rounded-xl text-xs font-medium hover:bg-gray-200 transition-all">重置进度</button>
         </div>
 
     </div>`;
