@@ -27,3 +27,10 @@ test('updater verifies the APK before handing it to the system installer', () =>
     assert.match(source, /session\.fsync\(output\)/);
     assert.match(source, /STATUS_PENDING_USER_ACTION/);
 });
+
+test('initial fullscreen setup runs after the window has its WebView content', () => {
+    const source = read(`${app}/MainActivity.kt`);
+    const creation = source.slice(source.indexOf('override fun onCreate'), source.indexOf('override fun onSaveInstanceState'));
+    assert.match(creation, /setContentView\(webView\)[\s\S]*hideSystemBars\(\)/);
+    assert.doesNotMatch(creation.split('setContentView(webView)')[0], /hideSystemBars\(\)/);
+});

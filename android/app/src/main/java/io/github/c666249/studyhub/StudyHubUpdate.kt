@@ -25,7 +25,7 @@ internal class StudyHubUpdate(private val activity: Activity) {
     private val directory = File(activity.cacheDir, "studyhub-update")
 
     fun cleanInterruptedDownload() {
-        directory.listFiles()?.filter { it.name.endsWith(".apk") && System.currentTimeMillis() - it.lastModified() > 3_600_000L }
+        directory.listFiles()?.filter { it.name.endsWith(".apk") && it != activeDownload }
             ?.forEach { it.delete() }
     }
 
@@ -86,6 +86,7 @@ internal class StudyHubUpdate(private val activity: Activity) {
         runTask(null, onDone = { progress.dismiss() }) {
             directory.mkdirs()
             val apk = File.createTempFile("studyhub-", ".apk", directory)
+            activeDownload = apk
             try {
                 val digest = MessageDigest.getInstance("SHA-256")
                 var bytes = 0L
@@ -121,6 +122,7 @@ internal class StudyHubUpdate(private val activity: Activity) {
                 finish(null)
             } finally {
                 apk.delete()
+                activeDownload = null
                 activity.runOnUiThread { progress.dismiss() }
             }
         }
@@ -197,6 +199,7 @@ internal class StudyHubUpdate(private val activity: Activity) {
     private fun ByteArray.hex() = joinToString("") { "%02x".format(it) }
 
     companion object {
+        @Volatile private var activeDownload: File? = null
         private const val MAX_APK_BYTES = 150L * 1024 * 1024
         private const val MANIFEST_URL = "https://raw.githubusercontent.com/C666249/study-hub/studyhub-android-channel/stable.json"
     }

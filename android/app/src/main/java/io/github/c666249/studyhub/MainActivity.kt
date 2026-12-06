@@ -28,7 +28,6 @@ class MainActivity : Activity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        hideSystemBars()
         update.cleanInterruptedDownload()
 
         webView = WebView(this).apply {
@@ -70,6 +69,7 @@ class MainActivity : Activity() {
 
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
         setContentView(webView)
+        hideSystemBars()
 
         if (savedInstanceState == null) {
             webView.loadUrl(STUDY_HUB_URL)
@@ -125,7 +125,7 @@ class MainActivity : Activity() {
     private fun hideSystemBars() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             window.setDecorFitsSystemWindows(false)
-            window.insetsController?.apply {
+            window.decorView.windowInsetsController?.apply {
                 hide(WindowInsets.Type.systemBars())
                 systemBarsBehavior =
                     WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE

@@ -5,7 +5,7 @@
 - `applicationId`: `io.github.c666249.studyhub`
 - `namespace`: `io.github.c666249.studyhub`
 - 启动 Activity: `io.github.c666249.studyhub.MainActivity`
-- 正式签名版本从 `1.1.0`（`versionCode 3`）开始。
+- 正式签名版本从 `1.1.0` 开始。请安装 `1.1.1`（`versionCode 4`）或更新版本，`1.1.1` 修复了 Android 35 的启动崩溃。
 
 这个 application ID 是 Study Hub 的永久身份。后续版本不得改回
 `com.studyhub.app`，也不得复用其他模板项目的 application ID，否则 Android
