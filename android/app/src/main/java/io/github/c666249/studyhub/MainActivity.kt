@@ -222,6 +222,6 @@ class MainActivity : Activity() {
         private const val JSON_DOCUMENT_REQUEST = 302
         private const val STUDY_HUB_HOST = "c666249.github.io"
         private const val STUDY_HUB_PATH = "/study-hub/"
-        private const val STUDY_HUB_URL = "https://c666249.github.io/study-hub/"
+        private const val STUDY_HUB_URL = "https://c666249.github.io/study-hub/v1.2/"
     }
 }

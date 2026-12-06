@@ -1,0 +1,32 @@
+.hub-tabs {
+    position: fixed; z-index: 30; inset: auto 0 0;
+    display: flex; justify-content: center;
+    padding: 8px 16px max(9px, env(safe-area-inset-bottom));
+    border-top: 1px solid #eedbd8;
+    background: rgba(255, 249, 246, .95);
+}
+.hub-tabs[hidden] { display: none; }
+.hub-tab-screen #app { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+.hub-rail { position: relative; isolation: isolate; display: flex; width: min(100%, 420px); }
+.hub-thumb { position: absolute; z-index: -1; inset: 0 auto 0 0; border-radius: 17px; background: #fbe2df; pointer-events: none; }
+.hub-rail button { width: 50%; min-height: 52px; display: grid; justify-items: center; align-content: center; gap: 3px; font-size: 13px; color: #695454; }
+.hub-rail [aria-selected="true"] { color: #a02938; font-weight: 700; }
+.hub-rail svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.hub-rail button:active { transform: scale(.97); }
+.hub-rail :focus-visible, .hub-mine :focus-visible { outline: none; text-decoration: underline 2px; text-underline-offset: 4px; }
+.hub-mine { max-width: 448px; margin: auto; padding: 24px 16px; color: #442d30; }
+.hub-mine h1 { font-size: 29px; font-weight: 800; margin-bottom: 15px; }
+.hub-mine section { display: grid; gap: 4px; background: rgba(255,255,255,.78); border: 1px solid #f1dfdc; border-radius: 16px; margin-bottom: 12px; padding: 14px; }
+.hub-mine h2 { margin: 0 8px 4px; font-size: 14px; font-weight: 700; }
+.hub-mine button, .hub-mine a { text-align: left; padding: 10px; min-height: 44px; border-radius: 9px; color: inherit; }
+.hub-mine button:hover, .hub-mine a:hover { background: rgba(166,70,74,.08); }
+.hub-mine [role="status"] { margin: 0 10px; font-size: 13px; }
+.hub-mine [role="status"]:empty { display: none; }
+.hub-dark .hub-tabs { background: #241d2a; border-color: #473845; }
+.hub-dark .hub-thumb { background: #573443; }
+.hub-dark .hub-rail button { color: #e0cdcf; }
+.hub-dark .hub-rail [aria-selected="true"] { color: #ffd0d7; }
+.hub-dark .hub-mine { color: #ffe8ea; }
+.hub-dark:has(.hub-mine) { background: #221b28 !important; }
+.hub-dark .hub-mine section { background: #312637; border-color: #4a3a50; }
+@media(prefers-reduced-motion: reduce) { .hub-rail button:active { transform: none; } }

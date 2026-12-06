@@ -1,6 +1,8 @@
 # Study Hub
 
-[打开 Study Hub 网页](https://c666249.github.io/study-hub/) · [Android 发布](https://github.com/C666249/study-hub/releases) · [题库 JSON 导入规范](docs/question-bank-import.md)
+[打开 Study Hub 1.2](https://c666249.github.io/study-hub/v1.2/) · [Android 发布](https://github.com/C666249/study-hub/releases) · [题库 JSON 导入规范](docs/question-bank-import.md) · [网页版本](VERSIONS.md)
+
+在底部「我的」可以导入题库、备份或恢复学习记录、切换主题和检查 Android 更新。
 
 把 DOCX、PDF、截图或 [OCS 作业 JSON](https://github.com/C666249/ocs-ai-answer#本地作业题库) 连同导入规范交给 AI。AI 整理题目、核对答案并补写解析，生成一份 `.studyhub.json`。在网页或 Android App 首页点「导入题库」，即可在当前设备刷题。
 
