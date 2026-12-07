@@ -1,0 +1,22 @@
+window.KnowledgeCatalog={
+  "schema": 1,
+  "subjects": [
+    {
+      "id": "management",
+      "name": "管理学",
+      "color": "#526f94",
+      "chapters": [
+        {
+          "id": "chapter-03",
+          "number": 3,
+          "label": "第三章",
+          "title": "决策与决策过程",
+          "pages": 42,
+          "nodes": 152,
+          "href": "chapters/management/chapter-03/v1/index.html",
+          "sourceVersion": "V12"
+        }
+      ]
+    }
+  ]
+};
