@@ -219,7 +219,26 @@ html.hub-theme-wave::view-transition-new(root) { z-index:2; animation:hub-theme-
 #search-results-area:not(:empty){margin-top:9px}
 /* FMV-SEARCH-GROW-CASCADE-001: same field moves to a body-level portal. */
 .hub-search{min-height:49px}
-.hub-search-field{position:relative}
+.hub-search-field{position:relative;box-shadow:0 4px 12px rgba(112,68,74,.10),0 1px 3px rgba(112,68,74,.04)}
+.hub-dark .hub-search-field{box-shadow:0 5px 14px rgba(0,0,0,.30)}
+.hub-search-chapters{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.hub-search-chapter{display:inline-flex;align-items:center;gap:7px;max-width:100%;min-height:38px;padding:7px 10px;border-radius:11px;background:rgba(255,255,255,.62);border:0;color:#a44e58;text-align:left;font-size:12px;line-height:1.45;transition:transform 130ms ease,background 130ms ease}
+.hub-search-chapter:active{transform:scale(.97);background:#f8e2e1}
+.hub-search-chapter:focus-visible{text-decoration:underline 2px;text-underline-offset:3px}
+.hub-search-chapter-label{min-width:0;overflow-wrap:anywhere}
+.hub-search-count{flex:none;color:#a44e58;font-weight:700;font-variant-numeric:tabular-nums}
+.hub-search-chapter svg{flex:none;opacity:.55}
+.hub-dark .hub-search-chapter{background:#171f2b;color:#f1a5ac}
+.hub-dark .hub-search-count{color:#f1a5ac}
+.hub-dark .hub-search-chapter:active{background:#273341}
+.hub-search-result-row{display:flex;align-items:center;gap:8px;width:100%;min-width:0;min-height:44px;padding:8px 10px;border-radius:11px;background:rgba(255,255,255,.67);color:#4b5563;text-align:left}
+.hub-dark .hub-search-result-row{background:#171f2b;color:#d4dce8}
+.hub-search-result-row:active{transform:scale(.99)}
+.hub-search-result-copy{flex:1;min-width:0;display:grid;gap:3px}
+.hub-search-result-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.hub-search-result-chapter{font-size:11px;color:#89777c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hub-dark .hub-search-result-chapter{color:#9aa8ba}
+
 .hub-search-trigger{display:grid;place-items:center;flex:0 0 36px;min-height:44px;margin-left:-8px;color:inherit;border:0;background:transparent;padding:0}
 .hub-search-trigger svg{pointer-events:none}
 .hub-search-portal{position:fixed;inset:0;z-index:160;pointer-events:none}
@@ -1245,29 +1264,47 @@ function handleSearchInput(val) {
         area.innerHTML = '<div class="text-center text-gray-400 text-sm py-3">未找到匹配题目</div>';
         return;
     }
-    const kpStats = getKnowledgePointStats(results);
+    // Group only the already-matched pool by its actual chapter.
+    const chapterMap=new Map();
+    for(const q of results){
+        const key=String(q.homework??'');
+        if(!chapterMap.has(key))chapterMap.set(key,{hw:q.homework,label:typeof q.homework==='number'?'作业'+q.homework:(key||'未分类'),items:[]});
+        chapterMap.get(key).items.push(q);
+    }
+    const chapters=[...chapterMap.values()];
+    const chevron='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
     area.innerHTML = `
-        <button onclick="document.getElementById('search-input').value='';startPractice({searchIds:'${results.map(r=>r.id).join(',')}',shuffle:false})"
-            class="w-full py-2.5 bg-red-500 text-white rounded-xl text-sm font-medium hover:bg-red-600 transition-all mb-2">
-            练习全部 ${results.length} 题
-        </button>
-        <div class="text-xs text-gray-400 mb-2">
-            匹配知识点：${Object.entries(kpStats).map(([k,v]) => '<span class="inline-block px-2 py-0.5 bg-red-50 text-red-500 rounded-full mr-1">'+escapeContentHtml(k)+'('+v+')</span>').join(' ')}
+        <button type="button" data-search-all class="w-full py-2.5 bg-red-500 text-white rounded-xl text-sm font-medium hover:bg-red-600 transition-all mb-2">练习全部 ${results.length} 题</button>
+        <div class="text-xs text-gray-400">匹配章节 · 点击进入该章匹配题目</div>
+        <div class="hub-search-chapters">
+            ${chapters.map((g,i)=>'<button type="button" class="hub-search-chapter" data-search-chapter="'+i+'" aria-label="'+escapeContentHtml(g.label+'，练习匹配的'+g.items.length+'题')+'"><span class="hub-search-chapter-label">'+escapeContentHtml(g.label)+'</span><span class="hub-search-count">'+g.items.length+'</span>'+chevron+'</button>').join('')}
         </div>
         <div class="space-y-1.5 max-h-48 overflow-y-auto">
-            ${results.slice(0, 8).map(r => {
-                const hw = typeof r.homework === 'number' ? `作业${r.homework}` : r.homework;
-                const preview = r.question.length > 35 ? r.question.substring(0,35)+'…' : r.question;
-                return `<button onclick="document.getElementById('search-input').value='';startPractice({searchIds:'${results.map(r=>r.id).join(',')}',startId:'${r.id}'})"
-                    class="w-full text-left text-xs text-gray-600 py-1.5 px-2 bg-gray-50 rounded-lg flex items-center gap-2 hover:bg-gray-100 transition-all">
-                    <span class="shrink-0 w-5 h-5 rounded-md bg-red-100 text-red-500 flex items-center justify-center" style="font-size:10px">${r.type==='judge'?'判':r.type==='multiple'?'多':'单'}</span>
-                    <span class="truncate">${escHtml(preview)}</span>
-                    <span class="shrink-0 text-gray-400">${escapeContentHtml(hw)}</span>
-                    ${(r.tags||[]).map(t=>'<span class="shrink-0 px-1.5 py-0.5 rounded text-red-400 bg-red-50" style="font-size:10px">'+escapeContentHtml(t)+'</span>').join('')}
-                </button>`;
+            ${results.slice(0, 8).map((q,i) => {
+                const hw = typeof q.homework === 'number' ? '作业'+q.homework : String(q.homework??'未分类');
+                return '<button type="button" class="hub-search-result-row" data-search-question="'+i+'"><span class="shrink-0 w-6 h-6 rounded-md bg-red-100 text-red-500 flex items-center justify-center text-xs">'+(q.type==='judge'?'判':q.type==='multiple'?'多':q.type==='short'?'简':'单')+'</span><span class="hub-search-result-copy"><span class="hub-search-result-title">'+escapeContentHtml(q.question||'')+'</span><span class="hub-search-result-chapter">'+escapeContentHtml(hw)+'</span></span>'+chevron+'</button>';
             }).join('')}
-            ${results.length > 8 ? '<div class="text-xs text-gray-400 text-center py-1">还有 '+(results.length-8)+' 题…</div>' : ''}
+            ${results.length > 8 ? '<div class="text-xs text-gray-400 text-center py-1">还有 '+(results.length-8)+' 题，可通过章节或全部练习查看</div>' : ''}
         </div>`;
+    const launch=(pool,startId,hw)=>{
+        if(requestedSubject&&requestedSubject!==currentSubject)return;
+        if(!pool.length)return;
+        hubSaveSearch(val);
+        if(hubSearch)collapseHubSearch(true);
+        const opts={searchIds:pool.map(q=>q.id).join(','),shuffle:false};
+        if(startId)opts.startId=startId;
+        if(hw!==undefined&&hw!==null&&hw!=='')opts.hw=hw;
+        startPractice(opts);
+    };
+    area.querySelector('[data-search-all]').onclick=()=>launch(results);
+    area.querySelectorAll('[data-search-chapter]').forEach(btn=>{
+        const g=chapters[Number(btn.dataset.searchChapter)];
+        btn.onclick=()=>launch(g.items,null,g.hw);
+    });
+    area.querySelectorAll('[data-search-question]').forEach(btn=>{
+        const q=results[Number(btn.dataset.searchQuestion)];
+        btn.onclick=()=>launch(results,q.id);
+    });
 }
 
 // ============================================================
