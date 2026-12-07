@@ -1118,7 +1118,7 @@ function quizSwipeEligible(e){
     const w=innerWidth;return e.clientX<=w/3||e.clientX>=w*2/3;
 }
 document.addEventListener('pointerdown',e=>{
-    quizSwipe=null;
+    quizSwipe=null;quizSwipeSuppress=0;
     if(currentView!=='quiz'||e.pointerType==='mouse'||!e.isPrimary||!quizSwipeEligible(e))return;
     quizSwipe={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0,axis:null,qid:questionList[currentQuestionIndex]?.id};
 },{passive:true});
@@ -1404,7 +1404,12 @@ function cancelAnswerScroll(){
     if(answerScrollFrame)cancelAnimationFrame(answerScrollFrame);
     answerScrollFrame=0;
 }
-function answerScrollEase(p){return 1-Math.pow(1-p,3);}
+// Minimum-jerk quintic: zero velocity and acceleration at both endpoints.
+// v(p)=30*p^2*(1-p)^2, peak at p=.5; no overshoot.
+function answerScrollEase(p){
+    p=Math.max(0,Math.min(1,p));
+    return p*p*p*(10+p*(-15+6*p));
+}
 function revealAnswerByScroll(qid){
     cancelAnswerScroll();
     const token=answerScrollToken;
@@ -1435,7 +1440,7 @@ function revealAnswerByScroll(qid){
             if(p<1)answerScrollFrame=requestAnimationFrame(step);
         }
         answerScrollFrame=requestAnimationFrame(step);
-    });},600);
+    });},500);
 }
 // Native touch, wheel, keyboard, and navigation remain immediately responsive.
 for(const event of ['pointerdown','touchstart','wheel','keydown','popstate','pagehide']){
