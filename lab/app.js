@@ -39,11 +39,11 @@ async function selectSubject(s,restore=false){
 }
 function ring(p){return '<svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="var(--soft)" stroke-width="8"/><circle cx="50" cy="50" r="40" fill="none" stroke="var(--accent2)" stroke-width="8" stroke-linecap="round" stroke-dasharray="'+(251.3*p/100)+' 251.3" transform="rotate(-90 50 50)"/><text x="50" y="56" text-anchor="middle">'+p+'%</text></svg>'}
 function progressBar(p){return '<div class="bar"><i style="width:'+Math.max(0,Math.min(100,p))+'%"></i></div>'}
-function start(pool,mode='practice',index=0,label='全部题目'){
+function start(pool,mode='practice',index=null,label='全部题目'){
  if(!pool.length){notify('当前没有可练习的题目');return}
  remember();const ids=pool.map(q=>q.id);
  S.session={key:'s'+Date.now()+'-'+(++routeSerial),ids,index:Math.max(0,Math.min(ids.length-1,index)),mode,label,answers:{},draft:[],finished:false};
- if(mode==='practice')for(const q of pool){const a=S.d.records[q.id]?.answer;if(a)S.session.answers[q.id]=a}
+ if(mode==='practice')for(const q of pool){const a=S.d.records[q.id]?.answer;if(a)S.session.answers[q.id]=a}if(mode==='practice'&&index===null){const first=pool.findIndex(q=>!S.session.answers[q.id]);if(first>=0)S.session.index=first}
  sessions.set(S.session.key,S.session);
  persistSession();go('quiz');
 }
@@ -75,9 +75,9 @@ function renderQuestion(direction=0){const q=qnow(),s=S.session;if(!q)return;$('
 }
 function updateAnswer(){const q=qnow(),s=S.session,a=s.answers[q.id],exam=s.mode==='exam'&&!s.finished,answered=!!a,shown=answered&&!exam;
  for(const b of document.querySelectorAll('#option-list .option')){const k=b.dataset.k,selected=q.type==='multiple'?(answered?String(a).includes(k):s.draft.includes(k)):a===k,good=shown&&(q.type==='multiple'?String(q.answer).includes(k):q.answer===k),bad=shown&&selected&&!good;
- b.classList.toggle('selected',selected&&!shown);b.classList.toggle('good',good);b.classList.toggle('bad',bad);b.disabled=answered&&!exam;b.setAttribute('aria-pressed',String(selected));$('.option-mark',b).innerHTML=good?I('check'):bad?I('x'):selected?I('check'):''}
+ b.classList.toggle('selected',selected&&!shown);b.classList.toggle('good',good);b.classList.toggle('bad',bad);b.disabled=s.finished||answered&&!exam;b.setAttribute('aria-pressed',String(selected));$('.option-mark',b).innerHTML=good?I('check'):bad?I('x'):selected?I('check'):''}
  if(q.type==='short')$('#short-answer').hidden=!answered||exam;
- $('#submit-row').innerHTML=q.type==='multiple'&&(!answered||exam)?btn('确认选择','confirm','primary','style="width:100%"'):shown?btn('重新作答','retry','secondary','style="width:100%"'):'';
+ $('#submit-row').innerHTML=q.type==='multiple'&&!s.finished&&(!answered||exam)?btn('确认选择','confirm','primary','style="width:100%"'):shown&&!s.finished?btn('重新作答','retry','secondary','style="width:100%"'):'';
  $('#fav-btn').style.color=S.d.fav.includes(q.id)?'var(--warn)':'';$('#fav-btn').setAttribute('aria-pressed',String(S.d.fav.includes(q.id)));
  renderAnalysis();
 }
@@ -91,7 +91,7 @@ function renderAnalysisBody(){const q=qnow(),el=$('#analysis-copy');if(!q||!el)r
  else if(S.analysis==='detail')el.innerHTML=q.detailContent?blocks(q.detailContent,q.detail):rich(q.detail||q.explanation||'原题暂无详细解析。');
  else el.innerHTML='<div class="search-chips">'+(q.tags||[C.chapter(q)]).map(x=>'<span class="chip">'+esc(x)+'</span>').join('')+'</div><p style="margin-top:12px">'+rich((q.detail||'').split('\n').find(x=>x.includes('知识点拓展'))||q.detail||'暂无单独知识点说明。')+'</p>';
 }
-function answer(value){const q=qnow(),s=S.session;if(!q||!value)return;if(s.answers[q.id]&&s.mode!=='exam')return;s.answers[q.id]=value;s.draft=[];if(s.mode!=='exam')C.recordAnswer(S.d,q,value);persistSession();updateAnswer()}
+function answer(value){const q=qnow(),s=S.session;if(!q||!value||s.finished)return;if(s.answers[q.id]&&s.mode!=='exam')return;s.answers[q.id]=value;s.draft=[];if(s.mode!=='exam')C.recordAnswer(S.d,q,value);persistSession();updateAnswer()}
 function move(i){const s=S.session;if(i<0||i>=s.ids.length)return;const d=i-s.index;s.index=i;s.draft=s.mode==='exam'&&s.answers[qnow()?.id]?String(s.answers[qnow().id]).split(''):[];S.analysis='options';persistSession();renderQuestion(Math.sign(d));window.scrollTo(0,0)}
 function complete(){const s=S.session;if(s.mode==='exam'&&!s.finished){const unanswered=s.ids.filter(id=>!s.answers[id]).length;if(unanswered&&!confirm('还有 '+unanswered+' 道未答，确认交卷？'))return;s.finished=true;for(const q of qlist())if(s.answers[q.id])C.recordAnswer(S.d,q,s.answers[q.id]);save()}go('result')}
 function renderResult(){const s=S.session;if(!s){go('home',true);return}const qs=qlist(),answered=qs.filter(q=>s.answers[q.id]),correct=answered.filter(q=>C.correct(q,s.answers[q.id])),wrong=answered.filter(q=>!C.correct(q,s.answers[q.id]));root.innerHTML='<div class="stack"><h1>练习报告</h1><section class="hero"><div class="row between"><div><small>'+esc(s.label)+'</small><div class="large">'+(answered.length?Math.round(correct.length/answered.length*100):0)+'%</div><small>本轮已答正确率</small></div>'+ring(qs.length?Math.round(answered.length/qs.length*100):0)+'</div><div class="stats-grid">'+[['总题',qs.length],['已答',answered.length],['正确',correct.length],['错误',wrong.length]].map(([k,v])=>'<div class="metric"><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div>'+btn('复习本轮错题','result-wrong','primary')+btn('返回学习','home')+'</section></div>'}
@@ -110,11 +110,11 @@ document.addEventListener('click',e=>{
  else if(k==='theme')M.themeWave(e,()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;C.write('theme',t);$('#theme-btn').innerHTML=I(t==='dark'?'sun':'moon')});
  else if(k==='reload')selectSubject(S.subject);else if(k==='home'){S.query='';go('home')}else if(k==='back')back();else if(k==='resume')resume();else if(k==='quick')quick(d.mode);
  else if(k==='chapter'){const open=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',String(open));M.drawer(b.nextElementSibling,open)}
- else if(k==='chapter-start'){const [label,qs]=C.group(S.bank)[+d.ch];let pool=qs,mode='practice';if(d.mode==='new')pool=qs.filter(q=>!S.d.records[q.id]);if(d.mode==='random')pool=C.shuffle(qs);if(d.mode==='weak'){pool=qs.filter(q=>S.d.records[q.id]?.mistakes>0);mode='review'}start(pool,mode,0,label)}
+ else if(k==='chapter-start'){const [label,qs]=C.group(S.bank)[+d.ch];let pool=qs,mode='practice';if(d.mode==='new')pool=qs.filter(q=>!S.d.records[q.id]);if(d.mode==='random')pool=C.shuffle(qs);if(d.mode==='weak'){pool=qs.filter(q=>S.d.records[q.id]?.mistakes>0);mode='review'}start(pool,mode,null,label)}
  else if(k==='history'){const v=C.read('search-history',[])[+d.i];if(v){S.query=v;$('#query').value=v;S.searchPage=0;saveSearch();closeSearchHistory();$('#query').blur();renderSearch()}}
- else if(k.startsWith('search-')){const results=C.search(S.bank,S.query);if(k==='search-prev'||k==='search-next'){const p=$('.search-pages');p.scrollTo({left:(S.searchPage+(k==='search-next'?1:-1))*p.clientWidth,behavior:M.reduced()?'auto':'smooth'})}else{saveSearch();if(k==='search-all')start(results,'practice',0,'搜索 · '+S.query);if(k==='search-chapter'){const [label,qs]=C.group(results)[+d.ch];start(qs,'practice',0,label+' · '+S.query)}if(k==='search-question')start(results,'practice',+d.i,'搜索 · '+S.query)}}
- else if(k==='option'&&q){if(q.type==='multiple'){if(s.answers[q.id]&&s.mode!=='exam')return;if(s.mode==='exam'&&s.answers[q.id]){s.draft=String(s.answers[q.id]).split('');delete s.answers[q.id]}s.draft=s.draft.includes(d.k)?s.draft.filter(x=>x!==d.k):[...s.draft,d.k];updateAnswer()}else answer(d.k)}
- else if(k==='confirm')answer(s.draft.sort().join(''));else if(k==='short')answer('已复习');else if(k==='retry'){delete s.answers[q.id];s.draft=[];persistSession();updateAnswer()}
+ else if(k.startsWith('search-')){const results=C.search(S.bank,S.query);if(k==='search-prev'||k==='search-next'){const p=$('.search-pages');p.scrollTo({left:(S.searchPage+(k==='search-next'?1:-1))*p.clientWidth,behavior:M.reduced()?'auto':'smooth'})}else{saveSearch();if(k==='search-all')start(results,'practice',null,'搜索 · '+S.query);if(k==='search-chapter'){const [label,qs]=C.group(results)[+d.ch];start(qs,'practice',null,label+' · '+S.query)}if(k==='search-question')start(results,'practice',+d.i,'搜索 · '+S.query)}}
+ else if(k==='option'&&q){if(q.type==='multiple'){if(s.finished||s.answers[q.id]&&s.mode!=='exam')return;if(s.mode==='exam'&&s.answers[q.id]){s.draft=String(s.answers[q.id]).split('');delete s.answers[q.id]}s.draft=s.draft.includes(d.k)?s.draft.filter(x=>x!==d.k):[...s.draft,d.k];updateAnswer()}else answer(d.k)}
+ else if(k==='confirm')answer(s.draft.sort().join(''));else if(k==='short')answer('已复习');else if(k==='retry'&&!s.finished){delete s.answers[q.id];s.draft=[];persistSession();updateAnswer()}
  else if(k==='favorite'&&q){S.d.fav=S.d.fav.includes(q.id)?S.d.fav.filter(id=>id!==q.id):[...S.d.fav,q.id];save();$('#fav-btn').style.color=S.d.fav.includes(q.id)?'var(--warn)':'';$('#fav-btn').setAttribute('aria-pressed',String(S.d.fav.includes(q.id)));notify(S.d.fav.includes(q.id)?'已收藏':'已取消收藏')}
  else if(k==='analysis'){S.analysis=d.tab;renderAnalysisBody();M.turn($('#analysis-copy'),1)}else if(k==='prev')move(s.index-1);else if(k==='next'){if(s.index===s.ids.length-1)complete();else move(s.index+1)}else if(k==='finish')complete();
  else if(k==='numbers')openSheet();else if(k==='close-sheet')closeSheet();else if(k==='jump'){closeSheet();move(+d.i)}else if(k==='result-wrong')start(qlist().filter(q=>s.answers[q.id]&&!C.correct(q,s.answers[q.id])),'review',0,'本轮错题');
