@@ -165,13 +165,17 @@ body { overscroll-behavior-y: none; }
 /* FMV-TAG-YIELD-JELLY-001: persistent, full-width neighbor-yield rail */
 #subject-shell { position:sticky; top:0; z-index:25; max-width:448px; margin:0 auto; padding:12px 16px 6px; background:linear-gradient(180deg,#fef2f2 80%,rgba(254,242,242,0)); }
 #subject-shell[hidden] { display:none; }
-#subject-rail { position:relative; isolation:isolate; display:flex; align-items:stretch; gap:3px; padding:3px; border-radius:23px; background:rgba(255,255,255,.72); min-width:0; }
+#subject-rail { position:relative; isolation:isolate; display:flex; flex-direction:column; gap:3px; padding:3px; border-radius:23px; background:rgba(255,255,255,.72); min-width:0; }
+.subject-row { display:flex; align-items:stretch; gap:3px; min-width:0; }
+.subject-pill { overflow:hidden; text-overflow:ellipsis; }
+.subject-more { width:100%; min-height:36px; font-size:12px; color:#78615f; border-radius:16px; }
+.hub-dark .subject-more { color:#b8becb; }
 .subject-pill { position:relative; z-index:1; flex:0.9 1 0px; min-width:0; padding:0 1px; min-height:44px; border:0; border-radius:20px; background:none; color:#78615f; font-size:clamp(11px,3.4vw,14px); font-weight:600; white-space:nowrap; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; transition:flex-grow 365ms cubic-bezier(.16,.77,.23,1),color 180ms ease; }
 .subject-pill[aria-pressed="true"] { flex-grow:1.30; color:#fff; font-weight:750; }
 .subject-pill:focus { outline:none; }
 .subject-pill:focus-visible { text-decoration:underline 2px; text-underline-offset:4px; }
 .subject-pill:active { scale:.96; }
-#subject-thumb { position:absolute; z-index:0; pointer-events:none; left:0; top:3px; height:44px; width:0; border-radius:20px; background:#ef4444; transform-origin:center; visibility:hidden; }
+#subject-thumb { position:absolute; z-index:0; pointer-events:none; left:0; top:0; height:44px; width:0; border-radius:20px; background:#ef4444; transform-origin:center; visibility:hidden; }
 #local-bank-picker:empty,#subject-load-status:empty { display:none; }
 #local-bank-picker select { width:100%; margin-top:6px; padding:9px 12px; border-radius:13px; background:rgba(255,255,255,.78); color:#78615f; font-size:13px; }
 #subject-load-status { margin:5px 8px 0; font-size:12px; color:#b45309; }
@@ -183,6 +187,21 @@ body { overscroll-behavior-y: none; }
 @keyframes subject-content-in { from { opacity:.55; transform:translateY(9px) } to { opacity:1; transform:translateY(0) } }
 #app.subject-enter { animation:subject-content-in 230ms cubic-bezier(.16,.77,.23,1) both; }
 @media(prefers-reduced-motion:reduce) { .subject-pill,#app.subject-enter { transition:none; animation:none; } .subject-pill:active { scale:1; } }
+/* Structured explanations: correctness is selection, including negative stems. */
+.study-option-list {display:grid;gap:8px;margin-top:8px}
+.study-option {border:1px solid #e6e8eb;border-radius:12px;background:rgba(255,255,255,.85);padding:10px 11px;color:#334155}
+.study-option-title {display:flex;gap:6px;align-items:flex-start;font-size:12px;line-height:1.55}
+.study-letter {font-weight:800;min-width:16px}
+.study-option-title strong {white-space:nowrap}
+.study-right .study-option-title strong,.study-right .study-letter {color:#087c54}
+.study-wrong .study-option-title strong,.study-wrong .study-letter {color:#be4050}
+.study-option-text {flex:1;min-width:0;color:#475569}
+.study-reason {font-size:13px;line-height:1.7;margin-top:5px;overflow-wrap:anywhere}
+.study-detail {display:grid;gap:8px;font-size:13px;line-height:1.75;background:rgba(255,255,255,.8);padding:12px;border-radius:12px;margin-top:8px;color:#334155}
+.study-detail p {margin:0}
+.study-key {color:#3158a5;font-weight:750}
+.study-right .study-key {color:#087c54}
+.study-wrong .study-key {color:#be4050}
 </style>
 <script src="src/ai-history.js"></script>
 <script src="src/question-bank.js"></script>
@@ -466,7 +485,7 @@ function toggleTheme() {
 
 // 科目题库映射（Trae 的 JSON 加载后会填充这里）
 // ★ 科目注册表 — 加新科目只改这一行
-const SUBJECT_LIST = ['马原', '行政法', '刑法', '行测', '管理学'];
+const SUBJECT_LIST = ['马原', '行政法', '行测', '管理学'];
 
 // 所有科目通过 fetch JSON 动态加载
 const SUBJECT_DATA = Object.fromEntries(SUBJECT_LIST.map(s => [s, null]));
@@ -475,17 +494,42 @@ let requestedSubject = null, subjectFrame = 0, subjectVisual = null, subjectDraw
 const subjectRail = document.getElementById('subject-rail');
 const subjectShell = document.getElementById('subject-shell');
 const subjectReduced = matchMedia('(prefers-reduced-motion: reduce)');
-subjectRail.innerHTML = '<span id="subject-thumb" aria-hidden="true"></span>' + SUBJECT_LIST.map(key =>
-    '<button class="subject-pill" type="button" data-subject="' + escapeContentHtml(key) + '" aria-pressed="false">' + escapeContentHtml(key) + '</button>').join('');
+subjectRail.innerHTML = '<span id="subject-thumb" aria-hidden="true"></span>';
+let subjectExpanded=false, subjectLayoutSignature='';
+function layoutSubjectRows(){
+    const width=subjectRail.clientWidth||window.innerWidth-32;
+    const perRow=Math.max(2,Math.min(5,Math.floor((width-6)/64)));
+    const current=requestedSubject||currentSubject;
+    const expanded=subjectExpanded;
+    const first=SUBJECT_LIST.slice(0,perRow);
+    if(!expanded&&SUBJECT_LIST.includes(current)&&!first.includes(current))first[first.length-1]=current;
+    const shown=expanded?SUBJECT_LIST:first;
+    const signature=JSON.stringify([shown,perRow,expanded]);
+    if(signature===subjectLayoutSignature)return;
+    subjectLayoutSignature=signature;cancelAnimationFrame(subjectFrame);subjectDrawn=null;
+    subjectRail.querySelectorAll('.subject-row,.subject-more').forEach(el=>el.remove());
+    const rows=Math.ceil(shown.length/perRow),size=Math.ceil(shown.length/rows);
+    for(let i=0;i<shown.length;i+=size){
+        const row=document.createElement('div');row.className='subject-row';
+        for(const key of shown.slice(i,i+size)){
+            const b=document.createElement('button');b.type='button';b.className='subject-pill';b.dataset.subject=key;b.textContent=key;b.title=key;b.setAttribute('aria-pressed','false');row.appendChild(b);
+        }
+        subjectRail.appendChild(row);
+    }
+    if(SUBJECT_LIST.length>perRow){
+        const more=document.createElement('button');more.type='button';more.className='subject-more';more.textContent=expanded?'收起科目':'全部科目 · '+SUBJECT_LIST.length;more.setAttribute('aria-expanded',String(expanded));
+        more.onclick=()=>{subjectExpanded=!subjectExpanded;syncSubjectRail();};subjectRail.appendChild(more);
+    }
+}
 subjectRail.addEventListener('click', event => {
     const tab = event.target.closest('[data-subject]');
     if (tab && subjectRail.contains(tab)) switchSubject(tab.dataset.subject);
 });
 const subjectThumb = document.getElementById('subject-thumb');
-function drawSubjectThumb(center, width) {
-    subjectDrawn = {center, width};
+function drawSubjectThumb(center, width, y) {
+    subjectDrawn = {center, width, y};
     subjectThumb.style.width = width + 'px';
-    subjectThumb.style.transform = 'translateX(' + (center - width / 2) + 'px)';
+    subjectThumb.style.transform = 'translate(' + (center - width / 2) + 'px,' + y + 'px)';
     subjectThumb.style.visibility = 'visible';
 }
 function selectSubjectVisual(key, animate = true) {
@@ -505,9 +549,9 @@ function selectSubjectVisual(key, animate = true) {
     else {
         const measure = () => {
             const b = target.getBoundingClientRect(), rail = subjectRail.getBoundingClientRect();
-            return {center:b.left-rail.left+b.width/2,width:b.width};
+            return {center:b.left-rail.left+b.width/2,width:b.width,y:b.top-rail.top};
         };
-        if (instant) { const g=measure(); if(g.width)drawSubjectThumb(g.center,g.width); }
+        if (instant) { const g=measure(); if(g.width)drawSubjectThumb(g.center,g.width,g.y); }
         else {
             const start=performance.now();
             const move = now => {
@@ -515,9 +559,9 @@ function selectSubjectVisual(key, animate = true) {
                 const e=1-Math.pow(1-p,3);
                 const g=measure();
                 drawSubjectThumb(from.center+(g.center-from.center)*e,
-                    (from.width+(g.width-from.width)*e)*(1+.095*Math.sin(Math.PI*p)));
+                    (from.width+(g.width-from.width)*e)*(1+.095*Math.sin(Math.PI*p)),from.y+(g.y-from.y)*e);
                 if(p<1)subjectFrame=requestAnimationFrame(move);
-                else drawSubjectThumb(g.center,g.width);
+                else drawSubjectThumb(g.center,g.width,g.y);
             };
             subjectFrame=requestAnimationFrame(move);
         }
@@ -534,6 +578,7 @@ function syncSubjectRail() {
     if(subjectShell.hidden){cancelAnimationFrame(subjectFrame);subjectDrawn=null;return;}
     const key=requestedSubject||currentSubject;
     subjectRail._lastWidth=subjectRail.clientWidth;
+    layoutSubjectRows();
     selectSubjectVisual(key, !!subjectDrawn);
     const picker=document.getElementById('local-bank-picker');
     const signature=JSON.stringify([...localBankCatalog.entries()]);
@@ -549,7 +594,7 @@ new ResizeObserver(()=>{
     const tab=[...subjectRail.querySelectorAll('[data-subject]')].find(el=>el.dataset.subject===subjectVisual);
     if(tab && tab.offsetWidth && subjectRail.clientWidth!==subjectRail._lastWidth){
         subjectRail._lastWidth=subjectRail.clientWidth;
-        selectSubjectVisual(subjectVisual,false);
+        layoutSubjectRows();selectSubjectVisual(subjectVisual,false);
     }
 }).observe(subjectRail);
 
@@ -1097,6 +1142,18 @@ function renderHome() {
 // ============================================================
 // RENDER QUIZ
 // ============================================================
+function studyInline(s){
+    return escapeContentHtml(String(s||'')).replace(/\*\*([^*\n]+)\*\*/g,'<strong class="study-key">$1</strong>');
+}
+function renderStudyOptions(q){
+    return '<div class="study-option-list">'+Object.entries(q.options||{}).map(([k,v])=>{
+        const selected=q.answer.includes(k),reason=q.optionAnalysis[k]||'';
+        return '<div class="study-option '+(selected?'study-right':'study-wrong')+'"><div class="study-option-title"><span class="study-letter">'+k+'</span><strong>'+ (selected?'应选':'不选')+'</strong><span class="study-option-text">'+escapeContentHtml(v)+'</span></div><div class="study-reason">'+studyInline(reason)+'</div></div>';
+    }).join('')+'</div>';
+}
+function renderStudyDetail(detail){
+    return '<div class="study-detail">'+String(detail).split(/\n+/).filter(Boolean).map(line=>'<p>'+studyInline(line)+'</p>').join('')+'</div>';
+}
 function renderQuiz() {
     if (!questionList.length) {
         return `<div class="max-w-md mx-auto p-6 text-center pt-20">
@@ -1127,8 +1184,8 @@ function renderQuiz() {
     const hasDetail = !!q.detail || (Array.isArray(q.detailContent) && q.detailContent.length > 0);
     const explanationBody = Array.isArray(q.explanationContent) && q.explanationContent.length > 0
         ? renderContentBlocks(q.explanationContent, q.explanation || '')
-        : formatExplanation(q.explanation || '');
-    const detailBody = renderContentBlocks(q.detailContent, q.detail || q.explanation || '');
+        : q.optionAnalysis ? renderStudyOptions(q) : formatExplanation(q.explanation || '');
+    const detailBody = q.detail && !q.detailContent && q.optionAnalysis ? renderStudyDetail(q.detail) : renderContentBlocks(q.detailContent, q.detail || q.explanation || '');
     const optionBody = (key, legacyText) => renderContentBlocks(
         q.optionContent && q.optionContent[key],
         typeof legacyText === 'string' ? legacyText : '',
@@ -1228,7 +1285,7 @@ function renderQuiz() {
                     <div class="font-bold text-sm ${isCorrect?'text-green-700':'text-red-700'} mb-1">${isCorrect?'✅ 回答正确！':'❌ 回答错误'}</div>
                     <div class="text-xs ${isCorrect?'text-green-600':'text-red-600'} mb-2">正确答案：${escHtml(String(q.answer).replace(/\d+分\s*$/,''))}</div>
                     ${hasDetail && hasExplanation ? '<div class="mt-2 pt-2 border-t border-gray-200/50 text-xs text-gray-500 leading-relaxed"><span class="font-bold text-gray-500">📝 逐项分析：</span><div class="mt-1">'+explanationBody+'</div></div>' : ''}
-                    ${hasDetail ? '<div class="mt-2 pt-2 border-t border-gray-200/50 text-xs text-gray-600 leading-relaxed"><span class="font-bold">📖 解析：</span>'+detailBody+'</div>' : (hasExplanation ? '<div class="mt-2 pt-2 border-t border-gray-200/50 text-xs text-gray-600 leading-relaxed"><span class="font-bold">📖 解析：</span>'+explanationBody+'</div>' : '')}
+                    ${hasDetail ? '<div class="mt-2 pt-2 border-t border-gray-200/50 text-xs text-gray-600 leading-relaxed"><span class="font-bold">📖 详细解析：</span>'+detailBody+'</div>' : (hasExplanation ? '<div class="mt-2 pt-2 border-t border-gray-200/50 text-xs text-gray-600 leading-relaxed"><span class="font-bold">📖 解析：</span>'+explanationBody+'</div>' : '')}
                     <button onclick="toggleFavorite('${q.id}')" class="mt-3 text-xs font-medium ${isFav?'text-amber-500':'text-gray-400'} hover:text-amber-500 transition-all">
                         ${isFav ? '⭐ 已收藏' : '☆ 收藏此题'}
                     </button>
