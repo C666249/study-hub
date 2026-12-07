@@ -1,0 +1,8089 @@
+[
+  {
+    "id": "mgmt2026-ch1-single-1",
+    "type": "single",
+    "homework": "第一章 管理导论",
+    "tags": [
+      "第一章 管理导论"
+    ],
+    "category": "复习题",
+    "question": "下列对管理活动产生的说法合理的是（）。",
+    "options": {
+      "A": "管理活动先于人类社会活动",
+      "B": "管理活动后于人类社会活动",
+      "C": "管理活动随着人类社会活动出现",
+      "D": "人类进入文明之后才有管理活动"
+    },
+    "answer": "C",
+    "explanation": "C。管理源自人类共同劳动与协作，和社会活动同时出现。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch1-single-2",
+    "type": "single",
+    "homework": "第一章 管理导论",
+    "tags": [
+      "第一章 管理导论"
+    ],
+    "category": "复习题",
+    "question": "管理成为一门科学，至今已经过了（）多年的发展。",
+    "options": {
+      "A": "50",
+      "B": "100",
+      "C": "150",
+      "D": "200"
+    },
+    "answer": "B",
+    "explanation": "B。1911年泰勒《科学管理原理》出版是管理学独立成科的标志。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch1-single-3",
+    "type": "single",
+    "homework": "第一章 管理导论",
+    "tags": [
+      "第一章 管理导论"
+    ],
+    "category": "复习题",
+    "question": "在目前以经济活动为主的社会形态下，（）是最能反映出组织本质特征的组织，也是最具代表性的组织形式。",
+    "options": {
+      "A": "政府",
+      "B": "军队",
+      "C": "大学",
+      "D": "企业"
+    },
+    "answer": "D",
+    "explanation": "D。现代经济社会中企业是最具代表性的经济组织。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch1-single-4",
+    "type": "single",
+    "homework": "第一章 管理导论",
+    "tags": [
+      "第一章 管理导论"
+    ],
+    "category": "复习题",
+    "question": "一般管理学基本原理探索以（）作为主要研究对象。",
+    "options": {
+      "A": "企业",
+      "B": "政府",
+      "C": "社会团体",
+      "D": "群体"
+    },
+    "answer": "A",
+    "explanation": "A。一般管理原理主要以企业组织为研究对象。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch1-single-5",
+    "type": "single",
+    "homework": "第一章 管理导论",
+    "tags": [
+      "第一章 管理导论"
+    ],
+    "category": "复习题",
+    "question": "管理不是简单追求利润的活动，不仅要追求效率，而且还要注重（）。",
+    "options": {
+      "A": "资源",
+      "B": "时间",
+      "C": "效果",
+      "D": "人才"
+    },
+    "answer": "C",
+    "explanation": "C。效率关注投入产出，效果关注目标实现。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch1-single-6",
+    "type": "single",
+    "homework": "第一章 管理导论",
+    "tags": [
+      "第一章 管理导论"
+    ],
+    "category": "复习题",
+    "question": "组织管理系统是社会的一个子系统，是一个（）系统。",
+    "options": {
+      "A": "动态的开放",
+      "B": "静态的开放",
+      "C": "动态的封闭",
+      "D": "静态的封闭"
+    },
+    "answer": "A",
+    "explanation": "A。组织持续与环境交换资源和信息并随环境变化。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch1-single-7",
+    "type": "single",
+    "homework": "第一章 管理导论",
+    "tags": [
+      "第一章 管理导论"
+    ],
+    "category": "复习题",
+    "question": "（）是组织的核心资源，也是管理最主要的对象。",
+    "options": {
+      "A": "人",
+      "B": "财",
+      "C": "物",
+      "D": "信息"
+    },
+    "answer": "A",
+    "explanation": "A。人是资源的使用者和组织活动的主体。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch1-single-8",
+    "type": "single",
+    "homework": "第一章 管理导论",
+    "tags": [
+      "第一章 管理导论"
+    ],
+    "category": "复习题",
+    "question": "与其他社会科学相比，管理学与具体实践的联系（）。",
+    "options": {
+      "A": "较紧密",
+      "B": "较松散",
+      "C": "最密切",
+      "D": "不紧密"
+    },
+    "answer": "C",
+    "explanation": "C。管理学直接研究组织实践，实践联系极密切。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch1-single-9",
+    "type": "single",
+    "homework": "第一章 管理导论",
+    "tags": [
+      "第一章 管理导论"
+    ],
+    "category": "复习题",
+    "question": "管理具有多重属性，既有自然属性，又有（）属性。",
+    "options": {
+      "A": "科学",
+      "B": "实践",
+      "C": "艺术",
+      "D": "社会"
+    },
+    "answer": "D",
+    "explanation": "D。自然属性源于共同劳动，社会属性体现生产关系。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch1-single-10",
+    "type": "single",
+    "homework": "第一章 管理导论",
+    "tags": [
+      "第一章 管理导论"
+    ],
+    "category": "复习题",
+    "question": "下列表述最为准确的是.（）。",
+    "options": {
+      "A": "管理就是以最低的成本实现最高的收益",
+      "B": "管理主要借助权力而非文化来协调人的行为",
+      "C": "管理的目的就是提高组织效率",
+      "D": "管理既要注重效率，更要注重效果"
+    },
+    "answer": "D",
+    "explanation": "D。效率是正确地做事，效果是做正确的事。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch1-single-11",
+    "type": "single",
+    "homework": "第一章 管理导论",
+    "tags": [
+      "第一章 管理导论"
+    ],
+    "category": "复习题",
+    "question": "某专家原来从事专业工作，业务能力强，绩效显著，近来被提升为单位高层管理者。随着工作性质的转变，他今后应当注意把自己的工作重点调整到（）。",
+    "options": {
+      "A": "放弃技术工作，全力以赴，抓好管理工作",
+      "B": "重点仍以技术工作为主，以自身为榜样带动下级",
+      "C": "以管理为主，同时参与部分技术工作，以增强与下级的沟通和理解",
+      "D": "在抓好技术工作的同时，做好管理工作"
+    },
+    "answer": "C",
+    "explanation": "C。高层重在管理和战略，适当了解技术有利于沟通。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch1-single-12",
+    "type": "single",
+    "homework": "第一章 管理导论",
+    "tags": [
+      "第一章 管理导论"
+    ],
+    "category": "复习题",
+    "question": "管理者与操作者最主要的区别是（）。",
+    "options": {
+      "A": "管理者比操作者的报酬多",
+      "B": "管理者比操作者的工作强度低",
+      "C": "管理者可影响别人，操作者则不能",
+      "D": "管理者对组织目标负责，操作者仅对自己工作负责"
+    },
+    "answer": "D",
+    "explanation": "D。管理者协调他人并对组织目标负责，操作者对自身任务负责。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch1-single-13",
+    "type": "single",
+    "homework": "第一章 管理导论",
+    "tags": [
+      "第一章 管理导论"
+    ],
+    "category": "复习题",
+    "question": "管理者是（）的人。",
+    "options": {
+      "A": "不计报酬甘愿奉献",
+      "B": "协调和监管他人工作以使组织目标得以实现",
+      "C": "掌管财务",
+      "D": "销售产品或服务"
+    },
+    "answer": "B",
+    "explanation": "B。管理的核心在于通过协调他人实现组织目标。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch1-single-14",
+    "type": "single",
+    "homework": "第一章 管理导论",
+    "tags": [
+      "第一章 管理导论"
+    ],
+    "category": "复习题",
+    "question": "区分管理岗位和非管理岗位的一个主要标志是（）。",
+    "options": {
+      "A": "薪资",
+      "B": "为组织目标负责",
+      "C": "威信",
+      "D": "技术"
+    },
+    "answer": "B",
+    "explanation": "B。是否承担组织目标责任是判断管理岗位的关键。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch1-single-15",
+    "type": "single",
+    "homework": "第一章 管理导论",
+    "tags": [
+      "第一章 管理导论"
+    ],
+    "category": "复习题",
+    "question": "管理不但要“正确的做事”，而且要“做正确的事”。前者指（），与完成任务的方式有关； 后者指（），与结果与组织目标实现有关。",
+    "options": {
+      "A": "经济；政治",
+      "B": "成效；效率",
+      "C": "效率；成效",
+      "D": "资源；效率"
+    },
+    "answer": "C",
+    "explanation": "C。效率强调方式与成本，成效强调结果和目标。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch1-single-16",
+    "type": "single",
+    "homework": "第一章 管理导论",
+    "tags": [
+      "第一章 管理导论"
+    ],
+    "category": "复习题",
+    "question": "管理者（）指管理者所掌握和应用的与管理工作相关的技巧和能力。",
+    "options": {
+      "A": "知识",
+      "B": "文化",
+      "C": "方式",
+      "D": "技能"
+    },
+    "answer": "D",
+    "explanation": "D。技能指实践中运用知识与方法的能力。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch1-single-17",
+    "type": "single",
+    "homework": "第一章 管理导论",
+    "tags": [
+      "第一章 管理导论"
+    ],
+    "category": "复习题",
+    "question": "管理者的（）是指管理者掌握与应用的某一专业领域内的相关能力。",
+    "options": {
+      "A": "概念技能",
+      "B": "技术技能",
+      "C": "人际技能",
+      "D": "信息技能"
+    },
+    "answer": "B",
+    "explanation": "B。技术技能是专业领域的知识与操作能力。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch1-single-18",
+    "type": "single",
+    "homework": "第一章 管理导论",
+    "tags": [
+      "第一章 管理导论"
+    ],
+    "category": "复习题",
+    "question": "技术技能对于（）至关重要。",
+    "options": {
+      "A": "高层管理者",
+      "B": "部门经理",
+      "C": "中层管理者",
+      "D": "基层管理者"
+    },
+    "answer": "D",
+    "explanation": "D。基层直接指导具体作业，最需要技术技能。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch1-single-19",
+    "type": "single",
+    "homework": "第一章 管理导论",
+    "tags": [
+      "第一章 管理导论"
+    ],
+    "category": "复习题",
+    "question": "（）对于高层管理者最为重要。",
+    "options": {
+      "A": "概念技能",
+      "B": "人际技能",
+      "C": "技术技能",
+      "D": "决策技能"
+    },
+    "answer": "A",
+    "explanation": "A。高层负责全局战略，需要抽象分析与系统思考。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch1-single-20",
+    "type": "single",
+    "homework": "第一章 管理导论",
+    "tags": [
+      "第一章 管理导论"
+    ],
+    "category": "复习题",
+    "question": "对于中层管理者， （）是最为重要的。",
+    "options": {
+      "A": "概念技能",
+      "B": "人际技能",
+      "C": "技术技能",
+      "D": "财务技能"
+    },
+    "answer": "B",
+    "explanation": "B。中层承上启下，沟通协调尤为重要。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch1-multiple-1",
+    "type": "multiple",
+    "homework": "第一章 管理导论",
+    "tags": [
+      "第一章 管理导论"
+    ],
+    "category": "复习题",
+    "question": "管理产生的原因有（）。",
+    "options": {
+      "A": "个人力量的有限性",
+      "B": "共同努力的可能性",
+      "C": "集体合作的重要性",
+      "D": "统一指挥的必要性"
+    },
+    "answer": "ABCD",
+    "explanation": "ABCD。个人力量有限而合作可以产生合力，因此需要协调和统一指挥。",
+    "sourceAnswer": "ABCD"
+  },
+  {
+    "id": "mgmt2026-ch1-multiple-2",
+    "type": "multiple",
+    "homework": "第一章 管理导论",
+    "tags": [
+      "第一章 管理导论"
+    ],
+    "category": "复习题",
+    "question": "管理的必要性体现在（）。",
+    "options": {
+      "A": "有了管理才能有效实现组织目标",
+      "B": "资源的有效利用离不开管理",
+      "C": "协调各种关系需要管理",
+      "D": "组织永续发展离不开管理"
+    },
+    "answer": "ABCD",
+    "explanation": "ABCD。实现目标、利用资源、协调关系和持续发展均需要管理。",
+    "sourceAnswer": "ABCD"
+  },
+  {
+    "id": "mgmt2026-ch1-multiple-3",
+    "type": "multiple",
+    "homework": "第一章 管理导论",
+    "tags": [
+      "第一章 管理导论"
+    ],
+    "category": "复习题",
+    "question": "下面对管理含义的理解正确的有（）。",
+    "options": {
+      "A": "管理活动具有组织界限",
+      "B": "管理活动具有目的性",
+      "C": "管理活动受环境约束",
+      "D": "管理活动可以不依赖资源"
+    },
+    "answer": "ABC",
+    "explanation": "ABC。管理有目标、有组织界限、受环境制约，并必须利用资源。",
+    "sourceAnswer": "ABC"
+  },
+  {
+    "id": "mgmt2026-ch1-multiple-4",
+    "type": "multiple",
+    "homework": "第一章 管理导论",
+    "tags": [
+      "第一章 管理导论"
+    ],
+    "category": "复习题",
+    "question": "管理的基本工具有（）。",
+    "options": {
+      "A": "管理者",
+      "B": "权力",
+      "C": "管理对象",
+      "D": "组织文化"
+    },
+    "answer": "BD",
+    "explanation": "BD。权力提供正式影响力，文化提供价值与行为规范。",
+    "sourceAnswer": "BD"
+  },
+  {
+    "id": "mgmt2026-ch1-multiple-5",
+    "type": "multiple",
+    "homework": "第一章 管理导论",
+    "tags": [
+      "第一章 管理导论"
+    ],
+    "category": "复习题",
+    "question": "权力关系中相对权力地位或相对影响力不一样的原因是行为主体拥有的权力资源不同，具体表现为（）。",
+    "options": {
+      "A": "资源分配的强制力",
+      "B": "奖励或惩罚他人的可能性",
+      "C": "专门知识、技能、经验和能力",
+      "D": "个人品质"
+    },
+    "answer": "ABCD",
+    "explanation": "ABCD。强制、奖惩、专业知识和个人品质均可形成影响力。",
+    "sourceAnswer": "ABCD"
+  },
+  {
+    "id": "mgmt2026-ch1-multiple-6",
+    "type": "multiple",
+    "homework": "第一章 管理导论",
+    "tags": [
+      "第一章 管理导论"
+    ],
+    "category": "复习题",
+    "question": "企业的经济活动包括（）。",
+    "options": {
+      "A": "资源筹措",
+      "B": "资源转换",
+      "C": "资源创制",
+      "D": "产品或服务销售"
+    },
+    "answer": "ABD",
+    "explanation": "ABD。企业将筹措的资源投入生产转换并销售产出，资源创制不是此处基本环节。",
+    "sourceAnswer": "ABD"
+  },
+  {
+    "id": "mgmt2026-ch1-multiple-7",
+    "type": "multiple",
+    "homework": "第一章 管理导论",
+    "tags": [
+      "第一章 管理导论"
+    ],
+    "category": "复习题",
+    "question": "管理的基本要素主要有（）。",
+    "options": {
+      "A": "组织",
+      "B": "目标",
+      "C": "管理者（管理主体）",
+      "D": "管理对象（管理客体）"
+    },
+    "answer": "ABCD",
+    "explanation": "ABCD。组织、目标、管理主体及客体共同构成管理活动。",
+    "sourceAnswer": "ABCD"
+  },
+  {
+    "id": "mgmt2026-ch1-multiple-8",
+    "type": "multiple",
+    "homework": "第一章 管理导论",
+    "tags": [
+      "第一章 管理导论"
+    ],
+    "category": "复习题",
+    "question": "当今管理活动的时代背景主要是（）。",
+    "options": {
+      "A": "全球化",
+      "B": "机械化",
+      "C": "信息化",
+      "D": "市场化"
+    },
+    "answer": "ACD",
+    "explanation": "ACD。全球化、信息化和市场化是现代管理的主要背景。",
+    "sourceAnswer": "ACD"
+  },
+  {
+    "id": "mgmt2026-ch1-multiple-9",
+    "type": "multiple",
+    "homework": "第一章 管理导论",
+    "tags": [
+      "第一章 管理导论"
+    ],
+    "category": "复习题",
+    "question": "管理者需要有以下（）技能。",
+    "options": {
+      "A": "概念",
+      "B": "人际",
+      "C": "财务",
+      "D": "技术"
+    },
+    "answer": "ABD",
+    "explanation": "ABD。卡茨三类管理技能为技术、人际和概念，财务属于专业技能。",
+    "sourceAnswer": "ABD"
+  },
+  {
+    "id": "mgmt2026-ch1-multiple-10",
+    "type": "multiple",
+    "homework": "第一章 管理导论",
+    "tags": [
+      "第一章 管理导论"
+    ],
+    "category": "复习题",
+    "question": "下列属于管理职能的有（）。",
+    "options": {
+      "A": "计划（包括决策）",
+      "B": "组织",
+      "C": "领导",
+      "D": "控制"
+    },
+    "answer": "ABCD",
+    "explanation": "ABCD。现代管理基本职能为计划、组织、领导、控制。",
+    "sourceAnswer": "ABCD"
+  },
+  {
+    "id": "mgmt2026-ch2-single-1",
+    "type": "single",
+    "homework": "第二章 管理理论的历史演变",
+    "tags": [
+      "第二章 管理理论的历史演变"
+    ],
+    "category": "复习题",
+    "question": "（）是弗雷德里克·泰勒的代表作，该作出版标志着管理学的产生。",
+    "options": {
+      "A": "《科学管理原理》",
+      "B": "《工业管理与一般管理》",
+      "C": "《经济与社会》",
+      "D": "《经理人员的只能》"
+    },
+    "answer": "A",
+    "explanation": "A。泰勒1911年出版该书，奠定科学管理基础。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch2-single-2",
+    "type": "single",
+    "homework": "第二章 管理理论的历史演变",
+    "tags": [
+      "第二章 管理理论的历史演变"
+    ],
+    "category": "复习题",
+    "question": "《科学管理原理》是（）的代表作。",
+    "options": {
+      "A": "亚当·斯密",
+      "B": "亨利·法约尔",
+      "C": "马克斯·韦伯",
+      "D": "弗雷德里克·泰勒"
+    },
+    "answer": "D",
+    "explanation": "D。科学管理原理研究工人作业效率，作者是泰勒。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch2-single-3",
+    "type": "single",
+    "homework": "第二章 管理理论的历史演变",
+    "tags": [
+      "第二章 管理理论的历史演变"
+    ],
+    "category": "复习题",
+    "question": "被称为“科学管理之父”的管理学家是（）。",
+    "options": {
+      "A": "亚当·斯密",
+      "B": "弗雷德里克·泰勒",
+      "C": "马克斯·韦伯",
+      "D": "亨利·法约尔"
+    },
+    "answer": "B",
+    "explanation": "B。泰勒以工时研究和标准化推动科学管理。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch2-single-4",
+    "type": "single",
+    "homework": "第二章 管理理论的历史演变",
+    "tags": [
+      "第二章 管理理论的历史演变"
+    ],
+    "category": "复习题",
+    "question": "《工业管理与一般管理》是（）的代表作。",
+    "options": {
+      "A": "弗雷德里克·泰勒",
+      "B": "亨利·法约尔",
+      "C": "马克斯·韦伯",
+      "D": "哈林顿·埃默森"
+    },
+    "answer": "B",
+    "explanation": "B。法约尔从整体组织视角提出一般管理理论。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch2-single-5",
+    "type": "single",
+    "homework": "第二章 管理理论的历史演变",
+    "tags": [
+      "第二章 管理理论的历史演变"
+    ],
+    "category": "复习题",
+    "question": "“管理是计划、组织、指挥、协调和控制”。此言是（）给管理下的定义。",
+    "options": {
+      "A": "弗雷德里克·泰勒",
+      "B": "亨利·法约尔",
+      "C": "玛丽·福莱特",
+      "D": "赫伯特••西蒙"
+    },
+    "answer": "B",
+    "explanation": "B。法约尔将管理定义为计划组织指挥协调控制。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch2-single-6",
+    "type": "single",
+    "homework": "第二章 管理理论的历史演变",
+    "tags": [
+      "第二章 管理理论的历史演变"
+    ],
+    "category": "复习题",
+    "question": "法约尔认为，管理过程和职能有（）。",
+    "options": {
+      "A": "计划、组织、指挥、创新、控制",
+      "B": "计划、组织、指挥、协调、控制",
+      "C": "计划、组织、人事、协调、控制",
+      "D": "决策、组织、指挥、协调、控制"
+    },
+    "answer": "B",
+    "explanation": "B。法约尔的五职能不含独立的创新、人事或决策职能。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch2-single-7",
+    "type": "single",
+    "homework": "第二章 管理理论的历史演变",
+    "tags": [
+      "第二章 管理理论的历史演变"
+    ],
+    "category": "复习题",
+    "question": "提出管理的五大职能和 14 条管理原则的管理学家是（）。",
+    "options": {
+      "A": "弗雷德里克·泰勒",
+      "B": "亨利·法约尔",
+      "C": "莉莲•吉尔布雷斯",
+      "D": "哈林顿•埃默森"
+    },
+    "answer": "B",
+    "explanation": "B。法约尔提出五职能及十四原则。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch2-single-8",
+    "type": "single",
+    "homework": "第二章 管理理论的历史演变",
+    "tags": [
+      "第二章 管理理论的历史演变"
+    ],
+    "category": "复习题",
+    "question": "将管理与技术、商业、财务、安全、会计等经营活动进行区分的管理学大师是（）。",
+    "options": {
+      "A": "弗雷德里克·泰勒",
+      "B": "亨利·法约尔",
+      "C": "莉莲•吉尔布雷斯",
+      "D": "哈林顿•埃默森"
+    },
+    "answer": "B",
+    "explanation": "B。法约尔将经营活动分为六类，管理独立于其余五类。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch2-single-9",
+    "type": "single",
+    "homework": "第二章 管理理论的历史演变",
+    "tags": [
+      "第二章 管理理论的历史演变"
+    ],
+    "category": "复习题",
+    "question": "阐述权力类型并提出科层制理论，被称为“组织理论之父”的大师是（）。",
+    "options": {
+      "A": "亨利•甘特",
+      "B": "杰尔布雷斯夫妇",
+      "C": "亨利·福特",
+      "D": "马克斯•韦伯"
+    },
+    "answer": "D",
+    "explanation": "D。韦伯以理性合法权威为基础提出科层组织。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch2-single-10",
+    "type": "single",
+    "homework": "第二章 管理理论的历史演变",
+    "tags": [
+      "第二章 管理理论的历史演变"
+    ],
+    "category": "复习题",
+    "question": "马克斯·韦伯认为，只有（）权力才能适应于科层制组织，称为科层制组织的基础。",
+    "options": {
+      "A": "传统型权力",
+      "B": "独裁型权力",
+      "C": "个人魅力型（超凡）权力",
+      "D": "法理型权力"
+    },
+    "answer": "D",
+    "explanation": "D。科层制依靠规则和法定职位而非传统或魅力。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch2-single-11",
+    "type": "single",
+    "homework": "第二章 管理理论的历史演变",
+    "tags": [
+      "第二章 管理理论的历史演变"
+    ],
+    "category": "复习题",
+    "question": "马克斯·韦伯认为，具有合理性、可为管理奠定连续性基础、权力具有明确规定，且根据任务进行权力划分、依靠法律保证权力运行的权力属于（）。",
+    "options": {
+      "A": "传统型权力",
+      "B": "个人魅力型（超凡）权力",
+      "C": "法理型权力",
+      "D": "民主权力"
+    },
+    "answer": "C",
+    "explanation": "C。法理型权威依托制度与法律、分工与明确职权。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch2-single-12",
+    "type": "single",
+    "homework": "第二章 管理理论的历史演变",
+    "tags": [
+      "第二章 管理理论的历史演变"
+    ],
+    "category": "复习题",
+    "question": "对现代管理理论的各种学派进行分类，提出“管理理论丛林”说法的管理学家是（）。",
+    "options": {
+      "A": "切斯特·巴纳德",
+      "B": "莉莲·吉尔布雷斯",
+      "C": "哈德罗·孔茨",
+      "D": "罗伯特·欧文"
+    },
+    "answer": "C",
+    "explanation": "C。孔茨用管理理论丛林描述学派繁多的现象。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch2-single-13",
+    "type": "single",
+    "homework": "第二章 管理理论的历史演变",
+    "tags": [
+      "第二章 管理理论的历史演变"
+    ],
+    "category": "复习题",
+    "question": "主持霍桑实验的行为科学理论奠基人是（）。",
+    "options": {
+      "A": "切斯特·巴纳德",
+      "B": "亚伯拉罕·哈罗德·马斯洛",
+      "C": "道格拉斯·麦格雷戈",
+      "D": "乔治·埃尔顿·梅奥"
+    },
+    "answer": "D",
+    "explanation": "D。梅奥参与霍桑研究并发展人际关系学说。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch2-single-14",
+    "type": "single",
+    "homework": "第二章 管理理论的历史演变",
+    "tags": [
+      "第二章 管理理论的历史演变"
+    ],
+    "category": "复习题",
+    "question": "霍桑试验形成的理论标志着（）的产生",
+    "options": {
+      "A": "人际关系学说",
+      "B": "管理科学理论",
+      "C": "科学管理理论",
+      "D": "运筹学"
+    },
+    "answer": "A",
+    "explanation": "A。霍桑实验发现社会关系、非正式群体影响效率。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch2-single-15",
+    "type": "single",
+    "homework": "第二章 管理理论的历史演变",
+    "tags": [
+      "第二章 管理理论的历史演变"
+    ],
+    "category": "复习题",
+    "question": "霍桑实验对下列管理理念产生的巨大影响是（）。",
+    "options": {
+      "A": "高层管理决策的重要性",
+      "B": "组织中人的行为的重要性",
+      "C": "科学操作方法的重要性",
+      "D": "计件工资制度的重要性"
+    },
+    "answer": "B",
+    "explanation": "B。霍桑研究改变了只关注技术和经济刺激的看法。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch2-single-16",
+    "type": "single",
+    "homework": "第二章 管理理论的历史演变",
+    "tags": [
+      "第二章 管理理论的历史演变"
+    ],
+    "category": "复习题",
+    "question": "创立社会系统学派，被称为“现代管理理论之父”的全球著名管理学家是（）。",
+    "options": {
+      "A": "杰伊·洛希",
+      "B": "赫伯特·西蒙",
+      "C": "威廉·兰彻斯特",
+      "D": "切斯特·巴纳德"
+    },
+    "answer": "D",
+    "explanation": "D。巴纳德将组织视为合作系统，奠定现代组织理论。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch2-single-17",
+    "type": "single",
+    "homework": "第二章 管理理论的历史演变",
+    "tags": [
+      "第二章 管理理论的历史演变"
+    ],
+    "category": "复习题",
+    "question": "（）认为，组织是有意识地协调两个以上的人的活动的一个体系，是一个协作系统。",
+    "options": {
+      "A": "切斯特·巴纳德",
+      "B": "弗里茨·罗特利斯伯格",
+      "C": "威廉·兰彻斯特",
+      "D": "埃尔顿·梅奥"
+    },
+    "answer": "A",
+    "explanation": "A。巴纳德认为有意识协调的共同活动构成组织。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch2-single-18",
+    "type": "single",
+    "homework": "第二章 管理理论的历史演变",
+    "tags": [
+      "第二章 管理理论的历史演变"
+    ],
+    "category": "复习题",
+    "question": "认为管理要随环境的变化而灵活应用管理方法的学派属于（）。",
+    "options": {
+      "A": "科学管理理论",
+      "B": "行为管理理论",
+      "C": "权变管理理论",
+      "D": "管理科学理论"
+    },
+    "answer": "C",
+    "explanation": "C。权变理论强调没有适用于所有情境的唯一最佳方法。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch2-single-19",
+    "type": "single",
+    "homework": "第二章 管理理论的历史演变",
+    "tags": [
+      "第二章 管理理论的历史演变"
+    ],
+    "category": "复习题",
+    "question": "“管理就是制定决策”。此言是（）给管理下的定义。",
+    "options": {
+      "A": "泰勒",
+      "B": "法约尔",
+      "C": "福莱特",
+      "D": "西蒙"
+    },
+    "answer": "D",
+    "explanation": "D。西蒙强调决策贯穿管理过程。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch2-single-20",
+    "type": "single",
+    "homework": "第二章 管理理论的历史演变",
+    "tags": [
+      "第二章 管理理论的历史演变"
+    ],
+    "category": "复习题",
+    "question": "将数学引入管理领域，运用科学的计量方法来研究和解决管理问题，使管理问题的研究由定性分析发展为定量分析的管理学派属于（）。",
+    "options": {
+      "A": "科学管理理论",
+      "B": "管理科学理论",
+      "C": "行为管理理论",
+      "D": "权变管理理论"
+    },
+    "answer": "B",
+    "explanation": "B。管理科学用数学模型与运筹方法解决决策问题。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch2-multiple-1",
+    "type": "multiple",
+    "homework": "第二章 管理理论的历史演变",
+    "tags": [
+      "第二章 管理理论的历史演变"
+    ],
+    "category": "复习题",
+    "question": "古典管理理论主要包括（）。",
+    "options": {
+      "A": "劳动分工理念",
+      "B": "科学管理理论",
+      "C": "一般管理理论",
+      "D": "科层制组织理论"
+    },
+    "answer": "BCD",
+    "explanation": "BCD。古典三大理论为泰勒科学管理、法约尔一般管理、韦伯科层制。",
+    "sourceAnswer": "BCD"
+  },
+  {
+    "id": "mgmt2026-ch2-multiple-2",
+    "type": "multiple",
+    "homework": "第二章 管理理论的历史演变",
+    "tags": [
+      "第二章 管理理论的历史演变"
+    ],
+    "category": "复习题",
+    "question": "下列属于古典管理理论构建大师的有（）。",
+    "options": {
+      "A": "弗雷德里克·泰勒",
+      "B": "亨利·法约尔",
+      "C": "马克斯·韦伯",
+      "D": "切斯特·巴纳德"
+    },
+    "answer": "ABC",
+    "explanation": "ABC。巴纳德属于现代社会系统学派而非古典三杰。",
+    "sourceAnswer": "ABC"
+  },
+  {
+    "id": "mgmt2026-ch2-multiple-3",
+    "type": "multiple",
+    "homework": "第二章 管理理论的历史演变",
+    "tags": [
+      "第二章 管理理论的历史演变"
+    ],
+    "category": "复习题",
+    "question": "下列属于泰勒制观点的有（）。",
+    "options": {
+      "A": "改进工作方法，并根据工作的要求挑选和培训工人",
+      "B": "改进分配方法，实行差别计件工资制",
+      "C": "改进生产组织，加强企业管理",
+      "D": "主张改善劳资关系，提出精神革命"
+    },
+    "answer": "ABCD",
+    "explanation": "ABCD。标准作业、差别计件、计划执行分离及劳资精神革命均属泰勒思想。",
+    "sourceAnswer": "ABCD"
+  },
+  {
+    "id": "mgmt2026-ch2-multiple-4",
+    "type": "multiple",
+    "homework": "第二章 管理理论的历史演变",
+    "tags": [
+      "第二章 管理理论的历史演变"
+    ],
+    "category": "复习题",
+    "question": "下列管理学家中属于泰勒的追随者的有（）。",
+    "options": {
+      "A": "卡尔•巴思",
+      "B": "亨利·L·甘特",
+      "C": "哈林顿•埃默森",
+      "D": "莫里斯•库克"
+    },
+    "answer": "ABCD",
+    "explanation": "ABCD。四人均为科学管理运动参与者。",
+    "sourceAnswer": "ABCD"
+  },
+  {
+    "id": "mgmt2026-ch2-multiple-5",
+    "type": "multiple",
+    "homework": "第二章 管理理论的历史演变",
+    "tags": [
+      "第二章 管理理论的历史演变"
+    ],
+    "category": "复习题",
+    "question": "下列属于亨利·法乐尔的贡献有（）。",
+    "options": {
+      "A": "将管理与其他经营活动进行区分",
+      "B": "提出了管理的五大职能",
+      "C": "提出了管理的 14 条原则",
+      "D": "提出了改善劳资关系的“心理革命”"
+    },
+    "answer": "ABC",
+    "explanation": "ABC。心理革命是泰勒的主张，其他三项属于法约尔。",
+    "sourceAnswer": "ABC"
+  },
+  {
+    "id": "mgmt2026-ch2-multiple-6",
+    "type": "multiple",
+    "homework": "第二章 管理理论的历史演变",
+    "tags": [
+      "第二章 管理理论的历史演变"
+    ],
+    "category": "复习题",
+    "question": "下列对法约尔介绍正确的有（）。",
+    "options": {
+      "A": "法约尔是古典管理理论的主要代表人之一",
+      "B": "法约尔是管理过程学派的创始人",
+      "C": "法约尔创建了一般管理理论，被后人尊称为“管理理论之父”",
+      "D": "法约尔担任过科芒特里公司的总经理"
+    },
+    "answer": "ABCD",
+    "explanation": "ABCD。法约尔兼具企业经营实践与一般管理理论贡献。",
+    "sourceAnswer": "ABCD"
+  },
+  {
+    "id": "mgmt2026-ch2-multiple-7",
+    "type": "multiple",
+    "homework": "第二章 管理理论的历史演变",
+    "tags": [
+      "第二章 管理理论的历史演变"
+    ],
+    "category": "复习题",
+    "question": "马克斯·韦伯根据来源，将权力分为（）。",
+    "options": {
+      "A": "传统型权力",
+      "B": "独裁型权力",
+      "C": "个人魅力型（超凡）权力",
+      "D": "法理型权力"
+    },
+    "answer": "ACD",
+    "explanation": "ACD。韦伯三种合法权威是传统、魅力、法理。",
+    "sourceAnswer": "ACD"
+  },
+  {
+    "id": "mgmt2026-ch2-multiple-8",
+    "type": "multiple",
+    "homework": "第二章 管理理论的历史演变",
+    "tags": [
+      "第二章 管理理论的历史演变"
+    ],
+    "category": "复习题",
+    "question": "下列属于科层制组织特征的有（）。",
+    "options": {
+      "A": "明确分工与责任",
+      "B": "形成有序的组织等级",
+      "C": "严格的规章制度",
+      "D": "高度专制与集权"
+    },
+    "answer": "ABC",
+    "explanation": "ABC。科层制强调分工、等级、规则，并非任意专制。",
+    "sourceAnswer": "ABC"
+  },
+  {
+    "id": "mgmt2026-ch2-multiple-9",
+    "type": "multiple",
+    "homework": "第二章 管理理论的历史演变",
+    "tags": [
+      "第二章 管理理论的历史演变"
+    ],
+    "category": "复习题",
+    "question": "下列属于行为管理理论的先驱人物的管理学家有（）。",
+    "options": {
+      "A": "莉莲·吉尔布雷思",
+      "B": "罗伯特·欧文",
+      "C": "雨果·芒斯特伯格",
+      "D": "玛丽·帕克·福莱特"
+    },
+    "answer": "ABCD",
+    "explanation": "ABCD。四位均关注人的工作行为、福利或心理因素。",
+    "sourceAnswer": "ABCD"
+  },
+  {
+    "id": "mgmt2026-ch2-multiple-10",
+    "type": "multiple",
+    "homework": "第二章 管理理论的历史演变",
+    "tags": [
+      "第二章 管理理论的历史演变"
+    ],
+    "category": "复习题",
+    "question": "属于行为科学理论的有（）。",
+    "options": {
+      "A": "双因素理论",
+      "B": "X—Y 理论",
+      "C": "超 Y 理论",
+      "D": "成就需要论"
+    },
+    "answer": "ABCD",
+    "explanation": "ABCD。四种理论均关注人的需要、动机与行为。",
+    "sourceAnswer": "ABCD"
+  },
+  {
+    "id": "mgmt2026-ch2-multiple-11",
+    "type": "multiple",
+    "homework": "第二章 管理理论的历史演变",
+    "tags": [
+      "第二章 管理理论的历史演变"
+    ],
+    "category": "复习题",
+    "question": "切斯特·巴纳德认为，协作系统的三个基本要素是（）。",
+    "options": {
+      "A": "共同目标",
+      "B": "协作意愿",
+      "C": "领导承诺",
+      "D": "沟通交流"
+    },
+    "answer": "ABD",
+    "explanation": "ABD。巴纳德三要素是共同目标、合作意愿、信息沟通。",
+    "sourceAnswer": "ABD"
+  },
+  {
+    "id": "mgmt2026-ch2-multiple-12",
+    "type": "multiple",
+    "homework": "第二章 管理理论的历史演变",
+    "tags": [
+      "第二章 管理理论的历史演变"
+    ],
+    "category": "复习题",
+    "question": "切斯特·巴纳德认为，经理人员的职能主要有（）。",
+    "options": {
+      "A": "提出和界定组织目标，协调个人目标与组织目标之前的矛盾",
+      "B": "维持组织诱因和员工士气，发挥促进作用以便获得必要的努力",
+      "C": "建立和维持一个信息沟通系统。",
+      "D": "建立分工体系"
+    },
+    "answer": "ABC",
+    "explanation": "ABC。经理职责为建立沟通、获取成员贡献和界定目标。",
+    "sourceAnswer": "ABC"
+  },
+  {
+    "id": "mgmt2026-ch2-multiple-13",
+    "type": "multiple",
+    "homework": "第二章 管理理论的历史演变",
+    "tags": [
+      "第二章 管理理论的历史演变"
+    ],
+    "category": "复习题",
+    "question": "管理科学学派将数学引入管理领域，运用科学的计量方法来研究和解决管理问题，使管理问题的研究由定性分析发展为定量分析的管理学派。该学派又称（）。",
+    "options": {
+      "A": "数量学派",
+      "B": "计量管理学派",
+      "C": "数学学派",
+      "D": "运筹学派"
+    },
+    "answer": "ABCD",
+    "explanation": "ABCD。管理科学亦称数量、计量、数学或运筹学派。",
+    "sourceAnswer": "ABCD"
+  },
+  {
+    "id": "mgmt2026-ch2-multiple-14",
+    "type": "multiple",
+    "homework": "第二章 管理理论的历史演变",
+    "tags": [
+      "第二章 管理理论的历史演变"
+    ],
+    "category": "复习题",
+    "question": "下列属于新制度主义理论代表人物的有（）。",
+    "options": {
+      "A": "道格拉斯•诺斯",
+      "B": "约翰•加尔布雷斯",
+      "C": "罗纳德•哈里•科斯",
+      "D": "玛丽•道格拉斯"
+    },
+    "answer": "ABCD",
+    "explanation": "ABCD。本题按原题库广义新制度主义口径；科斯和诺斯尤其是新制度经济学代表。",
+    "sourceAnswer": "ABCD"
+  },
+  {
+    "id": "mgmt2026-ch2-multiple-15",
+    "type": "multiple",
+    "homework": "第二章 管理理论的历史演变",
+    "tags": [
+      "第二章 管理理论的历史演变"
+    ],
+    "category": "复习题",
+    "question": "业务流程再造理论的主要代表人物有（）。",
+    "options": {
+      "A": "道格拉斯•诺斯",
+      "B": "迈克尔•哈默",
+      "C": "哈里•科斯",
+      "D": "詹姆斯•钱皮"
+    },
+    "answer": "BD",
+    "explanation": "BD。哈默与钱皮提出业务流程再造。",
+    "sourceAnswer": "BD"
+  },
+  {
+    "id": "mgmt2026-ch3-single-1",
+    "type": "single",
+    "homework": "第三章 决策与决策过程",
+    "tags": [
+      "第三章 决策与决策过程"
+    ],
+    "category": "复习题",
+    "question": "决策的概念有广义和狭义之分，关于决策狭义概念，下列说法准确的是（）。",
+    "options": {
+      "A": "决策是对组织管理中遇到的重大问题，通过分析、研究，从若干个可供选择的方案中做出抉择，并付诸实施的行为过程",
+      "B": "决策是领导评估幕僚出的主意",
+      "C": "决策是幕僚出主意，领导拿主意",
+      "D": "决策是指在两个或两个以上的方案中做出选择"
+    },
+    "answer": "D",
+    "explanation": "D。狭义决策仅指从备选方案中作出选择，广义还包含制定实施过程。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch3-single-2",
+    "type": "single",
+    "homework": "第三章 决策与决策过程",
+    "tags": [
+      "第三章 决策与决策过程"
+    ],
+    "category": "复习题",
+    "question": "决策的概念有广义狭义之分，管理活动（）。",
+    "options": {
+      "A": "仅涉及广义的决策",
+      "B": "仅涉及狭义的决策",
+      "C": "不但涉及狭义的决策，而且涉及广义的决策",
+      "D": "以上都对"
+    },
+    "answer": "C",
+    "explanation": "C。管理既包含方案选择也包含完整决策过程。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch3-single-3",
+    "type": "single",
+    "homework": "第三章 决策与决策过程",
+    "tags": [
+      "第三章 决策与决策过程"
+    ],
+    "category": "复习题",
+    "question": "决策是组织活动中一项经常性的重要活动，下列对狭义决策概念的理解合理的选项是（）。",
+    "options": {
+      "A": "决策是出主意",
+      "B": "决策是拿主意",
+      "C": "决策是既出主意又拿主意",
+      "D": "决策是评价别人出的主意"
+    },
+    "answer": "B",
+    "explanation": "B。原参考答案C有疑点：狭义是选择方案即拿主意，按定义应为B；出主意也包含在广义过程。",
+    "sourceAnswer": "C",
+    "answerNote": "原参考答案C有疑点：狭义是选择方案即拿主意，按定义应为B；出主意也包含在广义过程"
+  },
+  {
+    "id": "mgmt2026-ch3-single-4",
+    "type": "single",
+    "homework": "第三章 决策与决策过程",
+    "tags": [
+      "第三章 决策与决策过程"
+    ],
+    "category": "复习题",
+    "question": "两个或两个以上的备选方案中进行选择并实施，这一行为被称为（）。",
+    "options": {
+      "A": "控制",
+      "B": "领导",
+      "C": "决策",
+      "D": "组织"
+    },
+    "answer": "C",
+    "explanation": "C。选择备选方案并付诸实施是决策过程。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch3-single-5",
+    "type": "single",
+    "homework": "第三章 决策与决策过程",
+    "tags": [
+      "第三章 决策与决策过程"
+    ],
+    "category": "复习题",
+    "question": "明确目标之后，决策过程始于（）。",
+    "options": {
+      "A": "确定决策标准",
+      "B": "识别决策问题",
+      "C": "形成备选方案",
+      "D": "分析备选方案"
+    },
+    "answer": "B",
+    "explanation": "B。首先识别实际与目标的差距，然后才能确定标准。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch3-single-6",
+    "type": "single",
+    "homework": "第三章 决策与决策过程",
+    "tags": [
+      "第三章 决策与决策过程"
+    ],
+    "category": "复习题",
+    "question": "在决策过程中，寻求实现目标的途径与办法是（）。",
+    "options": {
+      "A": "设计方案",
+      "B": "评价方案",
+      "C": "选择方案",
+      "D": "实施方案"
+    },
+    "answer": "A",
+    "explanation": "A。设计方案是寻找实现目标的不同途径。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch3-single-7",
+    "type": "single",
+    "homework": "第三章 决策与决策过程",
+    "tags": [
+      "第三章 决策与决策过程"
+    ],
+    "category": "复习题",
+    "question": "进行有效决策的前提是（）。",
+    "options": {
+      "A": "了解组织内外环境",
+      "B": "良好的组织结构",
+      "C": "组织制度和机制",
+      "D": "硬件设备"
+    },
+    "answer": "A",
+    "explanation": "A。掌握内外环境信息才能判断方案可行性。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch3-single-8",
+    "type": "single",
+    "homework": "第三章 决策与决策过程",
+    "tags": [
+      "第三章 决策与决策过程"
+    ],
+    "category": "复习题",
+    "question": "相对于个人决策而言，群体决策既有其优势，也有其不足。因此，组织不能事事有要求群体决策。下列选项中， （）通常不必采用群体决策。",
+    "options": {
+      "A": "确定一项长期的投资",
+      "B": "选择产品上市的时机",
+      "C": "决定某个副手完成一项常规性的临时工作",
+      "D": "签署一项重要产品购买合同"
+    },
+    "answer": "C",
+    "explanation": "C。常规临时工作可由个人快速决定，重大事项更适宜群体决策。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch3-single-9",
+    "type": "single",
+    "homework": "第三章 决策与决策过程",
+    "tags": [
+      "第三章 决策与决策过程"
+    ],
+    "category": "复习题",
+    "question": "美国克莱斯勒汽车公司的总经理艾柯卡普曾经说过：“等到委员会讨论以后再射击，野鸡已经飞走了。 ”关于这句话，正确的理解是（）。",
+    "options": {
+      "A": "群体决策往往目标不明确",
+      "B": "群体决策的正确性往往较差",
+      "C": "群体决策往往不能正确把握市场的动向",
+      "D": "群体决策往往时效性较弱"
+    },
+    "answer": "D",
+    "explanation": "D。群体讨论耗时，可能丧失行动时机。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch3-single-10",
+    "type": "single",
+    "homework": "第三章 决策与决策过程",
+    "tags": [
+      "第三章 决策与决策过程"
+    ],
+    "category": "复习题",
+    "question": "在明确组织目标之后，下列对整个决策流程顺序排列合理的选项是（）。",
+    "options": {
+      "A": "分析问题—制定备选方案—形成决策—实施决策—结果评价",
+      "B": "获取信息—认知环境—制定备选方案—形成决策—结果评价",
+      "C": "分析问题—识别问题—认知环境—制定备选方案—结果评价",
+      "D": "分析问题—评估备选方案—形成决策—实施决策—结果评价"
+    },
+    "answer": "A",
+    "explanation": "A。完整流程须分析问题、制定方案、选择、实施、评价。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch3-single-11",
+    "type": "single",
+    "homework": "第三章 决策与决策过程",
+    "tags": [
+      "第三章 决策与决策过程"
+    ],
+    "category": "复习题",
+    "question": "毛泽东同志曾经指出，政治路线确定之后，干部就是决定的因素。从管理角度，对这句话理解合理的选项是（）。",
+    "options": {
+      "A": "管理者在组织中具有决定性作用，而管理者的决定因素，是由决策质量限定的",
+      "B": "决策制定并不重要，管理者的素质才是决定性因素",
+      "C": "任何决策，不实施便没有意义。实施战略决策，需要制定和实施相应的战术决策和业务决策， 有效发挥组织、领导、控制等管理职能。管理者的素质与技能，在制定与实施战术决策、业务决策过程中至关重要。因此，在一定的环境条件下，决策实施的成效如何，管理者具有决定性因素",
+      "D": "决策制定非常重要，比如，只有在政治路线确定之后，干部才能成为决定性因素"
+    },
+    "answer": "C",
+    "explanation": "C。决策只有落实才产生实际效果，管理者能力决定执行质量。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch3-single-12",
+    "type": "single",
+    "homework": "第三章 决策与决策过程",
+    "tags": [
+      "第三章 决策与决策过程"
+    ],
+    "category": "复习题",
+    "question": "组织自身的一些因素对决策具有很大影响，其中主要的影响因素是组织文化、 （）、组织对环境的变化模式等等。",
+    "options": {
+      "A": "组织环境",
+      "B": "组织问题",
+      "C": "组织信息化程度",
+      "D": "组织结构"
+    },
+    "answer": "C",
+    "explanation": "C。信息化程度影响决策者获取和处理信息的能力；组织结构也有影响，本题按原参考口径。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch3-single-13",
+    "type": "single",
+    "homework": "第三章 决策与决策过程",
+    "tags": [
+      "第三章 决策与决策过程"
+    ],
+    "category": "复习题",
+    "question": "通常用来指导组织战略决策的目标是（）。",
+    "options": {
+      "A": "短期目标",
+      "B": "中期目标",
+      "C": "中短期目标",
+      "D": "长期目标"
+    },
+    "answer": "D",
+    "explanation": "D。战略决策着眼组织长期发展。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch3-single-14",
+    "type": "single",
+    "homework": "第三章 决策与决策过程",
+    "tags": [
+      "第三章 决策与决策过程"
+    ],
+    "category": "复习题",
+    "question": "受决策者个性影响最弱的决策类型是（）。",
+    "options": {
+      "A": "确定型决策",
+      "B": "不确定型决策",
+      "C": "风险型决策",
+      "D": "非程序化决策"
+    },
+    "answer": "A",
+    "explanation": "A。确定型决策的状态和结果较明确，个人判断影响较小。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch3-single-15",
+    "type": "single",
+    "homework": "第三章 决策与决策过程",
+    "tags": [
+      "第三章 决策与决策过程"
+    ],
+    "category": "复习题",
+    "question": "一般情况下，根据有限理性决策原则，决策者选择的决策目标往往是（）目标。",
+    "options": {
+      "A": "最佳",
+      "B": "有限",
+      "C": "满意",
+      "D": "科学"
+    },
+    "answer": "C",
+    "explanation": "C。有限理性下信息与能力有限，通常追求满意方案而非绝对最优。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch3-single-16",
+    "type": "single",
+    "homework": "第三章 决策与决策过程",
+    "tags": [
+      "第三章 决策与决策过程"
+    ],
+    "category": "复习题",
+    "question": "王经理决定将成本、速度以及扩张能力作为购买新设备的依据。在决策过程中，王经理正处于（）阶段。",
+    "options": {
+      "A": "确定决策标准",
+      "B": "为决策标准分配权重",
+      "C": "分析备选方案",
+      "D": "形成决策"
+    },
+    "answer": "A",
+    "explanation": "A。成本、速度、扩张能力属于评价方案的指标而非指标权重。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch3-single-17",
+    "type": "single",
+    "homework": "第三章 决策与决策过程",
+    "tags": [
+      "第三章 决策与决策过程"
+    ],
+    "category": "复习题",
+    "question": "《三国演义》写到赤壁之战，有诸葛亮和周瑜两人商议迎战曹操军队的细节：他们将各自认为最有效的战法写在掌心，待二人打开掌心一看，皆是“火攻”二字，看后两人一起大笑。对诸葛亮与周瑜两人各自的行为而言，处于个人决策的选择备选方案阶段；对于孙刘联盟来说，在形成最终决策之前，当时这两位谋士的决策过程处于（）阶段。",
+    "options": {
+      "A": "确定决策标准",
+      "B": "分析备选方案",
+      "C": "形成决策标准",
+      "D": "进行决策评估"
+    },
+    "answer": "B",
+    "explanation": "B。联盟尚需比较双方提出的备选方案，属于分析阶段。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch3-single-18",
+    "type": "single",
+    "homework": "第三章 决策与决策过程",
+    "tags": [
+      "第三章 决策与决策过程"
+    ],
+    "category": "复习题",
+    "question": "王市长需要解决本市的交通拥挤问题，面对政策研究室呈报的各种备选方案，他接下来的工作应该是（）。",
+    "options": {
+      "A": "确定决策标准",
+      "B": "为决策标准确定权重",
+      "C": "用质疑的眼光对各项方案进行认真分析",
+      "D": "拍板确定对策"
+    },
+    "answer": "C",
+    "explanation": "C。收到方案后应先分析其可行性和优劣而非直接拍板。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch3-single-19",
+    "type": "single",
+    "homework": "第三章 决策与决策过程",
+    "tags": [
+      "第三章 决策与决策过程"
+    ],
+    "category": "复习题",
+    "question": "决策形成之后，在实施过程中，需要进行的一个关键步骤是（）。",
+    "options": {
+      "A": "为各项指标分配权重",
+      "B": "重新评估环境，以对应新的变化",
+      "C": "对各方案进行风险性评估",
+      "D": "考虑管理者利益的最大化"
+    },
+    "answer": "B",
+    "explanation": "B。实施中须持续监测环境，必要时调整决策。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch3-single-20",
+    "type": "single",
+    "homework": "第三章 决策与决策过程",
+    "tags": [
+      "第三章 决策与决策过程"
+    ],
+    "category": "复习题",
+    "question": "在决策制定过程的（）环节，需要决策者将备选方案告知利益相关者，并征求其意见。",
+    "options": {
+      "A": "选择备选方案",
+      "B": "确定备选方案",
+      "C": "分析备选方案",
+      "D": "实施备选方案"
+    },
+    "answer": "C",
+    "explanation": "C。在分析备选方案阶段征询利益相关者意见可改善评价。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch3-multiple-1",
+    "type": "multiple",
+    "homework": "第三章 决策与决策过程",
+    "tags": [
+      "第三章 决策与决策过程"
+    ],
+    "category": "复习题",
+    "question": "下列属于决策要素的有（）。",
+    "options": {
+      "A": "决策主体",
+      "B": "明确的组织目标",
+      "C": "两个以上备选方案",
+      "D": "付诸实施"
+    },
+    "answer": "ABCD",
+    "explanation": "ABCD。主体、目标、备选方案和实施是完整决策要素。",
+    "sourceAnswer": "ABCD"
+  },
+  {
+    "id": "mgmt2026-ch3-multiple-2",
+    "type": "multiple",
+    "homework": "第三章 决策与决策过程",
+    "tags": [
+      "第三章 决策与决策过程"
+    ],
+    "category": "复习题",
+    "question": "下列对决策表述正确的有（）。",
+    "options": {
+      "A": "决策是组织行动的前提，所以决策不需要明确的组织目标",
+      "B": "只有一个方案就不存在决策",
+      "C": "决策主体既可以是个体，也可以是群体",
+      "D": "对管理而言，不实施的决策没有任何意义"
+    },
+    "answer": "BCD",
+    "explanation": "BCD。决策需明确目标，存在选择，可由个人或群体作出并执行。",
+    "sourceAnswer": "BCD"
+  },
+  {
+    "id": "mgmt2026-ch3-multiple-3",
+    "type": "multiple",
+    "homework": "第三章 决策与决策过程",
+    "tags": [
+      "第三章 决策与决策过程"
+    ],
+    "category": "复习题",
+    "question": "理解问题的特征，就能更好地识别问题。下列属于问题特征的有（）。",
+    "options": {
+      "A": "目前状况与目标和工作标准之间的差距",
+      "B": "制定和实施决策所面临的压力",
+      "C": "实施决策所需要的资源是否充足",
+      "D": "决策的备选方案是否达到一定的数量要求"
+    },
+    "answer": "ABC",
+    "explanation": "ABC。问题识别关注目标差距、紧迫压力及资源条件。",
+    "sourceAnswer": "ABC"
+  },
+  {
+    "id": "mgmt2026-ch3-multiple-4",
+    "type": "multiple",
+    "homework": "第三章 决策与决策过程",
+    "tags": [
+      "第三章 决策与决策过程"
+    ],
+    "category": "复习题",
+    "question": "根据组织环境的可控程度，可以将决策划分为（）。",
+    "options": {
+      "A": "确定型决策",
+      "B": "程序化决策",
+      "C": "风险型决策",
+      "D": "不确定型决策"
+    },
+    "answer": "ACD",
+    "explanation": "ACD。按环境可控性分确定型、风险型、不确定型。",
+    "sourceAnswer": "ACD"
+  },
+  {
+    "id": "mgmt2026-ch3-multiple-5",
+    "type": "multiple",
+    "homework": "第三章 决策与决策过程",
+    "tags": [
+      "第三章 决策与决策过程"
+    ],
+    "category": "复习题",
+    "question": "根据决策面临的问题是否具有重复性，可以将决策划分为（）。",
+    "options": {
+      "A": "程序化决策",
+      "B": "长期决策",
+      "C": "非程序化决策",
+      "D": "确定型决策"
+    },
+    "answer": "AC",
+    "explanation": "AC。重复问题适合程序化，非例行问题需要非程序化决策。",
+    "sourceAnswer": "AC"
+  },
+  {
+    "id": "mgmt2026-ch3-multiple-6",
+    "type": "multiple",
+    "homework": "第三章 决策与决策过程",
+    "tags": [
+      "第三章 决策与决策过程"
+    ],
+    "category": "复习题",
+    "question": "根据决策主体，可以将决策分为（）。",
+    "options": {
+      "A": "个体决策",
+      "B": "群体决策",
+      "C": "重大决策",
+      "D": "业务决策"
+    },
+    "answer": "AB",
+    "explanation": "AB。按主体分个人和群体决策。",
+    "sourceAnswer": "AB"
+  },
+  {
+    "id": "mgmt2026-ch3-multiple-7",
+    "type": "multiple",
+    "homework": "第三章 决策与决策过程",
+    "tags": [
+      "第三章 决策与决策过程"
+    ],
+    "category": "复习题",
+    "question": "依据影响范围与重要性，可以将决策划分为（）。",
+    "options": {
+      "A": "战略决策",
+      "B": "战术决策",
+      "C": "程序性决策",
+      "D": "业务决策"
+    },
+    "answer": "ABD",
+    "explanation": "ABD。战略、战术、业务分别对应不同影响范围及层级。",
+    "sourceAnswer": "ABD"
+  },
+  {
+    "id": "mgmt2026-ch3-multiple-8",
+    "type": "multiple",
+    "homework": "第三章 决策与决策过程",
+    "tags": [
+      "第三章 决策与决策过程"
+    ],
+    "category": "复习题",
+    "question": "制定备选方案之后，接下来的流程就是形成决策。形成决策过程中，涉及（）等方面的具体活动。",
+    "options": {
+      "A": "广泛听取利益相关者的意见和建议，从满意性（贴近目标）、可行性（适宜环境）等角度对备选方案进行评价",
+      "B": "选取最贴近目标且适宜环境的方案",
+      "C": "作出决策",
+      "D": "对问题产生的原因进行深入剖析"
+    },
+    "answer": "ABC",
+    "explanation": "ABC。形成决策包含评估、选择和作出决定，原因分析在更早阶段。",
+    "sourceAnswer": "ABC"
+  },
+  {
+    "id": "mgmt2026-ch3-multiple-9",
+    "type": "multiple",
+    "homework": "第三章 决策与决策过程",
+    "tags": [
+      "第三章 决策与决策过程"
+    ],
+    "category": "复习题",
+    "question": "下列属于决策的影响因素有（）。",
+    "options": {
+      "A": "环境",
+      "B": "组织",
+      "C": "工具",
+      "D": "决策者"
+    },
+    "answer": "ABD",
+    "explanation": "ABD。主要影响来自环境、组织和决策者，本题不将工具列为独立因素。",
+    "sourceAnswer": "ABD"
+  },
+  {
+    "id": "mgmt2026-ch3-multiple-10",
+    "type": "multiple",
+    "homework": "第三章 决策与决策过程",
+    "tags": [
+      "第三章 决策与决策过程"
+    ],
+    "category": "复习题",
+    "question": "下列选项不属于决策原则有（）。",
+    "options": {
+      "A": "最优化原则",
+      "B": "满意性原则",
+      "C": "及时性原则",
+      "D": "效益性原则"
+    },
+    "answer": "ACD",
+    "explanation": "ACD。本教材突出满意性原则；及时与效益在其他教材也常被列为决策原则，按本题参考口径。",
+    "sourceAnswer": "ACD"
+  },
+  {
+    "id": "mgmt2026-ch4-single-1",
+    "type": "single",
+    "homework": "第四章 环境分析与理性决策",
+    "tags": [
+      "第四章 环境分析与理性决策"
+    ],
+    "category": "复习题",
+    "question": "到什么山头唱什么歌。针对这句话，下面的说法（）最为恰当。",
+    "options": {
+      "A": "阶级是影响立场的主要因素",
+      "B": "需求是影响观点的主要因素",
+      "C": "环境是影响人们判断的主要因素",
+      "D": "文化层次是影响判断的主要因素"
+    },
+    "answer": "C",
+    "explanation": "C。观点与行动受所处环境制约。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch4-single-2",
+    "type": "single",
+    "homework": "第四章 环境分析与理性决策",
+    "tags": [
+      "第四章 环境分析与理性决策"
+    ],
+    "category": "复习题",
+    "question": "根据环境对组织的影响范围和程度，可以把环境分成三大层次或三大类，即一般或宏观环境、 具体或微观环境以及（）。",
+    "options": {
+      "A": "组织外部环境",
+      "B": "组织相关环境",
+      "C": "组织内部环境",
+      "D": "组织协同环境"
+    },
+    "answer": "C",
+    "explanation": "C。环境分宏观、微观和内部三层。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch4-single-3",
+    "type": "single",
+    "homework": "第四章 环境分析与理性决策",
+    "tags": [
+      "第四章 环境分析与理性决策"
+    ],
+    "category": "复习题",
+    "question": "对所有组织决策均能产生影响的环境是（）。",
+    "options": {
+      "A": "组织外部环境",
+      "B": "一般或宏观环境",
+      "C": "具体或微观环境",
+      "D": "组织内部环境"
+    },
+    "answer": "B",
+    "explanation": "B。宏观政治经济社会技术影响各类组织。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch4-single-4",
+    "type": "single",
+    "homework": "第四章 环境分析与理性决策",
+    "tags": [
+      "第四章 环境分析与理性决策"
+    ],
+    "category": "复习题",
+    "question": "对组织决策影响最频繁、最直接的环境是（）。",
+    "options": {
+      "A": "组织外部环境",
+      "B": "一般或宏观环境",
+      "C": "具体或微观环境",
+      "D": "组织内部环境"
+    },
+    "answer": "D",
+    "explanation": "D。按本题教材口径，内部环境是组织决策最直接、最频繁的影响来源。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch4-single-5",
+    "type": "single",
+    "homework": "第四章 环境分析与理性决策",
+    "tags": [
+      "第四章 环境分析与理性决策"
+    ],
+    "category": "复习题",
+    "question": "下列不属于具体或微观环境的是（）。",
+    "options": {
+      "A": "顾客",
+      "B": "竞争对手",
+      "C": "监管机构",
+      "D": "技术"
+    },
+    "answer": "D",
+    "explanation": "D。技术属于宏观PEST环境，顾客竞争者监管机构属微观。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch4-single-6",
+    "type": "single",
+    "homework": "第四章 环境分析与理性决策",
+    "tags": [
+      "第四章 环境分析与理性决策"
+    ],
+    "category": "复习题",
+    "question": "PEST 分析是针对（）的分析方法。",
+    "options": {
+      "A": "组织外部环境",
+      "B": "一般或宏观环境",
+      "C": "具体或微观环境",
+      "D": "组织内部环境"
+    },
+    "answer": "B",
+    "explanation": "B。PEST是宏观环境分析框架。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch4-single-7",
+    "type": "single",
+    "homework": "第四章 环境分析与理性决策",
+    "tags": [
+      "第四章 环境分析与理性决策"
+    ],
+    "category": "复习题",
+    "question": "PEST 分析方法是从（）四个方面来探察、认识影响组织发展的重要因素。",
+    "options": {
+      "A": "政治（包括法律）环境、道德环境、社会（包括文化）环境、技术环境",
+      "B": "政治（包括法律）环境、自然环境、社会（包括文化）环境、技术环境",
+      "C": "政治（包括法律）环境、经济环境、社会（包括文化）环境、技术环境",
+      "D": "政治（包括法律）环境、人口环境、社会（包括文化）环境、技术环境"
+    },
+    "answer": "C",
+    "explanation": "C。P政治、E经济、S社会、T技术。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch4-single-8",
+    "type": "single",
+    "homework": "第四章 环境分析与理性决策",
+    "tags": [
+      "第四章 环境分析与理性决策"
+    ],
+    "category": "复习题",
+    "question": "企业内部环境包括（）、文化因素以及知识资源因素。",
+    "options": {
+      "A": "物质因素",
+      "B": "机制因素",
+      "C": "资金因素",
+      "D": "制度因素"
+    },
+    "answer": "A",
+    "explanation": "A。内部环境包含物质、文化和知识资源。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch4-single-9",
+    "type": "single",
+    "homework": "第四章 环境分析与理性决策",
+    "tags": [
+      "第四章 环境分析与理性决策"
+    ],
+    "category": "复习题",
+    "question": "（）分析可形成对一般环境的总体认知，便于在制定决策方案时对外部环境总体了解和掌握。",
+    "options": {
+      "A": "SWOT",
+      "B": "PEST",
+      "C": "PDCA",
+      "D": "5W2H"
+    },
+    "answer": "B",
+    "explanation": "B。PEST用于总体了解外部宏观条件。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch4-single-10",
+    "type": "single",
+    "homework": "第四章 环境分析与理性决策",
+    "tags": [
+      "第四章 环境分析与理性决策"
+    ],
+    "category": "复习题",
+    "question": "（）由美国著名管理学家迈克尔·波特提出，是一种常见的对竞争环境的分析方法。",
+    "options": {
+      "A": "五力模型",
+      "B": "邓肯模型",
+      "C": "戴明圈",
+      "D": "技术评审技术"
+    },
+    "answer": "A",
+    "explanation": "A。波特五力分析行业竞争结构。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch4-single-11",
+    "type": "single",
+    "homework": "第四章 环境分析与理性决策",
+    "tags": [
+      "第四章 环境分析与理性决策"
+    ],
+    "category": "复习题",
+    "question": "波特五力模型是用于对企业（）的分析方法。",
+    "options": {
+      "A": "一般环境",
+      "B": "外部环境",
+      "C": "微观环境",
+      "D": "内部环境"
+    },
+    "answer": "C",
+    "explanation": "C。五力针对行业微观竞争环境。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch4-single-12",
+    "type": "single",
+    "homework": "第四章 环境分析与理性决策",
+    "tags": [
+      "第四章 环境分析与理性决策"
+    ],
+    "category": "复习题",
+    "question": "波特五力模型表明，对企业竞争具有重要影响的五种因素是（）。",
+    "options": {
+      "A": "供货商、投资商、潜在进入者、替代产品、行业竞争对手",
+      "B": "监管部门、供应商、资源环境、消费者、同行竞争对手",
+      "C": "供应商、购买者、潜在进入者、替代产品、行业竞争对手",
+      "D": "人才资源、自然资源、资金投入、自然环境、产品质量"
+    },
+    "answer": "C",
+    "explanation": "C。五力为供应商、买方、新进入者、替代品、现有竞争者。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch4-single-13",
+    "type": "single",
+    "homework": "第四章 环境分析与理性决策",
+    "tags": [
+      "第四章 环境分析与理性决策"
+    ],
+    "category": "复习题",
+    "question": "下列不属于波特五力模型中的竞争因素是（）。",
+    "options": {
+      "A": "同行竞争者",
+      "B": "供货商",
+      "C": "顾客",
+      "D": "监管部门"
+    },
+    "answer": "D",
+    "explanation": "D。监管机构不是五力中的独立力量。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch4-single-14",
+    "type": "single",
+    "homework": "第四章 环境分析与理性决策",
+    "tags": [
+      "第四章 环境分析与理性决策"
+    ],
+    "category": "复习题",
+    "question": "在波特五力模型中，替代性产品对行业的影响主要体现在（）。",
+    "options": {
+      "A": "冲击行业内的企业",
+      "B": "替换行业中正在生产的产品",
+      "C": "妨碍行业竞争",
+      "D": "限定行业内企业产品的价格"
+    },
+    "answer": "D",
+    "explanation": "D。替代品提供另一种满足需求的途径，限制行业定价上限。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch4-single-15",
+    "type": "single",
+    "homework": "第四章 环境分析与理性决策",
+    "tags": [
+      "第四章 环境分析与理性决策"
+    ],
+    "category": "复习题",
+    "question": "（）分析是一种分析项目经营态势的方法。",
+    "options": {
+      "A": "SWOT",
+      "B": "PEST",
+      "C": "PDCA",
+      "D": "5W2H"
+    },
+    "answer": "A",
+    "explanation": "A。SWOT综合分析内外部优劣及机会威胁。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch4-single-16",
+    "type": "single",
+    "homework": "第四章 环境分析与理性决策",
+    "tags": [
+      "第四章 环境分析与理性决策"
+    ],
+    "category": "复习题",
+    "question": "（）又称作描述法或脚本法，是一种对项目发展环境直观预测方法。",
+    "options": {
+      "A": "计划评审技术",
+      "B": "情景分析法",
+      "C": "综合分析法",
+      "D": "环境不确定评估模型"
+    },
+    "answer": "B",
+    "explanation": "B。情景分析构建未来可能情境或脚本。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch4-single-17",
+    "type": "single",
+    "homework": "第四章 环境分析与理性决策",
+    "tags": [
+      "第四章 环境分析与理性决策"
+    ],
+    "category": "复习题",
+    "question": "环境不确定评估模型从（）两个维度，分析评估不确定环境。",
+    "options": {
+      "A": "环境可控程度与环境难控程度",
+      "B": "环境复杂程度与环境变化程度",
+      "C": "环境复杂程度和环境简单程度",
+      "D": "环境变化程度和环境静止程度"
+    },
+    "answer": "B",
+    "explanation": "B。复杂性反映因素数量差异，动态性反映变化速度。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch4-single-18",
+    "type": "single",
+    "homework": "第四章 环境分析与理性决策",
+    "tags": [
+      "第四章 环境分析与理性决策"
+    ],
+    "category": "复习题",
+    "question": "依据环境不确定评估模型，组织环境状态：1）外部环境要素少且差异性小； （2）环境要素处于稳定或缓慢变化状态。这属于（）。",
+    "options": {
+      "A": "低不确定性",
+      "B": "低中程度不确定性",
+      "C": "中高程度不确定性",
+      "D": "高不确定性"
+    },
+    "answer": "A",
+    "explanation": "A。简单稳定环境的不确定性最低。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch4-single-19",
+    "type": "single",
+    "homework": "第四章 环境分析与理性决策",
+    "tags": [
+      "第四章 环境分析与理性决策"
+    ],
+    "category": "复习题",
+    "question": "依据环境不确定性评估模型，组织环境状态： （1）外部环境因素多且差异性大； （2）环境要素处于稳定或缓慢变化状态。这属于（）。",
+    "options": {
+      "A": "低不确定性",
+      "B": "低中程度不确定性",
+      "C": "中高程度不确定性",
+      "D": "高不确定性"
+    },
+    "answer": "B",
+    "explanation": "B。复杂但稳定的环境属低中程度不确定。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch4-single-20",
+    "type": "single",
+    "homework": "第四章 环境分析与理性决策",
+    "tags": [
+      "第四章 环境分析与理性决策"
+    ],
+    "category": "复习题",
+    "question": "依据环境不确定性评估模型，组织环境状态： （1）外部环境要素少且差异性小； （3）环境因素变化频繁且不可预见。这属于（）。",
+    "options": {
+      "A": "低不确定性",
+      "B": "低中程度不确定性",
+      "C": "中高程度不确定性",
+      "D": "高不确定性"
+    },
+    "answer": "C",
+    "explanation": "C。简单但动态的环境属中高程度不确定。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch4-multiple-1",
+    "type": "multiple",
+    "homework": "第四章 环境分析与理性决策",
+    "tags": [
+      "第四章 环境分析与理性决策"
+    ],
+    "category": "复习题",
+    "question": "根据环境对组织的影响范围和程度，可以把环境划分为（）三个大类。",
+    "options": {
+      "A": "一般或宏观环境",
+      "B": "具体或微观环境",
+      "C": "自然环境和社会环境",
+      "D": "组织内部环境"
+    },
+    "answer": "ABD",
+    "explanation": "ABD。宏观、微观、内部是三层环境。",
+    "sourceAnswer": "ABD"
+  },
+  {
+    "id": "mgmt2026-ch4-multiple-2",
+    "type": "multiple",
+    "homework": "第四章 环境分析与理性决策",
+    "tags": [
+      "第四章 环境分析与理性决策"
+    ],
+    "category": "复习题",
+    "question": "下列属于组织一般环境的有（）。",
+    "options": {
+      "A": "政治环境",
+      "B": "经济环境",
+      "C": "社会环境",
+      "D": "资源环境"
+    },
+    "answer": "ABCD",
+    "explanation": "ABCD。政治经济社会资源均属一般环境，PEST只是常见分析框架。",
+    "sourceAnswer": "ABCD"
+  },
+  {
+    "id": "mgmt2026-ch4-multiple-3",
+    "type": "multiple",
+    "homework": "第四章 环境分析与理性决策",
+    "tags": [
+      "第四章 环境分析与理性决策"
+    ],
+    "category": "复习题",
+    "question": "对于企业而言，下列属于具体环境的有（）。",
+    "options": {
+      "A": "顾客",
+      "B": "供应商",
+      "C": "竞争者",
+      "D": "政府监管部门"
+    },
+    "answer": "ABCD",
+    "explanation": "ABCD。顾客供应商竞争者监管者直接影响具体组织。",
+    "sourceAnswer": "ABCD"
+  },
+  {
+    "id": "mgmt2026-ch4-multiple-4",
+    "type": "multiple",
+    "homework": "第四章 环境分析与理性决策",
+    "tags": [
+      "第四章 环境分析与理性决策"
+    ],
+    "category": "复习题",
+    "question": "下列属于组织内部环境文化因素的有（）。",
+    "options": {
+      "A": "价值理念",
+      "B": "制度机制",
+      "C": "行为方式",
+      "D": "信息资源"
+    },
+    "answer": "ABC",
+    "explanation": "ABC。价值理念、制度机制与行为方式体现文化，信息资源属知识资源。",
+    "sourceAnswer": "ABC"
+  },
+  {
+    "id": "mgmt2026-ch4-multiple-5",
+    "type": "multiple",
+    "homework": "第四章 环境分析与理性决策",
+    "tags": [
+      "第四章 环境分析与理性决策"
+    ],
+    "category": "复习题",
+    "question": "波特五力模型显示，对企业竞争具有重要影响（提供机会或产生威胁）的因素主要有五种， 即行业竞争者、卖方、买方、（）。",
+    "options": {
+      "A": "潜在进入者",
+      "B": "监管机构",
+      "C": "定价系统",
+      "D": "替代品"
+    },
+    "answer": "AD",
+    "explanation": "AD。潜在进入者和替代品是另外两种竞争力量。",
+    "sourceAnswer": "AD"
+  },
+  {
+    "id": "mgmt2026-ch4-multiple-6",
+    "type": "multiple",
+    "homework": "第四章 环境分析与理性决策",
+    "tags": [
+      "第四章 环境分析与理性决策"
+    ],
+    "category": "复习题",
+    "question": "下列对波特无力模型的竞争要素分析合理的有（）。",
+    "options": {
+      "A": "卖方的议价能力越强，对企业的威胁越大；卖方的议价能力越弱，企业竞争取胜的机会越多",
+      "B": "潜在进入者的进入行业障碍越小，对企业的威胁越大；潜在进入者进入行业障碍越大，企业竞争取胜的机会越多",
+      "C": "竞争对手的竞争强度越小，对企业的威胁越大；竞争对手的竞争强度越大，企业竞争取胜的机会越多",
+      "D": "替代产品的可替代性越大，对产品价格影响越大，企业的威胁越大；替代产品的可替代性越小，对产品价格影响越小，企业竞争取胜的机会越多"
+    },
+    "answer": "ABD",
+    "explanation": "ABD。卖方议价越强、进入门槛越低、替代性越强，威胁越大；竞争强度方向不能颠倒。",
+    "sourceAnswer": "ABD"
+  },
+  {
+    "id": "mgmt2026-ch4-multiple-7",
+    "type": "multiple",
+    "homework": "第四章 环境分析与理性决策",
+    "tags": [
+      "第四章 环境分析与理性决策"
+    ],
+    "category": "复习题",
+    "question": "SWOT 分析从企业外部环境（外因）与内部条件（内因）两个层面，对某个方案（项目）所具有的优势、劣势、机会、威胁进行全面分析。下列属于组织内部的因素有（）。",
+    "options": {
+      "A": "机会",
+      "B": "优势",
+      "C": "威胁",
+      "D": "劣势"
+    },
+    "answer": "BD",
+    "explanation": "BD。优势劣势属于内部，机会威胁属于外部。",
+    "sourceAnswer": "BD"
+  },
+  {
+    "id": "mgmt2026-ch4-multiple-8",
+    "type": "multiple",
+    "homework": "第四章 环境分析与理性决策",
+    "tags": [
+      "第四章 环境分析与理性决策"
+    ],
+    "category": "复习题",
+    "question": "下列属于定性问题集体决策方法的有（）。",
+    "options": {
+      "A": "头脑风暴法",
+      "B": "德尔菲法",
+      "C": "经营单位组合法",
+      "D": "名义小组技术"
+    },
+    "answer": "ABD",
+    "explanation": "ABD。头脑风暴、德尔菲、名义小组属于定性集体决策，经营单位组合用于战略分析。",
+    "sourceAnswer": "ABD"
+  },
+  {
+    "id": "mgmt2026-ch4-multiple-9",
+    "type": "multiple",
+    "homework": "第四章 环境分析与理性决策",
+    "tags": [
+      "第四章 环境分析与理性决策"
+    ],
+    "category": "复习题",
+    "question": "下列属于确定型决策的方法有（）。",
+    "options": {
+      "A": "线性规划",
+      "B": "决策树",
+      "C": "排队论",
+      "D": "微分法"
+    },
+    "answer": "ACD",
+    "explanation": "ACD。按题库口径线性规划、排队论、微分法为确定型方法；严格说随机排队模型并非确定型。",
+    "sourceAnswer": "ACD",
+    "answerNote": "按题库口径线性规划、排队论、微分法为确定型方法；严格说随机排队模型并非确定型"
+  },
+  {
+    "id": "mgmt2026-ch4-multiple-10",
+    "type": "multiple",
+    "homework": "第四章 环境分析与理性决策",
+    "tags": [
+      "第四章 环境分析与理性决策"
+    ],
+    "category": "复习题",
+    "question": "下列不属于风险型决策的方法有（）。",
+    "options": {
+      "A": "线性规划",
+      "B": "排队论",
+      "C": "决策树",
+      "D": "非线性规划"
+    },
+    "answer": "ABD",
+    "explanation": "ABD。决策树常用于有概率的风险型选择，其他按教材分类。",
+    "sourceAnswer": "ABD"
+  },
+  {
+    "id": "mgmt2026-ch5-single-1",
+    "type": "single",
+    "homework": "第五章 决策的实施与调整",
+    "tags": [
+      "第五章 决策的实施与调整"
+    ],
+    "category": "复习题",
+    "question": "管理的首要职能是（）。",
+    "options": {
+      "A": "控制",
+      "B": "指挥",
+      "C": "计划",
+      "D": "组织"
+    },
+    "answer": "C",
+    "explanation": "C。计划确定目标与实现途径，是其他职能的基础。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch5-single-2",
+    "type": "single",
+    "homework": "第五章 决策的实施与调整",
+    "tags": [
+      "第五章 决策的实施与调整"
+    ],
+    "category": "复习题",
+    "question": "（）的计划是有效率的。",
+    "options": {
+      "A": "成本等于收益",
+      "B": "能以最小成本实现盈利",
+      "C": "能以最低成本实现目标",
+      "D": "详细"
+    },
+    "answer": "C",
+    "explanation": "C。效率指用尽可能少的投入实现既定目标。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch5-single-3",
+    "type": "single",
+    "homework": "第五章 决策的实施与调整",
+    "tags": [
+      "第五章 决策的实施与调整"
+    ],
+    "category": "复习题",
+    "question": "根据计划的程序化程度，可将计划分为（）。",
+    "options": {
+      "A": "长期计划和短期计划",
+      "B": "战略计划和战术计划",
+      "C": "程序性计划和非程序性计划",
+      "D": "综合计划和项目计划"
+    },
+    "answer": "C",
+    "explanation": "C。按程序化程度分程序性与非程序性计划。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch5-single-4",
+    "type": "single",
+    "homework": "第五章 决策的实施与调整",
+    "tags": [
+      "第五章 决策的实施与调整"
+    ],
+    "category": "复习题",
+    "question": "（）是以数字化形式体现的具体计划。",
+    "options": {
+      "A": "规则",
+      "B": "预算",
+      "C": "方案",
+      "D": "战术"
+    },
+    "answer": "B",
+    "explanation": "B。预算以数量或金额表达计划。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch5-single-5",
+    "type": "single",
+    "homework": "第五章 决策的实施与调整",
+    "tags": [
+      "第五章 决策的实施与调整"
+    ],
+    "category": "复习题",
+    "question": "“5W2H”属于( )职能的内容。",
+    "options": {
+      "A": "计划",
+      "B": "组织",
+      "C": "领导",
+      "D": "控制"
+    },
+    "answer": "A",
+    "explanation": "A。5W2H明确做什么、为何、何时、何地、谁、怎样、多少。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch5-single-6",
+    "type": "single",
+    "homework": "第五章 决策的实施与调整",
+    "tags": [
+      "第五章 决策的实施与调整"
+    ],
+    "category": "复习题",
+    "question": "下列对目标管理理解错误的表述是（）。",
+    "options": {
+      "A": "鼓励组织成员积极参与目标制定，并在工作中实行自我控制、自觉完成工作任务",
+      "B": "使员工了解到他们的工作完成状况，直接关系到组织目标的实现",
+      "C": "目标管理过程要求下级管理人员接受上级管理人员的严格管理",
+      "D": "为员工提供明确的目标、自主工作和创新组织氛围以及明确的奖惩标准"
+    },
+    "answer": "C",
+    "explanation": "C。目标管理强调共同设定目标与自我控制，而非上级严密管束。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch5-single-7",
+    "type": "single",
+    "homework": "第五章 决策的实施与调整",
+    "tags": [
+      "第五章 决策的实施与调整"
+    ],
+    "category": "复习题",
+    "question": "确定关键路线，据此合理安排各种资源，对工序活动进行进度控制的方法是（）。",
+    "options": {
+      "A": "滚动计划法",
+      "B": "目标管理法",
+      "C": "网络计划技术",
+      "D": "机会评价框架"
+    },
+    "answer": "C",
+    "explanation": "C。网络计划通过关键路径统筹时间资源和进度。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch5-single-8",
+    "type": "single",
+    "homework": "第五章 决策的实施与调整",
+    "tags": [
+      "第五章 决策的实施与调整"
+    ],
+    "category": "复习题",
+    "question": "下列关于网络计划技术的评价中，不正确的是（）。",
+    "options": {
+      "A": "易于操作",
+      "B": "便于有效节约时间资源，提升效益",
+      "C": "便于组织控制",
+      "D": "不利于工程进度的优化"
+    },
+    "answer": "D",
+    "explanation": "D。网络计划恰恰有助于优化工程进度。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch5-single-9",
+    "type": "single",
+    "homework": "第五章 决策的实施与调整",
+    "tags": [
+      "第五章 决策的实施与调整"
+    ],
+    "category": "复习题",
+    "question": "关于战略计划与战术计划的关系，下列说法正确的是（）。",
+    "options": {
+      "A": "战术计划是战略计划的依据",
+      "B": "战术计划是战略计划的前提",
+      "C": "战术计划是战略计划的实施",
+      "D": "战术计划是战略计划的来源"
+    },
+    "answer": "C",
+    "explanation": "C。战术计划把战略目标转化为具体实施方案。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch5-single-10",
+    "type": "single",
+    "homework": "第五章 决策的实施与调整",
+    "tags": [
+      "第五章 决策的实施与调整"
+    ],
+    "category": "复习题",
+    "question": "制定计划不包括（）。",
+    "options": {
+      "A": "提出方案．",
+      "B": "分析方案",
+      "C": "选择方案",
+      "D": "实施方案"
+    },
+    "answer": "D",
+    "explanation": "D。实施是计划完成之后的执行阶段。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch5-single-11",
+    "type": "single",
+    "homework": "第五章 决策的实施与调整",
+    "tags": [
+      "第五章 决策的实施与调整"
+    ],
+    "category": "复习题",
+    "question": "PDCA 循环，又称戴明环，不属于其组成环节的是（）。",
+    "options": {
+      "A": "计划",
+      "B": "行动",
+      "C": "检查",
+      "D": "控制"
+    },
+    "answer": "D",
+    "explanation": "D。PDCA是计划、执行、检查、处理，非控制。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch5-single-12",
+    "type": "single",
+    "homework": "第五章 决策的实施与调整",
+    "tags": [
+      "第五章 决策的实施与调整"
+    ],
+    "category": "复习题",
+    "question": "关于滚动计划表述不正确的是（）。",
+    "options": {
+      "A": "将长期计划与短期计划有机衔接，根据环境及时调整，增强了计划的准确性和可操作性",
+      "B": "可使企业能够灵活地适应市场需求和环境变化",
+      "C": "强化了计划的稳定性",
+      "D": "可有效解决计划相对稳定和实际情况多变之间的矛盾，增强计划的可预见性和可调节性"
+    },
+    "answer": "C",
+    "explanation": "C。滚动计划强调灵活调整而非单纯强化稳定。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch5-single-13",
+    "type": "single",
+    "homework": "第五章 决策的实施与调整",
+    "tags": [
+      "第五章 决策的实施与调整"
+    ],
+    "category": "复习题",
+    "question": "目标管理的过程分为（）三个阶段。",
+    "options": {
+      "A": "目标制定与分解、目标实施、目标控制",
+      "B": "目标制定与分解、目标实施、成果评价",
+      "C": "目标制定、目标分解、目标实施",
+      "D": "目标分析、目标制定、目标评价"
+    },
+    "answer": "B",
+    "explanation": "B。目标管理包含目标制定分解、执行、成果评价。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch5-single-14",
+    "type": "single",
+    "homework": "第五章 决策的实施与调整",
+    "tags": [
+      "第五章 决策的实施与调整"
+    ],
+    "category": "复习题",
+    "question": "（）是组织向外界宣称并试图使利益相关群体相信的正式称述。",
+    "options": {
+      "A": "真实目标",
+      "B": "陈述目标",
+      "C": "目标管理",
+      "D": "方向性计划"
+    },
+    "answer": "B",
+    "explanation": "B。陈述目标是向外界公开宣称的正式目标。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch5-single-15",
+    "type": "single",
+    "homework": "第五章 决策的实施与调整",
+    "tags": [
+      "第五章 决策的实施与调整"
+    ],
+    "category": "复习题",
+    "question": "（）是组织追求的目标，体现于成员所做的事情。",
+    "options": {
+      "A": "目标管理",
+      "B": "陈述目标",
+      "C": "真实目标",
+      "D": "方向性计划"
+    },
+    "answer": "C",
+    "explanation": "C。真实目标反映组织实际行为追求。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch5-single-16",
+    "type": "single",
+    "homework": "第五章 决策的实施与调整",
+    "tags": [
+      "第五章 决策的实施与调整"
+    ],
+    "category": "复习题",
+    "question": "某企业提出的年度目标是“质量上台阶，管理上水平，效益创一流，人人争上游”。该目标最大的缺陷是（）。",
+    "options": {
+      "A": "缺乏激励力",
+      "B": "表达不清晰",
+      "C": "不可衡量与量化",
+      "D": "设定的太高"
+    },
+    "answer": "C",
+    "explanation": "C。口号缺乏明确量化标准，无法检查完成情况。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch5-single-17",
+    "type": "single",
+    "homework": "第五章 决策的实施与调整",
+    "tags": [
+      "第五章 决策的实施与调整"
+    ],
+    "category": "复习题",
+    "question": "（）是与初始决策相对的概念，是指决策者在初始决策的基础上，根据环境变化与现实需求，对组织正在落实的初始决策进行方向、目标、方针及方案等方面的重新调整。",
+    "options": {
+      "A": "决策调整",
+      "B": "追踪决策",
+      "C": "回溯分析",
+      "D": "非零起点"
+    },
+    "answer": "B",
+    "explanation": "B。追踪决策是在初始决策实施中依据变化重新调整。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch5-single-18",
+    "type": "single",
+    "homework": "第五章 决策的实施与调整",
+    "tags": [
+      "第五章 决策的实施与调整"
+    ],
+    "category": "复习题",
+    "question": "（）是一种发现问题根本原因的分析方法，因此也叫“因果图”，因为该方法由日本质量管理大师石川馨提出，故又称“石川图”。",
+    "options": {
+      "A": "雷达图",
+      "B": "网络图",
+      "C": "趋势图",
+      "D": "鱼刺图"
+    },
+    "answer": "D",
+    "explanation": "D。鱼刺图按因果关系追查问题根源。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch5-single-19",
+    "type": "single",
+    "homework": "第五章 决策的实施与调整",
+    "tags": [
+      "第五章 决策的实施与调整"
+    ],
+    "category": "复习题",
+    "question": "（）是指以零点为基底，根据资金状况与实际需要，审议每项费用开支必要性和合理性， 确定资金收支额度，从而确定预算并实施管理的一种方法。",
+    "options": {
+      "A": "固定预算",
+      "B": "增量预算",
+      "C": "零基预算",
+      "D": "滚动预算"
+    },
+    "answer": "C",
+    "explanation": "C。零基预算从零审查每项开支合理性，不沿用上期基数。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch5-single-20",
+    "type": "single",
+    "homework": "第五章 决策的实施与调整",
+    "tags": [
+      "第五章 决策的实施与调整"
+    ],
+    "category": "复习题",
+    "question": "下面对预算管理的论述不正确的选项是（）。",
+    "options": {
+      "A": "预算管理是通过资金预算控制对财物资源进行预测分配、协调利用、过程监督、标准控制等一系列行为及其过程的管理方法",
+      "B": "预算管理是一种着眼于财物资源的数量化计划管理意识的体现",
+      "C": "预算管理既是计划方法，也是一种控制手段",
+      "D": "预算管理可以保证组织取得良好的目标效益"
+    },
+    "answer": "D",
+    "explanation": "D。预算只能支持目标实现，不能保证效益。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch5-multiple-1",
+    "type": "multiple",
+    "homework": "第五章 决策的实施与调整",
+    "tags": [
+      "第五章 决策的实施与调整"
+    ],
+    "category": "复习题",
+    "question": "美国著名管理学家海因茨·韦里克和哈罗德·孔茨将计划分为宗旨或使命等 8 种类型。下面属于计划表现形式的有（）。",
+    "options": {
+      "A": "战略",
+      "B": "政策",
+      "C": "程序",
+      "D": "规则"
+    },
+    "answer": "ABCD",
+    "explanation": "ABCD。战略、政策、程序、规则都是计划的表现形式。",
+    "sourceAnswer": "ABCD"
+  },
+  {
+    "id": "mgmt2026-ch5-multiple-2",
+    "type": "multiple",
+    "homework": "第五章 决策的实施与调整",
+    "tags": [
+      "第五章 决策的实施与调整"
+    ],
+    "category": "复习题",
+    "question": "下列用以企业竞争环境分析的模型有（）。",
+    "options": {
+      "A": "PEST 分析",
+      "B": "波特五力模型",
+      "C": "SWOT",
+      "D": "环境不确定评估模型"
+    },
+    "answer": "BC",
+    "explanation": "BC。按教材狭义竞争环境口径，五力与SWOT直接用于竞争态势，PEST主要分析宏观环境。",
+    "sourceAnswer": "BC"
+  },
+  {
+    "id": "mgmt2026-ch5-multiple-3",
+    "type": "multiple",
+    "homework": "第五章 决策的实施与调整",
+    "tags": [
+      "第五章 决策的实施与调整"
+    ],
+    "category": "复习题",
+    "question": "下列属于企业竞争战略的有（）。",
+    "options": {
+      "A": "宏观战略",
+      "B": "成本领先战略",
+      "C": "差异化战略",
+      "D": "聚焦战略"
+    },
+    "answer": "BCD",
+    "explanation": "BCD。波特通用战略为成本领先、差异化、聚焦。",
+    "sourceAnswer": "BCD"
+  },
+  {
+    "id": "mgmt2026-ch5-multiple-4",
+    "type": "multiple",
+    "homework": "第五章 决策的实施与调整",
+    "tags": [
+      "第五章 决策的实施与调整"
+    ],
+    "category": "复习题",
+    "question": "根据对企业经营范围影响程度和影响时效，计划可以分为（）。",
+    "options": {
+      "A": "战略计划",
+      "B": "战术计划",
+      "C": "作业计划",
+      "D": "长期计划"
+    },
+    "answer": "ABC",
+    "explanation": "ABC。按影响范围和层级分战略、战术、作业计划。",
+    "sourceAnswer": "ABC"
+  },
+  {
+    "id": "mgmt2026-ch5-multiple-5",
+    "type": "multiple",
+    "homework": "第五章 决策的实施与调整",
+    "tags": [
+      "第五章 决策的实施与调整"
+    ],
+    "category": "复习题",
+    "question": "按照所涉及活动的内容，计划可以分成（）。",
+    "options": {
+      "A": "综合计划",
+      "B": "中期计划",
+      "C": "项目计划",
+      "D": "专业计划"
+    },
+    "answer": "ACD",
+    "explanation": "ACD。按活动内容分综合、项目、专业计划。",
+    "sourceAnswer": "ACD"
+  },
+  {
+    "id": "mgmt2026-ch5-multiple-6",
+    "type": "multiple",
+    "homework": "第五章 决策的实施与调整",
+    "tags": [
+      "第五章 决策的实施与调整"
+    ],
+    "category": "复习题",
+    "question": "计划的功用有（）。",
+    "options": {
+      "A": "计划是组织行为的指南，是实施领导、控制、组织等管理行为的依据",
+      "B": "计划可以有效利用资源，提升组织绩效",
+      "C": "计划可以消除或弱化不确定性，降低组织的风险",
+      "D": "计划可以改变组织宏观环境，提升外部资源存量"
+    },
+    "answer": "ABC",
+    "explanation": "ABC。计划指导行动、优化资源、降低风险，但无法直接改变宏观环境。",
+    "sourceAnswer": "ABC"
+  },
+  {
+    "id": "mgmt2026-ch5-multiple-7",
+    "type": "multiple",
+    "homework": "第五章 决策的实施与调整",
+    "tags": [
+      "第五章 决策的实施与调整"
+    ],
+    "category": "复习题",
+    "question": "实践表明，许多企业实行了目标管理以后，取得了很好的效果，比如（）。",
+    "options": {
+      "A": "可提升组织管理绩效",
+      "B": "优化组织结构，使组织运行更加有效",
+      "C": "员工主动参与目标设立，可有效调动员工积极性",
+      "D": "有利于组织沟通，促进组织形成简洁清晰的人际交往"
+    },
+    "answer": "ABCD",
+    "explanation": "ABCD。目标管理有助于绩效、职责明确、参与激励及沟通。",
+    "sourceAnswer": "ABCD"
+  },
+  {
+    "id": "mgmt2026-ch5-multiple-8",
+    "type": "multiple",
+    "homework": "第五章 决策的实施与调整",
+    "tags": [
+      "第五章 决策的实施与调整"
+    ],
+    "category": "复习题",
+    "question": "组织制定的良好目标特征有（）。",
+    "options": {
+      "A": "可衡量和可量化",
+      "B": "具有挑战性且可实现",
+      "C": "优美表述",
+      "D": "书面形式"
+    },
+    "answer": "ABD",
+    "explanation": "ABD。良好目标应可衡量、有挑战又可实现、书面化。",
+    "sourceAnswer": "ABD"
+  },
+  {
+    "id": "mgmt2026-ch5-multiple-9",
+    "type": "multiple",
+    "homework": "第五章 决策的实施与调整",
+    "tags": [
+      "第五章 决策的实施与调整"
+    ],
+    "category": "复习题",
+    "question": "目标管理在实施过程中存在一定的局限性，比如（）。",
+    "options": {
+      "A": "目标制定较为困难",
+      "B": "目标制定与分解费时、费力",
+      "C": "易使员工强化工具理性而忽视价值理性",
+      "D": "存在目标停滞危险，难以在环境发生变化之时及时调整组织目标，导致组织适应环境变化的非灵活性"
+    },
+    "answer": "ABCD",
+    "explanation": "ABCD。目标设置困难、耗费资源、短期工具化、目标僵化都是局限。",
+    "sourceAnswer": "ABCD"
+  },
+  {
+    "id": "mgmt2026-ch5-multiple-10",
+    "type": "multiple",
+    "homework": "第五章 决策的实施与调整",
+    "tags": [
+      "第五章 决策的实施与调整"
+    ],
+    "category": "复习题",
+    "question": "关于戴明环的特点表述正确的有（）。",
+    "options": {
+      "A": "大环套小环，形成相互制约、相互补充的有机系统",
+      "B": "上升式循环，质量水平不断提高",
+      "C": "综合式循环，四个阶段是独立的、截然分开的",
+      "D": "其中的A环节是推动 PDCA 循环的关键"
+    },
+    "answer": "ABD",
+    "explanation": "ABD。PDCA大小环嵌套、螺旋上升、各阶段相互衔接，处理环节推动下一轮。",
+    "sourceAnswer": "ABD"
+  },
+  {
+    "id": "mgmt2026-ch6-single-1",
+    "type": "single",
+    "homework": "第六章 组织设计",
+    "tags": [
+      "第六章 组织设计"
+    ],
+    "category": "复习题",
+    "question": "管理学研究的主要对象不是个体活动的管理，而是人类有组织的集体活动的管理，组织的本质是（）。",
+    "options": {
+      "A": "对组织活动中物的利用进行安排",
+      "B": "对组织内部人员行为进行控制",
+      "C": "一个为实现目标而构成的协作系统",
+      "D": "实现盈利的集合体"
+    },
+    "answer": "C",
+    "explanation": "C。组织是为共同目标形成的协作系统，不必以盈利为目标。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch6-single-2",
+    "type": "single",
+    "homework": "第六章 组织设计",
+    "tags": [
+      "第六章 组织设计"
+    ],
+    "category": "复习题",
+    "question": "下列不属于技术环境因素的是（）。",
+    "options": {
+      "A": "信息化",
+      "B": "市场状况",
+      "C": "科技创新",
+      "D": "工艺流程改进"
+    },
+    "answer": "B",
+    "explanation": "B。市场状况是经济或市场环境，不属于技术环境。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch6-single-3",
+    "type": "single",
+    "homework": "第六章 组织设计",
+    "tags": [
+      "第六章 组织设计"
+    ],
+    "category": "复习题",
+    "question": "为完成某项任务而由纵横两套管理系统组成的组织结构是( )。",
+    "options": {
+      "A": "事业部制",
+      "B": "直线制",
+      "C": "直线职能型",
+      "D": "矩阵型"
+    },
+    "answer": "D",
+    "explanation": "D。矩阵制同时存在职能与项目两条权力线。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch6-single-4",
+    "type": "single",
+    "homework": "第六章 组织设计",
+    "tags": [
+      "第六章 组织设计"
+    ],
+    "category": "复习题",
+    "question": "某企业随着发展壮大，产品销售从原来的一地拓展到五个地区，各地区情况不同，使公司销售部门和销售人员感到诸多不变和压力。这种情况下，该公司应当依据（）进行组织结构的调整。",
+    "options": {
+      "A": "职能标准",
+      "B": "产品种类",
+      "C": "销售区域",
+      "D": "具体项目"
+    },
+    "answer": "C",
+    "explanation": "C。地区差异导致销售管理复杂，应按地理区域部门化。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch6-single-5",
+    "type": "single",
+    "homework": "第六章 组织设计",
+    "tags": [
+      "第六章 组织设计"
+    ],
+    "category": "复习题",
+    "question": "某家具公司规模不大，一直采用集权制管理，当（）时，公司需要改变其过于集权的管理方式。",
+    "options": {
+      "A": "宏观经济增长速度加快",
+      "B": "经营业务和规模扩展",
+      "C": "市场需求量下降",
+      "D": "行业标准改变"
+    },
+    "answer": "B",
+    "explanation": "B。规模扩张增加决策负担，需要适当分权。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch6-single-6",
+    "type": "single",
+    "homework": "第六章 组织设计",
+    "tags": [
+      "第六章 组织设计"
+    ],
+    "category": "复习题",
+    "question": "在环境较为不确定时，内部组织比较松散，决策权力分散并且权力层级不明确，组织结构宜采用 （）。",
+    "options": {
+      "A": "机械式组织",
+      "B": "有机式组织",
+      "C": "授权式组织",
+      "D": "分权式组织"
+    },
+    "answer": "B",
+    "explanation": "B。有机式结构灵活、低正式化、分权，适合动态环境。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch6-single-7",
+    "type": "single",
+    "homework": "第六章 组织设计",
+    "tags": [
+      "第六章 组织设计"
+    ],
+    "category": "复习题",
+    "question": "管理幅度是指（）。",
+    "options": {
+      "A": "所管理的部门数量",
+      "B": "所管理的人员数量",
+      "C": "管理工作所涉及的业务量",
+      "D": "管理者直接管理下属的数量"
+    },
+    "answer": "D",
+    "explanation": "D。管理幅度指一个管理者直接领导的下属人数。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch6-single-8",
+    "type": "single",
+    "homework": "第六章 组织设计",
+    "tags": [
+      "第六章 组织设计"
+    ],
+    "category": "复习题",
+    "question": "日本松下电器公司创始人、著名管理学家松下幸之助曾说过，当你的企业拥有 100 个员工时， 你必须站在第一线；当企业发展到 1000 人时，你就不必留在第一线了；当企业增加到 10000 人时， 你必须退居到后面，并对属下和全体员工表示敬意和谢意。对这段话理解合理的是（）。",
+    "options": {
+      "A": "组织规模扩大之后， 管理者的地位逐步上升，高层管理者无须事必躬亲",
+      "B": "组织规模扩大时全体员工共同努力的结果。对此，老板必须要有感恩之心",
+      "C": "组织规模扩张后，管理的复杂性增加，管理者要注重合理分工，要发挥所在岗位的主要技能",
+      "D": "管理规模越大，管理者越要关心属下，对属下时刻心存敬意和感激"
+    },
+    "answer": "C",
+    "explanation": "C。规模扩大后高层应由一线操作转向全局协调与战略。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch6-single-9",
+    "type": "single",
+    "homework": "第六章 组织设计",
+    "tags": [
+      "第六章 组织设计"
+    ],
+    "category": "复习题",
+    "question": "作为公司总经理，张总近期需要时间和精力考虑未来企业发展问题。上周末他把手头所有的事情处理完，准备利用这周冷静思考一下公司发展战略。周一刚上班，就有人来找他签字，签完字刚过不到 10 分钟，部门经理来请示。整整一天，张总没有获得超过 20 分的空闲时间。他根本无法静下来考虑公司发展的重大问题。对此，他十分恼火。你认为，这种情况的原因最有可能是（）。",
+    "options": {
+      "A": "公司出现了危机状态",
+      "B": "公司管理能力较弱",
+      "C": "公司的计划出了问题",
+      "D": "公司倾向于集权制"
+    },
+    "answer": "D",
+    "explanation": "D。事务层层请示表明权力过度集中。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch6-single-10",
+    "type": "single",
+    "homework": "第六章 组织设计",
+    "tags": [
+      "第六章 组织设计"
+    ],
+    "category": "复习题",
+    "question": "影响有效管理幅度的因素不包括（）。",
+    "options": {
+      "A": "管理者与被管理者的工作内容",
+      "B": "管理者与被管理者的工作能力",
+      "C": "管理者与被管理者的工作环境",
+      "D": "管理者与被管理者的工作报酬"
+    },
+    "answer": "D",
+    "explanation": "D。工作能力、内容和环境影响幅度，报酬不是主要决定因素。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch6-single-11",
+    "type": "single",
+    "homework": "第六章 组织设计",
+    "tags": [
+      "第六章 组织设计"
+    ],
+    "category": "复习题",
+    "question": "某一车间主任抱怨自己的工作不能顺利进行，总是受到一些部门的牵制和影响，据此可以推测该企业的组织结构是（）。",
+    "options": {
+      "A": "直线制",
+      "B": "职能制",
+      "C": "矩阵制",
+      "D": "事业部制"
+    },
+    "answer": "B",
+    "explanation": "B。职能制允许职能部门跨层级指挥，易产生多头牵制。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch6-single-12",
+    "type": "single",
+    "homework": "第六章 组织设计",
+    "tags": [
+      "第六章 组织设计"
+    ],
+    "category": "复习题",
+    "question": "某一部门经理抱怨自己的工作不能顺利推进，公司总是抽调业务能力强的员工去完成重要项目。据此，可以推测该公司可能有（）组织结构。",
+    "options": {
+      "A": "直线制",
+      "B": "直线职能制",
+      "C": "事业部制",
+      "D": "矩阵制"
+    },
+    "answer": "D",
+    "explanation": "D。跨职能抽调人员组成项目组是矩阵结构特点。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch6-single-13",
+    "type": "single",
+    "homework": "第六章 组织设计",
+    "tags": [
+      "第六章 组织设计"
+    ],
+    "category": "复习题",
+    "question": "有助于管理幅度扩大的因素是（）。",
+    "options": {
+      "A": "主管职位高",
+      "B": "任务明确",
+      "C": "员工能力弱",
+      "D": "工作地点分散"
+    },
+    "answer": "B",
+    "explanation": "B。任务明确降低监督成本，允许扩大管理幅度。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch6-single-14",
+    "type": "single",
+    "homework": "第六章 组织设计",
+    "tags": [
+      "第六章 组织设计"
+    ],
+    "category": "复习题",
+    "question": "面对动态变化、竞争加剧的世界经济，管理者必须注意考虑环境因素的作用，以便充分理解与熟悉环境，从而能够做到有效地适应环境并（）。",
+    "options": {
+      "A": "进行组织变革",
+      "B": "保护组织稳定",
+      "C": "减少环境变化",
+      "D": "推动环境变化"
+    },
+    "answer": "A",
+    "explanation": "A。环境变化需要适时调整组织结构和运行方式。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch6-single-15",
+    "type": "single",
+    "homework": "第六章 组织设计",
+    "tags": [
+      "第六章 组织设计"
+    ],
+    "category": "复习题",
+    "question": "（）是员工面对组织变革导致不确定的期望值产生的压迫感。",
+    "options": {
+      "A": "组织变革阻力",
+      "B": "组织变革压力",
+      "C": "组织冲突",
+      "D": "组织矛盾"
+    },
+    "answer": "B",
+    "explanation": "B。对变革结果不确定产生的心理压迫感属于变革压力。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch6-single-16",
+    "type": "single",
+    "homework": "第六章 组织设计",
+    "tags": [
+      "第六章 组织设计"
+    ],
+    "category": "复习题",
+    "question": "关于非正式组织的论述，下列说法中正确的是（）。",
+    "options": {
+      "A": "管理者可以利用非正式组织促进组织目标的实现",
+      "B": "非正式组织是非法组织",
+      "C": "非正式组织只会对组织目标的实现起反作用",
+      "D": "非正式组织不存在于正式组织之中"
+    },
+    "answer": "A",
+    "explanation": "A。非正式组织自然形成，既可能促进也可能妨碍目标。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch6-single-17",
+    "type": "single",
+    "homework": "第六章 组织设计",
+    "tags": [
+      "第六章 组织设计"
+    ],
+    "category": "复习题",
+    "question": "下列不符合职务说明的内容是（）。",
+    "options": {
+      "A": "任职者的专业背景与从业经验",
+      "B": "任职者的岗位职责与权力",
+      "C": "任职者的工作内容",
+      "D": "任职者管理岗位与其他管理者的关系"
+    },
+    "answer": "A",
+    "explanation": "A。专业背景和经验通常属于任职资格说明而非岗位职责说明。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch6-single-18",
+    "type": "single",
+    "homework": "第六章 组织设计",
+    "tags": [
+      "第六章 组织设计"
+    ],
+    "category": "复习题",
+    "question": "“集中决策，分散经营”的管理原则体现在（）。",
+    "options": {
+      "A": "职能型组织结构",
+      "B": "矩阵制组织结构",
+      "C": "事业部制组织结构",
+      "D": "直线职能型组织结构"
+    },
+    "answer": "C",
+    "explanation": "C。事业部自主经营，总部统一战略和资源配置。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch6-single-19",
+    "type": "single",
+    "homework": "第六章 组织设计",
+    "tags": [
+      "第六章 组织设计"
+    ],
+    "category": "复习题",
+    "question": "下列对授权理解错误的是（）。",
+    "options": {
+      "A": "授权是将部分解决问题的权力委任给某个或某些下属的管理行为",
+      "B": "授权是一种转移责任的管理行为",
+      "C": "授权对属下是一种激励",
+      "D": "授权时要根据接收方的专业知识和技能、从业经验、责任心等，决定可否授权和授权程度"
+    },
+    "answer": "B",
+    "explanation": "B。授权转移部分职权，但上级最终责任不能转移。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch6-single-20",
+    "type": "single",
+    "homework": "第六章 组织设计",
+    "tags": [
+      "第六章 组织设计"
+    ],
+    "category": "复习题",
+    "question": "（）是从专业的角度为特定层级的管理者提供咨询、建议的管理者。",
+    "options": {
+      "A": "直线管理者",
+      "B": "高层管理者",
+      "C": "决策者",
+      "D": "参谋人员"
+    },
+    "answer": "D",
+    "explanation": "D。参谋提供专业咨询和建议，通常没有直接指挥权。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch6-multiple-1",
+    "type": "multiple",
+    "homework": "第六章 组织设计",
+    "tags": [
+      "第六章 组织设计"
+    ],
+    "category": "复习题",
+    "question": "下面属于组织设计影响因素的有（）。",
+    "options": {
+      "A": "环境",
+      "B": "战略",
+      "C": "技术",
+      "D": "组织规模",
+      "E": "组织发展阶段"
+    },
+    "answer": "ABCDE",
+    "explanation": "ABCDE。环境战略技术规模与生命周期均影响组织设计。",
+    "sourceAnswer": "ABCDE"
+  },
+  {
+    "id": "mgmt2026-ch6-multiple-2",
+    "type": "multiple",
+    "homework": "第六章 组织设计",
+    "tags": [
+      "第六章 组织设计"
+    ],
+    "category": "复习题",
+    "question": "如果外部环境是稳定的，组织就可以采用刚性的、机械式组织结构，比如（）。",
+    "options": {
+      "A": "网络型结构",
+      "B": "直线职能制结构",
+      "C": "职能制结构",
+      "D": "直线制结构"
+    },
+    "answer": "BCD",
+    "explanation": "BCD。稳定环境适用机械式结构，网络结构更灵活。",
+    "sourceAnswer": "BCD"
+  },
+  {
+    "id": "mgmt2026-ch6-multiple-3",
+    "type": "multiple",
+    "homework": "第六章 组织设计",
+    "tags": [
+      "第六章 组织设计"
+    ],
+    "category": "复习题",
+    "question": "下列各类组织中,不属于矩阵式组织结构类型的有（）。",
+    "options": {
+      "A": "超级市场",
+      "B": "医院各科室",
+      "C": "公安局专案组",
+      "D": "街道办事处"
+    },
+    "answer": "ABD",
+    "explanation": "ABD。超市、医院科室、街道通常为传统结构，专案组具跨部门矩阵特征。",
+    "sourceAnswer": "ABD"
+  },
+  {
+    "id": "mgmt2026-ch6-multiple-4",
+    "type": "multiple",
+    "homework": "第六章 组织设计",
+    "tags": [
+      "第六章 组织设计"
+    ],
+    "category": "复习题",
+    "question": "事业部制的优点有（）。",
+    "options": {
+      "A": "有利于决策层管理者专注于战略规划与决策",
+      "B": "便于调动各部门的积极性",
+      "C": "利于集中统一管理",
+      "D": "有利于培养通才和综合型管理者"
+    },
+    "answer": "ABD",
+    "explanation": "ABD。事业部利于高层战略、分部积极性和培养综合管理者，但会降低集中统一程度。",
+    "sourceAnswer": "ABD"
+  },
+  {
+    "id": "mgmt2026-ch6-multiple-5",
+    "type": "multiple",
+    "homework": "第六章 组织设计",
+    "tags": [
+      "第六章 组织设计"
+    ],
+    "category": "复习题",
+    "question": "下列属于组织结构演变趋势的有（）。",
+    "options": {
+      "A": "柔性化",
+      "B": "扁平化",
+      "C": "虚拟化",
+      "D": "无边界化"
+    },
+    "answer": "ABCD",
+    "explanation": "ABCD。柔性、扁平、虚拟、无边界体现现代组织趋势。",
+    "sourceAnswer": "ABCD"
+  },
+  {
+    "id": "mgmt2026-ch6-multiple-6",
+    "type": "multiple",
+    "homework": "第六章 组织设计",
+    "tags": [
+      "第六章 组织设计"
+    ],
+    "category": "复习题",
+    "question": "矩阵组织的优点有（）。",
+    "options": {
+      "A": "灵活性和适应性强",
+      "B": "沟通与协调顺畅",
+      "C": "双重领导，多头指挥",
+      "D": "稳定性较强"
+    },
+    "answer": "AB",
+    "explanation": "AB。矩阵便于跨部门协作和灵活调配资源，双重指挥与不稳定是缺点。",
+    "sourceAnswer": "AB"
+  },
+  {
+    "id": "mgmt2026-ch6-multiple-7",
+    "type": "multiple",
+    "homework": "第六章 组织设计",
+    "tags": [
+      "第六章 组织设计"
+    ],
+    "category": "复习题",
+    "question": "影响集权与分权程度的因素有（）。",
+    "options": {
+      "A": "管理者素质",
+      "B": "组织文化",
+      "C": "控制技术",
+      "D": "组织环境"
+    },
+    "answer": "ABD",
+    "explanation": "ABD。管理者素质、文化、环境影响集分权；控制技术实际上也可能影响，原参考未选C。",
+    "sourceAnswer": "ABD",
+    "answerNote": "管理者素质、文化、环境影响集分权；控制技术实际上也可能影响，原参考未选C"
+  },
+  {
+    "id": "mgmt2026-ch6-multiple-8",
+    "type": "multiple",
+    "homework": "第六章 组织设计",
+    "tags": [
+      "第六章 组织设计"
+    ],
+    "category": "复习题",
+    "question": "以下选项属于矩阵组织的缺点的有（）。",
+    "options": {
+      "A": "稳定性差",
+      "B": "成员业务技能较弱",
+      "C": "双重领导，多头指挥",
+      "D": "影响职能部门的工作绩效"
+    },
+    "answer": "ACD",
+    "explanation": "ACD。矩阵项目组不稳定、双重指挥、抽调人员可能影响职能部门绩效。",
+    "sourceAnswer": "ACD"
+  },
+  {
+    "id": "mgmt2026-ch6-multiple-9",
+    "type": "multiple",
+    "homework": "第六章 组织设计",
+    "tags": [
+      "第六章 组织设计"
+    ],
+    "category": "复习题",
+    "question": "属于非正式组织特点的有（）。",
+    "options": {
+      "A": "自发性",
+      "B": "松散性",
+      "C": "不稳定性",
+      "D": "规范性"
+    },
+    "answer": "ABC",
+    "explanation": "ABC。非正式组织自然形成、松散、易变，不依赖正式规章。",
+    "sourceAnswer": "ABC"
+  },
+  {
+    "id": "mgmt2026-ch6-multiple-10",
+    "type": "multiple",
+    "homework": "第六章 组织设计",
+    "tags": [
+      "第六章 组织设计"
+    ],
+    "category": "复习题",
+    "question": "关于授权与分权，下列说法正确的有（）。",
+    "options": {
+      "A": "分权一般是从组织静态的结构性角度来理解权力在领导者和下属之间的分配，具有恒久性和稳定性",
+      "B": "授权往往是从管理者动态的角度来看待权力从领导者向下属的委托或转移，具有临时性和灵活性",
+      "C": "分权是组织通过制度将上级的权力分配给下级机构和部门负责人",
+      "D": "授权只能给下级管理者，而不能给操作者"
+    },
+    "answer": "ABC",
+    "explanation": "ABC。分权是制度性权力分配，授权是动态委托且可以向操作者实施。",
+    "sourceAnswer": "ABC"
+  },
+  {
+    "id": "mgmt2026-ch7-single-1",
+    "type": "single",
+    "homework": "第七章 人员配备",
+    "tags": [
+      "第七章 人员配备"
+    ],
+    "category": "复习题",
+    "question": "需要选聘的普通工作人员来自组织外部，其具体来源不包括（）。",
+    "options": {
+      "A": "教育机构",
+      "B": "内部人员介绍推荐",
+      "C": "上门求职者",
+      "D": "猎头公司"
+    },
+    "answer": "D",
+    "explanation": "D。猎头一般针对中高端或稀缺人才，非普通岗位的典型来源。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch7-single-2",
+    "type": "single",
+    "homework": "第七章 人员配备",
+    "tags": [
+      "第七章 人员配备"
+    ],
+    "category": "复习题",
+    "question": "采取工作轮换的方式来培养管理人员，其最大的优点是有助于（）。",
+    "options": {
+      "A": "增长受训者的业务专精能力",
+      "B": "减轻上级领导的工作压力",
+      "C": "增强受训者的综合管理能力",
+      "D": "考察受训者的高层管理能力"
+    },
+    "answer": "C",
+    "explanation": "C。轮岗使管理者熟悉多个部门，提升综合管理能力。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch7-single-3",
+    "type": "single",
+    "homework": "第七章 人员配备",
+    "tags": [
+      "第七章 人员配备"
+    ],
+    "category": "复习题",
+    "question": "关于组织内部员工的提升，以下说法不恰当的是（）。",
+    "options": {
+      "A": "对员工的积极性能产生激励作用",
+      "B": "是否能真正发挥激励作用，与组织内部提升工作是否完善有关",
+      "C": "内部员工提升工作不会产生明显的负面影响",
+      "D": "有效的内部提升，有赖于组织内部政策和规范性操作"
+    },
+    "answer": "C",
+    "explanation": "C。内部提升可能带来竞争矛盾与视野局限。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch7-single-4",
+    "type": "single",
+    "homework": "第七章 人员配备",
+    "tags": [
+      "第七章 人员配备"
+    ],
+    "category": "复习题",
+    "question": "员工培训的目标不包括（）。",
+    "options": {
+      "A": "传授新的知识",
+      "B": "强化企业文化认知与认同",
+      "C": "岗位职务所需要的技能",
+      "D": "人情世故以及与管理者相处的技能"
+    },
+    "answer": "D",
+    "explanation": "D。培训聚焦知识、岗位能力和组织文化，而非讨好上级。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch7-single-5",
+    "type": "single",
+    "homework": "第七章 人员配备",
+    "tags": [
+      "第七章 人员配备"
+    ],
+    "category": "复习题",
+    "question": "员工的工作绩效评定不包括（）。",
+    "options": {
+      "A": "评定期内的工作表现",
+      "B": "行为与组织目标的相容性",
+      "C": "委派任务",
+      "D": "为组织贡献的数量与质量"
+    },
+    "answer": "C",
+    "explanation": "C。委派任务属于工作安排，绩效考评衡量行为与成果。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch7-single-6",
+    "type": "single",
+    "homework": "第七章 人员配备",
+    "tags": [
+      "第七章 人员配备"
+    ],
+    "category": "复习题",
+    "question": "人力资源管理的任务不包括（）。",
+    "options": {
+      "A": "促进员工全面自由发展",
+      "B": "为组织岗位配备合适的人选",
+      "C": "充分开发和挖掘组织内外人力资源",
+      "D": "组织结构功能变革"
+    },
+    "answer": "D",
+    "explanation": "D。组织结构变革主要属于组织设计职能。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch7-single-7",
+    "type": "single",
+    "homework": "第七章 人员配备",
+    "tags": [
+      "第七章 人员配备"
+    ],
+    "category": "复习题",
+    "question": "需要选聘的人员来自组织外部，其具体来源不包括（）。",
+    "options": {
+      "A": "教育机构",
+      "B": "内部人员引荐",
+      "C": "上门求职者",
+      "D": "竞争对手引荐"
+    },
+    "answer": "D",
+    "explanation": "D。竞争对手引荐不是教材列举的典型招聘渠道。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch7-single-8",
+    "type": "single",
+    "homework": "第七章 人员配备",
+    "tags": [
+      "第七章 人员配备"
+    ],
+    "category": "复习题",
+    "question": "组织通过（）选聘员工的优点主要是应聘者来源广泛、中间环节少、耗时短、避免形成不正当的人际关系。",
+    "options": {
+      "A": "公开招聘",
+      "B": "人员引荐",
+      "C": "校园招聘",
+      "D": "外单位调入"
+    },
+    "answer": "A",
+    "explanation": "A。公开招聘面向广泛人员，流程公开且减少私下引荐偏差。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch7-single-9",
+    "type": "single",
+    "homework": "第七章 人员配备",
+    "tags": [
+      "第七章 人员配备"
+    ],
+    "category": "复习题",
+    "question": "管理人员选聘时不可将（）作为主要考量因素。",
+    "options": {
+      "A": "管理欲望",
+      "B": "个性特征",
+      "C": "强健体魄",
+      "D": "沟通技能"
+    },
+    "answer": "C",
+    "explanation": "C。原参考答案A有疑点：管理意愿是管理者选聘的重要条件；强健体魄通常不是主要标准，建议C。",
+    "sourceAnswer": "A",
+    "answerNote": "原参考答案A有疑点：管理意愿是管理者选聘的重要条件；强健体魄通常不是主要标准，建议C"
+  },
+  {
+    "id": "mgmt2026-ch7-single-10",
+    "type": "single",
+    "homework": "第七章 人员配备",
+    "tags": [
+      "第七章 人员配备"
+    ],
+    "category": "复习题",
+    "question": "内部招聘的最主要的缺点是 （）。",
+    "options": {
+      "A": "知识水平可能不够高",
+      "B": "以引起同事不满",
+      "C": "要花很长时间重新了解企业状况",
+      "D": "有畏难情绪，不能迅速展开工作"
+    },
+    "answer": "B",
+    "explanation": "B。内部晋升竞争可能导致未获提升者不满。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch7-single-11",
+    "type": "single",
+    "homework": "第七章 人员配备",
+    "tags": [
+      "第七章 人员配备"
+    ],
+    "category": "复习题",
+    "question": "外部招聘管理者明显缺陷的是（）。",
+    "options": {
+      "A": "知识水平可能不够高",
+      "B": "挫伤内部员工的积极性",
+      "C": "有畏难情绪，不能迅速展开工作",
+      "D": "缺乏对组织的忠诚度"
+    },
+    "answer": "B",
+    "explanation": "B。外聘可能使内部员工感到晋升机会受限。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch7-single-12",
+    "type": "single",
+    "homework": "第七章 人员配备",
+    "tags": [
+      "第七章 人员配备"
+    ],
+    "category": "复习题",
+    "question": "在人事考评中，最为重要、最易衡量的是对员工 （）的考评。",
+    "options": {
+      "A": "职业品德",
+      "B": "工作态度",
+      "C": "工作能力",
+      "D": "工作业绩"
+    },
+    "answer": "D",
+    "explanation": "D。工作业绩可用数量、质量、目标完成情况衡量。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch7-single-13",
+    "type": "single",
+    "homework": "第七章 人员配备",
+    "tags": [
+      "第七章 人员配备"
+    ],
+    "category": "复习题",
+    "question": "在人事考评中，最难以把握的是对员工（）的考评。",
+    "options": {
+      "A": "职业品德",
+      "B": "工作态度",
+      "C": "工作能力",
+      "D": "工作业绩"
+    },
+    "answer": "A",
+    "explanation": "A。职业品德较难通过客观可量化指标直接观测。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch7-single-14",
+    "type": "single",
+    "homework": "第七章 人员配备",
+    "tags": [
+      "第七章 人员配备"
+    ],
+    "category": "复习题",
+    "question": "以下列措施中，（）与提高组织的道德标准或提升员工道德修养无关。",
+    "options": {
+      "A": "对绩效进行全面评价",
+      "B": "以追求市场占有率而不是利润作为经营目标",
+      "C": "确立道德准则",
+      "D": "建立严格的奖惩机制"
+    },
+    "answer": "B",
+    "explanation": "B。市场份额与利润都是经营指标，不能直接提高道德标准。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch7-single-15",
+    "type": "single",
+    "homework": "第七章 人员配备",
+    "tags": [
+      "第七章 人员配备"
+    ],
+    "category": "复习题",
+    "question": "下列不属于人事考评功能的选项是（）。",
+    "options": {
+      "A": "确立组织目标",
+      "B": "激励员工",
+      "C": "反馈绩效",
+      "D": "促进与提升组织绩效"
+    },
+    "answer": "A",
+    "explanation": "A。组织目标先于考评确定，考评用于反馈、激励与改进绩效。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch7-single-16",
+    "type": "single",
+    "homework": "第七章 人员配备",
+    "tags": [
+      "第七章 人员配备"
+    ],
+    "category": "复习题",
+    "question": "设定某种情境，根据考评对象处置问题的行为表现对其进行工作能力考评的方法是（）。",
+    "options": {
+      "A": "书面考试法",
+      "B": "情景模拟法",
+      "C": "直观评估法",
+      "D": "成绩记录法"
+    },
+    "answer": "B",
+    "explanation": "B。情景模拟观察考评者处理实际问题的行为。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch7-single-17",
+    "type": "single",
+    "homework": "第七章 人员配备",
+    "tags": [
+      "第七章 人员配备"
+    ],
+    "category": "复习题",
+    "question": "在一定时期内记录员工的工作业绩，最后根据记录的总体情况对其进行工作业绩考评的方法是（）。",
+    "options": {
+      "A": "书面考试法",
+      "B": "情景模拟法",
+      "C": "直观评估法",
+      "D": "成绩记录法"
+    },
+    "answer": "D",
+    "explanation": "D。成绩记录法在周期内累计实际工作成果。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch7-single-18",
+    "type": "single",
+    "homework": "第七章 人员配备",
+    "tags": [
+      "第七章 人员配备"
+    ],
+    "category": "复习题",
+    "question": "对师徒传承法优点的理解有问题的选项是（）。",
+    "options": {
+      "A": "可避免学徒盲目探索",
+      "B": "有助于学徒尽快融入团队",
+      "C": "消除学徒刚入职的紧张感",
+      "D": "避免模仿不良操作习惯"
+    },
+    "answer": "D",
+    "explanation": "D。师徒传承可能连同不良习惯一起传授。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch7-single-19",
+    "type": "single",
+    "homework": "第七章 人员配备",
+    "tags": [
+      "第七章 人员配备"
+    ],
+    "category": "复习题",
+    "question": "组织人员培训，最重要的是为了（）。",
+    "options": {
+      "A": "满足组织与员工实现目标的共同需求",
+      "B": "满足组织扩张需要",
+      "C": "满足业务转型需要",
+      "D": "满足员工个人需求"
+    },
+    "answer": "A",
+    "explanation": "A。培训应满足组织目标和员工发展双重需求。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch7-single-20",
+    "type": "single",
+    "homework": "第七章 人员配备",
+    "tags": [
+      "第七章 人员配备"
+    ],
+    "category": "复习题",
+    "question": "“尺有所短，寸有所长”说明在进行人员配备时（）。",
+    "options": {
+      "A": "不能对员工的工作进行严格要求，宽松的环境更能使员工有超常的发挥",
+      "B": "应该允许员工犯错误，特别是高层管理者",
+      "C": "学历越高的人越适合管理岗位",
+      "D": "对于具体岗位，应该安排最擅长该工作的人"
+    },
+    "answer": "D",
+    "explanation": "D。人岗匹配、用人所长是人员配备的核心。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch7-multiple-1",
+    "type": "multiple",
+    "homework": "第七章 人员配备",
+    "tags": [
+      "第七章 人员配备"
+    ],
+    "category": "复习题",
+    "question": "合理的进行人员配备工作必须遵循（）原则。",
+    "options": {
+      "A": "因事择人，因材器使",
+      "B": "人事动态平衡",
+      "C": "量才使用，用人所长",
+      "D": "程序化、规范化"
+    },
+    "answer": "ABCD",
+    "explanation": "ABCD。因事择人、人事平衡、量才使用及规范程序都是原则。",
+    "sourceAnswer": "ABCD"
+  },
+  {
+    "id": "mgmt2026-ch7-multiple-2",
+    "type": "multiple",
+    "homework": "第七章 人员配备",
+    "tags": [
+      "第七章 人员配备"
+    ],
+    "category": "复习题",
+    "question": "从组织需要的角度为岗位配备管理人员，应该选配( )。",
+    "options": {
+      "A": "具有与岗位相匹配的知识和技能的人",
+      "B": "与政府监管部门有密切关系的人",
+      "C": "个性与岗位相匹配的人",
+      "D": "个人价值观与组织价值观相匹配的人"
+    },
+    "answer": "ACD",
+    "explanation": "ACD。选聘需匹配岗位知识技能、个性和组织价值观。",
+    "sourceAnswer": "ACD"
+  },
+  {
+    "id": "mgmt2026-ch7-multiple-3",
+    "type": "multiple",
+    "homework": "第七章 人员配备",
+    "tags": [
+      "第七章 人员配备"
+    ],
+    "category": "复习题",
+    "question": "下列属于内部选聘人员优势的是（）。",
+    "options": {
+      "A": "所选聘的人员对组织情况熟悉",
+      "B": "选聘过程省时省力，选聘成本较低",
+      "C": "组织对选聘对象的总体情况较为了解",
+      "D": "有利于引进新思想和新观念"
+    },
+    "answer": "ABC",
+    "explanation": "ABC。内部人员熟悉组织、成本低且既有表现可供判断。",
+    "sourceAnswer": "ABC"
+  },
+  {
+    "id": "mgmt2026-ch7-multiple-4",
+    "type": "multiple",
+    "homework": "第七章 人员配备",
+    "tags": [
+      "第七章 人员配备"
+    ],
+    "category": "复习题",
+    "question": "管理人员的内部提升机制具有一定的优势，比如( )。",
+    "options": {
+      "A": "可调动组织内部成员的工作积极性",
+      "B": "可避免复杂的人际关系",
+      "C": "选聘工作相对外聘具有较高准确性",
+      "D": "晋升者可以迅速展开工作"
+    },
+    "answer": "ACD",
+    "explanation": "ACD。内部晋升激励员工，信息充分、上手快。",
+    "sourceAnswer": "ACD"
+  },
+  {
+    "id": "mgmt2026-ch7-multiple-5",
+    "type": "multiple",
+    "homework": "第七章 人员配备",
+    "tags": [
+      "第七章 人员配备"
+    ],
+    "category": "复习题",
+    "question": "下列属于外部选聘管理人员缺陷的是（）。",
+    "options": {
+      "A": "挫伤内部成员的工作积极性",
+      "B": "人际关系复杂，不利于优化组织结构",
+      "C": "所选聘的人员对组织总体情况不熟悉",
+      "D": "外部选聘人才比在内部培养管理者成本高"
+    },
+    "answer": "AC",
+    "explanation": "AC。外部人员可能不熟悉组织，并挫伤内部人员积极性。",
+    "sourceAnswer": "AC"
+  },
+  {
+    "id": "mgmt2026-ch7-multiple-6",
+    "type": "multiple",
+    "homework": "第七章 人员配备",
+    "tags": [
+      "第七章 人员配备"
+    ],
+    "category": "复习题",
+    "question": "外部招聘人员的途径有（）。",
+    "options": {
+      "A": "职业介绍机构与人才交流市",
+      "B": "猎头公司",
+      "C": "校园选聘",
+      "D": "向社会公开招聘"
+    },
+    "answer": "ABCD",
+    "explanation": "ABCD。人才机构、猎头、校园和公开招聘均属外部渠道。",
+    "sourceAnswer": "ABCD"
+  },
+  {
+    "id": "mgmt2026-ch7-multiple-7",
+    "type": "multiple",
+    "homework": "第七章 人员配备",
+    "tags": [
+      "第七章 人员配备"
+    ],
+    "category": "复习题",
+    "question": "一般来说，人事考评工作主要针对人员的 （）等方面进行考评",
+    "options": {
+      "A": "职业品德",
+      "B": "工作态度",
+      "C": "工作能力",
+      "D": "工作业绩"
+    },
+    "answer": "ABCD",
+    "explanation": "ABCD。品德、态度、能力、业绩是考评基本维度。",
+    "sourceAnswer": "ABCD"
+  },
+  {
+    "id": "mgmt2026-ch7-multiple-8",
+    "type": "multiple",
+    "homework": "第七章 人员配备",
+    "tags": [
+      "第七章 人员配备"
+    ],
+    "category": "复习题",
+    "question": "在对员工的工作业绩进行考核时，不宜采用的方法有（）。",
+    "options": {
+      "A": "成绩记录法",
+      "B": "书面考试法",
+      "C": "情景模拟法",
+      "D": "项目实测法"
+    },
+    "answer": "BCD",
+    "explanation": "BCD。考试、情景模拟和项目实测侧重能力测评，实际业绩宜采用记录法。",
+    "sourceAnswer": "BCD"
+  },
+  {
+    "id": "mgmt2026-ch7-multiple-9",
+    "type": "multiple",
+    "homework": "第七章 人员配备",
+    "tags": [
+      "第七章 人员配备"
+    ],
+    "category": "复习题",
+    "question": "考评对象是高层管理人员，对其考评应将重点放在（） 等方面。",
+    "options": {
+      "A": "心理素质考评",
+      "B": "业务能力考评",
+      "C": "组织业绩评价",
+      "D": "管理绩效评价"
+    },
+    "answer": "CD",
+    "explanation": "CD。高层应重点看组织总体业绩与管理绩效。",
+    "sourceAnswer": "CD"
+  },
+  {
+    "id": "mgmt2026-ch7-multiple-10",
+    "type": "multiple",
+    "homework": "第七章 人员配备",
+    "tags": [
+      "第七章 人员配备"
+    ],
+    "category": "复习题",
+    "question": "根据人员工作能力需要，培训可分为（）。",
+    "options": {
+      "A": "岗前培训",
+      "B": "在职培训",
+      "C": "学历提升",
+      "D": "专题培训"
+    },
+    "answer": "ABD",
+    "explanation": "ABD。按工作能力需求分岗前、在职、专题培训。",
+    "sourceAnswer": "ABD"
+  },
+  {
+    "id": "mgmt2026-ch8-single-1",
+    "type": "single",
+    "homework": "第八章 组织文化",
+    "tags": [
+      "第八章 组织文化"
+    ],
+    "category": "复习题",
+    "question": "下列不属于组织文化内容的是（）。",
+    "options": {
+      "A": "组织管理理念",
+      "B": "组织规章制度",
+      "C": "员工行为",
+      "D": "员工性别"
+    },
+    "answer": "D",
+    "explanation": "D。员工性别是人口属性，不是共享价值规范。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch8-single-2",
+    "type": "single",
+    "homework": "第八章 组织文化",
+    "tags": [
+      "第八章 组织文化"
+    ],
+    "category": "复习题",
+    "question": "组织文化的核心是（）。",
+    "options": {
+      "A": "财富",
+      "B": "价值观",
+      "C": "规章制度",
+      "D": "领导指示"
+    },
+    "answer": "B",
+    "explanation": "B。价值观决定组织成员如何判断行为与选择。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch8-single-3",
+    "type": "single",
+    "homework": "第八章 组织文化",
+    "tags": [
+      "第八章 组织文化"
+    ],
+    "category": "复习题",
+    "question": "下列不属于组织显性文化的是（）。",
+    "options": {
+      "A": "组织价值理念",
+      "B": "组织标志",
+      "C": "组织行为",
+      "D": "组织硬件设施"
+    },
+    "answer": "A",
+    "explanation": "A。理念属于深层隐性文化，标识制度等可外显。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch8-single-4",
+    "type": "single",
+    "homework": "第八章 组织文化",
+    "tags": [
+      "第八章 组织文化"
+    ],
+    "category": "复习题",
+    "question": "组织文化的特征不包括（）。",
+    "options": {
+      "A": "独特性",
+      "B": "可塑性",
+      "C": "系统性",
+      "D": "易变性"
+    },
+    "answer": "D",
+    "explanation": "D。文化具有相对稳定性，不是快速变化的事物。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch8-single-5",
+    "type": "single",
+    "homework": "第八章 组织文化",
+    "tags": [
+      "第八章 组织文化"
+    ],
+    "category": "复习题",
+    "question": "一个组织的陈述文化与行为文化具有很大的反差，那么可以得出的基本判断是该组织的文化属于（）。",
+    "options": {
+      "A": "强文化",
+      "B": "弱文化",
+      "C": "优质文化",
+      "D": "劣质文化"
+    },
+    "answer": "D",
+    "explanation": "D。说一套做一套表明宣称的价值未被实际践行。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch8-single-6",
+    "type": "single",
+    "homework": "第八章 组织文化",
+    "tags": [
+      "第八章 组织文化"
+    ],
+    "category": "复习题",
+    "question": "（）对组织文化的表述有误。",
+    "options": {
+      "A": "文化具有粘合剂作用，有利于营造良好的组织氛围",
+      "B": "组织文化的形成必然会受到所在国家或区域的民族传统文化与价值观念的深刻影响",
+      "C": "组织文化是存在于组织内部的一种群体意识现象、意念性行为取向和精神理念",
+      "D": "组织文化需要以不变应万变，始终保持绝对的稳定性"
+    },
+    "answer": "D",
+    "explanation": "D。文化应保持相对稳定但随环境和战略适时变革。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch8-single-7",
+    "type": "single",
+    "homework": "第八章 组织文化",
+    "tags": [
+      "第八章 组织文化"
+    ],
+    "category": "复习题",
+    "question": "关于组织文化，下面说法正确的是( )。",
+    "options": {
+      "A": "文化由物质、行为、制度、理念等层次组成，有些是有形的，另外一些则是无形的",
+      "B": "文化是通过组织成员在解决内外部问题过程中不断学习而来的，但是，一旦文化形成，便不会再产生传导作用",
+      "C": "组织文化不能决定雇员的看法和对周围世界的反应",
+      "D": "文化是指一个组织内部所有成员共同认可的价值观，但不是信仰、共识及生活准则"
+    },
+    "answer": "A",
+    "explanation": "A。文化同时包括可见载体、行为制度和不可见理念。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch8-single-8",
+    "type": "single",
+    "homework": "第八章 组织文化",
+    "tags": [
+      "第八章 组织文化"
+    ],
+    "category": "复习题",
+    "question": "下列关于组织文化的说法中正确的是（）。",
+    "options": {
+      "A": "变化较慢，一旦形成便可日趋强化",
+      "B": "变化较快，可及时兼容异质文化理念",
+      "C": "变化较慢，一旦形成便不可能变化",
+      "D": "变化较快，特别是在管理人员变更时"
+    },
+    "answer": "A",
+    "explanation": "A。文化形成后通过共同实践与社会化不断强化。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch8-single-9",
+    "type": "single",
+    "homework": "第八章 组织文化",
+    "tags": [
+      "第八章 组织文化"
+    ],
+    "category": "复习题",
+    "question": "下列对组织文化表述有问题的是（）。",
+    "options": {
+      "A": "文化一般是在非自觉的状态下形成的，组织文化则可以是在组织努力之下形成",
+      "B": "组织文化具有自我延续性，不会因为管理者变动而立刻改变或消失",
+      "C": "仁者见仁，智者见智，应该容许员工具有与组织目标不相容的多元化价值观",
+      "D": "组织文化对员工具有约束作用"
+    },
+    "answer": "C",
+    "explanation": "C。组织应容纳合理多样性，但共同价值应与目标相容。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch8-single-10",
+    "type": "single",
+    "homework": "第八章 组织文化",
+    "tags": [
+      "第八章 组织文化"
+    ],
+    "category": "复习题",
+    "question": "有的组织要求统一标识。标识属于（）文化。",
+    "options": {
+      "A": "深层文化",
+      "B": "表层文化",
+      "C": "行为文化",
+      "D": "制度文化"
+    },
+    "answer": "B",
+    "explanation": "B。统一标识是可见的物质或表层文化。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch8-single-11",
+    "type": "single",
+    "homework": "第八章 组织文化",
+    "tags": [
+      "第八章 组织文化"
+    ],
+    "category": "复习题",
+    "question": "下列对组织深层文化阐述最恰当的选项是（）。",
+    "options": {
+      "A": "深层文化体现于公司容貌之中",
+      "B": "深层文化集中体现于员工的规范行为",
+      "C": "深层文化集中体现于产品外观",
+      "D": "深层文化沉淀于员工的意识形态之中"
+    },
+    "answer": "D",
+    "explanation": "D。深层文化是成员内化的价值和基本假设。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch8-single-12",
+    "type": "single",
+    "homework": "第八章 组织文化",
+    "tags": [
+      "第八章 组织文化"
+    ],
+    "category": "复习题",
+    "question": "关于企业文化的精神（理念）层、制度层和物质层的关系，下列说法恰当的是( )。",
+    "options": {
+      "A": "物质层规范和制约着精神层和制度层",
+      "B": "制度层影响与制约着精神层和物质层",
+      "C": "精神层影响与制约着制度层和物质层",
+      "D": "制度层是物质层和精神层的载体"
+    },
+    "answer": "C",
+    "explanation": "C。精神理念指导制度和物质表现。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch8-single-13",
+    "type": "single",
+    "homework": "第八章 组织文化",
+    "tags": [
+      "第八章 组织文化"
+    ],
+    "category": "复习题",
+    "question": "不属于组织文化深层意识的是（）。",
+    "options": {
+      "A": "管理哲学",
+      "B": "员工表现",
+      "C": "道德规范",
+      "D": "价值理念"
+    },
+    "answer": "B",
+    "explanation": "B。员工实际表现属于行为层而非深层意识。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch8-single-14",
+    "type": "single",
+    "homework": "第八章 组织文化",
+    "tags": [
+      "第八章 组织文化"
+    ],
+    "category": "复习题",
+    "question": "管理者与组织文化的关系，下列说法错误的是（）。",
+    "options": {
+      "A": "组织文化可以引导和约束管理者意识和行为",
+      "B": "相对于操作者，管理者意识和行为对组织文化的影响更大",
+      "C": "组织文化必须体现顶层管理者的意志",
+      "D": "顶层管理者意志必须服从于组织文化"
+    },
+    "answer": "C",
+    "explanation": "C。领导影响文化但文化由成员共同形成，不等于领导个人意志。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch8-single-15",
+    "type": "single",
+    "homework": "第八章 组织文化",
+    "tags": [
+      "第八章 组织文化"
+    ],
+    "category": "复习题",
+    "question": "战略、环境以及民族文化等因素的不同组合，形成不同类型的组织文化。下列选项中不符合这一分类依据的是（）。",
+    "options": {
+      "A": "适应型组织文化",
+      "B": "使命型组织文化",
+      "C": "陈述型组织文化",
+      "D": "官僚制组织文化"
+    },
+    "answer": "C",
+    "explanation": "C。陈述型按宣称与行为区分，不是此处环境战略文化组合类型。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch8-single-16",
+    "type": "single",
+    "homework": "第八章 组织文化",
+    "tags": [
+      "第八章 组织文化"
+    ],
+    "category": "复习题",
+    "question": "下列关于组织文化功能说法正确的是( )。",
+    "options": {
+      "A": "组织文化与权力一样，都是管理的工具，所以组织文化同权力一样具有钢性约束力",
+      "B": "组织文化的约束功能强弱取决于员工对组织文化认可程度",
+      "C": "组织领导层一旦变动，组织文化的激励功能就立刻受到很大影响，甚至立即消失",
+      "D": "组织文化无法从根本上改变组织成员原有的价值观念"
+    },
+    "answer": "B",
+    "explanation": "B。成员越认同共同规范，自我约束力越强。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch8-single-17",
+    "type": "single",
+    "homework": "第八章 组织文化",
+    "tags": [
+      "第八章 组织文化"
+    ],
+    "category": "复习题",
+    "question": "目前，电视、广播里的公益宣传类广告增多，一些城市的大街上不时可以看到功勋卓著的科学家和为国献身英烈的塑像，也可看到宣传国家功臣和英雄人物的公益广告牌和广告画。这些公益性宣传广告并不体现文化的（）。",
+    "options": {
+      "A": "凝聚功能",
+      "B": "激励功能",
+      "C": "约束功能",
+      "D": "导向功能"
+    },
+    "answer": "C",
+    "explanation": "C。榜样和公益宣传形成社会规范约束，按题库归为约束功能，也有导向作用。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch8-single-18",
+    "type": "single",
+    "homework": "第八章 组织文化",
+    "tags": [
+      "第八章 组织文化"
+    ],
+    "category": "复习题",
+    "question": "塑造组织文化时，应该注意（）。",
+    "options": {
+      "A": "主要考虑社会要求和行业特点，与组织自身的具体情况无关",
+      "B": "领导者行为在组织文化塑造中具有重要影响和引导作用",
+      "C": "组织文化建设主要靠自律，不必要建立制度",
+      "D": "组织文化一旦形成之后，就无须改变"
+    },
+    "answer": "B",
+    "explanation": "B。领导以身作则是塑造组织文化的重要途径。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch8-single-19",
+    "type": "single",
+    "homework": "第八章 组织文化",
+    "tags": [
+      "第八章 组织文化"
+    ],
+    "category": "复习题",
+    "question": "按权力的集中度，最不适合软件开发公司的企业文化类型是（）。",
+    "options": {
+      "A": "权力型组织文化",
+      "B": "作用型组织文化",
+      "C": "使命型组织文化",
+      "D": "个性型组织文化"
+    },
+    "answer": "A",
+    "explanation": "A。软件创新需要授权、专业自主，权力集中型文化通常不利。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch8-single-20",
+    "type": "single",
+    "homework": "第八章 组织文化",
+    "tags": [
+      "第八章 组织文化"
+    ],
+    "category": "复习题",
+    "question": "一家企业的组织精神是“团结、守纪、高效、创新”，严格管理和团队协作是该企业文化的两大特色，公司规定，员工每迟到一次罚当月奖金的 10%。有一天，全市普降罕见大雪，道路充满积雪，交通堵塞十分严重。当天有 85%的职工迟到。遇到这种情况，你认为下列四种方案中对企业最有利的是（）。",
+    "options": {
+      "A": "坚持严格管理原则，一律按规定罚款，以维护制度的严肃性",
+      "B": "依照例外原则，一律免除罚款，以体现公司领导对员工的关心",
+      "C": "依照例外原则，一律免除罚款，对准时到的员工进行表彰，并宣布当天可提前 2 小时下班",
+      "D": "依照例外原则，对迟到员工实施当月奖金 5%的罚款，以体现对员工的适当关心"
+    },
+    "answer": "C",
+    "explanation": "C。特殊情况应运用例外原则灵活处理并认可守纪员工。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch8-multiple-1",
+    "type": "multiple",
+    "homework": "第八章 组织文化",
+    "tags": [
+      "第八章 组织文化"
+    ],
+    "category": "复习题",
+    "question": "下列组织文化陈述正确的有（）。",
+    "options": {
+      "A": "组织文化有利于解决组织目标与个人目标矛盾、管理者与被管理者矛盾等管理难题",
+      "B": "组织文化是组织全体员工共同构建并认可的群体意识",
+      "C": "组织文化具有巨大的辐射作用，因此，社会文化是组织文化的分支",
+      "D": "组织文化是组织在激烈竞争中立于不败之地的重要保证"
+    },
+    "answer": "ABD",
+    "explanation": "ABD。文化能协调目标、凝聚员工并形成竞争优势，社会文化不是组织文化分支。",
+    "sourceAnswer": "ABD"
+  },
+  {
+    "id": "mgmt2026-ch8-multiple-2",
+    "type": "multiple",
+    "homework": "第八章 组织文化",
+    "tags": [
+      "第八章 组织文化"
+    ],
+    "category": "复习题",
+    "question": "组织文化的影响因素可分为外部因素和内部因素，下列属于外部因素的有（）。",
+    "options": {
+      "A": "民族文化",
+      "B": "制度文化",
+      "C": "管理者素质",
+      "D": "外来文化"
+    },
+    "answer": "ABD",
+    "explanation": "ABD。民族文化、制度文化、外来文化来自组织外部。",
+    "sourceAnswer": "ABD"
+  },
+  {
+    "id": "mgmt2026-ch8-multiple-3",
+    "type": "multiple",
+    "homework": "第八章 组织文化",
+    "tags": [
+      "第八章 组织文化"
+    ],
+    "category": "复习题",
+    "question": "组织文化的影响因素可分为外部因素和内部因素，下列属于内部因素的有（）。",
+    "options": {
+      "A": "组织成员素质",
+      "B": "制度文化",
+      "C": "管理者素质",
+      "D": "组织发展的不同阶段"
+    },
+    "answer": "ACD",
+    "explanation": "ACD。成员与管理者素质、发展阶段属于内部影响因素。",
+    "sourceAnswer": "ACD"
+  },
+  {
+    "id": "mgmt2026-ch8-multiple-4",
+    "type": "multiple",
+    "homework": "第八章 组织文化",
+    "tags": [
+      "第八章 组织文化"
+    ],
+    "category": "复习题",
+    "question": "如果将组织文化的结构分为四个层次，那么分别是（）。",
+    "options": {
+      "A": "物质层",
+      "B": "行为层",
+      "C": "制度层",
+      "D": "表层",
+      "E": "精神层",
+      "F": "核心层"
+    },
+    "answer": "ABCE",
+    "explanation": "ABCE。四层结构为物质、行为、制度、精神。",
+    "sourceAnswer": "ABCE"
+  },
+  {
+    "id": "mgmt2026-ch8-multiple-5",
+    "type": "multiple",
+    "homework": "第八章 组织文化",
+    "tags": [
+      "第八章 组织文化"
+    ],
+    "category": "复习题",
+    "question": "下列属于组织文化物质层的有（）。",
+    "options": {
+      "A": "院内刻着公司标识的巨石",
+      "B": "产品外观设计",
+      "C": "公司规章制度",
+      "D": "公司赠予客户的纪念品"
+    },
+    "answer": "ABD",
+    "explanation": "ABD。标识实物、产品外观、纪念品属于物质载体，规章属于制度层。",
+    "sourceAnswer": "ABD"
+  },
+  {
+    "id": "mgmt2026-ch8-multiple-6",
+    "type": "multiple",
+    "homework": "第八章 组织文化",
+    "tags": [
+      "第八章 组织文化"
+    ],
+    "category": "复习题",
+    "question": "下列属于组织文化精神层的有（）。",
+    "options": {
+      "A": "规章制度的指导思想",
+      "B": "办公楼体上镶嵌的公司 Logo",
+      "C": "员工信守的职业道德",
+      "D": "公司员工的笑脸"
+    },
+    "answer": "AC",
+    "explanation": "AC。指导思想和职业道德体现价值理念，标识是物质层，笑脸是行为层。",
+    "sourceAnswer": "AC"
+  },
+  {
+    "id": "mgmt2026-ch8-multiple-7",
+    "type": "multiple",
+    "homework": "第八章 组织文化",
+    "tags": [
+      "第八章 组织文化"
+    ],
+    "category": "复习题",
+    "question": "下列对组织文化结构陈述正确的有（）。",
+    "options": {
+      "A": "精神层是组织文化的外在表现",
+      "B": "物质层是制度层与精神层的载体，是组织文化的内层",
+      "C": "精神层、制度层与物质层互相影响",
+      "D": "精神层是形成物质、行为以及制度层的意识形态基础"
+    },
+    "answer": "CD",
+    "explanation": "CD。各层相互作用，精神层是其他层次的思想基础。",
+    "sourceAnswer": "CD"
+  },
+  {
+    "id": "mgmt2026-ch8-multiple-8",
+    "type": "multiple",
+    "homework": "第八章 组织文化",
+    "tags": [
+      "第八章 组织文化"
+    ],
+    "category": "复习题",
+    "question": "下面属于组织文化积极功能的有（）。",
+    "options": {
+      "A": "阻滞变革",
+      "B": "激励与约束功能",
+      "C": "调适功能",
+      "D": "导向功能"
+    },
+    "answer": "BCD",
+    "explanation": "BCD。激励、约束、调适、导向属于积极功能，阻滞变革是负作用。",
+    "sourceAnswer": "BCD"
+  },
+  {
+    "id": "mgmt2026-ch8-multiple-9",
+    "type": "multiple",
+    "homework": "第八章 组织文化",
+    "tags": [
+      "第八章 组织文化"
+    ],
+    "category": "复习题",
+    "question": "组织文化既有积极的功能，同时也有消极影响作用，下列属于组织文化负面影响的有（）。",
+    "options": {
+      "A": "文化固化，阻滞组织变革",
+      "B": "阻滞文化吸收，称为文化多样化的障碍",
+      "C": "辐射功能，影响社会文化",
+      "D": "阻滞文化兼容，对企业并购和跨文化管理形成障碍"
+    },
+    "answer": "ABD",
+    "explanation": "ABD。文化僵化可能阻碍变革、多样性和跨文化融合。",
+    "sourceAnswer": "ABD"
+  },
+  {
+    "id": "mgmt2026-ch8-multiple-10",
+    "type": "multiple",
+    "homework": "第八章 组织文化",
+    "tags": [
+      "第八章 组织文化"
+    ],
+    "category": "复习题",
+    "question": "交通警察部门在高速公路入口处竖立一块广告牌，上面写到“道路千万条，安全第一条。行车不规范，亲人两行泪。 ”广告牌主要体现出组织文化的（）。",
+    "options": {
+      "A": "调适功能",
+      "B": "激励功能",
+      "C": "导向功能",
+      "D": "约束功能"
+    },
+    "answer": "CD",
+    "explanation": "CD。安全宣传既引导正确驾驶又形成行为约束。",
+    "sourceAnswer": "CD"
+  },
+  {
+    "id": "mgmt2026-ch9-single-1",
+    "type": "single",
+    "homework": "第九章 领导的一般理论",
+    "tags": [
+      "第九章 领导的一般理论"
+    ],
+    "category": "复习题",
+    "question": "（）是指具有法定权力和自身权威的个体或群体影响和引导属下，将之行为导向利于组织目标实现的行为及其过程。",
+    "options": {
+      "A": "计划",
+      "B": "组织",
+      "C": "领导",
+      "D": "控制"
+    },
+    "answer": "C",
+    "explanation": "C。领导通过权力和影响力引导他人实现组织目标。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch9-single-2",
+    "type": "single",
+    "homework": "第九章 领导的一般理论",
+    "tags": [
+      "第九章 领导的一般理论"
+    ],
+    "category": "复习题",
+    "question": "与职位无关，而与领导者个人的魅力或专业知识有关，是个体品行、专业背景、文化素养等产生的影响力属于（）。",
+    "options": {
+      "A": "职位权力",
+      "B": "个人权威",
+      "C": "强制权力",
+      "D": "群体权威"
+    },
+    "answer": "B",
+    "explanation": "B。个人权威来自专家能力与人格认同，不依赖正式职位。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch9-single-3",
+    "type": "single",
+    "homework": "第九章 领导的一般理论",
+    "tags": [
+      "第九章 领导的一般理论"
+    ],
+    "category": "复习题",
+    "question": "领导的三要素是（）。",
+    "options": {
+      "A": "领导者、被领导者和情景",
+      "B": "领导者、领导行为和环境",
+      "C": "领导者、领导理论和目标",
+      "D": "领导者、外部环境和内部环境"
+    },
+    "answer": "A",
+    "explanation": "A。领导行为取决于领导者、被领导者和具体情境。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch9-single-4",
+    "type": "single",
+    "homework": "第九章 领导的一般理论",
+    "tags": [
+      "第九章 领导的一般理论"
+    ],
+    "category": "复习题",
+    "question": "三种领导风格（方式）理论是（）的观点。",
+    "options": {
+      "A": "托马斯·卡莱尔",
+      "B": "罗伯特•布莱克",
+      "C": "罗伯特•坦南鲍姆",
+      "D": "库特•勒温"
+    },
+    "answer": "D",
+    "explanation": "D。勒温提出专制、民主、放任三种领导方式。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch9-single-5",
+    "type": "single",
+    "homework": "第九章 领导的一般理论",
+    "tags": [
+      "第九章 领导的一般理论"
+    ],
+    "category": "复习题",
+    "question": "提出“场论”，将领导行为分为独裁型、民主型和放任型三种方式的管理学家是（）。",
+    "options": {
+      "A": "蒂姆西·贾吉",
+      "B": "罗伯特·布莱克",
+      "C": "库特·勒温",
+      "D": "菲莉丝·梅森"
+    },
+    "answer": "C",
+    "explanation": "C。勒温的场论强调行为是人与环境相互作用的结果。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch9-single-6",
+    "type": "single",
+    "homework": "第九章 领导的一般理论",
+    "tags": [
+      "第九章 领导的一般理论"
+    ],
+    "category": "复习题",
+    "question": "勒温将领导方式划分为专制型、民主型、放任型三种，其中民主型领导方式的最主要优点在于（）。",
+    "options": {
+      "A": "纪律严明，管理规范，赏罚分明",
+      "B": "组织成员具有高度的独立自主性",
+      "C": "员工关系融洽，工作积极主动，富有创造性",
+      "D": "依据制度管理，领导者不使用权力"
+    },
+    "answer": "C",
+    "explanation": "C。民主领导让成员参与决策，提升主动性和创造力。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch9-single-7",
+    "type": "single",
+    "homework": "第九章 领导的一般理论",
+    "tags": [
+      "第九章 领导的一般理论"
+    ],
+    "category": "复习题",
+    "question": "领导—成员交换理论认为，领导和属下双方投资的四个维度是贡献，情感，忠诚与（）。",
+    "options": {
+      "A": "职业精神尊重",
+      "B": "敬业精神尊重",
+      "C": "职业道德尊重",
+      "D": "职业能力尊重"
+    },
+    "answer": "D",
+    "explanation": "D。领导成员交换四维度为贡献、情感、忠诚、专业尊重。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch9-single-8",
+    "type": "single",
+    "homework": "第九章 领导的一般理论",
+    "tags": [
+      "第九章 领导的一般理论"
+    ],
+    "category": "复习题",
+    "question": "依照亨利·明茨伯格的管理者角色理论，管理者在处理与组织成员和其他利益相关者的关系时，是在扮演（）。",
+    "options": {
+      "A": "人际角色",
+      "B": "信息角色",
+      "C": "决策角色",
+      "D": "管理角色"
+    },
+    "answer": "A",
+    "explanation": "A。处理人与人关系属于人际角色，包括挂名首脑、领导、联络。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch9-single-9",
+    "type": "single",
+    "homework": "第九章 领导的一般理论",
+    "tags": [
+      "第九章 领导的一般理论"
+    ],
+    "category": "复习题",
+    "question": "权变领导理论的代表人物（）将领导风格划分为低 LPC 型和高 LPC 型。",
+    "options": {
+      "A": "罗伯特·豪斯",
+      "B": "简·莫顿",
+      "C": "特伦斯·米切尔",
+      "D": "弗雷德·菲德勒"
+    },
+    "answer": "D",
+    "explanation": "D。菲德勒用最难共事者量表区分任务与关系导向。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch9-single-10",
+    "type": "single",
+    "homework": "第九章 领导的一般理论",
+    "tags": [
+      "第九章 领导的一般理论"
+    ],
+    "category": "复习题",
+    "question": "某公司管理遇到了一些难题，邀请管理顾问张先生到企业提供咨询服务。公司总经理李先生在办公室热情地接待了张先生。李总向张先生介绍企业当前的情况，谈话不到 5 分钟，就被来请示工作的下属打断。李总向属下作完指示后，继续开始介绍情况，但 10 分钟不到，又被来签字的部门经理打断。在谈话的 2 个小时中，李总被属下或各种事务打断有 12 次，导致咨询活动断断续续。导致这一情况的出现，最有可能的原因是（）。",
+    "options": {
+      "A": "李总很傲气，并不重视管理咨询",
+      "B": "公司倾向于集权型领导方式",
+      "C": "该企业最近确实遇到了大麻烦",
+      "D": "李总是一个尽心尽职的好管理者"
+    },
+    "answer": "B",
+    "explanation": "B。权力和决策集中在总经理表明集权式领导。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch9-single-11",
+    "type": "single",
+    "homework": "第九章 领导的一般理论",
+    "tags": [
+      "第九章 领导的一般理论"
+    ],
+    "category": "复习题",
+    "question": "高度关注工作业绩，很少关心员工，为达到绩效目标，常常会强制员工完成任务。依照布莱克的管理方格理论，这种领导方式属于（）。",
+    "options": {
+      "A": "任务型管理",
+      "B": "俱乐部型管理",
+      "C": "贫乏型管理．",
+      "D": "关系型管理"
+    },
+    "answer": "A",
+    "explanation": "A。管理方格9,1型高生产低关怀，称任务型管理。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch9-single-12",
+    "type": "single",
+    "homework": "第九章 领导的一般理论",
+    "tags": [
+      "第九章 领导的一般理论"
+    ],
+    "category": "复习题",
+    "question": "在情境领导理论模型中，参与型领导的任务行为与关系行为组合是（）。",
+    "options": {
+      "A": "高任务/低关系",
+      "B": "高任务/高关系",
+      "C": "低任务/高关系",
+      "D": "低任务/低关系"
+    },
+    "answer": "C",
+    "explanation": "C。参与型S3强调关系支持、减少任务指导。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch9-single-13",
+    "type": "single",
+    "homework": "第九章 领导的一般理论",
+    "tags": [
+      "第九章 领导的一般理论"
+    ],
+    "category": "复习题",
+    "question": "一份英国杂志比较了欧洲主要国家公司经理的习性和处事方式后得出结论：德国的经理倾向于“独裁”，法国的经理倾向于“意气用事”，意大利的经理“无法无天”，英国的经理“安分守己”。 各国经理的习性和处事方法不同，最可能的原因是（）。",
+    "options": {
+      "A": "经济模式不同",
+      "B": "教育背景不同",
+      "C": "组织文化不同",
+      "D": "自然资源不同"
+    },
+    "answer": "C",
+    "explanation": "C。管理者风格受不同国家和组织文化影响。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch9-single-14",
+    "type": "single",
+    "homework": "第九章 领导的一般理论",
+    "tags": [
+      "第九章 领导的一般理论"
+    ],
+    "category": "复习题",
+    "question": "俄亥俄州立大学的研究中， （）模式既关心生产又关心员工，可以带来高绩效和高满意度。",
+    "options": {
+      "A": "高定规/高关怀",
+      "B": "低定规/高关怀",
+      "C": "高定规/低关怀",
+      "D": "低定规/低关怀"
+    },
+    "answer": "A",
+    "explanation": "A。俄亥俄双维度中高定规与高关怀可兼顾绩效和满意度。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch9-single-15",
+    "type": "single",
+    "homework": "第九章 领导的一般理论",
+    "tags": [
+      "第九章 领导的一般理论"
+    ],
+    "category": "复习题",
+    "question": "俄亥俄州立大学的研究与布莱克管理方格理论中， （）模式是理想的领导方式。",
+    "options": {
+      "A": "高定规/高关怀",
+      "B": "低定规/高关怀",
+      "C": "高定规/低关怀",
+      "D": "低定规/低关怀"
+    },
+    "answer": "A",
+    "explanation": "A。高任务、高关怀对应管理方格团队型的理想组合。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch9-single-16",
+    "type": "single",
+    "homework": "第九章 领导的一般理论",
+    "tags": [
+      "第九章 领导的一般理论"
+    ],
+    "category": "复习题",
+    "question": "某公司销售部经理被总经理批评“控制太多，领导太少”。据此，你认为销售部经理在下列情况中最可能的是（）。",
+    "options": {
+      "A": "对销售人员的关心体贴不够",
+      "B": "对销售业绩关注度不够",
+      "C": "在工作中未能合理授权",
+      "D": "未能确定明确的销售目标"
+    },
+    "answer": "C",
+    "explanation": "C。过度监督与缺乏授权会限制员工主动性。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch9-single-17",
+    "type": "single",
+    "homework": "第九章 领导的一般理论",
+    "tags": [
+      "第九章 领导的一般理论"
+    ],
+    "category": "复习题",
+    "question": "王先生原是一名年轻的技术人员，半年前刚升任公司产品研发部门的经理，与员工不太熟悉。 考虑到自己资历浅以及管理经验不足，他选择民主宽松的管理方式。依据费德勒模型，王先生的这种领导方式在（）的条件下，会取得良好的绩效。",
+    "options": {
+      "A": "任务明确，职位权力弱且与属下关系良好",
+      "B": "任务明确，职位权力弱且与属下关系较差",
+      "C": "任务不明确，职位权力弱且与属下关系较差",
+      "D": "任务不明确，职位权力强且与属下关系较好"
+    },
+    "answer": "B",
+    "explanation": "B。菲德勒情境取决于任务结构、职位权力、领导成员关系。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch9-single-18",
+    "type": "single",
+    "homework": "第九章 领导的一般理论",
+    "tags": [
+      "第九章 领导的一般理论"
+    ],
+    "category": "复习题",
+    "question": "依据管理者角色理论，分析环境，寻求企业发展机会，制定组织变革方案，对重要项目方案设计进行监督的管理工作，属于（）角色。",
+    "options": {
+      "A": "领导者",
+      "B": "企业家",
+      "C": "资源分配者",
+      "D": "故障排除者"
+    },
+    "answer": "B",
+    "explanation": "B。企业家角色主动寻找机会并推动组织创新。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch9-single-19",
+    "type": "single",
+    "homework": "第九章 领导的一般理论",
+    "tags": [
+      "第九章 领导的一般理论"
+    ],
+    "category": "复习题",
+    "question": "公司正在召开员工代表会议，征求对公司发展战略决策方案的意见和建议。会上有许多代表对决策层的战略方案提出各种质疑，甚至有不少反对意见。实际上，参会的大多数代表所掌握的信息不够全面，大多不同看法和反对意见都是建立在员工代表对企业外部环境和内部条件不甚了解的基础上。假如您是主持会议的公司管理者，您认为应该采取（）做法。",
+    "options": {
+      "A": "广泛听取意见，不做任何解释",
+      "B": "对质疑和反对的声音进行驳斥",
+      "C": "制止参会者发表反对意见",
+      "D": "及时提供信息，向与会者讲解组织内外环境状况"
+    },
+    "answer": "D",
+    "explanation": "D。战略意见征询中管理者应提供相关信息以支持知情讨论。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch9-single-20",
+    "type": "single",
+    "homework": "第九章 领导的一般理论",
+    "tags": [
+      "第九章 领导的一般理论"
+    ],
+    "category": "复习题",
+    "question": "依据布莱克管理方格理论，缺乏进取，注重稳定，不追求组织最佳绩效，易导致下属变得圆滑世故，看上司眼色行事的领导方式属于（）。",
+    "options": {
+      "A": "俱乐部型领导",
+      "B": "贫乏型领导",
+      "C": "中间型领导",
+      "D": "团队型领导"
+    },
+    "answer": "C",
+    "explanation": "C。5,5中间型管理追求折中，可能缺乏突破与最佳绩效。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch9-multiple-1",
+    "type": "multiple",
+    "homework": "第九章 领导的一般理论",
+    "tags": [
+      "第九章 领导的一般理论"
+    ],
+    "category": "复习题",
+    "question": "关于领导与管理之间的联系，下面阐述恰当的是（）。",
+    "options": {
+      "A": "虽然领导是管理的一个职能，但它与管理的组织目标并不相同",
+      "B": "所有的领导行为皆属于管理行为，所有的领导者都是管理者",
+      "C": "领导包含于管理范畴之中，是管理的职能之一",
+      "D": "领导者和管理者虽然在技能上各有侧重，但在素质要求上具有一致性"
+    },
+    "answer": "BCD",
+    "explanation": "BCD。在本教材组织管理语境中领导是管理职能，二者素质要求相通。",
+    "sourceAnswer": "BCD"
+  },
+  {
+    "id": "mgmt2026-ch9-multiple-2",
+    "type": "multiple",
+    "homework": "第九章 领导的一般理论",
+    "tags": [
+      "第九章 领导的一般理论"
+    ],
+    "category": "复习题",
+    "question": "关于领导与管理的区别，下面阐述恰当的是（）。",
+    "options": {
+      "A": "领导仅是管理的一个职能，具体职能包括愿景设计（决策）、引导和指导、激励、协调与沟通、 授权与监督等；而管理是管理者为了实现组织目标，在一定的环境条件下通过职能活动利用资源的行为及其过程，管理的职能不但有领导，还有计划、组织和控制",
+      "B": "领导的对象是作为自然人的个体或群体，即领导者的属下；而管理的对象是组织的一切资源， 不仅有人，而且还有财物、信息等",
+      "C": "领导侧重带领和影响群体有效完成目标，因此领导者是做对的事的人；而管理侧重为实现组织目标而完成各项事务，因此管理者是把事情做对的人",
+      "D": "领导的权力建立在法理和权威基础之上，既可来源于职位，也可来源于个人权威；而管理的权力建立在法治的和强制权力基础之上，主要来自组织结构的管理职位"
+    },
+    "answer": "ABCD",
+    "explanation": "ABCD。领导侧重影响人和方向，管理范围还包含资源与制度等。",
+    "sourceAnswer": "ABCD"
+  },
+  {
+    "id": "mgmt2026-ch9-multiple-3",
+    "type": "multiple",
+    "homework": "第九章 领导的一般理论",
+    "tags": [
+      "第九章 领导的一般理论"
+    ],
+    "category": "复习题",
+    "question": "权力可以分为职位权力和个人权威。下列属于职位权力的有（）。",
+    "options": {
+      "A": "奖赏权力",
+      "B": "参照权力",
+      "C": "法定权力",
+      "D": "强制权力"
+    },
+    "answer": "ACD",
+    "explanation": "ACD。奖赏、法定、强制权力来自职位。",
+    "sourceAnswer": "ACD"
+  },
+  {
+    "id": "mgmt2026-ch9-multiple-4",
+    "type": "multiple",
+    "homework": "第九章 领导的一般理论",
+    "tags": [
+      "第九章 领导的一般理论"
+    ],
+    "category": "复习题",
+    "question": "权力可以分为职位权力和个人权威。下列属于个人权威的有（）。",
+    "options": {
+      "A": "专家权力",
+      "B": "参照权力",
+      "C": "法定权力",
+      "D": "强制权力"
+    },
+    "answer": "AB",
+    "explanation": "AB。专家与参照权力源于专业知识及个人认同。",
+    "sourceAnswer": "AB"
+  },
+  {
+    "id": "mgmt2026-ch9-multiple-5",
+    "type": "multiple",
+    "homework": "第九章 领导的一般理论",
+    "tags": [
+      "第九章 领导的一般理论"
+    ],
+    "category": "复习题",
+    "question": "关于领导特质理论的阐述，下列说法适当的有（）。",
+    "options": {
+      "A": "领导特质理论，又称领导性格理论、领导素质理论、领导品质理论",
+      "B": "领导特质理论是对领导者在品德、智力、身体、性格、气质等方面所具有的特质进行研究识别，归纳出优秀领导者所应具备特征的理论。儒家提出君子有“温、良、恭、俭、让”五德，有“仁、 义、礼、智、信”五常，有“礼、乐、射、御、书、数”六艺等观点，是中国古代先哲们对领导者特质的研究探索",
+      "C": "传统领导特质理论认为，领导特质是天生的，源于生理遗传。而现代领导特质理论则认为， 领导特质并非完全是与生俱来的，可以在后天的领导实践中形成，也可以通过训练和培养等方式予以锻造",
+      "D": "领导特质理论侧重于研究领导者的品质、素质、性格方面的特征，把个体的特质作为领导者成功与否的原因和标志"
+    },
+    "answer": "ABCD",
+    "explanation": "ABCD。特质理论研究领导者特征，并由先天论发展到可培养观点。",
+    "sourceAnswer": "ABCD"
+  },
+  {
+    "id": "mgmt2026-ch9-multiple-6",
+    "type": "multiple",
+    "homework": "第九章 领导的一般理论",
+    "tags": [
+      "第九章 领导的一般理论"
+    ],
+    "category": "复习题",
+    "question": "领导行为连续统一体理论的提出者有（）。",
+    "options": {
+      "A": "托马斯·卡莱尔",
+      "B": "马克·赫根",
+      "C": "罗伯特·坦南鲍姆",
+      "D": "沃伦·施密特"
+    },
+    "answer": "CD",
+    "explanation": "CD。坦南鲍姆与施密特提出从主管主导到下属自主的连续体。",
+    "sourceAnswer": "CD"
+  },
+  {
+    "id": "mgmt2026-ch9-multiple-7",
+    "type": "multiple",
+    "homework": "第九章 领导的一般理论",
+    "tags": [
+      "第九章 领导的一般理论"
+    ],
+    "category": "复习题",
+    "question": "管理角色理论将管理者的管理角色分为人际关系角色、信息角色和决策制定角色三大角色， 下面属于人际关系角色的有（）。",
+    "options": {
+      "A": "挂名首脑",
+      "B": "传播者",
+      "C": "联络者",
+      "D": "领导者"
+    },
+    "answer": "ACD",
+    "explanation": "ACD。挂名首脑、领导者、联络者为三种人际角色。",
+    "sourceAnswer": "ACD"
+  },
+  {
+    "id": "mgmt2026-ch9-multiple-8",
+    "type": "multiple",
+    "homework": "第九章 领导的一般理论",
+    "tags": [
+      "第九章 领导的一般理论"
+    ],
+    "category": "复习题",
+    "question": "依据亨利·明兹伯格的管理者角色理论，下列属于决策制定角色的有（）。",
+    "options": {
+      "A": "企业家",
+      "B": "发言人",
+      "C": "故障排除者",
+      "D": "资源分配者"
+    },
+    "answer": "ACD",
+    "explanation": "ACD。企业家、故障排除者、资源分配者与谈判者属于决策角色。",
+    "sourceAnswer": "ACD"
+  },
+  {
+    "id": "mgmt2026-ch9-multiple-9",
+    "type": "multiple",
+    "homework": "第九章 领导的一般理论",
+    "tags": [
+      "第九章 领导的一般理论"
+    ],
+    "category": "复习题",
+    "question": "目标路径理论提出，影响领导行为与结果的情景变量有环境因素和下属因素。下属因素包括 ( )等。",
+    "options": {
+      "A": "工作技能",
+      "B": "群体关系",
+      "C": "控制点",
+      "D": "独立性"
+    },
+    "answer": "ACD",
+    "explanation": "ACD。目标路径理论关注下属能力、控制点与经验或独立性等。",
+    "sourceAnswer": "ACD"
+  },
+  {
+    "id": "mgmt2026-ch9-multiple-10",
+    "type": "multiple",
+    "homework": "第九章 领导的一般理论",
+    "tags": [
+      "第九章 领导的一般理论"
+    ],
+    "category": "复习题",
+    "question": "如果将领导方式分为指导型、支持型、参与型、成就导向型四类，依照霍夫斯塔德的文化价值尺度，适合于采用指导型（命令型）管理方式的组织文化有（）。",
+    "options": {
+      "A": "权力距离较大的文化",
+      "B": "集体主义倾向明显的文化",
+      "C": "不确定性规避较低的文化",
+      "D": "长期倾向明显的文化"
+    },
+    "answer": "ABD",
+    "explanation": "ABD。高权力距离等文化更易接受明确指导，按本题教材文化尺度组合。",
+    "sourceAnswer": "ABD"
+  },
+  {
+    "id": "mgmt2026-ch10-single-1",
+    "type": "single",
+    "homework": "第十章 激励",
+    "tags": [
+      "第十章 激励"
+    ],
+    "category": "复习题",
+    "question": "（）是指管理者应用综合手段，刺激员工积极进取的心理需求，激发员工实现个体目标的期望，规范员工行为，以有效实现组织目标的行为及其过程。",
+    "options": {
+      "A": "领导",
+      "B": "控制",
+      "C": "激励",
+      "D": "沟通"
+    },
+    "answer": "C",
+    "explanation": "C。激励通过需求和动机引导员工行为朝向组织目标。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch10-single-2",
+    "type": "single",
+    "homework": "第十章 激励",
+    "tags": [
+      "第十章 激励"
+    ],
+    "category": "复习题",
+    "question": "所有的激励都是建立在人具有（）的基础上。",
+    "options": {
+      "A": "道德",
+      "B": "能力",
+      "C": "需求",
+      "D": "行为"
+    },
+    "answer": "C",
+    "explanation": "C。需求是产生动机的基础。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch10-single-3",
+    "type": "single",
+    "homework": "第十章 激励",
+    "tags": [
+      "第十章 激励"
+    ],
+    "category": "复习题",
+    "question": "提出需求层次理论的著名心理学家、管理学家是（）。",
+    "options": {
+      "A": "莉莲·吉尔布雷思",
+      "B": "雨果·芒斯特伯格",
+      "C": "亚伯拉罕·哈罗德·马斯洛",
+      "D": "乔治·埃尔顿·梅奥"
+    },
+    "answer": "C",
+    "explanation": "C。马斯洛提出生理、安全、归属、尊重、自我实现五层需要。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch10-single-4",
+    "type": "single",
+    "homework": "第十章 激励",
+    "tags": [
+      "第十章 激励"
+    ],
+    "category": "复习题",
+    "question": "X-Y 理论的提出者是（）。",
+    "options": {
+      "A": "弗莱希曼",
+      "B": "罗伯特·布莱克",
+      "C": "罗伯特·坦南鲍姆",
+      "D": "道格拉斯·麦格雷戈"
+    },
+    "answer": "D",
+    "explanation": "D。麦格雷戈提出X理论和Y理论两种人性假设。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch10-single-5",
+    "type": "single",
+    "homework": "第十章 激励",
+    "tags": [
+      "第十章 激励"
+    ],
+    "category": "复习题",
+    "question": "随着年龄、知识、地位、环境等变化以及人际关系变化，人性会发生变化。这属于人性（） 的观点。",
+    "options": {
+      "A": "经济人假设",
+      "B": "社会人假设",
+      "C": "自我实现人假设",
+      "D": "复杂人假设"
+    },
+    "answer": "D",
+    "explanation": "D。复杂人假设认为需要与动机会因人因时因地变化。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch10-single-6",
+    "type": "single",
+    "homework": "第十章 激励",
+    "tags": [
+      "第十章 激励"
+    ],
+    "category": "复习题",
+    "question": "以下不属于超 Y 理论基本观点的表述是（）。",
+    "options": {
+      "A": "主体需要的差异性",
+      "B": "控制程度的应变性",
+      "C": "组织方式的相同性",
+      "D": "目标确立的递进性"
+    },
+    "answer": "C",
+    "explanation": "C。超Y理论强调因人因境采取不同组织和管理方式。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch10-single-7",
+    "type": "single",
+    "homework": "第十章 激励",
+    "tags": [
+      "第十章 激励"
+    ],
+    "category": "复习题",
+    "question": "依照弗雷德里克·赫茨伯格的双因素理论， （）只能消除员工的不满意情绪，并不产生激励效果。",
+    "options": {
+      "A": "工资与奖金",
+      "B": "工作成就感",
+      "C": "未来的期望",
+      "D": "精神满足"
+    },
+    "answer": "A",
+    "explanation": "A。按赫茨伯格理论工资通常是保健因素，能消除不满但未必带来长期激励。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch10-single-8",
+    "type": "single",
+    "homework": "第十章 激励",
+    "tags": [
+      "第十章 激励"
+    ],
+    "category": "复习题",
+    "question": "以下关于双因素理论说法不正确的是（）。",
+    "options": {
+      "A": "当保健因素恶化到可以接受的水平以下时，就会使员工对工作产生不满",
+      "B": "当保健因素很好时，员工就会产生积极的工作态度",
+      "C": "当激励因素不足时，员工并不会对工作产生不满",
+      "D": "当激励因素上升到一定水平，员工会产生积极的工作态度和工作满意度"
+    },
+    "answer": "B",
+    "explanation": "B。保健因素改善只消除不满，积极满意主要由激励因素产生。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch10-single-9",
+    "type": "single",
+    "homework": "第十章 激励",
+    "tags": [
+      "第十章 激励"
+    ],
+    "category": "复习题",
+    "question": "戴维·麦克利兰成就需要理论认为，高层次需求有（）。",
+    "options": {
+      "A": "成就需要、物质需要和权力需要",
+      "B": "成就需要、权力需要和控制需要",
+      "C": "成就需要、权力需要和社交需要",
+      "D": "成长需要、权力需要和社交需要"
+    },
+    "answer": "C",
+    "explanation": "C。麦克利兰三需要为成就、权力、亲和或社交。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch10-single-10",
+    "type": "single",
+    "homework": "第十章 激励",
+    "tags": [
+      "第十章 激励"
+    ],
+    "category": "复习题",
+    "question": "公平理论由（）提出。",
+    "options": {
+      "A": "维克托•弗鲁姆",
+      "B": "约翰•斯塔希•亚当斯",
+      "C": "威廉•大内",
+      "D": "杰伊•洛希"
+    },
+    "answer": "B",
+    "explanation": "B。亚当斯强调个人投入与报酬比例的社会比较。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch10-single-11",
+    "type": "single",
+    "homework": "第十章 激励",
+    "tags": [
+      "第十章 激励"
+    ],
+    "category": "复习题",
+    "question": "依照公平理论，当横向比较 OP/IP<OC/IC 时，当事人一般采取（）行为的可能性最低。",
+    "options": {
+      "A": "通过设法增加报酬来改变自己的相对报酬",
+      "B": "通过让他人多付出或设法减少他人报酬来改变他人的相对报酬",
+      "C": "通过增加投入改变自己的相对报酬",
+      "D": "自我解释或自我安慰"
+    },
+    "answer": "C",
+    "explanation": "C。报酬投入比低于他人时增加投入会进一步降低该比值。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch10-single-12",
+    "type": "single",
+    "homework": "第十章 激励",
+    "tags": [
+      "第十章 激励"
+    ],
+    "category": "复习题",
+    "question": "期望理论由（）提出。",
+    "options": {
+      "A": "维克托·弗鲁姆",
+      "B": "约翰·斯塔希·亚当斯",
+      "C": "威廉·大内",
+      "D": "杰伊·洛希"
+    },
+    "answer": "A",
+    "explanation": "A。弗鲁姆提出激励力取决于效价和期望。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch10-single-13",
+    "type": "single",
+    "homework": "第十章 激励",
+    "tags": [
+      "第十章 激励"
+    ],
+    "category": "复习题",
+    "question": "一位父亲为了鼓励孩子学习，向小孩提出：如果本学期每门功课的成绩在 95 以上，就给于寒假到北欧旅游的奖励。在（）情境下，小孩会刻苦学习来提升学习成绩。",
+    "options": {
+      "A": "通过努力，各门课程成绩有可能考到 95 以上",
+      "B": "看北极极光是小孩梦寐以求的事",
+      "C": "父亲在小孩面前从来说一不二",
+      "D": "上述三种情境同时存在"
+    },
+    "answer": "D",
+    "explanation": "D。奖励价值、努力可实现成绩、成绩可获得奖励三条件共同影响激励。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch10-single-14",
+    "type": "single",
+    "homework": "第十章 激励",
+    "tags": [
+      "第十章 激励"
+    ],
+    "category": "复习题",
+    "question": "针对官府信任危机，商鞅在秦国推行变法前，在城门外立了一根木头，声称将此木从南门移到北门者，奖励 10 金，但没有人去尝试。直到奖金提高到 50 金，才有一人将木头从南门搬到了北门，商鞅如约赏给了他 50 金。此举取得了民众对商鞅的信任，商鞅于是开始公布变法的法令。根据期望理论，当时大多数人在立木建信的事件中无动于衷，是由于（）。",
+    "options": {
+      "A": "大多数人认为 50 金赏赐的效价太低",
+      "B": "大多数人的力气小，对完成任务的期望值低",
+      "C": "大多数人可以完成任务，但对获得报酬的期望值低",
+      "D": "枪打出头鸟，大家都不敢尝试"
+    },
+    "answer": "C",
+    "explanation": "C。立木赏金缺乏初始信任，群众对兑现报酬的期望低。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch10-single-15",
+    "type": "single",
+    "homework": "第十章 激励",
+    "tags": [
+      "第十章 激励"
+    ],
+    "category": "复习题",
+    "question": "关于强化理论的说法不正确的是（）。",
+    "options": {
+      "A": "根据强化的性质和目的可把强化分为正强化、负强化和自然消退",
+      "B": "所谓负强化就是在一定时间内不予强化，使某种行为自然下降并逐渐消退",
+      "C": "强化理论可以用于指导对员工行为进行激励和负激励",
+      "D": "该理论过于强调对人的行为限制和控制，忽略了人的内在心理过程的状态"
+    },
+    "answer": "B",
+    "explanation": "B。停止强化使行为消退是自然消退；负强化是移除厌恶刺激以增加行为。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch10-single-16",
+    "type": "single",
+    "homework": "第十章 激励",
+    "tags": [
+      "第十章 激励"
+    ],
+    "category": "复习题",
+    "question": "下列不属于间断强化的是（）。",
+    "options": {
+      "A": "固定比率的强化",
+      "B": "对每个行为都予以强化",
+      "C": "固定时间间隔的强化",
+      "D": "可变时间间隔的强化"
+    },
+    "answer": "B",
+    "explanation": "B。每次行为均奖励属于连续强化而非间断强化。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch10-single-17",
+    "type": "single",
+    "homework": "第十章 激励",
+    "tags": [
+      "第十章 激励"
+    ],
+    "category": "复习题",
+    "question": "为了激发员工内在的积极性，一项工作最好授予（）。",
+    "options": {
+      "A": "能力远远高于任务要求的人",
+      "B": "能力远远低于要求的人",
+      "C": "能力略高于任务要求的人",
+      "D": "能力略低于任务要求的人"
+    },
+    "answer": "D",
+    "explanation": "D。略高于现有能力的挑战任务可刺激学习与成长，前提是能够实现。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch10-single-18",
+    "type": "single",
+    "homework": "第十章 激励",
+    "tags": [
+      "第十章 激励"
+    ],
+    "category": "复习题",
+    "question": "以下不属于工作扩大法的是（）。",
+    "options": {
+      "A": "生产工人自行决定生产目标",
+      "B": "让生产工人参与作业程序设计",
+      "C": "将一道工序改为几个员工共同负责",
+      "D": "让员工参与操作方法设计"
+    },
+    "answer": "C",
+    "explanation": "C。多人共同负责一道工序并未扩大个人任务；其余选项严格说更接近工作丰富化，本题按原口径。",
+    "sourceAnswer": "C",
+    "answerNote": "多人共同负责一道工序并未扩大个人任务；其余选项严格说更接近工作丰富化，本题按原口径"
+  },
+  {
+    "id": "mgmt2026-ch10-single-19",
+    "type": "single",
+    "homework": "第十章 激励",
+    "tags": [
+      "第十章 激励"
+    ],
+    "category": "复习题",
+    "question": "以下不属于工作轮换法的是（）。",
+    "options": {
+      "A": "确定工作岗位的新员工轮换",
+      "B": "培养多面手的老员工轮换",
+      "C": "培养经营骨干的管理人员轮换",
+      "D": "让操作者与管理者进行岗位轮换"
+    },
+    "answer": "D",
+    "explanation": "D。岗位轮换通常在相近工作层级或培养序列内进行。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch10-single-20",
+    "type": "single",
+    "homework": "第十章 激励",
+    "tags": [
+      "第十章 激励"
+    ],
+    "category": "复习题",
+    "question": "以下属于信任激励的是（）。",
+    "options": {
+      "A": "公开表扬",
+      "B": "员工评比",
+      "C": "允许犯错",
+      "D": "民主协商"
+    },
+    "answer": "C",
+    "explanation": "C。允许合理试错体现信任与自主，而非单纯物质奖励。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch10-multiple-1",
+    "type": "multiple",
+    "homework": "第十章 激励",
+    "tags": [
+      "第十章 激励"
+    ],
+    "category": "复习题",
+    "question": "关于激励的含义正确的有（）。",
+    "options": {
+      "A": "人的行为是由动机所支配",
+      "B": "行为的基本过程就是一个激励的过程",
+      "C": "激励是指导动机、引导行为指向目标的活动过程",
+      "D": "激励就是施以物质刺激"
+    },
+    "answer": "ABC",
+    "explanation": "ABC。激励是需求、动机、行为的引导过程，不限于物质刺激。",
+    "sourceAnswer": "ABC"
+  },
+  {
+    "id": "mgmt2026-ch10-multiple-2",
+    "type": "multiple",
+    "homework": "第十章 激励",
+    "tags": [
+      "第十章 激励"
+    ],
+    "category": "复习题",
+    "question": "关于激励与行为之间的关系，叙述正确的是（）。",
+    "options": {
+      "A": "激励是组织中人的行为动力",
+      "B": "无激励的行为是盲目而无意识的行为",
+      "C": "有激励而无效果说明激励的机理出现了问题",
+      "D": "可满足需求的激励便具有良好行为效果"
+    },
+    "answer": "AC",
+    "explanation": "AC。激励提供行为动力，但效果还取决于激励机制与个体条件。",
+    "sourceAnswer": "AC"
+  },
+  {
+    "id": "mgmt2026-ch10-multiple-3",
+    "type": "multiple",
+    "homework": "第十章 激励",
+    "tags": [
+      "第十章 激励"
+    ],
+    "category": "复习题",
+    "question": "关于人性的假设，目前具有代表的性的观点有（）和复杂人假设等。",
+    "options": {
+      "A": "自然人假设",
+      "B": "经济人假设",
+      "C": "社会人假设",
+      "D": "自我实现人假设"
+    },
+    "answer": "BCD",
+    "explanation": "BCD。经济人、社会人、自我实现人和复杂人是经典人性假设。",
+    "sourceAnswer": "BCD"
+  },
+  {
+    "id": "mgmt2026-ch10-multiple-4",
+    "type": "multiple",
+    "homework": "第十章 激励",
+    "tags": [
+      "第十章 激励"
+    ],
+    "category": "复习题",
+    "question": "下列对经济人的人性假设表述合理的有（）。",
+    "options": {
+      "A": "人的行为动机是追逐个人利益，社会形成之后，个体只有参与社会经济行为才能谋求私利",
+      "B": "在市场经济条件下，人在追求私人利益的同时，会增加社会公共利益",
+      "C": "作为复杂的社会成员，物质可以刺激人的积极性，但在激发人们积极性过程中起决定作用的是人际关系",
+      "D": "人追求利益的内容和手段会随着社会发展而变化，但自私自利的本性不会改变"
+    },
+    "answer": "ABD",
+    "explanation": "ABD。经济人假设强调自利和利益追求，人际关系主导属于社会人假设。",
+    "sourceAnswer": "ABD"
+  },
+  {
+    "id": "mgmt2026-ch10-multiple-5",
+    "type": "multiple",
+    "homework": "第十章 激励",
+    "tags": [
+      "第十章 激励"
+    ],
+    "category": "复习题",
+    "question": "某民营企业一位姓姚的车间主任，手下有十几个工人，他对自己“独有”的领导方式感到颇为自豪。他对手下人常说的一句口头禅就是： “不好好干回家去，干好了月底多拿奖金。”可以认为， 姚主任把他手下的工人看作是（）。",
+    "options": {
+      "A": "具有生理需要的人",
+      "B": "具有归属需要的人",
+      "C": "具有安全需要的人",
+      "D": "具有尊重需要的人"
+    },
+    "answer": "AC",
+    "explanation": "AC。奖金对应生理需要，解雇威胁对应安全需要。",
+    "sourceAnswer": "AC"
+  },
+  {
+    "id": "mgmt2026-ch10-multiple-6",
+    "type": "multiple",
+    "homework": "第十章 激励",
+    "tags": [
+      "第十章 激励"
+    ],
+    "category": "复习题",
+    "question": "根据弗雷德里克·赫茨伯格的双因素理论，管理者在激励过程中应该区别对待导致不满意的因素（保健因素）和能导致满意的因素（激励因素），激励员工的过程需要（）两个阶段。",
+    "options": {
+      "A": "将员工的“不满意”变为“没有不满意”",
+      "B": "将员工的“不满意”变为“没有满意”",
+      "C": "将员工的“不满意”变为“满意”",
+      "D": "将员工“没有满意”变为“满意”"
+    },
+    "answer": "AD",
+    "explanation": "AD。先改善保健因素使不满消除，再提供激励因素增加满意。",
+    "sourceAnswer": "AD"
+  },
+  {
+    "id": "mgmt2026-ch10-multiple-7",
+    "type": "multiple",
+    "homework": "第十章 激励",
+    "tags": [
+      "第十章 激励"
+    ],
+    "category": "复习题",
+    "question": "下列属于激励的过程理论的有（）。",
+    "options": {
+      "A": "期望理论",
+      "B": "公平理论",
+      "C": "需求层次理论",
+      "D": "目标设置理论"
+    },
+    "answer": "ABD",
+    "explanation": "ABD。期望、公平、目标设置属于过程理论，需求层次属于内容理论。",
+    "sourceAnswer": "ABD"
+  },
+  {
+    "id": "mgmt2026-ch10-multiple-8",
+    "type": "multiple",
+    "homework": "第十章 激励",
+    "tags": [
+      "第十章 激励"
+    ],
+    "category": "复习题",
+    "question": "甲、乙（A、B） 是同一个单位的职工，两人横向比较结果是 QA/IA < QB/IB，则甲（A）的表现可能有（）。",
+    "options": {
+      "A": "自动减少投入以达到心理上的平衡",
+      "B": "无变化",
+      "C": "离职",
+      "D": "更加努力",
+      "E": "要求增加报酬"
+    },
+    "answer": "ACE",
+    "explanation": "ACE。报酬投入比偏低时可能减少投入、离职或要求增加报酬。",
+    "sourceAnswer": "ACE"
+  },
+  {
+    "id": "mgmt2026-ch10-multiple-9",
+    "type": "multiple",
+    "homework": "第十章 激励",
+    "tags": [
+      "第十章 激励"
+    ],
+    "category": "复习题",
+    "question": "依据维克多·弗鲁姆的期望理论，要通过激励促成组织中人产生积极行为，取决于某一行动的（）。",
+    "options": {
+      "A": "效价",
+      "B": "难易度",
+      "C": "期望值",
+      "D": "代价"
+    },
+    "answer": "AC",
+    "explanation": "AC。激励力取决于效价与期望值。",
+    "sourceAnswer": "AC"
+  },
+  {
+    "id": "mgmt2026-ch10-multiple-10",
+    "type": "multiple",
+    "homework": "第十章 激励",
+    "tags": [
+      "第十章 激励"
+    ],
+    "category": "复习题",
+    "question": "期望理论认为，人们对工作的态度取决于（）三种关系的预测。",
+    "options": {
+      "A": "绩效—奖赏",
+      "B": "努力--绩效",
+      "C": "努力—奖赏",
+      "D": "奖赏—需要满足",
+      "E": "努力—工作关系"
+    },
+    "answer": "ABD",
+    "explanation": "ABD。期望理论分析努力到绩效、绩效到奖赏、奖赏到个人需求三关系。",
+    "sourceAnswer": "ABD"
+  },
+  {
+    "id": "mgmt2026-ch11-single-1",
+    "type": "single",
+    "homework": "第十一章 沟通",
+    "tags": [
+      "第十一章 沟通"
+    ],
+    "category": "复习题",
+    "question": "（）是为了实现组织目标，将信息、思想和情感在个体之间或群体之间传递，促使信息交换、信息分享、思想传递、感情交流，从而达成共同意向的一个过程。",
+    "options": {
+      "A": "协调",
+      "B": "沟通",
+      "C": "控制",
+      "D": "组织"
+    },
+    "answer": "B",
+    "explanation": "B。沟通是信息与意义的传递和理解过程。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch11-single-2",
+    "type": "single",
+    "homework": "第十一章 沟通",
+    "tags": [
+      "第十一章 沟通"
+    ],
+    "category": "复习题",
+    "question": "下列选项中属于沟通最直接目的是（）。",
+    "options": {
+      "A": "建立联系",
+      "B": "传递信息",
+      "C": "解决问题",
+      "D": "说服他人"
+    },
+    "answer": "B",
+    "explanation": "B。最直接目的在于传递信息，解决问题等是进一步作用。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch11-single-3",
+    "type": "single",
+    "homework": "第十一章 沟通",
+    "tags": [
+      "第十一章 沟通"
+    ],
+    "category": "复习题",
+    "question": "下列说法不正确的是（）。",
+    "options": {
+      "A": "双向沟通比单向沟通效果好",
+      "B": "接受者倾向单向沟通，发送者倾向双向沟通",
+      "C": "双向沟通的噪音多于单向沟通",
+      "D": "沟通中发送者和接受者都对信息理解比较自信"
+    },
+    "answer": "B",
+    "explanation": "B。一般发送者偏好快速单向沟通，接收者偏好能澄清的双向沟通，原B颠倒。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch11-single-4",
+    "type": "single",
+    "homework": "第十一章 沟通",
+    "tags": [
+      "第十一章 沟通"
+    ],
+    "category": "复习题",
+    "question": "（）的最大的优点在于它持久、有形、有利于长期保存、可以核实。",
+    "options": {
+      "A": "非语言沟通",
+      "B": "书面沟通",
+      "C": "网络沟通",
+      "D": "口头沟通"
+    },
+    "answer": "B",
+    "explanation": "B。书面沟通可留下记录、核实和保存。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch11-single-5",
+    "type": "single",
+    "homework": "第十一章 沟通",
+    "tags": [
+      "第十一章 沟通"
+    ],
+    "category": "复习题",
+    "question": "下列关于非正式沟通说法正确的是（）。",
+    "options": {
+      "A": "非正式沟通传播的是小道消息，都不真实",
+      "B": "非正式沟通不注重选择沟通对象",
+      "C": "非正式沟通的信息传递速度比正式沟通慢",
+      "D": "非正式沟通可以满足职工的需要"
+    },
+    "answer": "D",
+    "explanation": "D。非正式沟通可满足员工社交与信息需要，并非都虚假。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch11-single-6",
+    "type": "single",
+    "homework": "第十一章 沟通",
+    "tags": [
+      "第十一章 沟通"
+    ],
+    "category": "复习题",
+    "question": "如果发现一个组织中各种小道消息满天飞，而正式渠道的消息很少，这意味着该组织所处的沟通状况最可能是（）。",
+    "options": {
+      "A": "非正式沟通渠道中信息传递很通畅",
+      "B": "正式沟通渠道的消息传递存在问题",
+      "C": "组织成员中许多人喜欢八卦",
+      "D": "该组织充分利用非正式沟通渠道发布消息"
+    },
+    "answer": "B",
+    "explanation": "B。小道消息盛行通常意味着正式信息供给不足。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch11-single-7",
+    "type": "single",
+    "homework": "第十一章 沟通",
+    "tags": [
+      "第十一章 沟通"
+    ],
+    "category": "复习题",
+    "question": "张先生是一家企业的经理，创业初期公司里只有 12 个员工，每个人都由张先生直接管理。随着规模的扩大，张先生聘请了一位副经理，由他处理公司的具体管理事物，自己专心于企业战略规划与重大问题的解决，日常事务由副经理向他汇报。此时公司的沟通网络（）。",
+    "options": {
+      "A": "由轮型变成了 Y 型",
+      "B": "由 Y 型变成了轮型",
+      "C": "由轮型变成了链型",
+      "D": "由链型变成了星型"
+    },
+    "answer": "A",
+    "explanation": "A。经理直接联系所有人是轮式，新增中间层级形成Y式。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch11-single-8",
+    "type": "single",
+    "homework": "第十一章 沟通",
+    "tags": [
+      "第十一章 沟通"
+    ],
+    "category": "复习题",
+    "question": "最具分权化特点、适合于委员会应用的沟通网络应该是（）。",
+    "options": {
+      "A": "轮式",
+      "B": "环式",
+      "C": "链式",
+      "D": "全通道式"
+    },
+    "answer": "D",
+    "explanation": "D。全通道网络允许各成员直接交流，分权程度高。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch11-single-9",
+    "type": "single",
+    "homework": "第十一章 沟通",
+    "tags": [
+      "第十一章 沟通"
+    ],
+    "category": "复习题",
+    "question": "在（）的正式沟通网络中，会出现临近成员方便沟通而较远成员缺乏沟通的情况。",
+    "options": {
+      "A": "Y 式",
+      "B": "环式",
+      "C": "全通道式",
+      "D": "轮式"
+    },
+    "answer": "B",
+    "explanation": "B。环式网络相邻节点直接连接，远处成员传递路径长。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch11-single-10",
+    "type": "single",
+    "homework": "第十一章 沟通",
+    "tags": [
+      "第十一章 沟通"
+    ],
+    "category": "复习题",
+    "question": "下列选项中不属于影响沟通主要因素的是（）。",
+    "options": {
+      "A": "文化",
+      "B": "语言",
+      "C": "技术",
+      "D": "情绪"
+    },
+    "answer": "C",
+    "explanation": "C。本教材主要区分人际、组织、文化障碍，技术不是独立主要因素。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch11-single-11",
+    "type": "single",
+    "homework": "第十一章 沟通",
+    "tags": [
+      "第十一章 沟通"
+    ],
+    "category": "复习题",
+    "question": "难以辨认的字迹、含混的声音、沟通双方互不理解的语言、沟通双方持固有成见、双方沟通时感到身体不适等皆为沟通过程中的（）。",
+    "options": {
+      "A": "编码",
+      "B": "信息传递",
+      "C": "解码",
+      "D": "噪声"
+    },
+    "answer": "D",
+    "explanation": "D。干扰信息编码、传输、解码的因素统称噪声。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch11-single-12",
+    "type": "single",
+    "homework": "第十一章 沟通",
+    "tags": [
+      "第十一章 沟通"
+    ],
+    "category": "复习题",
+    "question": "某组织中，下级不愿意向上级传递坏消息，怕被上级认为自己无能，导致上级不了解实情； 而上级也不注意到下级的贡献，把下级的工作绩效归因于自己的管理，引起下级不满。这种引起沟通障碍的因素属于（）。",
+    "options": {
+      "A": "人际障碍因素",
+      "B": "文化障碍因素",
+      "C": "组织障碍因素",
+      "D": "选择性知觉因素"
+    },
+    "answer": "C",
+    "explanation": "C。上下级报喜不报忧源于组织层级及氛围障碍。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch11-single-13",
+    "type": "single",
+    "homework": "第十一章 沟通",
+    "tags": [
+      "第十一章 沟通"
+    ],
+    "category": "复习题",
+    "question": "人们只记忆经过自己的选择愿意关注的信息，这种认知过程产生的沟通障碍是由于人际障碍中的（）原因造成的。",
+    "options": {
+      "A": "信息过载",
+      "B": "知识差异",
+      "C": "选择性知觉",
+      "D": "信息过滤"
+    },
+    "answer": "C",
+    "explanation": "C。选择性知觉是根据自身需要和经验筛选信息。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch11-single-14",
+    "type": "single",
+    "homework": "第十一章 沟通",
+    "tags": [
+      "第十一章 沟通"
+    ],
+    "category": "复习题",
+    "question": "当良性冲突水平过低时，组织内部的特征应当是（）。",
+    "options": {
+      "A": "分裂、混乱、不合作",
+      "B": "冷漠、消极、对变化反映迟钝、 缺乏创新",
+      "C": "热烈、团结、争先恐后",
+      "D": "富有创新精神"
+    },
+    "answer": "B",
+    "explanation": "B。建设性冲突过低会导致停滞与缺乏创新。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch11-single-15",
+    "type": "single",
+    "homework": "第十一章 沟通",
+    "tags": [
+      "第十一章 沟通"
+    ],
+    "category": "复习题",
+    "question": "（）是指两个或两个以上的协作系统在目标上互不相容或互相排斥，从而产生观念或行为上的对立与对抗。",
+    "options": {
+      "A": "组织变革阻力",
+      "B": "组织变革压力",
+      "C": "组织冲突",
+      "D": "组织矛盾"
+    },
+    "answer": "C",
+    "explanation": "C。冲突是目标或利益不相容导致的对立过程。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch11-single-16",
+    "type": "single",
+    "homework": "第十一章 沟通",
+    "tags": [
+      "第十一章 沟通"
+    ],
+    "category": "复习题",
+    "question": "现代管理理念认为，冲突不可避免，应有效管理冲突。组织需要激发的冲突是（）。",
+    "options": {
+      "A": "建设性冲突",
+      "B": "利益性冲突",
+      "C": "适度冲突",
+      "D": "过度冲突"
+    },
+    "answer": "A",
+    "explanation": "A。建设性冲突可促进反思、竞争与创新。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch11-single-17",
+    "type": "single",
+    "homework": "第十一章 沟通",
+    "tags": [
+      "第十一章 沟通"
+    ],
+    "category": "复习题",
+    "question": "托马斯的冲突管理模型以“（）”为纵坐标，以“合作性”为横坐标，将冲突管理方法分为竞争、合作、妥协、回避、迁就五种主要处理策略。",
+    "options": {
+      "A": "满足性",
+      "B": "不合作性",
+      "C": "主见性",
+      "D": "利他性"
+    },
+    "answer": "C",
+    "explanation": "C。托马斯模型以主见性和合作性为两个维度。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch11-single-18",
+    "type": "single",
+    "homework": "第十一章 沟通",
+    "tags": [
+      "第十一章 沟通"
+    ],
+    "category": "复习题",
+    "question": "因为与供应商、顾客、政府机构等之间的相互依存关系而发生冲突，这类冲突属于（）。",
+    "options": {
+      "A": "人际冲突",
+      "B": "群体间冲突",
+      "C": "组织间冲突",
+      "D": "内部冲突"
+    },
+    "answer": "C",
+    "explanation": "C。供应商顾客监管部门属于组织外部，冲突发生于组织之间。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch11-single-19",
+    "type": "single",
+    "homework": "第十一章 沟通",
+    "tags": [
+      "第十一章 沟通"
+    ],
+    "category": "复习题",
+    "question": "中等程度的坚持己见、中等程度的合作，是指处理冲突的（）策略。",
+    "options": {
+      "A": "合作",
+      "B": "竞争",
+      "C": "回避",
+      "D": "妥协"
+    },
+    "answer": "D",
+    "explanation": "D。妥协是在坚持自身利益与合作之间折中。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch11-single-20",
+    "type": "single",
+    "homework": "第十一章 沟通",
+    "tags": [
+      "第十一章 沟通"
+    ],
+    "category": "复习题",
+    "question": "当争论的问题对你的组织不是很重要或者你希望为以后的工作与对方建立信任时，你采取应对冲突的策略应当是（）。",
+    "options": {
+      "A": "竞争",
+      "B": "迁就",
+      "C": "回避",
+      "D": "妥协"
+    },
+    "answer": "B",
+    "explanation": "B。迁就是低主见高合作，适用于议题不重要或维系关系。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch11-multiple-1",
+    "type": "multiple",
+    "homework": "第十一章 沟通",
+    "tags": [
+      "第十一章 沟通"
+    ],
+    "category": "复习题",
+    "question": "下列属于沟通基本要素的有（）。",
+    "options": {
+      "A": "信息输出者",
+      "B": "信息接收者",
+      "C": "反馈",
+      "D": "沟通环境"
+    },
+    "answer": "ABD",
+    "explanation": "ABD。发送者、接收者与环境是本题列出的沟通基本要素。",
+    "sourceAnswer": "ABD"
+  },
+  {
+    "id": "mgmt2026-ch11-multiple-2",
+    "type": "multiple",
+    "homework": "第十一章 沟通",
+    "tags": [
+      "第十一章 沟通"
+    ],
+    "category": "复习题",
+    "question": "下列对沟通阐述适当的选项有（）。",
+    "options": {
+      "A": "沟通必须具有信息的输出者和接受者",
+      "B": "沟通可以解决一切冲突",
+      "C": "沟通受环境的影响或制约",
+      "D": "沟通可提升管理效能"
+    },
+    "answer": "ACD",
+    "explanation": "ACD。沟通需发送与接收、受环境制约并提升管理效能。",
+    "sourceAnswer": "ACD"
+  },
+  {
+    "id": "mgmt2026-ch11-multiple-3",
+    "type": "multiple",
+    "homework": "第十一章 沟通",
+    "tags": [
+      "第十一章 沟通"
+    ],
+    "category": "复习题",
+    "question": "根据使用语言传递的方式，沟通可以分为（）。",
+    "options": {
+      "A": "书面文字沟通",
+      "B": "口头语言沟通",
+      "C": "非言语沟通",
+      "D": "体态沟通"
+    },
+    "answer": "AB",
+    "explanation": "AB。按语言传递方式分书面与口头；非语言是另一分类维度。",
+    "sourceAnswer": "AB"
+  },
+  {
+    "id": "mgmt2026-ch11-multiple-4",
+    "type": "multiple",
+    "homework": "第十一章 沟通",
+    "tags": [
+      "第十一章 沟通"
+    ],
+    "category": "复习题",
+    "question": "组织中的正式沟通根据信息传递所涉及的组织层级与信息传递方向，可分为（）。",
+    "options": {
+      "A": "上行沟通",
+      "B": "下行沟通",
+      "C": "平行沟通",
+      "D": "全通道式沟通"
+    },
+    "answer": "ABC",
+    "explanation": "ABC。正式沟通按方向分上行、下行、平行。",
+    "sourceAnswer": "ABC"
+  },
+  {
+    "id": "mgmt2026-ch11-multiple-5",
+    "type": "multiple",
+    "homework": "第十一章 沟通",
+    "tags": [
+      "第十一章 沟通"
+    ],
+    "category": "复习题",
+    "question": "可令普通员工感到地位平等的有（）沟通网络。",
+    "options": {
+      "A": "轮式",
+      "B": "链式",
+      "C": "环式",
+      "D": "全通道式",
+      "E": "Y 式"
+    },
+    "answer": "CD",
+    "explanation": "CD。环式与全通道式成员地位较平等。",
+    "sourceAnswer": "CD"
+  },
+  {
+    "id": "mgmt2026-ch11-multiple-6",
+    "type": "multiple",
+    "homework": "第十一章 沟通",
+    "tags": [
+      "第十一章 沟通"
+    ],
+    "category": "复习题",
+    "question": "影响沟通的主要因素有（）。",
+    "options": {
+      "A": "人际障碍",
+      "B": "组织障碍",
+      "C": "器械障碍",
+      "D": "文化障碍"
+    },
+    "answer": "ABD",
+    "explanation": "ABD。教材将主要障碍分为人际、组织与文化三类。",
+    "sourceAnswer": "ABD"
+  },
+  {
+    "id": "mgmt2026-ch11-multiple-7",
+    "type": "multiple",
+    "homework": "第十一章 沟通",
+    "tags": [
+      "第十一章 沟通"
+    ],
+    "category": "复习题",
+    "question": "下列属于沟通人际障碍的有（）。",
+    "options": {
+      "A": "组织氛围不和谐",
+      "B": "选择性知觉",
+      "C": "信息过滤",
+      "D": "信息过载"
+    },
+    "answer": "BCD",
+    "explanation": "BCD。选择性知觉、过滤、信息过载与个人信息处理相关。",
+    "sourceAnswer": "BCD"
+  },
+  {
+    "id": "mgmt2026-ch11-multiple-8",
+    "type": "multiple",
+    "homework": "第十一章 沟通",
+    "tags": [
+      "第十一章 沟通"
+    ],
+    "category": "复习题",
+    "question": "下列属于沟通的组织障碍的因素有（）。",
+    "options": {
+      "A": "组织结构问题",
+      "B": "组织规模问题",
+      "C": "组织氛围问题",
+      "D": "思维方式问题"
+    },
+    "answer": "AC",
+    "explanation": "AC。结构与氛围影响组织沟通，思维方式更偏个人或文化因素。",
+    "sourceAnswer": "AC"
+  },
+  {
+    "id": "mgmt2026-ch11-multiple-9",
+    "type": "multiple",
+    "homework": "第十一章 沟通",
+    "tags": [
+      "第十一章 沟通"
+    ],
+    "category": "复习题",
+    "question": "组织内部导致冲突的主要原因有（）。",
+    "options": {
+      "A": "目标差异",
+      "B": "沟通差异",
+      "C": "结构差异",
+      "D": "民族差异"
+    },
+    "answer": "ABC",
+    "explanation": "ABC。目标、沟通和结构差异是组织内部常见冲突来源。",
+    "sourceAnswer": "ABC"
+  },
+  {
+    "id": "mgmt2026-ch11-multiple-10",
+    "type": "multiple",
+    "homework": "第十一章 沟通",
+    "tags": [
+      "第十一章 沟通"
+    ],
+    "category": "复习题",
+    "question": "下列对冲突的表述合理的有（）。",
+    "options": {
+      "A": "冲突是在相互作用的主体之间发生的一种客观存在",
+      "B": "冲突的体现是对立或对抗",
+      "C": "冲突是一种行为过程",
+      "D": "冲突只涉及个体不涉及群体"
+    },
+    "answer": "ABC",
+    "explanation": "ABC。冲突是相互作用主体间客观存在的对立行为过程。",
+    "sourceAnswer": "ABC"
+  },
+  {
+    "id": "mgmt2026-ch12-single-1",
+    "type": "single",
+    "homework": "第十二章 控制的类型与过程",
+    "tags": [
+      "第十二章 控制的类型与过程"
+    ],
+    "category": "复习题",
+    "question": "（）是指管理主体为了实现组织目标，对管理客体的行为绩效进行监控、衡量和纠正的行为及其过程。",
+    "options": {
+      "A": "计划",
+      "B": "组织",
+      "C": "领导",
+      "D": "控制"
+    },
+    "answer": "D",
+    "explanation": "D。控制是依据目标监控绩效、发现并纠正偏差。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch12-single-2",
+    "type": "single",
+    "homework": "第十二章 控制的类型与过程",
+    "tags": [
+      "第十二章 控制的类型与过程"
+    ],
+    "category": "复习题",
+    "question": "在管理过程中对偏离组织目标的行为进行纠正，属于（）。",
+    "options": {
+      "A": "计划职能",
+      "B": "组织职能",
+      "C": "领导职能",
+      "D": "控制职能"
+    },
+    "answer": "D",
+    "explanation": "D。发现偏离目标并纠正正是控制职能。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch12-single-3",
+    "type": "single",
+    "homework": "第十二章 控制的类型与过程",
+    "tags": [
+      "第十二章 控制的类型与过程"
+    ],
+    "category": "复习题",
+    "question": "下列不属于控制对象的是（）。",
+    "options": {
+      "A": "信息",
+      "B": "财产",
+      "C": "供货商",
+      "D": "交易"
+    },
+    "answer": "C",
+    "explanation": "C。供货商作为独立主体不属于此处组织直接控制对象，交易信息财产可纳入控制。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch12-single-4",
+    "type": "single",
+    "homework": "第十二章 控制的类型与过程",
+    "tags": [
+      "第十二章 控制的类型与过程"
+    ],
+    "category": "复习题",
+    "question": "在工作方法或程序与预期工作成果之间有比较明确或固定关系的常规性活动中，（）是主要控制对象。",
+    "options": {
+      "A": "组织环境",
+      "B": "资源投入",
+      "C": "活动过程",
+      "D": "员工素质与技能"
+    },
+    "answer": "C",
+    "explanation": "C。常规作业程序明确，控制过程可以保障产出质量。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch12-single-5",
+    "type": "single",
+    "homework": "第十二章 控制的类型与过程",
+    "tags": [
+      "第十二章 控制的类型与过程"
+    ],
+    "category": "复习题",
+    "question": "在工作成果较难衡量而工作过程也难以用标准化、程序化衡量的高层管理和创新性活动中， （）是主要控制对象。",
+    "options": {
+      "A": "环境应变",
+      "B": "活动相关者的素质与技能",
+      "C": "资源投入",
+      "D": "活动过程"
+    },
+    "answer": "B",
+    "explanation": "B。创新与高层工作难标准化，应重点关注人员素质和能力。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch12-single-6",
+    "type": "single",
+    "homework": "第十二章 控制的类型与过程",
+    "tags": [
+      "第十二章 控制的类型与过程"
+    ],
+    "category": "复习题",
+    "question": "实际工作中， （）必须与控制关键点原则相结合，集中精力于关键点的例外情况控制。",
+    "options": {
+      "A": "有效标准原则",
+      "B": "例外原则",
+      "C": "过程控制原则",
+      "D": "直接控制原则"
+    },
+    "answer": "B",
+    "explanation": "B。例外原则要求将精力集中在关键异常偏差。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch12-single-7",
+    "type": "single",
+    "homework": "第十二章 控制的类型与过程",
+    "tags": [
+      "第十二章 控制的类型与过程"
+    ],
+    "category": "复习题",
+    "question": "在管理实践中，一般应用最多的控制是（）。",
+    "options": {
+      "A": "事先（前馈）控制",
+      "B": "现场（同期）控制",
+      "C": "事后（反馈）控制",
+      "D": "以上都不是"
+    },
+    "answer": "C",
+    "explanation": "C。反馈控制利用实际成果与标准对比，是实践中常用形式。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch12-single-8",
+    "type": "single",
+    "homework": "第十二章 控制的类型与过程",
+    "tags": [
+      "第十二章 控制的类型与过程"
+    ],
+    "category": "复习题",
+    "question": "下列（）情景，不需要实施反馈控制。",
+    "options": {
+      "A": "在非周期性重复活动中，可以避免下一次活动发生类似问题",
+      "B": "可以消除偏差对后续活动过程的影响",
+      "C": "总结经验教训，了解失误原因，为避免下一轮工作出现偏差提供借鉴",
+      "D": "将反馈控制作为员工奖惩的依据"
+    },
+    "answer": "A",
+    "explanation": "A。非周期活动难以将结果反馈用于下一次同类活动，按题库口径不必实施此类反馈。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch12-single-9",
+    "type": "single",
+    "homework": "第十二章 控制的类型与过程",
+    "tags": [
+      "第十二章 控制的类型与过程"
+    ],
+    "category": "复习题",
+    "question": "企业发现不合格产品，追究当事人的责任且制定防范措施，发现产品销路出现问题而决定减产、强化促销。以上两种情况是控制中的（）。",
+    "options": {
+      "A": "前置控制",
+      "B": "现场控制",
+      "C": "反馈控制",
+      "D": "财务控制"
+    },
+    "answer": "C",
+    "explanation": "C。发现已有问题后整改属事后反馈控制。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch12-single-10",
+    "type": "single",
+    "homework": "第十二章 控制的类型与过程",
+    "tags": [
+      "第十二章 控制的类型与过程"
+    ],
+    "category": "复习题",
+    "question": "以下不是按照控制内容分类的选项是（）。",
+    "options": {
+      "A": "制度控制",
+      "B": "反馈控制",
+      "C": "预算控制",
+      "D": "绩效考评控制"
+    },
+    "answer": "B",
+    "explanation": "B。反馈控制按发生时间分类，不属于内容分类。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch12-single-11",
+    "type": "single",
+    "homework": "第十二章 控制的类型与过程",
+    "tags": [
+      "第十二章 控制的类型与过程"
+    ],
+    "category": "复习题",
+    "question": "企业所选择的管理者应该具备组织的价值理念和管理哲学，这属于（）。",
+    "options": {
+      "A": "战略控制",
+      "B": "过程控制",
+      "C": "财务控制",
+      "D": "文化控制"
+    },
+    "answer": "D",
+    "explanation": "D。通过共同价值观筛选和影响管理者属于文化控制。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch12-single-12",
+    "type": "single",
+    "homework": "第十二章 控制的类型与过程",
+    "tags": [
+      "第十二章 控制的类型与过程"
+    ],
+    "category": "复习题",
+    "question": "衡量组织偿还流动负债能力的财务比率是（）。",
+    "options": {
+      "A": "流动性比率",
+      "B": "杠杆比率",
+      "C": "活动性比率",
+      "D": "收益率"
+    },
+    "answer": "A",
+    "explanation": "A。流动性比率衡量短期偿债能力。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch12-single-13",
+    "type": "single",
+    "homework": "第十二章 控制的类型与过程",
+    "tags": [
+      "第十二章 控制的类型与过程"
+    ],
+    "category": "复习题",
+    "question": "财务比率中， （）衡量公司应用资产创造利润的效率和效果程度。",
+    "options": {
+      "A": "流动性比率",
+      "B": "杠杆比率",
+      "C": "收益率",
+      "D": "活动性比率"
+    },
+    "answer": "C",
+    "explanation": "C。收益率衡量资产或资本获得收益的能力。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch12-single-14",
+    "type": "single",
+    "homework": "第十二章 控制的类型与过程",
+    "tags": [
+      "第十二章 控制的类型与过程"
+    ],
+    "category": "复习题",
+    "question": "以下不是组织用以确定标准的方法的是（）。",
+    "options": {
+      "A": "会计分析法",
+      "B": "统计计算法",
+      "C": "经验估计法",
+      "D": "技术分析法"
+    },
+    "answer": "A",
+    "explanation": "A。会计分析用于财务状况评价，不是此处确定控制标准的方法。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch12-single-15",
+    "type": "single",
+    "homework": "第十二章 控制的类型与过程",
+    "tags": [
+      "第十二章 控制的类型与过程"
+    ],
+    "category": "复习题",
+    "question": "造成偏差的原因既有组织外部环境原因，又有组织内部条件原因，既有目标和标准的原因， 也有组织行为的原因，下列选项属于组织内部条件原因的是（）。",
+    "options": {
+      "A": "产品质量标准脱离实际，导致出现大量不合格产品",
+      "B": "地震造成机床精度出现偏差，导致出现大量不合格产品",
+      "C": "因资金短缺不得不采购低质原料，导致出现大量不合格产品",
+      "D": "年度计划产量脱离实际，员工未完成生产任务赶工时而导致出现了大量不合格产品"
+    },
+    "answer": "C",
+    "explanation": "C。资金短缺属于内部条件不足，导致原料质量和产品质量偏差。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch12-single-16",
+    "type": "single",
+    "homework": "第十二章 控制的类型与过程",
+    "tags": [
+      "第十二章 控制的类型与过程"
+    ],
+    "category": "复习题",
+    "question": "管理控制过程中对控制对象行为校正的关键环节是（）。",
+    "options": {
+      "A": "制定控制目标",
+      "B": "建立控制标准",
+      "C": "衡量实际工作成效",
+      "D": "纠正偏差"
+    },
+    "answer": "D",
+    "explanation": "D。纠正偏差使行为重新符合目标标准，是控制的关键。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch12-single-17",
+    "type": "single",
+    "homework": "第十二章 控制的类型与过程",
+    "tags": [
+      "第十二章 控制的类型与过程"
+    ],
+    "category": "复习题",
+    "question": "当偏差属于直接导致组织目标无法实现或无法适应组织环境变化的偏差，则需要采取（） 措施。",
+    "options": {
+      "A": "常规纠偏",
+      "B": "彻底纠偏",
+      "C": "应急纠偏",
+      "D": "维持现状的纠偏"
+    },
+    "answer": "B",
+    "explanation": "B。重大根本性偏差必须采取彻底纠偏措施。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch12-single-18",
+    "type": "single",
+    "homework": "第十二章 控制的类型与过程",
+    "tags": [
+      "第十二章 控制的类型与过程"
+    ],
+    "category": "复习题",
+    "question": "种庄稼需要水，但这一地区几年老不下雨，怎么办？一种方法是灌溉，另一种方法是该种耐旱作物。这两种措施分别是（）。",
+    "options": {
+      "A": "纠正偏差和调整计划",
+      "B": "调整计划和纠正偏差",
+      "C": "反馈控制和前馈控制",
+      "D": "前馈控制和反馈控制"
+    },
+    "answer": "A",
+    "explanation": "A。灌溉纠正缺水偏差，改种耐旱作物是调整原计划。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch12-single-19",
+    "type": "single",
+    "homework": "第十二章 控制的类型与过程",
+    "tags": [
+      "第十二章 控制的类型与过程"
+    ],
+    "category": "复习题",
+    "question": "根据偏差的原因，纠偏措施分为校正行为与修订目标和标准，下列不需要企业管理者修订目标与标准的情况是（）。",
+    "options": {
+      "A": "组织内外环境发生了较大变化",
+      "B": "原有计划和标准基于对环境的错误预测",
+      "C": "消费者的需求偏好发生转变",
+      "D": "管理者能力弱导致工作出现偏差"
+    },
+    "answer": "D",
+    "explanation": "D。能力弱属于执行问题，应纠正行为或提升能力而非改变合理标准。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch12-single-20",
+    "type": "single",
+    "homework": "第十二章 控制的类型与过程",
+    "tags": [
+      "第十二章 控制的类型与过程"
+    ],
+    "category": "复习题",
+    "question": "在分析偏差原因是，如果发现组织目标和控制标准存在问题，则需要调整组织目标或重新修订控制标准。下列需要修订目标与标准的情况是（）。",
+    "options": {
+      "A": "管理者失职，导致出现大量不合格产品，引起产品滞销",
+      "B": "操作者消极怠工，导致出现大量不合格产品，引起产品滞销",
+      "C": "管理部门将行业标准提升，导致出现大量不合格产品，引起产品滞销",
+      "D": "供货商违约，原材料存在问题导致大量不合格产品，引起产品滞销"
+    },
+    "answer": "C",
+    "explanation": "C。行业标准提高改变外部约束，需调整原控制标准。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch12-multiple-1",
+    "type": "multiple",
+    "homework": "第十二章 控制的类型与过程",
+    "tags": [
+      "第十二章 控制的类型与过程"
+    ],
+    "category": "复习题",
+    "question": "下面对控制的阐述合理的有（）。",
+    "options": {
+      "A": "控制是依据目标和标准对组织工作绩效进行监控、比较和纠正的行为过程",
+      "B": "控制是对组织内部活动及其效果进行衡量和矫正，以确保组织的目标得以实现的行为过程",
+      "C": "控制只针对组织内部的管理活动，并不针对操作者的行为",
+      "D": "控制是指管理主体为了实现组织目标，对管理客体的行为绩效进行监控、衡量和纠正的行为及其过程"
+    },
+    "answer": "ABD",
+    "explanation": "ABD。控制均以目标标准为依据并衡量纠正绩效。",
+    "sourceAnswer": "ABD"
+  },
+  {
+    "id": "mgmt2026-ch12-multiple-2",
+    "type": "multiple",
+    "homework": "第十二章 控制的类型与过程",
+    "tags": [
+      "第十二章 控制的类型与过程"
+    ],
+    "category": "复习题",
+    "question": "下列对管理控制职能的理解合理的有（）。",
+    "options": {
+      "A": "控制具有目的性",
+      "B": "控制必须依靠强制性",
+      "C": "控制是行为过程",
+      "D": "控制具有整体性和系统性"
+    },
+    "answer": "ACD",
+    "explanation": "ACD。控制有目的性、过程性和系统性。",
+    "sourceAnswer": "ACD"
+  },
+  {
+    "id": "mgmt2026-ch12-multiple-3",
+    "type": "multiple",
+    "homework": "第十二章 控制的类型与过程",
+    "tags": [
+      "第十二章 控制的类型与过程"
+    ],
+    "category": "复习题",
+    "question": "控制的系统由控制主体、 （）等要素构成。",
+    "options": {
+      "A": "控制原则",
+      "B": "控制客体",
+      "C": "控制目标与标准",
+      "D": "控制方法（手段）与工具"
+    },
+    "answer": "BCD",
+    "explanation": "BCD。控制主体、客体、目标标准、方法工具构成系统。",
+    "sourceAnswer": "BCD"
+  },
+  {
+    "id": "mgmt2026-ch12-multiple-4",
+    "type": "multiple",
+    "homework": "第十二章 控制的类型与过程",
+    "tags": [
+      "第十二章 控制的类型与过程"
+    ],
+    "category": "复习题",
+    "question": "按照控制发生在管理过程的时间，可以将控制分为（）。",
+    "options": {
+      "A": "事前（前馈）控制",
+      "B": "程序（过程）控制",
+      "C": "事中（现场）控制",
+      "D": "事后（反馈）控制"
+    },
+    "answer": "ACD",
+    "explanation": "ACD。控制按时间分前馈、现场、反馈。",
+    "sourceAnswer": "ACD"
+  },
+  {
+    "id": "mgmt2026-ch12-multiple-5",
+    "type": "multiple",
+    "homework": "第十二章 控制的类型与过程",
+    "tags": [
+      "第十二章 控制的类型与过程"
+    ],
+    "category": "复习题",
+    "question": "下面属于反馈控制的行为有（）。",
+    "options": {
+      "A": "财务状况分析",
+      "B": "产品质量分析",
+      "C": "员工绩效评定",
+      "D": "职工操作当场指导 ."
+    },
+    "answer": "ABC",
+    "explanation": "ABC。财务状况、产品质量、员工绩效分析通常针对已有结果。",
+    "sourceAnswer": "ABC"
+  },
+  {
+    "id": "mgmt2026-ch12-multiple-6",
+    "type": "multiple",
+    "homework": "第十二章 控制的类型与过程",
+    "tags": [
+      "第十二章 控制的类型与过程"
+    ],
+    "category": "复习题",
+    "question": "控制过程包括（）三个基本步骤。",
+    "options": {
+      "A": "确立目标与标准",
+      "B": "衡量目标与标准",
+      "C": "衡量绩效",
+      "D": "分析与纠偏"
+    },
+    "answer": "ACD",
+    "explanation": "ACD。基本过程是设标准、衡量绩效、分析并纠偏。",
+    "sourceAnswer": "ACD"
+  },
+  {
+    "id": "mgmt2026-ch12-multiple-7",
+    "type": "multiple",
+    "homework": "第十二章 控制的类型与过程",
+    "tags": [
+      "第十二章 控制的类型与过程"
+    ],
+    "category": "复习题",
+    "question": "选择关键控制点，需要关注的控制对象有（）。",
+    "options": {
+      "A": "影响整个组织目标的重点项目及其管理者与操作者",
+      "B": "影响重要项目绩效的关键事项及其管理与操作行为",
+      "C": "能在组织重大损失出现之前显示出差异的重要指标",
+      "D": "能够反映组织主要绩效水平的时间与空间的分布点"
+    },
+    "answer": "ABCD",
+    "explanation": "ABCD。关键点应关注重点项目、关键行为、预警指标和绩效分布。",
+    "sourceAnswer": "ABCD"
+  },
+  {
+    "id": "mgmt2026-ch12-multiple-8",
+    "type": "multiple",
+    "homework": "第十二章 控制的类型与过程",
+    "tags": [
+      "第十二章 控制的类型与过程"
+    ],
+    "category": "复习题",
+    "question": "处理好全面控制与重点控制的关系应认识到（）。",
+    "options": {
+      "A": "控制越多越好",
+      "B": "并不是所有成员的每一项工作都具有相同发生偏差的概率",
+      "C": "并不是所有可能发生的偏差都会对组织带来相同程度的影响",
+      "D": "全面系统的控制不仅代价极高，是不可能的，而且也是不必要的"
+    },
+    "answer": "BCD",
+    "explanation": "BCD。不同事项偏差概率和影响不同，全面控制成本过高，宜突出重点。",
+    "sourceAnswer": "BCD"
+  },
+  {
+    "id": "mgmt2026-ch12-multiple-9",
+    "type": "multiple",
+    "homework": "第十二章 控制的类型与过程",
+    "tags": [
+      "第十二章 控制的类型与过程"
+    ],
+    "category": "复习题",
+    "question": "为了保证纠偏措施的针对性和有效性，必须在制定和实施纠偏措施的过程中注意（）。",
+    "options": {
+      "A": "找出偏差产生的主要原因",
+      "B": "确定纠偏措施的实施对象",
+      "C": "充分考虑员工对纠偏的抵触情绪",
+      "D": "选择恰当的纠偏措施"
+    },
+    "answer": "ABD",
+    "explanation": "ABD。纠偏须找到原因、明确对象、选择措施。",
+    "sourceAnswer": "ABD"
+  },
+  {
+    "id": "mgmt2026-ch12-multiple-10",
+    "type": "multiple",
+    "homework": "第十二章 控制的类型与过程",
+    "tags": [
+      "第十二章 控制的类型与过程"
+    ],
+    "category": "复习题",
+    "question": "进行纠偏之前，要将组织行为与控制标准进行衡量分析，看实际工作绩效与控制标准是否存在偏差。下列需要实施纠偏措施的情况有（）。",
+    "options": {
+      "A": "对照标准，发现组织行为偏差在允许的范围之内",
+      "B": "对照标准，发现组织行为偏差在超出了范围允许的上限",
+      "C": "对照标准，发现组织行为偏差在超出了范围允许的下限",
+      "D": "对照标准，发现组织行为基本没有偏差"
+    },
+    "answer": "BC",
+    "explanation": "BC。超出允许偏差上限或下限都应分析并实施纠偏。",
+    "sourceAnswer": "BC"
+  },
+  {
+    "id": "mgmt2026-ch13-single-1",
+    "type": "single",
+    "homework": "第十三章 控制的方法与技术",
+    "tags": [
+      "第十三章 控制的方法与技术"
+    ],
+    "category": "复习题",
+    "question": "多数组织里最基本的控制是（）。",
+    "options": {
+      "A": "预算控制",
+      "B": "市场控制",
+      "C": "团体控制",
+      "D": "层级控制"
+    },
+    "answer": "D",
+    "explanation": "D。层级控制依托正式组织上下级关系，是多数组织基础控制方式。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch13-single-2",
+    "type": "single",
+    "homework": "第十三章 控制的方法与技术",
+    "tags": [
+      "第十三章 控制的方法与技术"
+    ],
+    "category": "复习题",
+    "question": "根据企业规定的收入与支出标准来检查和监督各个部门的生产经营活动，以保证各种活动或各个部门在完成既定目标、实现利润的过程中对经营资源的利用，从而使费用支出受到严格有效的约束。这种控制方法是（）。",
+    "options": {
+      "A": "预算控制",
+      "B": "作业控制",
+      "C": "程序控制",
+      "D": "信息控制"
+    },
+    "answer": "A",
+    "explanation": "A。预算控制以收支标准约束资源使用和经营活动。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch13-single-3",
+    "type": "single",
+    "homework": "第十三章 控制的方法与技术",
+    "tags": [
+      "第十三章 控制的方法与技术"
+    ],
+    "category": "复习题",
+    "question": "预算控制是通过（）来实施的。",
+    "options": {
+      "A": "制定计划与编制预算",
+      "B": "编制预算与审计",
+      "C": "确定收入与支出标准",
+      "D": "编制预算与执行预算"
+    },
+    "answer": "D",
+    "explanation": "D。预算控制包括编制标准及执行监控。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch13-single-4",
+    "type": "single",
+    "homework": "第十三章 控制的方法与技术",
+    "tags": [
+      "第十三章 控制的方法与技术"
+    ],
+    "category": "复习题",
+    "question": "（）是指对反映组织资金运作过程及其结果的会计记录及财务报表进行审核、鉴定，以判断其真实性和公允性的一种财务监管方法。",
+    "options": {
+      "A": "预算",
+      "B": "审计",
+      "C": "决算",
+      "D": "计划"
+    },
+    "answer": "B",
+    "explanation": "B。审计通过审核证据判断财务记录和报表真实性公允性。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch13-single-5",
+    "type": "single",
+    "homework": "第十三章 控制的方法与技术",
+    "tags": [
+      "第十三章 控制的方法与技术"
+    ],
+    "category": "复习题",
+    "question": "根据实施审计的行为主体，可将审计分为（）。",
+    "options": {
+      "A": "初次审计和复核审计",
+      "B": "财务审计和资产审计",
+      "C": "内部审计和外部审计",
+      "D": "财务审计和效益审计"
+    },
+    "answer": "C",
+    "explanation": "C。按审计主体分内部与外部审计。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch13-single-6",
+    "type": "single",
+    "homework": "第十三章 控制的方法与技术",
+    "tags": [
+      "第十三章 控制的方法与技术"
+    ],
+    "category": "复习题",
+    "question": "（）能够监督各种管理信息真实、正确、合理、合法，推动各项内部控制制度的健全适用和有效实施，从而维护组织财产的安全，促成管理目标的实现。",
+    "options": {
+      "A": "社会审计",
+      "B": "外部审计",
+      "C": "内部审计",
+      "D": "政府审计"
+    },
+    "answer": "C",
+    "explanation": "C。内部审计检查组织内部信息和内控制度并促进改进。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch13-single-7",
+    "type": "single",
+    "homework": "第十三章 控制的方法与技术",
+    "tags": [
+      "第十三章 控制的方法与技术"
+    ],
+    "category": "复习题",
+    "question": "（）是一个组织的获利性指标，用以反映组织的盈利能力和经营业绩。",
+    "options": {
+      "A": "偿债能力比率",
+      "B": "产品合格比率",
+      "C": "盈利能力比率",
+      "D": "运营能力比率"
+    },
+    "answer": "C",
+    "explanation": "C。盈利能力比率衡量利润和收益水平。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch13-single-8",
+    "type": "single",
+    "homework": "第十三章 控制的方法与技术",
+    "tags": [
+      "第十三章 控制的方法与技术"
+    ],
+    "category": "复习题",
+    "question": "（）用以反映组织对其现有经济资源利用效率的指标，衡量企业整体经营能力。",
+    "options": {
+      "A": "偿债能力比率",
+      "B": "产品合格比率",
+      "C": "盈利能力比率",
+      "D": "运营能力比率"
+    },
+    "answer": "D",
+    "explanation": "D。运营能力比率衡量资产利用和周转效率。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch13-single-9",
+    "type": "single",
+    "homework": "第十三章 控制的方法与技术",
+    "tags": [
+      "第十三章 控制的方法与技术"
+    ],
+    "category": "复习题",
+    "question": "反映企业流动资产中可以立即用于偿付流动负债的能力是（）。",
+    "options": {
+      "A": "应收账款周转率",
+      "B": "资产负债比率",
+      "C": "流动比率",
+      "D": "速动比率"
+    },
+    "answer": "D",
+    "explanation": "D。速动比率排除存货等变现较慢项目，衡量即时性较强的短期偿债能力。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch13-single-10",
+    "type": "single",
+    "homework": "第十三章 控制的方法与技术",
+    "tags": [
+      "第十三章 控制的方法与技术"
+    ],
+    "category": "复习题",
+    "question": "组织内部市场控制的动因是（）。",
+    "options": {
+      "A": "企业各部门缺乏发展动力",
+      "B": "企业内部管理成本过高",
+      "C": "企业缺乏活力",
+      "D": "企业对经营管理拥有很小的自主控制权力"
+    },
+    "answer": "B",
+    "explanation": "B。内部管理成本过高时引入市场机制以改善交易效率。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch13-single-11",
+    "type": "single",
+    "homework": "第十三章 控制的方法与技术",
+    "tags": [
+      "第十三章 控制的方法与技术"
+    ],
+    "category": "复习题",
+    "question": "PDCA 循环的四个英文大写字母，分别代表（）四个环节。",
+    "options": {
+      "A": "目标—计划—组织—控制",
+      "B": "计划—执行—检查—处理",
+      "C": "布置—检查—评比—总结",
+      "D": "目标—组织—领导—控制"
+    },
+    "answer": "B",
+    "explanation": "B。PDCA为Plan、Do、Check、Act四阶段。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch13-single-12",
+    "type": "single",
+    "homework": "第十三章 控制的方法与技术",
+    "tags": [
+      "第十三章 控制的方法与技术"
+    ],
+    "category": "复习题",
+    "question": "（）平衡记分卡通过财务、客户、内部业务流程、学习与成长四个维度来量化组织战略目标。",
+    "options": {
+      "A": "标杆管理",
+      "B": "戴明循环",
+      "C": "平衡记分卡",
+      "D": "业务处理系统"
+    },
+    "answer": "C",
+    "explanation": "C。平衡计分卡从四维度将战略转化为指标。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch13-single-13",
+    "type": "single",
+    "homework": "第十三章 控制的方法与技术",
+    "tags": [
+      "第十三章 控制的方法与技术"
+    ],
+    "category": "复习题",
+    "question": "下列属于质量管理国际标准系列的是（）。",
+    "options": {
+      "A": "TQM",
+      "B": "ISO 9000",
+      "C": "TPS",
+      "D": "MIS"
+    },
+    "answer": "B",
+    "explanation": "B。ISO9000系列为质量管理相关国际标准。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch13-single-14",
+    "type": "single",
+    "homework": "第十三章 控制的方法与技术",
+    "tags": [
+      "第十三章 控制的方法与技术"
+    ],
+    "category": "复习题",
+    "question": "（）是以计算机、通信网络、微电子技术为基础、融合人工智能等技术，对信息进行采集、传输、存储、处理、交换和利用，并支撑智能决策的装备与方法体系。",
+    "options": {
+      "A": "人工智能技术",
+      "B": "大数据",
+      "C": "现代信息技术",
+      "D": "区块链"
+    },
+    "answer": "C",
+    "explanation": "C。现代信息技术综合计算机、网络、微电子和智能技术处理信息。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch13-single-15",
+    "type": "single",
+    "homework": "第十三章 控制的方法与技术",
+    "tags": [
+      "第十三章 控制的方法与技术"
+    ],
+    "category": "复习题",
+    "question": "（）亦称交易处理系统，主要用于运营层的管理控制，用来处理日常的、循环的业务事件，处理的通常是一些具体的电子数据。",
+    "options": {
+      "A": "管理信息系统",
+      "B": "决策支持系统",
+      "C": "自动化系统",
+      "D": "电子数据处理系统"
+    },
+    "answer": "D",
+    "explanation": "D。电子数据处理系统处理运营层日常交易，亦称TPS。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch13-single-16",
+    "type": "single",
+    "homework": "第十三章 控制的方法与技术",
+    "tags": [
+      "第十三章 控制的方法与技术"
+    ],
+    "category": "复习题",
+    "question": "（）是一个旨在支持管理人员履行其职能，以及时、有效的方式来收集、分析和传递组织内外部信息的系统。",
+    "options": {
+      "A": "决策支持系统",
+      "B": "管理信息系统",
+      "C": "电子数据处理系统",
+      "D": "交易处理系统"
+    },
+    "answer": "B",
+    "explanation": "B。管理信息系统提供管理所需及时有效的内外信息。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch13-single-17",
+    "type": "single",
+    "homework": "第十三章 控制的方法与技术",
+    "tags": [
+      "第十三章 控制的方法与技术"
+    ],
+    "category": "复习题",
+    "question": "在信息时代，组织不管采用哪种控制方法和技术，都必须拥有一个（）作保障。",
+    "options": {
+      "A": "管理信息系统",
+      "B": "技术促进系统",
+      "C": "经济循环系统",
+      "D": "相对封闭系统"
+    },
+    "answer": "A",
+    "explanation": "A。可靠管理信息是各类现代控制手段的基础。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch13-single-18",
+    "type": "single",
+    "homework": "第十三章 控制的方法与技术",
+    "tags": [
+      "第十三章 控制的方法与技术"
+    ],
+    "category": "复习题",
+    "question": "除了通过计划建立组织目标并利用组织、领导等职能对组织行为进行控制外，管理者还需要利用相关的、可靠的和及时的信息来控制组织行为。这说明（）对控制职能发挥非常重要。",
+    "options": {
+      "A": "确保组织目标的有效实现",
+      "B": "经济且有效地利用组织资源",
+      "C": "确保信息的质量",
+      "D": "有效保护组织的资源"
+    },
+    "answer": "C",
+    "explanation": "C。管理者需要及时准确相关信息，核心是确保信息质量。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch13-single-19",
+    "type": "single",
+    "homework": "第十三章 控制的方法与技术",
+    "tags": [
+      "第十三章 控制的方法与技术"
+    ],
+    "category": "复习题",
+    "question": "下列不属于信息技术在企业价值链中应用的选项有（）。",
+    "options": {
+      "A": "供应链管理信息化",
+      "B": "销售与服务信息化",
+      "C": "管理过程信息化",
+      "D": "供应商内部管理信息化"
+    },
+    "answer": "D",
+    "explanation": "D。供应商自身内部管理不属于本企业价值链内部活动，供应链协作则可涉及其信息。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch13-single-20",
+    "type": "single",
+    "homework": "第十三章 控制的方法与技术",
+    "tags": [
+      "第十三章 控制的方法与技术"
+    ],
+    "category": "复习题",
+    "question": "管理信息系统在用于决策和控制时，主体是（）。",
+    "options": {
+      "A": "信息",
+      "B": "技术",
+      "C": "管理者",
+      "D": "以上都不是"
+    },
+    "answer": "C",
+    "explanation": "C。系统是辅助工具，决策与控制主体仍为管理者。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch13-multiple-1",
+    "type": "multiple",
+    "homework": "第十三章 控制的方法与技术",
+    "tags": [
+      "第十三章 控制的方法与技术"
+    ],
+    "category": "复习题",
+    "question": "对于企业，常见的控制方法有（）等方法。",
+    "options": {
+      "A": "财务控制",
+      "B": "程序控制",
+      "C": "作业控制",
+      "D": "环境控制"
+    },
+    "answer": "ABC",
+    "explanation": "ABC。财务、程序、作业控制是此处列举的常见方法；末项原编号重复C，规范为D。",
+    "sourceAnswer": "ABC"
+  },
+  {
+    "id": "mgmt2026-ch13-multiple-2",
+    "type": "multiple",
+    "homework": "第十三章 控制的方法与技术",
+    "tags": [
+      "第十三章 控制的方法与技术"
+    ],
+    "category": "复习题",
+    "question": "财务控制是企业最常用的控制方法，财务控制分为预算控制和非预算控制，下列属于非预算控制的有（）。",
+    "options": {
+      "A": "财务比率控制",
+      "B": "经营比率控制",
+      "C": "项目资金估算",
+      "D": "审计控制等"
+    },
+    "answer": "ABD",
+    "explanation": "ABD。非预算财务控制包括财务比率、经营比率及审计。",
+    "sourceAnswer": "ABD"
+  },
+  {
+    "id": "mgmt2026-ch13-multiple-3",
+    "type": "multiple",
+    "homework": "第十三章 控制的方法与技术",
+    "tags": [
+      "第十三章 控制的方法与技术"
+    ],
+    "category": "复习题",
+    "question": "财务控制往往对一些企业的投入和收益情况进行衡量与矫正，组织在分析收益和负债报表时， 往往形成一系列比率。下列属于财务控制常见的比率有（）三类。",
+    "options": {
+      "A": "偿债能力比率",
+      "B": "产品合格比率",
+      "C": "盈利能力比率",
+      "D": "运营能力比率"
+    },
+    "answer": "ACD",
+    "explanation": "ACD。财务比率常按偿债、盈利、营运三类分析。",
+    "sourceAnswer": "ACD"
+  },
+  {
+    "id": "mgmt2026-ch13-multiple-4",
+    "type": "multiple",
+    "homework": "第十三章 控制的方法与技术",
+    "tags": [
+      "第十三章 控制的方法与技术"
+    ],
+    "category": "复习题",
+    "question": "反映盈利能力常见的比率有（）。",
+    "options": {
+      "A": "总资产收益率",
+      "B": "销售利润率",
+      "C": "市场产品多样化率",
+      "D": "销售毛利率"
+    },
+    "answer": "ABD",
+    "explanation": "ABD。总资产收益率、销售利润率、毛利率衡量盈利能力。",
+    "sourceAnswer": "ABD"
+  },
+  {
+    "id": "mgmt2026-ch13-multiple-5",
+    "type": "multiple",
+    "homework": "第十三章 控制的方法与技术",
+    "tags": [
+      "第十三章 控制的方法与技术"
+    ],
+    "category": "复习题",
+    "question": "体现运营能力常见的比率有（）。",
+    "options": {
+      "A": "负债比率",
+      "B": "存货周转率",
+      "C": "市场占有率",
+      "D": "应收账款周转率"
+    },
+    "answer": "BCD",
+    "explanation": "BCD。存货和应收账款周转反映运营效率；市场占有率按本题教材广义经营能力口径。",
+    "sourceAnswer": "BCD"
+  },
+  {
+    "id": "mgmt2026-ch13-multiple-6",
+    "type": "multiple",
+    "homework": "第十三章 控制的方法与技术",
+    "tags": [
+      "第十三章 控制的方法与技术"
+    ],
+    "category": "复习题",
+    "question": "下面可用以组织绩效控制的管理方法有（）。",
+    "options": {
+      "A": "标杆管理",
+      "B": "戴明循环",
+      "C": "内部市场控制",
+      "D": "平衡记分卡"
+    },
+    "answer": "ACD",
+    "explanation": "ACD。标杆、内部市场、平衡计分卡用于绩效控制，PDCA主要用于质量持续改进。",
+    "sourceAnswer": "ACD"
+  },
+  {
+    "id": "mgmt2026-ch13-multiple-7",
+    "type": "multiple",
+    "homework": "第十三章 控制的方法与技术",
+    "tags": [
+      "第十三章 控制的方法与技术"
+    ],
+    "category": "复习题",
+    "question": "下面属于平衡记分卡设计维度的有（）。",
+    "options": {
+      "A": "财务",
+      "B": "客户",
+      "C": "内部管理",
+      "D": "创新与学习"
+    },
+    "answer": "ABCD",
+    "explanation": "ABCD。财务、客户、内部流程、学习与成长构成四维度。",
+    "sourceAnswer": "ABCD"
+  },
+  {
+    "id": "mgmt2026-ch13-multiple-8",
+    "type": "multiple",
+    "homework": "第十三章 控制的方法与技术",
+    "tags": [
+      "第十三章 控制的方法与技术"
+    ],
+    "category": "复习题",
+    "question": "全面质量管理的基本要求是“三全一多”。 “三全”指（）， “一多”指多方法的质量管理。",
+    "options": {
+      "A": "全面信息管理",
+      "B": "全过程质量管理",
+      "C": "全员质量管理",
+      "D": "全组织质量管理"
+    },
+    "answer": "BCD",
+    "explanation": "BCD。三全是全过程、全员、全组织，一多是多方法。",
+    "sourceAnswer": "BCD"
+  },
+  {
+    "id": "mgmt2026-ch13-multiple-9",
+    "type": "multiple",
+    "homework": "第十三章 控制的方法与技术",
+    "tags": [
+      "第十三章 控制的方法与技术"
+    ],
+    "category": "复习题",
+    "question": "关于全面质量管理，下列阐述合理的有（）。",
+    "options": {
+      "A": "全面质量管理的基本要求是全过程质量管理、全员质量管理、全组织质量管理和多方法质量管理",
+      "B": "全面质量管理的基本方法是 PDCA 循环",
+      "C": "全面质量管理是指一个组织以质量为中心，以全员参与为基础，目的在于通过让顾客满意和本组织所有者、员工、供方、合作伙伴或社会等相关者受益而达到长期成功的一种管理方式",
+      "D": "全面质量管理是为应对市场需求的多样性和环境变化的不确定性，在信息技术发展的基础上， 由若干数控设备、物料运贮装置和计算机控制系统组成的，能根据制造任务和生产品种变化而迅速进行调整的自动化制造系统"
+    },
+    "answer": "ABC",
+    "explanation": "ABC。全面质量管理强调顾客满意、全员参与和PDCA持续改进。",
+    "sourceAnswer": "ABC"
+  },
+  {
+    "id": "mgmt2026-ch13-multiple-10",
+    "type": "multiple",
+    "homework": "第十三章 控制的方法与技术",
+    "tags": [
+      "第十三章 控制的方法与技术"
+    ],
+    "category": "复习题",
+    "question": "下面属于控制信息技术的发展趋势的有（）。",
+    "options": {
+      "A": "自动化普及",
+      "B": "数字化运用",
+      "C": "人工智能应用",
+      "D": "社会形态改变"
+    },
+    "answer": "ABCD",
+    "explanation": "ABCD。自动化、数字化、智能化以及相关社会形态变化均为教材列举趋势。",
+    "sourceAnswer": "ABCD"
+  },
+  {
+    "id": "mgmt2026-ch14-single-1",
+    "type": "single",
+    "homework": "第十四章 风险控制与危机管理",
+    "tags": [
+      "第十四章 风险控制与危机管理"
+    ],
+    "category": "复习题",
+    "question": "（）是指对组织目标具有负面影响的不确定状态。",
+    "options": {
+      "A": "风险",
+      "B": "危机",
+      "C": "损失",
+      "D": "灾难"
+    },
+    "answer": "A",
+    "explanation": "A。风险是目标受到损害的可能性和不确定性，不等于已发生损失。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch14-single-2",
+    "type": "single",
+    "homework": "第十四章 风险控制与危机管理",
+    "tags": [
+      "第十四章 风险控制与危机管理"
+    ],
+    "category": "复习题",
+    "question": "下列关于风险阐述错误的选项是（）。",
+    "options": {
+      "A": "风险对于组织目标的实现具有负面影响",
+      "B": "风险是组织存在的一种不确定状态",
+      "C": "风险虽然是客观存在，但是可以预测的",
+      "D": "风险是客观存在的，既不可预测也无法控制"
+    },
+    "answer": "D",
+    "explanation": "D。风险客观存在但可通过识别评估采取措施降低。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch14-single-3",
+    "type": "single",
+    "homework": "第十四章 风险控制与危机管理",
+    "tags": [
+      "第十四章 风险控制与危机管理"
+    ],
+    "category": "复习题",
+    "question": "（）是指在组织环境没有变化时发生损失的可能性，通常是由组织行为导致的。",
+    "options": {
+      "A": "动态风险",
+      "B": "静态风险",
+      "C": "纯粹风险",
+      "D": "投机风险"
+    },
+    "answer": "B",
+    "explanation": "B。静态风险在环境基本不变时仍会发生，多源于组织活动。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch14-single-4",
+    "type": "single",
+    "homework": "第十四章 风险控制与危机管理",
+    "tags": [
+      "第十四章 风险控制与危机管理"
+    ],
+    "category": "复习题",
+    "question": "（）是指组织处于复杂环境时对危害组织目标的不确定性状态进行识别、评估、控制等行为及其过程。",
+    "options": {
+      "A": "组织管理",
+      "B": "控制行为",
+      "C": "风险管理",
+      "D": "危机管理"
+    },
+    "answer": "C",
+    "explanation": "C。风险管理涵盖风险识别、评估、应对与控制过程。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch14-single-5",
+    "type": "single",
+    "homework": "第十四章 风险控制与危机管理",
+    "tags": [
+      "第十四章 风险控制与危机管理"
+    ],
+    "category": "复习题",
+    "question": "风险管理的直接目标是（）。",
+    "options": {
+      "A": "预测风险",
+      "B": "控制风险",
+      "C": "消除风险",
+      "D": "消除或弱化危害组织目标实现的不确定性"
+    },
+    "answer": "D",
+    "explanation": "D。风险管理旨在降低不确定性及其对目标的负面影响。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch14-single-6",
+    "type": "single",
+    "homework": "第十四章 风险控制与危机管理",
+    "tags": [
+      "第十四章 风险控制与危机管理"
+    ],
+    "category": "复习题",
+    "question": "关于风险管理，以下合理的表述是（）。",
+    "options": {
+      "A": "风险管理是任务导向性的组织工作",
+      "B": "风险管理不是一个过程，而是一系列活动",
+      "C": "风险管理是管理人员的职责",
+      "D": "风险管理属于目标导向性的管理工作"
+    },
+    "answer": "D",
+    "explanation": "D。风险管理服务组织目标而非孤立任务，属于持续过程。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch14-single-7",
+    "type": "single",
+    "homework": "第十四章 风险控制与危机管理",
+    "tags": [
+      "第十四章 风险控制与危机管理"
+    ],
+    "category": "复习题",
+    "question": "由相关部门责任人员填写调查表，管理者通过审阅或解读调查表的内容，判断是否存在风险的风险识别方法是（）。",
+    "options": {
+      "A": "流程图法",
+      "B": "现场调查法",
+      "C": "审核表调查法",
+      "D": "组织结构图示法"
+    },
+    "answer": "C",
+    "explanation": "C。审核调查表通过责任人员填写和管理者审阅识别风险。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch14-single-8",
+    "type": "single",
+    "homework": "第十四章 风险控制与危机管理",
+    "tags": [
+      "第十四章 风险控制与危机管理"
+    ],
+    "category": "复习题",
+    "question": "风险识别方法中的（）适用于了解各类组织潜在风险可能发生的范围。",
+    "options": {
+      "A": "流程图法",
+      "B": "财务报表分析法",
+      "C": "审核表调查法",
+      "D": "组织结构图示法"
+    },
+    "answer": "D",
+    "explanation": "D。组织结构图可以沿部门、岗位与层级定位风险范围。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch14-single-9",
+    "type": "single",
+    "homework": "第十四章 风险控制与危机管理",
+    "tags": [
+      "第十四章 风险控制与危机管理"
+    ],
+    "category": "复习题",
+    "question": "风险存在以及可能造成的损失与影响涉及组织的多个方面，从这一的角度看，风险评估需要遵从（）。",
+    "options": {
+      "A": "科学性原则",
+      "B": "可操作性原则",
+      "C": "系统性原则",
+      "D": "动态性性原则"
+    },
+    "answer": "C",
+    "explanation": "C。风险横跨多个环节，应系统评估其相互作用。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch14-single-10",
+    "type": "single",
+    "homework": "第十四章 风险控制与危机管理",
+    "tags": [
+      "第十四章 风险控制与危机管理"
+    ],
+    "category": "复习题",
+    "question": "依据应用的情境和条件要求，可将风险评估方法分为定性分析法、定量分析法以及（） 分析法。",
+    "options": {
+      "A": "概率分析",
+      "B": "情景分析",
+      "C": "定性与定量相结合",
+      "D": "流程分析"
+    },
+    "answer": "C",
+    "explanation": "C。定性、定量及两者结合是评估方法三类。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch14-single-11",
+    "type": "single",
+    "homework": "第十四章 风险控制与危机管理",
+    "tags": [
+      "第十四章 风险控制与危机管理"
+    ],
+    "category": "复习题",
+    "question": "下列不适合进行风险发现概率估测的方法是（）。",
+    "options": {
+      "A": "二项分布",
+      "B": "风险热图",
+      "C": "泊松分布",
+      "D": "正态分布"
+    },
+    "answer": "B",
+    "explanation": "B。风险热图综合发生可能性与影响程度，不是概率分布估计方法。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch14-single-12",
+    "type": "single",
+    "homework": "第十四章 风险控制与危机管理",
+    "tags": [
+      "第十四章 风险控制与危机管理"
+    ],
+    "category": "复习题",
+    "question": "风险发生概率的估测，要考虑三个因素，下列不属于三个因素的选项是（）。",
+    "options": {
+      "A": "风险单位数",
+      "B": "风险形态",
+      "C": "风险损失",
+      "D": "风险事件"
+    },
+    "answer": "C",
+    "explanation": "C。损失程度是风险后果，风险发生概率主要由单位数、形态、事件等估测。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch14-single-13",
+    "type": "single",
+    "homework": "第十四章 风险控制与危机管理",
+    "tags": [
+      "第十四章 风险控制与危机管理"
+    ],
+    "category": "复习题",
+    "question": "采用热图定量或定性估计风险可能性及其影响的评估方法是（）。",
+    "options": {
+      "A": "概率评估",
+      "B": "情景分析",
+      "C": "敏感性分析",
+      "D": "风险地图法"
+    },
+    "answer": "D",
+    "explanation": "D。风险地图按概率与影响映射风险等级。",
+    "sourceAnswer": "D"
+  },
+  {
+    "id": "mgmt2026-ch14-single-14",
+    "type": "single",
+    "homework": "第十四章 风险控制与危机管理",
+    "tags": [
+      "第十四章 风险控制与危机管理"
+    ],
+    "category": "复习题",
+    "question": "当组织对风险进行评估后发现，一步到位开展某项经营活动的风险太大且组织难以承担时， 应选择的风险规避方式是（）。",
+    "options": {
+      "A": "完全拒绝承担风险",
+      "B": "试探承担部分风险",
+      "C": "中途放弃承担风险",
+      "D": "先分析风险，待一段时间后再决定是否承担风险"
+    },
+    "answer": "B",
+    "explanation": "B。风险过大时可先小规模试行，限制潜在损失。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch14-single-15",
+    "type": "single",
+    "homework": "第十四章 风险控制与危机管理",
+    "tags": [
+      "第十四章 风险控制与危机管理"
+    ],
+    "category": "复习题",
+    "question": "有公司采取备份计算机文件并将备份文件隔离存储，这种方法属于风险管理的（）。",
+    "options": {
+      "A": "风险分担",
+      "B": "风险避免",
+      "C": "损失减低管理",
+      "D": "风险保留"
+    },
+    "answer": "C",
+    "explanation": "C。备份及隔离存储降低事故造成的数据损失。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch14-single-16",
+    "type": "single",
+    "homework": "第十四章 风险控制与危机管理",
+    "tags": [
+      "第十四章 风险控制与危机管理"
+    ],
+    "category": "复习题",
+    "question": "人们常说，不要把鸡蛋放在一个篮子里。这种思维属于（）的风险管理方式。",
+    "options": {
+      "A": "风险分担",
+      "B": "风险分散",
+      "C": "风险避免",
+      "D": "复制风险单位"
+    },
+    "answer": "B",
+    "explanation": "B。分散配置降低单一风险源造成的集中损失。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch14-single-17",
+    "type": "single",
+    "homework": "第十四章 风险控制与危机管理",
+    "tags": [
+      "第十四章 风险控制与危机管理"
+    ],
+    "category": "复习题",
+    "question": "下列有关危机的说法有误的是（）。",
+    "options": {
+      "A": "危机是指是指突发的、严重威胁组织生存与发展的一种非正常状态",
+      "B": "狭义的危机管理仅指对危机出现后所采取的控制与处置行为",
+      "C": "一般而言，危机具有突发性、危害性、紧迫性和信息资源稀缺性等特征",
+      "D": "危机虽然是颠覆性的状态，但并非一无是处，如果管理措施得当，会加速导致组织出现颠覆式的变革，成为组织发展的转机"
+    },
+    "answer": "B",
+    "explanation": "B。原参考B与本章多选第10题B及常规定义冲突；A至D均可成立，建议将本题标为争议题，不把B解释为必然错误。为兼容原练习评分暂保留B，但不要将其视为正确知识结论。。",
+    "sourceAnswer": "B",
+    "answerNote": "原参考B与本章多选第10题B及常规定义冲突；A至D均可成立，建议将本题标为争议题，不把B解释为必然错误。为兼容原练习评分暂保留B，但不要将其视为正确知识结论。"
+  },
+  {
+    "id": "mgmt2026-ch14-single-18",
+    "type": "single",
+    "homework": "第十四章 风险控制与危机管理",
+    "tags": [
+      "第十四章 风险控制与危机管理"
+    ],
+    "category": "复习题",
+    "question": "关于风险与危机的关系，下列表述有误的是（）。",
+    "options": {
+      "A": "风险是导致组织损失的不确定性，而危机是可能带来严重破坏后果的突发事件，它们是两种不同的组织状态",
+      "B": "风险是危机的诱因，危机是风险积聚的显性表现，当风险积聚到一定的规模和程度而爆发后， 其呈现的形态便是组织危机",
+      "C": "风险和危机是性质相同的危害组织非正常状态，只是显示的范围和程度不同而已",
+      "D": "并非所有风险都会引致危机，只有风险释放的危害积累到一定的规模和程度，带来的破坏后果较为严重时，才出现危机"
+    },
+    "answer": "C",
+    "explanation": "C。风险是不确定状态，危机是严重突发异常状态，二者相关但非同一性质。",
+    "sourceAnswer": "C"
+  },
+  {
+    "id": "mgmt2026-ch14-single-19",
+    "type": "single",
+    "homework": "第十四章 风险控制与危机管理",
+    "tags": [
+      "第十四章 风险控制与危机管理"
+    ],
+    "category": "复习题",
+    "question": "危机管理预案属于危机（）阶段的工作。",
+    "options": {
+      "A": "危机预警",
+      "B": "危机反应",
+      "C": "危机恢复",
+      "D": "危机评估"
+    },
+    "answer": "A",
+    "explanation": "A。危机预案在危机发生前预警准备阶段制定。",
+    "sourceAnswer": "A"
+  },
+  {
+    "id": "mgmt2026-ch14-single-20",
+    "type": "single",
+    "homework": "第十四章 风险控制与危机管理",
+    "tags": [
+      "第十四章 风险控制与危机管理"
+    ],
+    "category": "复习题",
+    "question": "危机发生之后的危机管理任务首先是（）。",
+    "options": {
+      "A": "危机预警",
+      "B": "危机控制",
+      "C": "危机处置",
+      "D": "组织变革"
+    },
+    "answer": "B",
+    "explanation": "B。危机发生后先控制事态扩散，再具体处置和恢复。",
+    "sourceAnswer": "B"
+  },
+  {
+    "id": "mgmt2026-ch14-multiple-1",
+    "type": "multiple",
+    "homework": "第十四章 风险控制与危机管理",
+    "tags": [
+      "第十四章 风险控制与危机管理"
+    ],
+    "category": "复习题",
+    "question": "依据组织环境的变化，可将风险分为（）。",
+    "options": {
+      "A": "静态风险",
+      "B": "投机风险",
+      "C": "特定风险",
+      "D": "动态风险"
+    },
+    "answer": "AD",
+    "explanation": "AD。按环境变化分静态风险与动态风险。",
+    "sourceAnswer": "AD"
+  },
+  {
+    "id": "mgmt2026-ch14-multiple-2",
+    "type": "multiple",
+    "homework": "第十四章 风险控制与危机管理",
+    "tags": [
+      "第十四章 风险控制与危机管理"
+    ],
+    "category": "复习题",
+    "question": "依照风险原因与影响领域，可将分险分为（）。",
+    "options": {
+      "A": "自然风险",
+      "B": "经济风险",
+      "C": "政治风险",
+      "D": "不可分散风险"
+    },
+    "answer": "ABC",
+    "explanation": "ABC。自然、经济、政治是按成因与影响领域分类，不可分散是按分散性分类。",
+    "sourceAnswer": "ABC"
+  },
+  {
+    "id": "mgmt2026-ch14-multiple-3",
+    "type": "multiple",
+    "homework": "第十四章 风险控制与危机管理",
+    "tags": [
+      "第十四章 风险控制与危机管理"
+    ],
+    "category": "复习题",
+    "question": "下列属于风险识别范围的有（）。",
+    "options": {
+      "A": "组织的外部环境和内部环境",
+      "B": "组织的各层机构与部门",
+      "C": "组织涉及的各种业务",
+      "D": "组织成员"
+    },
+    "answer": "ABCD",
+    "explanation": "ABCD。风险识别应覆盖内外环境、各机构、业务与成员。",
+    "sourceAnswer": "ABCD"
+  },
+  {
+    "id": "mgmt2026-ch14-multiple-4",
+    "type": "multiple",
+    "homework": "第十四章 风险控制与危机管理",
+    "tags": [
+      "第十四章 风险控制与危机管理"
+    ],
+    "category": "复习题",
+    "question": "下列属于风险识别的方法有（）。",
+    "options": {
+      "A": "现场调查",
+      "B": "审核调查表",
+      "C": "财务报表分析",
+      "D": "业务流程图分析"
+    },
+    "answer": "ABCD",
+    "explanation": "ABCD。现场调查、调查表、财报及流程图均可帮助发现风险。",
+    "sourceAnswer": "ABCD"
+  },
+  {
+    "id": "mgmt2026-ch14-multiple-5",
+    "type": "multiple",
+    "homework": "第十四章 风险控制与危机管理",
+    "tags": [
+      "第十四章 风险控制与危机管理"
+    ],
+    "category": "复习题",
+    "question": "下列属于风险评估的方法有（）。",
+    "options": {
+      "A": "风险发生概率的估测",
+      "B": "已造成损失的测算",
+      "C": "敏感性分析",
+      "D": "风险分担"
+    },
+    "answer": "ABC",
+    "explanation": "ABC。概率、损失测算和敏感性分析用于评估，风险分担属于应对。",
+    "sourceAnswer": "ABC"
+  },
+  {
+    "id": "mgmt2026-ch14-multiple-6",
+    "type": "multiple",
+    "homework": "第十四章 风险控制与危机管理",
+    "tags": [
+      "第十四章 风险控制与危机管理"
+    ],
+    "category": "复习题",
+    "question": "组织常见的控制风险的方法有（）。",
+    "options": {
+      "A": "风险分担",
+      "B": "风险评估",
+      "C": "风险避免",
+      "D": "风险保留"
+    },
+    "answer": "ACD",
+    "explanation": "ACD。分担、避免、保留是风险控制方式，评估是前置环节。",
+    "sourceAnswer": "ACD"
+  },
+  {
+    "id": "mgmt2026-ch14-multiple-7",
+    "type": "multiple",
+    "homework": "第十四章 风险控制与危机管理",
+    "tags": [
+      "第十四章 风险控制与危机管理"
+    ],
+    "category": "复习题",
+    "question": "下列属于风险避免策略的有（）。",
+    "options": {
+      "A": "拒绝承担风险",
+      "B": "完全承担风险",
+      "C": "试探承担部分风险",
+      "D": "中途放弃承担风险"
+    },
+    "answer": "ACD",
+    "explanation": "ACD。风险避免可拒绝、试探性承担部分或中途退出，完全承担属于保留。",
+    "sourceAnswer": "ACD"
+  },
+  {
+    "id": "mgmt2026-ch14-multiple-8",
+    "type": "multiple",
+    "homework": "第十四章 风险控制与危机管理",
+    "tags": [
+      "第十四章 风险控制与危机管理"
+    ],
+    "category": "复习题",
+    "question": "下列属于危机特征的选项有（）。",
+    "options": {
+      "A": "突发性",
+      "B": "危害性",
+      "C": "紧迫性",
+      "D": "信息资源稀缺性"
+    },
+    "answer": "ABCD",
+    "explanation": "ABCD。突发、危害、紧迫和信息稀缺是危机特征。",
+    "sourceAnswer": "ABCD"
+  },
+  {
+    "id": "mgmt2026-ch14-multiple-9",
+    "type": "multiple",
+    "homework": "第十四章 风险控制与危机管理",
+    "tags": [
+      "第十四章 风险控制与危机管理"
+    ],
+    "category": "复习题",
+    "question": "下列对危机阐述合理的选项有（）。",
+    "options": {
+      "A": "危机具有突发性特征",
+      "B": "危机是组织的一种非正常状态",
+      "C": "危机是风险的诱因",
+      "D": "危机出现后信息获取难度提升"
+    },
+    "answer": "ABD",
+    "explanation": "ABD。危机是异常状态并增加信息获取难度，风险通常是危机诱因而非相反。",
+    "sourceAnswer": "ABD"
+  },
+  {
+    "id": "mgmt2026-ch14-multiple-10",
+    "type": "multiple",
+    "homework": "第十四章 风险控制与危机管理",
+    "tags": [
+      "第十四章 风险控制与危机管理"
+    ],
+    "category": "复习题",
+    "question": "下列对危机管理阐述合理的有（）。",
+    "options": {
+      "A": "危机管理是指组织采取措施应对危机的行为及其过程",
+      "B": "狭义危机管理仅仅指对危机出现后所采取的控制与处置行为",
+      "C": "广义的危机管理是指应对严重危害组织的突发性状态所采取的预防、控制、处置、善后等一系列行为及其过程",
+      "D": "管理学一般研究探讨的是狭义的危机管理"
+    },
+    "answer": "ABC",
+    "explanation": "ABC。广义覆盖预防、控制、处置、善后，狭义关注事后控制处置；管理学一般采用广义。",
+    "sourceAnswer": "ABC"
+  }
+]
