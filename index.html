@@ -25,9 +25,16 @@ body { overscroll-behavior-y: none; }
 .option-btn:active { transform: scale(0.98); }
 #quiz-screen,#quiz-question-area{touch-action:pan-y pinch-zoom}
 body:has(#quiz-screen){overscroll-behavior-x:contain}
-/* Keep the glass surface mounted. Reveal content in reading order without a blank mask. */
-#quiz-question-area .quiz-turn-part{animation:quizReadingReveal 200ms cubic-bezier(.22,.72,.24,1) both;animation-delay:var(--quiz-turn-delay,0ms)}
-@keyframes quizReadingReveal{from{opacity:.58;translate:0 -2px}to{opacity:1;translate:0 0}}
+/* FMV reading cascade: early content leads; lower rows overlap with a longer,
+   slower ease-out. Only inner content animates, not the card or sticky chrome. */
+#quiz-question-area .quiz-turn-part{
+    animation:quizReadingReveal var(--quiz-turn-duration,320ms) cubic-bezier(.22,.65,.25,1) both;
+    animation-delay:var(--quiz-turn-delay,0ms);
+}
+@keyframes quizReadingReveal{
+    from{opacity:var(--quiz-turn-alpha,.12);translate:0 var(--quiz-turn-offset,9px)}
+    to{opacity:1;translate:0 0}
+}
 @media(prefers-reduced-motion:reduce){#quiz-question-area .quiz-turn-part{animation:none}}
 #quiz-question-area .glass-card:active{transform:none;transition:none}
 #quiz-question-area .option-btn{transition-property:background-color,border-color,color,transform;transition-duration:140ms}
@@ -1354,6 +1361,44 @@ function renderMine() {
     </main>`;
 }
 function showResult() { if(currentView!=='result'){enterRoute('result');render();} }
+// FMV-inspired stagger, biased toward a fast reading start. Durations overlap;
+// even a long option list has a bounded delay budget and no serial wait.
+function quizReadingTiming(role,index=0,count=1,lastOptionDelay=0){
+    if(role==='tags')return {delay:0,duration:125,alpha:.65,offset:2};
+    if(role==='stem')return {delay:12,duration:165,alpha:.48,offset:3};
+    if(role==='option'){
+        if(index===0)return {delay:28,duration:185,alpha:.40,offset:3};
+        if(index===1)return {delay:64,duration:235,alpha:.28,offset:5};
+        const p=(index-2)/Math.max(1,count-3);
+        return {delay:Math.round(112+Math.max(0,Math.min(1,p))*112),duration:Math.round(310+Math.max(0,Math.min(1,p))*70),alpha:.12,offset:9};
+    }
+    const delay=Math.min(295,Math.max(125,lastOptionDelay+45)+Math.min(index,2)*25);
+    return {delay,duration:role==='feedback'?340:315,alpha:.10,offset:10};
+}
+function prepareQuizReadingCascade(card){
+    let lastOptionDelay=0,tail=0;
+    const apply=(el,t)=>{
+        const props={'--quiz-turn-delay':t.delay+'ms','--quiz-turn-duration':t.duration+'ms','--quiz-turn-alpha':String(t.alpha),'--quiz-turn-offset':t.offset+'px'};
+        for(const [key,value] of Object.entries(props))el.style.setProperty(key,value);
+        el.classList.add('quiz-turn-part');
+        const clear=event=>{
+            if(event.target!==el||event.animationName!=='quizReadingReveal')return;
+            el.classList.remove('quiz-turn-part');for(const key of Object.keys(props))el.style.removeProperty(key);
+            el.removeEventListener('animationend',clear);
+        };
+        el.addEventListener('animationend',clear);
+    };
+    for(const el of card.children){
+        const role=el.dataset.quizTurn;
+        if(role==='tags'||role==='stem'){apply(el,quizReadingTiming(role));continue;}
+        if(role==='options'){
+            const rows=[...el.children];
+            rows.forEach((row,i)=>{const t=quizReadingTiming('option',i,rows.length);apply(row,t);lastOptionDelay=t.delay;});
+            continue;
+        }
+        apply(el,quizReadingTiming(el.id==='quiz-answer-feedback'?'feedback':'tail',tail++,1,lastOptionDelay));
+    }
+}
 // Keep the sticky chrome mounted; update only the question and navigation values.
 function turnQuizQuestion(index){
     cancelAnswerScroll();
@@ -1371,21 +1416,11 @@ function turnQuizQuestion(index){
             if(id==='quiz-prev-button'||id==='quiz-next-button'){el.disabled=next.disabled;el.setAttribute('onclick',next.getAttribute('onclick'));}
         }
     }
-    // Preserve the real glass card itself (including its backdrop and rounded border).
-    // Animate the new rows, not the whole surface; opacity never falls to zero.
+    // Prepare each content track before insertion, so the first painted frame
+    // already has its intended opacity. Never fade the surrounding glass surface.
+    if(!hubMotionReduced.matches)prepareQuizReadingCascade(fresh);
     old.replaceChildren(...fresh.childNodes);
     window.scrollTo({top:0,behavior:'instant'});
-    if(!hubMotionReduced.matches){
-        const parts=[...old.children].flatMap(el=>el.querySelector(':scope > .option-btn, :scope > .relative > .option-btn')?[...el.children]:[el]);
-        parts.forEach((el,i)=>{
-            el.style.setProperty('--quiz-turn-delay',(parts.length>1?Math.round(i*100/(parts.length-1)):0)+'ms');
-            el.classList.add('quiz-turn-part');
-            el.addEventListener('animationend',event=>{
-                if(event.target!==el||event.animationName!=='quizReadingReveal')return;
-                el.classList.remove('quiz-turn-part');el.style.removeProperty('--quiz-turn-delay');
-            });
-        });
-    }
 }
 function prevQuestion(){turnQuizQuestion(currentQuestionIndex-1);}
 function nextQuestion(){turnQuizQuestion(currentQuestionIndex+1);}
@@ -2123,7 +2158,7 @@ function renderQuiz() {
     let answerSection = '';
     if (q.type === 'judge') {
         answerSection = `
-        <div class="grid grid-cols-2 gap-3">
+        <div data-quiz-turn="options" class="grid grid-cols-2 gap-3">
             ${['对','错'].map(opt => {
                 let cls = 'border-gray-200 hover:border-green-400 hover:bg-green-50';
                 if (isAns) {
@@ -2137,7 +2172,7 @@ function renderQuiz() {
         </div>`;
     } else if (q.type === 'single') {
         answerSection = `
-        <div class="space-y-2.5">
+        <div data-quiz-turn="options" class="space-y-2.5">
             ${Object.entries(q.options||{}).map(([k,v]) => {
                 let cls = 'border-gray-200 hover:border-red-400 hover:bg-red-50';
                 if (isAns) {
@@ -2150,7 +2185,7 @@ function renderQuiz() {
         </div>`;
     } else if (q.type === 'multiple') {
         answerSection = `
-        <div class="space-y-2.5 mb-3">
+        <div data-quiz-turn="options" class="space-y-2.5 mb-3">
             ${Object.entries(q.options||{}).map(([k,v]) => {
                 const sel = isAns ? ua.includes(k) : (currentMultipleSelections[k]||false);
                 let cls = '';
@@ -2196,14 +2231,14 @@ function renderQuiz() {
         <!-- Scrollable question area -->
         <div id="quiz-question-area" class="flex-1 px-4 py-3 pb-24">
             <div class="glass-card p-5 mb-4" id="quiz-question-card">
-                <div class="flex items-center gap-1.5 mb-3 flex-wrap">
+                <div data-quiz-turn="tags" class="flex items-center gap-1.5 mb-3 flex-wrap">
                     ${isExamMode?'<span class="px-2 py-0.5 bg-red-100 text-red-500 rounded-full text-xs font-bold">考试</span>':''}
                     <span class="px-2 py-0.5 bg-amber-50 text-amber-600 rounded-full text-xs font-bold">${escapeContentHtml(getHwLabel(q.homework))}</span>
                     <span class="px-2 py-0.5 ${tc.bg} ${tc.text} rounded-full text-xs font-bold">${typeLabels[q.type]||q.type}</span>
                     ${(q.tags||[]).map(t => '<span class="px-2 py-0.5 bg-red-50 text-red-400 rounded-full text-xs">'+escapeContentHtml(t)+'</span>').join('')}
                 </div>
 
-                <div class="text-base text-gray-800 leading-relaxed mb-5">${questionBody}</div>
+                <div data-quiz-turn="stem" class="text-base text-gray-800 leading-relaxed mb-5">${questionBody}</div>
                 ${answerSection}
 
                 ${isAns && q.type !== 'short' ? `
