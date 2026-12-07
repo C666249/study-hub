@@ -1724,7 +1724,7 @@ function switchStudyAnalysis(button,target){
         {transform:'translateX('+(dx*.43)+'px) scaleX('+44/base+')',offset:.45},
         {transform:'translateX('+(dx*.08)+'px) scaleX('+34/base+')',offset:.78},
         {transform:'translateX(0px) scaleX(1)',offset:1}
-    ],{duration:650,easing:'linear'});
+    ],{duration:300,easing:'linear'});
     const direction=target==='detail'?1:-1;
     const outState=states.get(outgoing),inState=states.get(incoming);
     const outAnim=outgoing.animate([{opacity:outState.opacity,transform:outState.transform},{opacity:0,transform:'translateX('+(-direction*8)+'px)'}],{duration:85,easing:'ease-out',fill:'forwards'});
