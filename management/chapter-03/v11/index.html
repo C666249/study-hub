@@ -1,0 +1,387 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>决策与决策过程 · 横屏思维导图 V11</title><style>
+:root{--bg:#f7f8fc;--ink:#182035;--sub:#647188;--surface:#fff;--line:#dde3ee;--primary:#655af6;--grid:#dfe4ee;--glass:#ffffffed;--spring:cubic-bezier(.22,1,.36,1);font-family:Inter,system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg)}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;height:100dvh;overflow:hidden;display:flex;flex-direction:column}body.dark{--bg:#0f1422;--ink:#f2f5ff;--sub:#a5b0c9;--surface:#191f30;--line:#343d55;--grid:#293449;--glass:#191f30ed;--primary:#a095ff;color-scheme:dark}button,input{font:inherit;color:inherit}button{border:0;cursor:pointer;background:transparent}button svg{height:18px;width:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}header{display:flex;align-items:center;gap:12px;padding:9px max(12px,env(safe-area-inset-right)) 9px max(12px,env(safe-area-inset-left));background:var(--glass);border-bottom:1px solid var(--line);z-index:5;flex:none;backdrop-filter:blur(16px)}.brand{flex:1;min-width:0}.brand small{display:block;color:var(--sub);font-size:10px;letter-spacing:.1em}.brand strong{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.search{display:flex;align-items:center;gap:7px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 10px;height:42px;max-width:250px;min-width:0}.search svg{width:16px;height:16px;fill:none;stroke:var(--sub);stroke-width:2;flex:none}.search input{width:100%;min-width:0;border:0;outline:0;background:none;font-size:13px}.tools{display:flex;align-items:center;gap:4px;flex:none}.tool{height:42px;min-width:42px;padding:0 9px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:12px;white-space:nowrap;color:var(--sub)}.tool:hover{background:var(--bg);color:var(--ink)}.stage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;background-color:var(--bg);background-image:radial-gradient(var(--grid) 1px,transparent 1px);background-size:22px 22px;cursor:grab;user-select:none}.stage.drag{cursor:grabbing}.world{position:absolute;left:0;top:0;width:1px;height:1px;transform-origin:0 0;will-change:transform}.edges{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}.edge{fill:none;stroke-linecap:round;stroke-width:2.3;opacity:.78}.nodes{position:absolute;left:0;top:0}.tile{position:absolute;display:flex;align-items:center;border:1px solid color-mix(in srgb,var(--branch) 38%,var(--line));background:var(--surface);border-radius:10px;gap:8px;padding:0 10px;text-align:left;white-space:nowrap;box-shadow:0 2px 8px #18203509;transform-origin:center;transition:background .18s,border-color .18s;overflow:hidden}.tile .copy{flex:1;min-width:0}.tile strong{display:block;font-size:14px;white-space:normal;line-height:1.24;overflow-wrap:anywhere}.tile small{display:block;font-size:10px;margin-top:3px;color:var(--sub);white-space:nowrap}.tile .chev{height:8px;width:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;flex:none;transform:rotate(-45deg);transform-origin:center;transition:transform 420ms cubic-bezier(.22,1.35,.36,1);margin:0 3px}.tile[data-side="-1"] .chev{transform:rotate(135deg)}.tile[aria-expanded=true] .chev{transform:rotate(135deg)}.tile[data-side="-1"][aria-expanded=true] .chev{transform:rotate(-45deg)}.tile[data-side="-1"] .chev{order:-1}.tile.root{background:#192c51;color:#fff;border:none;border-radius:13px;padding:13px;text-align:center}.tile.root strong{font-size:19px}.tile.root small{color:#cbd7ee}.tile.main{background:var(--branch);color:#fff;border-color:transparent;border-radius:9px}.tile.main strong{font-size:15px}.tile.main small{color:#fff;opacity:.85}.tile.selected:not(.main):not(.root){background:color-mix(in srgb,var(--branch) 12%,var(--surface));border-color:var(--branch)}.tile.selected.main{filter:brightness(.91)}.tile.leaf{border-left:3px solid var(--branch)}.tile.leaf[data-side="-1"]{border-left:1px solid color-mix(in srgb,var(--branch) 38%,var(--line));border-right:3px solid var(--branch)}.tile:focus-visible{outline:2px solid var(--primary);outline-offset:3px}.tile:focus:not(:focus-visible){outline:none}.hud{position:absolute;bottom:10px;left:12px;display:flex;align-items:center;gap:7px;background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:4px 6px;z-index:2;backdrop-filter:blur(14px);touch-action:auto}.hud button{width:38px;height:38px;display:grid;place-items:center;border-radius:10px}.hud button:hover{background:var(--bg)}.hud output{font-size:12px;color:var(--sub);min-width:38px;text-align:center}.hint{position:absolute;bottom:14px;right:14px;pointer-events:none;font-size:11px;color:var(--sub);text-align:right}.detail{position:absolute;right:12px;top:12px;bottom:12px;width:min(350px,46vw);background:var(--glass);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 42px #16203824;backdrop-filter:blur(18px);z-index:4;padding:16px;overflow:auto;touch-action:pan-y;user-select:text;animation:detailin 300ms var(--spring)}.detail[hidden],.results[hidden]{display:none}.detail h2{font-size:21px;line-height:1.4;margin:13px 0 8px}.detail p{font-size:14px;line-height:1.85;white-space:pre-wrap}.detail .close{float:right;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:var(--bg)}.path{font-size:11px;color:var(--sub);line-height:1.7}.page{font-size:12px;color:var(--primary)}.children{display:grid;gap:5px}.children button,.results button{width:100%;text-align:left;background:var(--bg);border-radius:10px;padding:10px 12px;min-height:42px;line-height:1.5}.results{position:absolute;right:12px;top:8px;width:min(380px,calc(100% - 24px));max-height:calc(100% - 16px);overflow:auto;z-index:6;padding:8px;border:1px solid var(--line);background:var(--surface);border-radius:15px;box-shadow:0 12px 40px #18203520;touch-action:pan-y}.results button+button{margin-top:4px}.results small{display:block;font-size:11px;color:var(--sub)}.rotatehint{display:none}.noscript{padding:16px}.stage .rotatehint{position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:11px;background:var(--glass);padding:6px 10px;border-radius:999px;color:var(--sub);pointer-events:none;white-space:nowrap}.detail .intro{font-size:12px;color:var(--sub)}@keyframes detailin{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+@media(max-height:480px) and (orientation:landscape){header{padding-top:4px;padding-bottom:4px;gap:6px}.brand small{font-size:9px}.brand strong{font-size:15px}.search{height:36px;width:145px}.tool{height:38px;min-width:38px;padding:0 6px}.hint{font-size:10px}.detail{top:7px;bottom:7px;width:min(330px,44vw);padding:12px}.detail h2{font-size:19px}.hud{bottom:6px}}
+@media(max-width:600px) and (orientation:portrait){header{flex-wrap:wrap;gap:5px}.brand{flex-basis:100%}.search{flex:1;max-width:none}.tools{gap:0}.tool{min-width:40px;padding:0 5px}.tool .wide{display:none}.rotatehint{display:block}.detail{top:auto;left:8px;right:8px;bottom:8px;width:auto;max-height:58%;border-radius:18px}.hint{display:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* FMV-WEB-PRESS-001 / FMV-WEB-FOCUS-001 — opt-in, cross-app safe.
+   No global selectors: apply explicitly to new Web UI.
+   For native ports, translate interaction semantics, not CSS. */
+.fmv-press {
+  --fmv-press-scale: .965;
+  box-shadow: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  transform-origin: center;
+  transition: transform 180ms cubic-bezier(.22,1,.36,1), background-color 180ms ease;
+}
+.fmv-press:not(:disabled):active {
+  transform: translateY(1px) scale(var(--fmv-press-scale));
+}
+/* Use only one shared thumb in a segmented control. */
+.fmv-segmented-thumb {
+  box-shadow: none;
+  pointer-events: none;
+  transition: transform 420ms cubic-bezier(.22,1.35,.36,1), width 420ms cubic-bezier(.22,1,.36,1);
+}
+/* Remove pointer-induced focus decoration but retain a non-box keyboard focus. */
+.fmv-clean-focus:focus:not(:focus-visible) { outline: none; box-shadow: none; }
+.fmv-clean-focus:focus-visible {
+  outline: none;
+  box-shadow: none;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.fmv-press:focus, .fmv-press:hover, .fmv-press:active { box-shadow: none; }
+@media(prefers-reduced-motion:reduce) {
+  .fmv-press, .fmv-segmented-thumb { transition-duration:.01ms; }
+  .fmv-press:not(:disabled):active { transform:none; }
+}
+
+
+.tile.text-node{display:block;white-space:pre-wrap;overflow-wrap:anywhere;overflow:visible;text-align:left;padding:11px 13px;font-size:15px;line-height:1.7;font-weight:400;letter-spacing:0;background:color-mix(in srgb,var(--branch) 7%,var(--surface));border:1px solid color-mix(in srgb,var(--branch) 35%,var(--line));border-radius:9px;box-shadow:none;pointer-events:none;user-select:none}
+.tile.text-node[data-side="-1"]{border-right:3px solid var(--branch)}.tile.text-node[data-side="1"]{border-left:3px solid var(--branch)}
+.tile.text-node .copy{width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+.tile[data-has-text="true"] .chev{opacity:.92}
+.edge.text-edge{stroke-width:1.7}
+
+/* V6 semantic roles — branch hue expresses affiliation; surface treatment expresses meaning. */
+:root{--overview-bg:#f0f3f8;--overview-ink:#526176;--hit:#b76a00;--hit-fill:#fff4d6;--hit-ink:#6b3c00;--path-hit:#d39536}
+body.dark{--overview-bg:#242c41;--overview-ink:#c1cce0;--hit:#ffcf76;--hit-fill:#4a361a;--hit-ink:#ffe4b5;--path-hit:#d7a453}
+.tile.group{background:color-mix(in srgb,var(--branch) 19%,var(--surface));border:1.4px solid color-mix(in srgb,var(--branch) 55%,var(--line));color:var(--ink);border-radius:9px}
+.tile.group strong{font-weight:730}
+.tile.concept{background:var(--surface);border:1px solid color-mix(in srgb,var(--branch) 33%,var(--line));border-left:3px solid var(--branch)}
+.tile.concept[data-side="-1"]{border-right:3px solid var(--branch);border-left:1px solid color-mix(in srgb,var(--branch) 33%,var(--line))}
+.tile.concept strong{font-weight:650}
+.tile.text-node{padding:10px 13px 12px;line-height:1.7;white-space:normal}
+.tile.text-node.overview{background:var(--overview-bg);color:var(--overview-ink);border:1px dashed color-mix(in srgb,var(--branch) 45%,var(--line));border-radius:8px}
+.tile.text-node.explain{background:color-mix(in srgb,var(--branch) 5%,var(--surface));border:1px solid color-mix(in srgb,var(--branch) 28%,var(--line));color:var(--ink)}
+.tile.text-node.explain[data-side="-1"]{border-right:3px solid color-mix(in srgb,var(--branch) 65%,var(--line))}
+.tile.text-node.explain[data-side="1"]{border-left:3px solid color-mix(in srgb,var(--branch) 65%,var(--line))}
+.text-kind{display:block;color:var(--sub);font-size:10px;font-weight:700;letter-spacing:.08em;line-height:1.4;margin:0 0 5px}
+.text-body{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.7}
+.edge.overview-edge{stroke-dasharray:5 4;opacity:.6}
+.tile.search-ancestor{border-color:var(--path-hit);border-style:solid}
+.tile.search-hit,.tile.text-node.search-hit{border:2px solid var(--hit);background:var(--hit-fill);color:var(--hit-ink);box-shadow:none;z-index:2}
+.tile.search-hit.main,.tile.search-hit.root{background:var(--hit-fill);color:var(--hit-ink)}
+.tile.search-hit small,.tile.search-hit .text-kind{color:var(--hit-ink)}
+.tile.search-hit .chev{color:var(--hit)}
+.edge.search-route{stroke:var(--path-hit)!important;stroke-width:3;stroke-dasharray:none}
+.edge.search-target-edge{stroke:var(--hit)!important;stroke-width:3.4;stroke-dasharray:none}
+.tile.hit-arrive{animation:hit-arrive 650ms cubic-bezier(.22,1,.36,1)}
+@keyframes hit-arrive{0%,100%{filter:brightness(1)}35%{filter:brightness(1.16);scale:1.025}}
+.searchbar{flex:none;position:relative;z-index:6;background:var(--glass);border-bottom:1px solid var(--line);padding:5px max(12px,env(safe-area-inset-right)) 5px max(12px,env(safe-area-inset-left));backdrop-filter:blur(16px)}
+.searchline{display:flex;align-items:center;gap:8px;min-height:40px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 8px 0 10px}
+.searchbar .search{flex:1;max-width:none;width:auto;min-width:0;height:40px;padding:0;border:0;background:none}
+.searchbar .search input{font-size:14px;width:100%}
+.searchbar .search input::-webkit-search-cancel-button{display:none}
+#searchcount{font-size:11px;color:var(--sub);white-space:nowrap;max-width:42%;overflow:hidden;text-overflow:ellipsis}
+.search-clear{flex:none;width:38px;height:38px;border-radius:9px;display:grid;place-items:center;color:var(--sub)}
+.search-clear[hidden]{display:none}
+.searchbar .results{position:static;width:100%;max-height:none;overflow-x:auto;overflow-y:hidden;display:flex;align-items:stretch;gap:7px;flex-wrap:nowrap;background:none;border:0;border-radius:0;box-shadow:none;padding:6px 0 1px;touch-action:pan-x;scrollbar-width:thin}
+.searchbar .results[hidden]{display:none}
+.searchbar .results button{flex:0 0 auto;width:auto;max-width:240px;min-width:125px;padding:7px 11px;border:1px solid var(--line);border-left:3px solid var(--result-branch,var(--primary));border-radius:10px;background:var(--surface);line-height:1.35;min-height:43px;margin:0;text-align:left}
+.searchbar .results button strong{display:block;font-size:13px;white-space:normal}
+.searchbar .results button small{display:block;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:216px;margin-top:3px}
+.searchbar .results mark{background:var(--hit-fill);color:var(--hit-ink);border-radius:3px}
+.searchbar .results .empty{font-size:12px;padding:8px;color:var(--sub)}
+.legend{position:absolute;bottom:56px;left:12px;display:flex;gap:9px;align-items:center;flex-wrap:wrap;padding:5px 8px;border-radius:8px;background:var(--glass);font-size:10px;color:var(--sub);pointer-events:none}
+.legend span{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.legend i{display:inline-block;width:10px;height:9px;border-radius:2px;border:1px solid #416bb0}
+.legend .lg-main{background:#416bb0}.legend .lg-group{background:color-mix(in srgb,#416bb0 23%,var(--surface))}.legend .lg-concept{background:var(--surface);border-left:3px solid #416bb0}.legend .lg-overview{background:var(--overview-bg);border-style:dashed}.legend .lg-explain{background:color-mix(in srgb,#416bb0 5%,var(--surface));border-left:3px solid #416bb0}
+@media(max-height:480px) and (orientation:landscape){.searchbar{padding-top:3px;padding-bottom:3px}.searchline{min-height:33px}.searchbar .search{height:33px}.search-clear{height:33px;width:34px}.searchbar .results button{min-height:38px;padding:5px 9px}.legend{bottom:51px;font-size:9px;padding:4px 6px;gap:6px}}
+@media(max-width:600px) and (orientation:portrait){header{flex-wrap:nowrap}.brand{flex-basis:auto}.searchbar{padding-left:9px;padding-right:9px}.legend{max-width:calc(100% - 24px);gap:6px}.searchbar .results button{max-width:210px}}
+
+/* V7: visual contrast and teaching emphasis, independent of search highlight. */
+:root{--study-ink:#07565e;--study-fill:#d5f0e9;--key-bg:#fff0ed;--key-ink:#a52b23;--key-stroke:#bf463b;--hard-bg:#f2e9ff;--hard-ink:#6435a0;--hard-stroke:#8051bb;--review-bg:#e3effd;--review-ink:#285a97;--study-rule:#9cbdc8}
+body.dark{--study-ink:#b8f5e7;--study-fill:#224c49;--key-bg:#512c32;--key-ink:#ffd2cc;--key-stroke:#fa8b80;--hard-bg:#47305d;--hard-ink:#ebd0ff;--hard-stroke:#c9a1fa;--review-bg:#263e60;--review-ink:#c2dcff;--study-rule:#557482}
+.tile.root{border-radius:17px;background:#172845;box-shadow:none}
+.tile.main{border-radius:7px;border:1px solid color-mix(in srgb,var(--branch) 85%,#101b2c);box-shadow:none}
+.tile.group{border-radius:5px;background:color-mix(in srgb,var(--branch) 28%,var(--surface));border:1.7px solid color-mix(in srgb,var(--branch) 72%,var(--line));box-shadow:none}
+.tile.concept{border-radius:14px;background:var(--surface);border-width:1.5px;border-left-width:4px;box-shadow:none}
+.tile.concept[data-side="-1"]{border-left-width:1.5px;border-right-width:4px}
+.tile.text-node.overview{border:1.5px dashed var(--study-rule);border-radius:4px;background:var(--overview-bg);color:var(--overview-ink)}
+.tile.text-node.explain{border-radius:6px;background:var(--surface);border:1px solid var(--line);border-left:4px solid color-mix(in srgb,var(--branch) 75%,var(--line))}
+.tile.text-node.explain[data-side="-1"]{border-left:1px solid var(--line);border-right:4px solid color-mix(in srgb,var(--branch) 75%,var(--line))}
+
+
+
+
+.tile.main[data-priority].search-hit{background:var(--hit-fill);color:var(--hit-ink);border:2px solid var(--hit)}
+.node-meta{display:flex!important;flex-wrap:wrap;align-items:center;gap:4px;margin-top:5px!important;white-space:normal!important;line-height:1.3}
+.priority-chip{display:inline-block;font-size:10px;font-weight:750;line-height:1.3;padding:2px 5px;border-radius:4px;white-space:nowrap}
+.priority-chip.key{color:var(--key-ink);background:var(--key-bg)}
+.priority-chip.hard{color:var(--hard-ink);background:var(--hard-bg);border:1px solid var(--hard-stroke)}
+.priority-chip.review{color:var(--review-ink);background:var(--review-bg)}
+.meta-info{white-space:normal}
+.tile .text-kind{color:var(--sub);letter-spacing:.06em;font-size:11px;padding-bottom:4px;border-bottom:1px solid color-mix(in srgb,var(--line) 75%,transparent);margin-bottom:6px}
+.text-body .study-mark{font-weight:680;color:var(--study-ink);background:var(--study-fill);border-radius:2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.tile.search-hit .study-mark{background:color-mix(in srgb,var(--hit-fill) 55%,var(--study-fill));color:var(--study-ink)}
+.legend .lg-key{background:var(--key-bg);border:2px solid var(--key-stroke)}.legend .lg-hard{background:var(--hard-bg);border:2px solid var(--hard-stroke)}.legend .lg-mark{background:var(--study-fill);border:1px solid var(--study-rule)}.legend .lg-hit{background:var(--hit-fill);border:2px solid var(--hit)}
+.legend{max-width:min(720px,calc(100% - 24px));gap:7px 10px}
+
+/* V9 · restrained dimensional cards, with in-place footnotes. */
+:root{--bg:#f7f6f4;--ink:#233245;--sub:#697786;--surface:#fcfcfd;--line:#e1e4e8;--glass:#faf9f7ed;--overview-ink:#687482;--overview-bg:transparent;--study-ink:#175b52;--study-fill:#dcece5;--primary:#45658a}
+body.dark{--bg:#151d28;--ink:#edf1f6;--sub:#a4b0bf;--surface:#222d3b;--line:#3a4758;--glass:#1a2330ed;--overview-ink:#b2bdca;--study-ink:#c2efe0;--study-fill:#284b48}
+.stage{background-image:radial-gradient(ellipse at 0% 0%,#e5e7ea65,transparent 43%),radial-gradient(ellipse at 100% 100%,#d8e3ed75,transparent 42%);background-size:auto}
+body.dark .stage{background-image:radial-gradient(ellipse at 100% 100%,#293c5560,transparent 46%)}
+header{background:var(--glass);border-bottom:0;padding-top:7px;padding-bottom:6px}
+.brand small{font-size:9px;letter-spacing:.055em;white-space:nowrap}
+.brand strong{font-size:18px;letter-spacing:-.035em}
+.searchbar{border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);padding-bottom:7px}
+.searchline{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 2px 6px #24364d06}
+.tool{color:var(--ink)}
+.tile{font-family:inherit;isolation:isolate;gap:8px}
+.tile.root{background:#233e60;border:0;border-radius:23px;box-shadow:0 12px 24px #243e6024,0 3px 6px #172c4316;padding:13px 18px;color:#fff}
+.tile.root strong{font-size:23px;font-weight:780;line-height:1.32;letter-spacing:-.045em}
+.tile.root .node-meta{justify-content:center;color:#d2dce9;opacity:.9}
+.tile.main,.tile[data-priority="重点"].main,
+.tile.main strong{font-size:17px;font-weight:720;line-height:1.35}
+.tile.main small{color:#e4ebf4;opacity:.93}
+.tile.group,.tile.group[data-priority]{background:color-mix(in srgb,var(--branch) 13%,var(--surface));border:1px solid color-mix(in srgb,var(--branch) 22%,var(--line));border-radius:14px;box-shadow:0 4px 9px #293c5411,0 1px 2px #293c540c;padding:8px 12px;color:var(--ink)}
+.tile.group strong{font-size:15px;font-weight:710;line-height:1.35}
+.tile.concept,.tile.concept[data-side="-1"],.tile.concept[data-priority]{background:var(--surface);border:1px solid var(--line);border-radius:13px;box-shadow:0 3px 7px #26374c12,0 1px 2px #26374c09;padding:8px 12px;color:var(--ink)}
+.tile.concept strong{font-size:14px;font-weight:620;line-height:1.4}
+.tile:not(.root) .node-meta{margin-top:3px!important;font-size:10px;line-height:1.25;gap:6px}
+.tile .priority-chip{font-size:9px;line-height:1.25;padding:0;border:0;background:transparent;font-weight:720}
+.tile.main .priority-chip.key{color:#ffe0b4}.tile.main .priority-chip.hard{color:#ede1ff}
+.tile .priority-chip.review{color:var(--sub);font-weight:500}
+.tile .chev{width:7px;height:7px;border-width:1.7px;margin:0 2px}
+.tile.text-node.explain,.tile.text-node.explain[data-side="-1"],.tile.text-node.explain[data-side="1"]{background:var(--surface);border:1px solid var(--line);border-radius:13px;box-shadow:0 5px 12px #2b3d5210,0 1px 2px #2b3d5210;padding:12px 15px;white-space:normal}
+.tile.text-node.explain .text-body{font-size:15px;line-height:1.7;font-weight:430;color:var(--ink)}
+.tile.text-node.overview,.tile.text-node.overview[data-side="-1"],.tile.text-node.overview[data-side="1"]{background:none;border:0;border-left:1.5px solid color-mix(in srgb,var(--branch) 45%,var(--line));border-radius:0;box-shadow:none;padding:0 4px 2px 10px;white-space:normal;color:var(--overview-ink)}
+.note-caption{display:block;color:var(--sub);font-size:10px;letter-spacing:.055em;line-height:1.4;margin-bottom:4px;font-weight:520}
+.tile.text-node.overview .text-body{font-size:12px;line-height:1.65;color:var(--overview-ink);font-weight:400}
+.tile.text-node.overview .study-mark{color:inherit;background:none;font-weight:600;text-decoration:none}
+.tile.text-node.explain .study-mark{background:var(--study-fill);color:var(--study-ink);font-weight:720;border-radius:3px}
+.tile.selected:not(.main):not(.root){background:color-mix(in srgb,var(--branch) 7%,var(--surface));border-color:color-mix(in srgb,var(--branch) 32%,var(--line))}
+.tile.main.selected{background:#426186;filter:none;box-shadow:0 8px 15px #324f7230}
+.tile.search-hit,.tile.search-hit.main,.tile.search-hit.root,.tile.text-node.explain.search-hit{background:var(--hit-fill)!important;color:var(--hit-ink)!important;border-color:var(--hit)!important;outline:2px solid var(--hit);outline-offset:2px;box-shadow:none}
+.tile.text-node.overview.search-hit{background:transparent!important;border:0!important;border-left:2px solid var(--hit)!important;outline:0}
+.tile.text-node.overview.search-hit .text-body{background:var(--hit-fill);color:var(--hit-ink)}
+.tile.search-ancestor:not(.search-hit){outline:1px solid var(--path-hit);outline-offset:2px}
+.edge{stroke:none!important;fill:var(--edge-color);stroke-dasharray:none!important}
+.edge.search-route{fill:var(--path-hit)!important}
+.edge.search-target-edge{fill:var(--hit)!important}
+.rotatehint{display:none!important}
+.hud{border-radius:16px;background:var(--glass);box-shadow:0 4px 13px #24364d09;gap:4px;padding:3px 5px}
+.hud button{width:34px;height:34px}
+.hint{font-size:10px}
+@media(max-width:600px){.brand small{font-size:8px;letter-spacing:.02em}.brand strong{font-size:16px}.tool{min-width:36px;padding:0 5px}}
+@media(max-height:480px) and (orientation:landscape){.brand strong{font-size:16px}.searchbar{padding-bottom:4px}}
+
+/* V10 · unified solid-color radius, controlled elevation, six muted branch colors. */
+.tile.root{background:#263e56;border:0;border-radius:19px;box-shadow:0 10px 22px #172c4326,0 2px 4px #172c4312}
+.tile.main,.tile.main[data-priority],.tile.main.selected{background:var(--branch);border:0;outline:0;border-radius:16px;box-shadow:0 5px 12px #26384e20,0 1px 2px #26384e12;filter:none}
+.tile.group,.tile.concept,.tile.group[data-priority],.tile.concept[data-priority],.tile.concept[data-side="-1"],.tile.group[data-priority="难点"],.tile.concept[data-priority="难点"],.tile.group[data-priority="重点"],.tile.concept[data-priority="重点"]{border:0;border-radius:13px;outline:0;box-shadow:0 4px 9px #25384e13,0 1px 2px #25384e0c;background:color-mix(in srgb,var(--branch) 11%,var(--surface))}
+.tile.concept,.tile.concept[data-priority],.tile.concept[data-side="-1"],.tile.concept[data-priority="难点"],.tile.concept[data-priority="重点"]{background:var(--surface)}
+.tile:not(.main):not(.root).selected:not(.text-node){background:color-mix(in srgb,var(--branch) 17%,var(--surface));border:0}
+.tile[data-priority] .priority-chip{background:none;border:0;border-radius:0}
+.tile .priority-chip.key{color:#9c4d35}.tile .priority-chip.hard{color:#715d83}
+.tile.main .priority-chip.key,.tile.main .priority-chip.hard{color:#fff;opacity:.82}
+body.dark .tile:not(.main) .priority-chip.key{color:#efad91}body.dark .tile:not(.main) .priority-chip.hard{color:#c6afd9}
+.tile.text-node.explain,.tile.text-node.explain[data-side="-1"],.tile.text-node.explain[data-side="1"]{border:0;border-radius:13px;box-shadow:0 5px 12px #26384e12,0 1px 2px #26384e0b}
+.tile.text-node.overview,.tile.text-node.overview[data-side="-1"],.tile.text-node.overview[data-side="1"]{border:0;border-left:1px solid color-mix(in srgb,var(--branch) 38%,var(--line));background:none;box-shadow:none;border-radius:0;padding:0 3px 2px 8px;overflow:visible}
+.note-caption{font-size:9px;letter-spacing:.025em;margin-bottom:3px}
+.tile.text-node.overview .text-body{font-size:11px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--overview-ink)}
+.tile.search-hit,.tile.main.search-hit,.tile.group.search-hit,.tile.concept.search-hit{outline:2px solid var(--hit);outline-offset:2px}
+.tile.search-ancestor:not(.search-hit){outline:1px solid var(--path-hit);outline-offset:2px}
+.tile{transition:background-color .16s,color .16s;will-change:auto}
+.tile .chev{transition:transform 360ms cubic-bezier(.22,1.3,.36,1)}
+.edge{stroke:none!important;stroke-dasharray:none!important;fill:var(--edge-color)}
+.tile[data-priority]:not(.search-hit){border:0!important}.tile[data-priority]:not(.search-hit):not(.search-ancestor){outline:0!important}.tile.main:not(.search-hit){background:var(--branch)}.tile.text-node.overview{pointer-events:none;overflow-wrap:anywhere}.tile.text-node.overview .text-body{max-width:100%}
+/* V11: focus the eye on the actual title; preserve the solid card surfaces. */
+:root{--title-ink:#24364a;--title-wash:#b4c7dc70;--star-ink:#ac7b28}
+body.dark{--title-ink:#f0f4fa;--title-wash:#7f9abc46;--star-ink:#eac477}
+.tile .node-title{line-height:1.42;overflow-wrap:anywhere}
+.tile .title-ink{display:inline;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.tile.group .title-ink,.tile.concept .title-ink{
+ color:var(--title-ink);font-weight:730;
+ background:linear-gradient(to bottom,transparent 59%,color-mix(in srgb,var(--branch) 22%,transparent) 59%,color-mix(in srgb,var(--branch) 22%,transparent) 93%,transparent 93%);
+}
+body.dark .tile.group .title-ink,body.dark .tile.concept .title-ink{
+ background:linear-gradient(to bottom,transparent 60%,color-mix(in srgb,var(--branch) 55%,transparent) 60%,color-mix(in srgb,var(--branch) 55%,transparent) 94%,transparent 94%);
+}
+.tile.main .title-ink,.tile.root .title-ink{color:#fff;font-weight:760;text-shadow:0 1px 2px #172c431c}
+.tile .priority-star{display:inline-block;vertical-align:baseline;margin-right:5px;color:var(--star-ink);font-family:Arial,sans-serif;font-size:.92em;font-weight:700;line-height:1;white-space:nowrap}
+.tile.main .priority-star,.tile.root .priority-star{color:#ffe4a3}
+.tile.search-hit .title-ink{color:var(--hit-ink);background:linear-gradient(transparent 60%,#e5b95d66 60%,#e5b95d66 95%,transparent 95%);text-shadow:none}
+.tile.text-node.explain .study-mark{font-weight:760;background:linear-gradient(transparent 46%,var(--study-fill) 46%,var(--study-fill) 96%,transparent 96%);color:var(--study-ink);border-radius:2px}
+.tile .node-meta{opacity:.72;font-weight:400}
+.tile.main .node-meta,.tile.root .node-meta{opacity:.86}
+</style></head><body><header><div class="brand"><small>MANAGEMENT / CHAPTER 03 · V11.0</small><strong>决策与决策过程</strong></div><div class="tools"><button id="reset" class="tool fmv-press" aria-label="回到章节总览"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg><span>总览</span></button><button id="all" class="tool fmv-press" aria-label="全部展开"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16M7 3v4m0 3v4m0 3v4"/></svg><span class="wide">全展开</span></button><button id="theme" class="tool fmv-press" aria-label="切换主题"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg></button></div></header><section class="searchbar" aria-label="知识点搜索"><div class="searchline"><label class="search" for="query"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="query" type="search" autocomplete="off" placeholder="搜索概念、关键词、课件页码…" aria-label="搜索知识点" aria-controls="results" aria-expanded="false"></label><span id="searchcount" role="status" aria-live="polite"></span><button id="clearsearch" class="search-clear fmv-press fmv-clean-focus" aria-label="清空搜索和高亮" hidden><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div><div id="results" class="results" aria-label="搜索结果，横向滑动查看更多" hidden></div></section><main id="stage" class="stage"><div id="world" class="world"><svg id="edges" class="edges" aria-hidden="true"></svg><div id="nodes" class="nodes"></div></div><div class="rotatehint">横屏体验更佳 · 也可直接拖动缩放</div><div class="hud"><button id="minus" class="fmv-press" aria-label="缩小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><output id="scale">100%</output><button id="plus" class="fmv-press" aria-label="放大"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button><button id="fit" class="fmv-press" aria-label="适屏"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button></div><div class="hint">152 个知识节点 · 6 条主线<br>拖动画布 / 双指缩放 / 点击展开文字</div><noscript><div class="noscript">请开启 JavaScript，或使用 <a href="../v2/index.html">V2 章节目录</a> 阅读知识点。</div></noscript></main><script>
+const data={"t":"决策与决策过程","p":"1–42","d":"第三章 决策与决策过程（2026年9月14日）\n主要内容：决策概念；决策类型；决策过程；决策影响因素。\n重点：决策过程。\n难点：决策影响因素。","c":[{"t":"决策及其任务","p":"3–11","d":"第一节 决策及其任务\n主要内容：决策概念；决策要素；决策功能；决策任务。\n重点：决策功能。\n难点：决策概念。","c":[{"t":"概念、要素与依据","p":"4–7","d":"","c":[{"t":"决策概念","p":"4","d":"决策（Decisions Making）的概念有狭义和广义之分。管理学研究不但涉及狭义的决策（仅仅做决策），而且涉及广义的决策（做出决策并贯彻）。","c":[{"t":"狭义决策","p":"4","d":"狭义的决策是指在两个或两个以上的方案中做出选择。","c":[],"tag":""},{"t":"广义决策","p":"4","d":"广义的决策是对组织管理中遇到的重大问题，通过分析、研究，从若干个可供选择的方案中做出抉择，并付诸实施的行为过程。","c":[],"tag":""}],"tag":"难点"},{"t":"决策要素（课件两种表述）","p":"5–6","d":"第5页列出一组要素并提出讨论；第6页以※另列五项。两种表述不混同。","c":[{"t":"第5页列举","p":"5","d":"1. 决策主体\n2. 决策制度\n3. 决策方案\n4. 组织目标\n5. 不确定性情境\n\n思考：“决策制度”和“不确定性情境”是不是决策的要素？","c":[],"tag":""},{"t":"※ 第6页五要素","p":"6","d":"","c":[{"t":"决策主体","p":"6","d":"决策主体既可以是个体，也可以是群体。","c":[],"tag":""},{"t":"决策客体","p":"6","d":"又称决策对象，即决策需要解决的问题。","c":[],"tag":""},{"t":"决策目标","p":"6","d":"缺乏目标，就无所谓决策。","c":[],"tag":""},{"t":"可选方案","p":"6","d":"只有一个方案就不存在决策。","c":[],"tag":""},{"t":"付诸实施","p":"6","d":"对管理而言，不实施的决策没有任何意义。","c":[],"tag":""}],"tag":""}],"tag":""},{"t":"决策依据","p":"7","d":"对于某项具体决策，依据是根据组织目标和环境信息所构建的指标和权重（有的教材称“标准”）。但对于所有各类决策，最重要和最直接的依据是信息。","c":[{"t":"有效信息","p":"7","d":"信息非常重要，有效信息越充足，准确度越高，就越能认清问题本质，决策质量就越高。","c":[],"tag":""},{"t":"信度与效度","p":"7","d":"但并不是信息越多越好，虚假信息或无效信息对决策具有妨碍甚至负面影响作用。要注重信息的信度和效度。","c":[],"tag":""}],"tag":""}],"tag":""},{"t":"决策与计划","p":"8–9","d":"决策与计划工作往往相互渗透、紧密联系并交织在一起。\n第9页图示：左图为决策包含计划；右图为计划包含决策。","c":[{"t":"决策对计划","p":"8","d":"决策为计划的任务安排提供了依据。","c":[],"tag":""},{"t":"计划对决策","p":"8","d":"计划则为决策所选择的活动和活动方案的落实提供了实施保证。","c":[],"tag":""},{"t":"计划中的不同层次决策","p":"8","d":"计划工作中的目标确定、任务分配、时间安排、资源配置、行动方案选择等都是不同层次的决策工作。其中目标的确定是最高层次的决策，而其他的则是常规性的决策。","c":[],"tag":""},{"t":"计划基本阶段","p":"8","d":"筹划 → 分析 → 综合与交流 → 行动。","c":[{"t":"筹划","p":"8","d":"","c":[],"tag":""},{"t":"分析","p":"8","d":"","c":[],"tag":""},{"t":"综合与交流","p":"8","d":"","c":[],"tag":""},{"t":"行动","p":"8","d":"","c":[],"tag":""}],"tag":""}],"tag":""},{"t":"决策功能与任务","p":"10–11","d":"","c":[{"t":"决策功能","p":"10","d":"","c":[{"t":"组织层面","p":"10","d":"对组织而言，决策是组织行动的前提。","c":[],"tag":""},{"t":"个体层面","p":"10","d":"对个体而言，参与决策并贯彻之可提升其综合素质与能力，刺激其高层次需求（如成就感、业绩满足愿望、迎接挑战等）。","c":[],"tag":""}],"tag":"重点"},{"t":"决策任务","p":"11","d":"决策的根本任务是为了实现组织目标。决策具体任务，指决策过程中所涉及所有活动内容（解决管理中遇到的问题）。\n根据不同的角度，可以把决策的任务具体细化。\n（见教材81页观点；原PPT未附该教材页正文。）","c":[],"tag":""}],"tag":""}],"tag":""},{"t":"决策类型与特征","p":"12–15","d":"第二节 决策类型与特征\n主要内容：决策类型；决策特征。\n重点：决策类型。\n难点：决策特征。","c":[{"t":"决策分类","p":"13","d":"按四种分类依据划分，共十类。","c":[{"t":"按环境可控程度","p":"13","d":"","c":[{"t":"确定型决策","p":"13","d":"又称为完全确知条件下的决策。","c":[],"tag":""},{"t":"风险性决策","p":"13","d":"能预测各方案的有几种结果及发生概率。","c":[],"tag":""},{"t":"不确定型决策","p":"13","d":"不能完全预测各方案结果，且不可预测概率。","c":[],"tag":""}],"tag":""},{"t":"按问题是否有重复性","p":"13","d":"","c":[{"t":"程序化决策","p":"13","d":"常规决策，重复性、结构性、例行性。","c":[],"tag":""},{"t":"非程序化决策","p":"13","d":"非常规决策，偶发性、复杂性、例外性。","c":[],"tag":""}],"tag":""},{"t":"按决策主体","p":"13","d":"","c":[{"t":"个体决策","p":"13","d":"个人决策，具有迫切性，属时间敏感型决策。","c":[],"tag":""},{"t":"群体决策","p":"13","d":"集体决策，具有重要性，属知识敏感型决策。","c":[],"tag":""}],"tag":""},{"t":"按影响范围与重要性","p":"13","d":"","c":[{"t":"战略决策","p":"13","d":"全局性、长远性、方向性。","c":[],"tag":""},{"t":"战术决策","p":"13","d":"局部性、阶段性、协调性。","c":[],"tag":""},{"t":"业务决策","p":"13","d":"具体性、单一性、操作性。","c":[],"tag":""}],"tag":""}],"tag":"重点"},{"t":"决策特征","p":"14–15","d":"课件先列五项供讨论，再给出三项特征。","c":[{"t":"五项讨论观点","p":"14","d":"（一）目标性\n（二）可行性\n（三）动态性\n（四）整体性\n（五）创造性\n\n思考：决策的特征是相对于哪些活动而言的？\n讨论：和其他管理活动相比，上述五点是决策的特征吗？","c":[],"tag":""},{"t":"三项特征","p":"15","d":"","c":[{"t":"预见性","p":"15","d":"决策要预判环境变化。","c":[],"tag":""},{"t":"风险性","p":"15","d":"决策关乎未来，一旦预判有误，做出错误决策，便会使组织充满风险甚至危机。","c":[],"tag":""},{"t":"选择性","p":"15","d":"这是决策的本质特征。","c":[],"tag":""}],"tag":""}],"tag":"难点"}],"tag":""},{"t":"决策过程","p":"16–26","d":"第三节 决策过程与影响因素\n主要内容：决策过程；决策的影响因素。\n重点：决策过程。\n难点：决策影响因素。\n本分支依次展示教材解决问题周期、罗宾斯八步骤及课件七阶段闭环。","c":[{"t":"教材观点：解决问题周期","p":"17","d":"识别问题 → 诊断原因 → 确定目标 → 制定备选方案 → 评价、选择方案 → 实施和监督 → 回到识别问题。","c":[{"t":"1. 识别问题","p":"17","d":"","c":[],"tag":""},{"t":"2. 诊断原因","p":"17","d":"","c":[],"tag":""},{"t":"3. 确定目标","p":"17","d":"","c":[],"tag":""},{"t":"4. 制定备选方案","p":"17","d":"","c":[],"tag":""},{"t":"5. 评价、选择方案","p":"17","d":"","c":[],"tag":""},{"t":"6. 实施和监督","p":"17","d":"","c":[],"tag":""}],"tag":""},{"t":"罗宾斯八步骤","p":"18","d":"※斯蒂芬·P.罗宾斯《管理学》（第15版）认为，决策过程有八个步骤，见下方八个节点。","c":[{"t":"1. 明确问题","p":"18","d":"","c":[],"tag":""},{"t":"2. 明确决策标准","p":"18","d":"","c":[],"tag":""},{"t":"3. 为标准分配权重","p":"18","d":"","c":[],"tag":""},{"t":"4. 开发备选方案","p":"18","d":"","c":[],"tag":""},{"t":"5. 分析备选方案","p":"18","d":"","c":[],"tag":""},{"t":"6. 选择方案","p":"18","d":"","c":[],"tag":""},{"t":"7. 实施方案","p":"18","d":"","c":[],"tag":""},{"t":"8. 评估决策效果","p":"18","d":"","c":[],"tag":""}],"tag":""},{"t":"课件七阶段（闭环）","p":"19–26","d":"明确目标 → 处理信息 → 确立标准与指标 → 制定备选方案 → 形成决策 → 实施决策 → 结果评价 → 反馈。","c":[{"t":"01 明确目标","p":"20","d":"","c":[{"t":"明确组织目标","p":"20","d":"围绕组织总体目标进行决策。","c":[],"tag":""},{"t":"确立决策目标","p":"20","d":"决策是为了解决问题而做出并实施的。明确决策目标，必须首先从发现问题、诊断问题入手。在找准问题、深挖原因、明确问题实质之后，确立决策目标。","c":[],"tag":""}],"tag":""},{"t":"02 处理信息","p":"21","d":"","c":[{"t":"获取信息","p":"21","d":"尽可量多地获取与所要解决问题的相关各方面有价值信息，尽量做到明确认知组织环境。","c":[],"tag":""},{"t":"分析信息","p":"21","d":"对信息进行分解、甄选、整合，利用专业知识和现代技术工具，采用逻辑推理、数据统计分析、模型构建分析等方法，对整合之后的各类信息分别进行定性分析、定量分析、效度分析、信度分析与风险评估，挖掘关键信息深层含义，找出问题规律，预测潜在问题，形成清晰简洁的信息分析结论。","c":[],"tag":""},{"t":"信息处理链","p":"21","d":"通过“分解—甄选—整合—结论”环节，将碎片化信息转化为结构性结论，为制定决策标准提供依据。","c":[],"tag":""}],"tag":""},{"t":"03 确立标准与指标","p":"22–23","d":"标准是准则；指标是其具体量化或细化。","c":[{"t":"确立决策标准","p":"22","d":"决策标准，是指决策方案制定、评估与抉择的依据或准则。决策标准分为定性标准和定量标准。具体决策要尽量用定量标准。无法用数值衡量的战略性、方向性决策，标准要做到表述完备、清晰明确，力戒标准语言模糊、含混不清。","c":[],"tag":""},{"t":"制定决策指标","p":"22","d":"决策指标，是指决策方案制定、评估与抉择的衡量数据或参数，是决策标准的具体量化或细化。制定决策指标一般分为分解标准、列出每个维度的具体指标、指标精选三个步骤。","c":[],"tag":""},{"t":"指标赋权与验证","p":"23","d":"","c":[{"t":"指标赋权","p":"23","d":"指标赋权是指为各项指标分配权重。选择客观赋权法、主观赋权法、组合赋权法等为各项指标赋权。","c":[],"tag":""},{"t":"赋权验证","p":"23","d":"选用适合的方法（有一致性检验法、敏感性分析法、相关性检验、业务逻辑反推验证等）对已完成的指标赋权进行检验证实。","c":[],"tag":""}],"tag":""}],"tag":""},{"t":"04 制定备选方案","p":"24","d":"","c":[{"t":"初始设计","p":"24","d":"用发散性思维进行方案多维设计，防止路径依赖。充分考虑隐性成本，提出多种可行性方案，确保筛选阶段具有足够的选择空间。","c":[],"tag":""},{"t":"方案分析","p":"24","d":"用收敛式思维，淘汰游离于目标、不适合标准、难以用指标及其权重评价以及可操作性弱的方案。对同质化方案要进行合并调整。\n\n对留存的方案进行严谨逻辑分析，推敲各个细节，查漏补缺，弥补短板，使各备选方案体现出问题针对性强、目标导向明确、资源适配性高、实施路径清晰、流程连贯、技术应用适当、易于用指标及其权重进行评价、逻辑严密、表述简约清晰等优质特征。","c":[],"tag":""},{"t":"形成方案","p":"24","d":"对经过优化完善的备选方案进行排列，形成最终备选方案。","c":[],"tag":""}],"tag":""},{"t":"05 形成决策","p":"25","d":"用全局视角、大局意识和系统思维，对方案进行全面系统地分析，依据评估结果选出最满意方案。","c":[],"tag":""},{"t":"06 实施决策","p":"25","d":"1. 拟定计划\n2. 实施计划\n3. 过程控制\n\n课件配图：没有执行力，一切都是空谈。","c":[{"t":"拟定计划","p":"25","d":"","c":[],"tag":""},{"t":"实施计划","p":"25","d":"","c":[],"tag":""},{"t":"过程控制","p":"25","d":"","c":[],"tag":""}],"tag":""},{"t":"07 结果评价","p":"26","d":"决策实施之后，对决策、决策实施过程、决策实施所达到的目标进行全面评估，分析得失，总结优长，分析短板和不足，为下一次决策提供可借鉴的信息。","c":[],"tag":""}],"tag":""}],"tag":"重点"},{"t":"决策影响因素","p":"27–36","d":"第三节难点：罗宾斯的五类因素与课件五类因素分别整理。","c":[{"t":"罗宾斯观点","p":"28","d":"※罗宾斯认为影响决策的因素有五类，见下方节点。","c":[{"t":"问题与决策类型","p":"28","d":"结构化问题—程序化决策；开放式问题—非程序化决策。","c":[],"tag":""},{"t":"制定决策的方法","p":"28","d":"理性、有限理性、直觉。","c":[],"tag":""},{"t":"错误与偏见","p":"28","d":"12种表现，详见课件第36页及本导图决策主体因素。","c":[],"tag":""},{"t":"决策者风格","p":"28","d":"线性思维：理性、逻辑分析；非线性思维：直觉、经验、顿悟。","c":[],"tag":""},{"t":"制定决策时的条件","p":"28","d":"确定型、风险、不确定性。","c":[],"tag":""}],"tag":""},{"t":"课件五类因素","p":"29–36","d":"课件第29页图示：环境因素、时机（间）因素、决策问题的性质、组织因素、决策者（主体）因素。","c":[{"t":"环境因素","p":"30","d":"管理环境（Managerial Environment）是管理活动依存的客观条件。环境对管理决策影响巨大，它既是决策行为的依存条件，也是决策活动的约束因素。（第四章将专门介绍如何分析环境）","c":[],"tag":""},{"t":"时机（间）因素","p":"31","d":"决策受时间与机会的制约。“时过境迁”，随着时间和条件的改变，决策也必须随之变化。","c":[],"tag":""},{"t":"决策问题的性质","p":"32","d":"","c":[{"t":"问题的紧迫性","p":"32","d":"对于紧迫的问题，决策属于时间敏感型决策，管理者此时做决策，对于速度的要求高于质量要求；（这类往往由组织最高管理者决策或主导决策）对于不具有紧迫性的问题，决策属于知识敏感型决策，管理者做决策对质量的要求高于对速度的要求。（群体决策）","c":[],"tag":""},{"t":"问题的重要性","p":"32","d":"问题越重要，越能得到高层重视，也越能得到更多力量支持；问题越重要，越需要群体决策；问题越重要，决策越慎重。","c":[],"tag":""}],"tag":""},{"t":"组织因素","p":"33","d":"组织自身的一些因素对决策具有很大影响，其中主要的影响因素是组织文化、组织的信息化程度、组织对环境的变化模式等等。","c":[{"t":"组织文化","p":"33","d":"","c":[],"tag":""},{"t":"组织的信息化程度","p":"33","d":"","c":[],"tag":""},{"t":"组织对环境的变化模式","p":"33","d":"","c":[],"tag":""},{"t":"组织的社会责任意识","p":"33","d":"","c":[],"tag":""}],"tag":""},{"t":"决策主体因素","p":"34–36","d":"在此，非常有必要对管理者决策时的一些错误与偏见进行分析。","c":[{"t":"个人对待风险的态度","p":"34","d":"个人对待风险的态度。","c":[],"tag":""},{"t":"个人能力","p":"34","d":"","c":[],"tag":""},{"t":"个人价值观","p":"34","d":"","c":[],"tag":""},{"t":"决策群体的关系融洽程度","p":"34","d":"决策群体的关系融洽程度。","c":[],"tag":""},{"t":"对过去决策的客观评价","p":"34","d":"对过去决策的客观评价。","c":[],"tag":""},{"t":"个人错误与偏见（道德伦理）","p":"35–36","d":"第35页教材图表3-6：常见的决策偏见和错误。图中用词包括“选择性知觉”“沉没成本”“随机”“代表性”；第36页讲授文字分别使用“选择性认知”“沉没资本”“随机性”“代表性（典型性）”。下级节点保留第36页完整表述。","c":[{"t":"过度自信","p":"36","d":"自负，决策时往往持不切实际的乐观态度。","c":[],"tag":""},{"t":"即时满足","p":"36","d":"只顾眼前利益，不考虑组织长远目标。","c":[],"tag":""},{"t":"锚定效应","p":"36","d":"先入为主，认知固化，依靠最初得到的信息做决策，抗拒根据后续信息调整决策。","c":[],"tag":""},{"t":"选择性认知","p":"36","d":"有选择性地（或主观武断，或利益考虑）搜集和分析信息，以此做出决策。","c":[],"tag":""},{"t":"确认","p":"36","d":"倾向于重申过去的选择，对有选择的信息进行证实，倾向于证实预设观点的信息，排斥质疑。","c":[],"tag":""},{"t":"框架效应","p":"36","d":"聚焦某一点或特定的几个方面，轻视、忽视或遗漏其他方面。","c":[],"tag":""},{"t":"可获得性","p":"36","d":"只记得眼前发生的事，扭曲客观回忆事件的能力（好了伤疤忘了疼）。","c":[],"tag":""},{"t":"代表性（典型性）","p":"36","d":"认为此事与某事相似，但实际上并不相似（盲人摸象）。","c":[],"tag":""},{"t":"随机性","p":"36","d":"竭力从偶然事件中归纳意义（守株待兔）。","c":[],"tag":""},{"t":"沉没资本","p":"36","d":"将重点放在试图挽回过去消耗的时间、金钱和精力，而不是面向未来。","c":[],"tag":""},{"t":"自利","p":"36","d":"揽功推过。功劳归自己，失败归咎于外部因素，怨天尤人。","c":[],"tag":""},{"t":"事后聪明（事后诸葛亮）","p":"36","d":"知晓结果后，错误地认为原本可以正确预测到结果。","c":[],"tag":""}],"tag":""}],"tag":""}],"tag":""}],"tag":"难点"},{"t":"决策准则与原则","p":"37–41","d":"第三节补充内容：准则不等于原则。","c":[{"t":"三项准则（第37页图示）","p":"37","d":"图示目标：提高决策效率和效果。","c":[{"t":"准确性原则","p":"37","d":"信息准确；工具精准。","c":[],"tag":""},{"t":"重要性原则","p":"37","d":"靠近问题。","c":[],"tag":""},{"t":"灵活性原则","p":"37","d":"适应变化；及时行动。","c":[],"tag":""}],"tag":""},{"t":"不确定性情境下决策方案选择准则","p":"38","d":"第38页图展示四种选择思路，课件第41页指出其属于决策方法，将在决策方法部分学习。","c":[{"t":"最好结果","p":"38","d":"估计每个方案的最好结果；选择结果最好的行动方案。","c":[],"tag":""},{"t":"最坏结果","p":"38","d":"估计每个方案的最坏结果；在最坏结果中选最优。","c":[],"tag":""},{"t":"等概率","p":"38","d":"认为方案的可能结果发生的概率相同；选择期望值最大的方案。","c":[],"tag":""},{"t":"机会损失","p":"38","d":"先构造出一个机会损失矩阵；从机会损失矩阵的每一行中选出最大的机会损失；再从选出的机会损失中选择最小的机会损失。","c":[],"tag":""}],"tag":""},{"t":"满意性原则","p":"39–40","d":"思考：准则=原则？\n准则不等于原则。管理学界普遍认可的决策原则，就是满意性原则。\n其原因（有限理性决策理论的观点）见下级三个节点。","c":[{"t":"信息有限","p":"40","d":"组织内外存在的一切环境和条件对组织的现在和未来都会直接或间接地产生某种程度的影响，但决策者很难全部收集到反映这些情况的信息。","c":[],"tag":""},{"t":"能力有限","p":"40","d":"决策者利用收集到的有限信息的能力也是有限的，因此，决策者只能制定数量有限的方案。","c":[],"tag":""},{"t":"时间和未来认知有限","p":"40","d":"任何方案都有时间限制，任何都在未来实施，人们对未来的认知不是全面的，对未来的影响也是有限的。","c":[],"tag":""}],"tag":""},{"t":"课件说明","p":"41","d":"至于教材中所讲的“不确定性情境下决策方案选择准则”，管理学往往将之归纳在决策方法之中，作为决策方法看待。尽管这些方法也称“XX准则”，但这不是真正意义上的“准则”。因此，这部分内容，将在学习决策方法时一并学习。","c":[],"tag":""}],"tag":""},{"t":"导学与课后练习","p":"1–2、42","d":"课件原有引言与练习，供自测。","c":[{"t":"引言思考","p":"2","d":"管理过程就是决策过程。\n——（美）赫伯特·西蒙（Herbert Alexander Simon）《管理行为》\n\n你如何理解这一观点？","c":[],"tag":""},{"t":"1. 如何理解决策？","p":"42","d":"","c":[],"tag":""},{"t":"2. 请用实例说明不同的决策类型","p":"42","d":"","c":[],"tag":""},{"t":"3. 请选择一个具体的决策展示决策过程。","p":"42","d":"","c":[],"tag":""},{"t":"4. 请简述影响决策的主要因素。","p":"42","d":"","c":[],"tag":""}],"tag":""}],"tag":""};
+const $=id=>document.getElementById(id),stage=$('stage'),world=$('world'),nodes=$('nodes'),edges=$('edges'),NS='http://www.w3.org/2000/svg',palette=['#526F94','#527C6C','#906F4D','#796985','#4E7480','#68735F'];const index=new Map(),open=new Set(['root']),els=new Map(),lines=new Map();let searchTarget=null,searchAncestors=new Set(),searchHits=new Set(),cameraFrame=0,searchSeq=0,rootText=false,current=new Map(),selected=null,pan={x:0,y:0,z:1},raf=0,animation=0,pointers=new Map(),gesture=null,swallow=false;
+const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function assign(d,id='root',parent=null,depth=0,side=0,color='#192c51'){
+Object.assign(d,{id,parent,depth,side,color});index.set(id,d);
+d.c.forEach((ch,i)=>assign(ch,id+'-'+i,d,depth+1,depth===0?(i<3?-1:1):side,depth===0?palette[i]:color));
+if(d.d)d.detail={id:id+'-text',parent:d,depth:depth+1,side:side||1,color,t:d.d,p:d.p,c:[],isText:true};
+}
+assign(data);
+// Explicit semantic classifications: some intermediate nodes are concepts, not just folders.
+const conceptsWithChildren=new Set(['决策概念','决策依据','决策功能','决策与计划','决策任务','满意性原则','决策特征','决策要素（课件两种表述）']);
+const overviewIds=new Set(['root','root-0','root-1','root-2','root-3','root-4','root-5','root-0-0-1','root-1-0','root-1-1','root-2-0','root-2-1','root-2-2','root-3-0','root-3-1','root-3-1-4-5','root-4-0','root-4-1']);
+function role(d){if(d.isText)return overviewIds.has(d.parent.id)?'overview':'explain';if(!d.depth)return 'root';if(d.depth===1)return 'main';return d.c.length&&!conceptsWithChildren.has(d.t)?'group':'concept'}
+const studyTerms={"root":["决策过程","决策影响因素"],"root-0":["决策功能","决策概念"],"root-1":["决策类型","决策特征"],"root-2":["决策过程","决策影响因素","七阶段闭环"],"root-0-0-0":["狭义的决策（仅仅做决策）","广义的决策（做出决策并贯彻）"],"root-0-0-0-0":["两个或两个以上","做出选择"],"root-0-0-0-1":["重大问题","分析、研究","做出抉择，并付诸实施"],"root-0-0-1-0":["决策主体","决策制度","决策方案","组织目标","不确定性情境"],"root-0-0-1-1-0":["个体","群体"],"root-0-0-1-1-1":["决策需要解决的问题"],"root-0-0-1-1-2":["缺乏目标"],"root-0-0-1-1-3":["只有一个方案"],"root-0-0-1-1-4":["不实施的决策没有任何意义"],"root-0-0-2":["组织目标和环境信息","指标和权重","最重要和最直接的依据是信息"],"root-0-0-2-0":["有效信息越充足","准确度越高","决策质量就越高"],"root-0-0-2-1":["并不是信息越多越好","信度和效度"],"root-0-1":["相互渗透、紧密联系并交织在一起","决策包含计划","计划包含决策"],"root-0-1-0":["任务安排提供了依据"],"root-0-1-1":["落实提供了实施保证"],"root-0-1-2":["目标的确定是最高层次的决策","常规性的决策"],"root-0-1-3":["筹划","分析","综合与交流","行动"],"root-0-2-0-0":["组织行动的前提"],"root-0-2-0-1":["综合素质与能力","高层次需求"],"root-0-2-1":["根本任务","实现组织目标","具体任务","解决管理中遇到的问题"],"root-1-0-0-0":["完全确知条件"],"root-1-0-0-1":["发生概率"],"root-1-0-0-2":["不能完全预测","不可预测概率"],"root-1-0-1-0":["重复性、结构性、例行性"],"root-1-0-1-1":["偶发性、复杂性、例外性"],"root-1-0-2-0":["时间敏感型决策"],"root-1-0-2-1":["知识敏感型决策"],"root-1-0-3-0":["全局性、长远性、方向性"],"root-1-0-3-1":["局部性、阶段性、协调性"],"root-1-0-3-2":["具体性、单一性、操作性"],"root-1-1-1-0":["预判环境变化"],"root-1-1-1-1":["预判有误","风险甚至危机"],"root-1-1-1-2":["决策的本质特征"],"root-2-0":["识别问题","诊断原因","确定目标","制定备选方案","评价、选择方案","实施和监督"],"root-2-2":["明确目标","处理信息","确立标准与指标","制定备选方案","形成决策","实施决策","结果评价","反馈"],"root-2-2-0-0":["组织总体目标"],"root-2-2-0-1":["发现问题、诊断问题","找准问题、深挖原因、明确问题实质"],"root-2-2-1-0":["有价值信息","明确认知组织环境"],"root-2-2-1-1":["分解、甄选、整合","逻辑推理、数据统计分析、模型构建分析","定性分析、定量分析、效度分析、信度分析与风险评估","挖掘关键信息深层含义","清晰简洁的信息分析结论"],"root-2-2-1-2":["分解—甄选—整合—结论","结构性结论"],"root-2-2-2":["标准是准则","具体量化或细化"],"root-2-2-2-0":["决策方案制定、评估与抉择的依据或准则","定性标准和定量标准","具体决策要尽量用定量标准","表述完备、清晰明确"],"root-2-2-2-1":["衡量数据或参数","具体量化或细化","分解标准、列出每个维度的具体指标、指标精选"],"root-2-2-2-2-0":["为各项指标分配权重","客观赋权法、主观赋权法、组合赋权法"],"root-2-2-2-2-1":["一致性检验法、敏感性分析法、相关性检验、业务逻辑反推验证"],"root-2-2-3-0":["发散性思维","防止路径依赖","隐性成本","多种可行性方案"],"root-2-2-3-1":["收敛式思维","淘汰游离于目标、不适合标准","同质化方案","严谨逻辑分析","问题针对性强、目标导向明确、资源适配性高","实施路径清晰、流程连贯","技术应用适当","易于用指标及其权重进行评价","逻辑严密、表述简约清晰"],"root-2-2-3-2":["优化完善","最终备选方案"],"root-2-2-4":["全局视角、大局意识和系统思维","最满意方案"],"root-2-2-5":["拟定计划","实施计划","过程控制"],"root-2-2-6":["决策、决策实施过程、决策实施所达到的目标","分析得失","为下一次决策提供可借鉴的信息"],"root-3-0-0":["结构化问题—程序化决策","开放式问题—非程序化决策"],"root-3-0-1":["理性、有限理性、直觉"],"root-3-0-3":["线性思维","非线性思维"],"root-3-0-4":["确定型、风险、不确定性"],"root-3-1":["环境因素、时机（间）因素、决策问题的性质、组织因素、决策者（主体）因素"],"root-3-1-0":["客观条件","依存条件","约束因素"],"root-3-1-1":["时间与机会","决策也必须随之变化"],"root-3-1-2-0":["时间敏感型决策","速度的要求高于质量要求","最高管理者决策或主导决策","知识敏感型决策","质量的要求高于对速度的要求","群体决策"],"root-3-1-2-1":["高层重视","更多力量支持","群体决策","越慎重"],"root-3-1-3":["组织文化","组织的信息化程度","组织对环境的变化模式"],"root-3-1-4-5-0":["不切实际的乐观态度"],"root-3-1-4-5-1":["只顾眼前利益"],"root-3-1-4-5-2":["最初得到的信息","抗拒根据后续信息调整"],"root-3-1-4-5-3":["有选择性地","搜集和分析信息"],"root-3-1-4-5-4":["证实预设观点","排斥质疑"],"root-3-1-4-5-5":["聚焦某一点","轻视、忽视或遗漏"],"root-3-1-4-5-6":["只记得眼前发生的事"],"root-3-1-4-5-7":["实际上并不相似"],"root-3-1-4-5-8":["从偶然事件中归纳意义"],"root-3-1-4-5-9":["过去消耗的时间、金钱和精力","不是面向未来"],"root-3-1-4-5-10":["揽功推过","失败归咎于外部因素"],"root-3-1-4-5-11":["知晓结果后","原本可以正确预测到结果"],"root-4-0-0":["信息准确","工具精准"],"root-4-0-1":["靠近问题"],"root-4-0-2":["适应变化","及时行动"],"root-4-1-0":["最好结果","结果最好的行动方案"],"root-4-1-1":["最坏结果","选最优"],"root-4-1-2":["发生的概率相同","期望值最大的方案"],"root-4-1-3":["机会损失矩阵","最大的机会损失","最小的机会损失"],"root-4-2":["准则不等于原则","满意性原则","有限理性决策理论"],"root-4-2-0":["很难全部收集"],"root-4-2-1":["能力也是有限的","数量有限的方案"],"root-4-2-2":["时间限制","对未来的认知不是全面的","对未来的影响也是有限的"],"root-4-3":["归纳在决策方法之中","不是真正意义上的“准则”"]};
+const formalTags=new Map([...index.values()].filter(d=>d.tag==='重点'||d.tag==='难点').map(d=>[d.id,d.tag]));
+const reviewIds=new Set(['root-0-0-1-1','root-0-0-2','root-0-2-1','root-2-0','root-2-1','root-2-2','root-3-1','root-3-1-4-5','root-4-2']);
+function importance(d){return formalTags.get(d.id)||(reviewIds.has(d.id)?'复习提示':'')}
+function highlighted(body,text,words){let at=0;const sorted=[...new Set(words||[])].sort((a,b)=>b.length-a.length);while(at<text.length){let best=null,pos=text.length;for(const w of sorted){const i=text.indexOf(w,at);if(i>=0&&i<pos){pos=i;best=w}}if(!best){body.append(document.createTextNode(text.slice(at)));break}if(pos>at)body.append(document.createTextNode(text.slice(at,pos)));body.append(el('mark','study-mark',best));at=pos+best.length}}
+function populateText(box,d){const body=el('span','text-body');highlighted(body,d.t,studyTerms[d.parent.id]);if(role(d)==='overview'){box.append(el('span','note-caption','概述 · P'+d.p),body)}else box.append(body)}
+function fillTitle(c,d){
+ const title=el('strong','node-title'),tag=importance(d);
+ if(tag==='重点'||tag==='难点'){
+ const star=el('span','priority-star '+(tag==='重点'?'key':'hard'),tag==='重点'?'★':'☆');
+ star.setAttribute('role','img');star.setAttribute('aria-label','课件'+tag);star.title='课件'+tag;title.append(star);
+ }
+ title.append(el('span','title-ink',d.t));c.append(title);
+ const meta=el('small','node-meta');meta.append(el('span','meta-info','P'+d.p));c.append(meta)
+}
+
+
+function annotation(d){if(d.isText||!d.detail||role(d.detail)!=='overview')return null;return (d.depth?open.has(d.id):rootText)?d.detail:null}
+function kids(d){if(d.isText)return [];if(!d.depth)return d.c;return open.has(d.id)?[...d.c,...(d.detail&&role(d.detail)!=='overview'?[d.detail]:[])]:[]}
+function hasNext(d){return !d.isText&&(d.c.length>0||!!d.detail)}
+function size(d){if(d._size)return d._size;let box,w;
+if(d.isText){const note=role(d)==='overview';w=note?Math.max(100,size(d.parent).w-16):d.t.length<=33?Math.max(166,Math.min(420,d.t.length*15+38)):d.t.length<=100?400:520;box=el('div','tile text-node '+role(d));box.style.cssText='position:fixed;visibility:hidden;left:-9999px;top:0;width:'+w+'px;height:auto;';box.style.setProperty('--branch',d.color);box.dataset.side=d.side;populateText(box,d);}
+else{w=!d.depth?224:d.depth===1?215:Math.min(300,Math.max(144,d.t.length*15+60));box=el('div','tile '+role(d));box.style.cssText='position:fixed;visibility:hidden;left:-9999px;top:0;width:'+w+'px;height:auto;min-height:0;';box.style.setProperty('--branch',d.color);box.dataset.side=d.side;const tag=importance(d);if(tag)box.dataset.priority=tag;const c=el('span','copy');fillTitle(c,d);box.append(c);if(hasNext(d)&&d.depth)box.append(el('span','chev'));}
+document.body.append(box);const h=Math.max(d.isText?role(d)==='overview'?30:48:!d.depth?86:d.depth===1?60:46,Math.ceil(box.getBoundingClientRect().height)+3);box.remove();return d._size={w,h}}
+const gapY=24,gapX=70,noteGap=8;
+function block(d){const s=size(d),note=annotation(d);if(!note)return s;const n=size(note);return {w:Math.max(s.w,n.w),h:s.h+noteGap+n.h}}
+function span(d){const b=block(d),arr=kids(d);return Math.max(b.h,arr.length?arr.reduce((a,c)=>a+span(c),0)+gapY*(arr.length-1):0)}
+function calculate(){const map=new Map();
+function place(d,x,y){const s=size(d),b=block(d),note=annotation(d),dy=note?y-b.h/2+s.h/2:y;map.set(d.id,{d,x,y:dy,...s});if(note){const n=size(note);map.set(note.id,{d:note,x,y:dy+s.h/2+noteGap+n.h/2,...n})}return b}
+const rootBlock=place(data,0,0);
+function put(d,x,y){const b=place(d,x,y),arr=kids(d);if(!arr.length)return;let start=y-(arr.reduce((a,c)=>a+span(c),0)+gapY*(arr.length-1))/2;for(const c of arr){const cb=block(c),h=span(c);put(c,x+c.side*(b.w/2+(c.isText?45:gapX)+cb.w/2),start+h/2);start+=h+gapY}}
+for(const side of [-1,1]){const arr=kids(data).filter(c=>c.side===side),total=arr.reduce((a,c)=>a+span(c),0)+gapY*(arr.length-1);let y=-total/2;for(const c of arr){const h=span(c),b=block(c);put(c,side*(rootBlock.w/2+gapX+b.w/2),y+h/2);y+=h+gapY}}return map}
+
+function el(tag,cl,t){const e=document.createElement(tag);if(cl)e.className=cl;if(t!=null)e.textContent=t;return e}
+function make(d){
+const b=el(d.isText?'div':'button','tile '+(d.isText?'text-node ':'fmv-clean-focus ')+role(d));b.dataset.id=d.id;b.dataset.side=d.side;b.style.setProperty('--branch',d.color);
+if(d.isText){populateText(b,d);nodes.append(b);els.set(d.id,b);return b}
+const c=el('span','copy');fillTitle(c,d);b.append(c);const tag=importance(d);if(tag)b.dataset.priority=tag;
+if(d.detail)b.dataset.hasText='true';
+if(hasNext(d)&&d.depth){b.append(el('span','chev'));b.setAttribute('aria-expanded',String(open.has(d.id)))}
+b.onclick=()=>{if(swallow)return;clearHighlight();selected=d.id;if(!d.depth){rootText=!rootText;render(d.id,true,rootText?d.detail?.id:null);return}if(hasNext(d)){const expanding=!open.has(d.id);expanding?open.add(d.id):open.delete(d.id);render(d.id,true,expanding&&!d.c.length?d.detail?.id:null)}else paint(current)};
+nodes.append(b);els.set(d.id,b);return b}
+// V10: geometry, ink growth and card emergence use a common interruptible timeline.
+const clamp=v=>Math.max(0,Math.min(1,v)),lerp=(a,b,t)=>a+(b-a)*t;
+const smooth=t=>{t=clamp(t);return t*t*(3-2*t)},out=t=>1-Math.pow(1-clamp(t),3);
+function ink(a,b,progress=1){
+ const side=b.d.side,ax=a.x+side*a.w/2,bx=b.x-side*b.w/2,ay=a.y,by=b.y;
+ const p0=[ax,ay],p1=[lerp(ax,bx,.46),ay],p2=[lerp(ax,bx,.54),by],p3=[bx,by];
+ const t=clamp(progress),pt=(u,v)=>[lerp(u[0],v[0],t),lerp(u[1],v[1],t)];
+ if(t<.001)return '';
+ // de Casteljau split: precisely the visible prefix of the same Bezier, not a new short curve.
+ const q0=pt(p0,p1),q1=pt(p1,p2),q2=pt(p2,p3),r0=pt(q0,q1),r1=pt(q1,q2),tip=pt(r0,r1);
+ const sw=b.d.depth===1?4.8:b.d.isText?2.1:role(b.d)==='group'?3.5:2.8;
+ const ew=b.d.depth===1?2.6:b.d.isText?1.25:1.55;
+ const end=lerp(sw,ew,t),w1=lerp(sw,end,.33),w2=lerp(sw,end,.67);
+ return 'M'+ax+' '+(ay-sw/2)+' C'+q0[0]+' '+(q0[1]-w1/2)+' '+r0[0]+' '+(r0[1]-w2/2)+' '+tip[0]+' '+(tip[1]-end/2)+' L'+tip[0]+' '+(tip[1]+end/2)+' C'+r0[0]+' '+(r0[1]+w2/2)+' '+q0[0]+' '+(q0[1]+w1/2)+' '+ax+' '+(ay+sw/2)+' Z'
+}
+function paint(map){
+ for(const [id,p] of map){
+ const b=els.get(id)||make(p.d),v=p.reveal??1,op=p.opacity??1,side=p.d.side;
+ b.style.width=p.w+'px';b.style.height=p.h+'px';b.style.left=(p.x-p.w/2)+'px';b.style.top=(p.y-p.h/2)+'px';
+ b.style.opacity=op;b.style.visibility=v<.005?'hidden':'visible';
+ b.style.pointerEvents=p.d.isText||v<.85?'none':'';
+ b.style.transformOrigin=role(p.d)==='overview'?'top center':side<0?'right center':'left center';
+ b.style.transform=v>=.999?'none':role(p.d)==='overview'?'scaleY('+Math.max(.02,v)+')':'scale('+Math.max(.015,v)+','+lerp(.76,1,v)+')';
+ b.classList.toggle('selected',id===selected);b.classList.toggle('search-hit',searchHits.has(id));b.classList.toggle('search-ancestor',searchAncestors.has(id));
+ if(hasNext(p.d)&&p.d.depth)b.setAttribute('aria-expanded',String(open.has(id)));
+ if(p.d.parent&&role(p.d)!=='overview'){
+ const a=map.get(p.d.parent.id);if(!a)continue;
+ let line=lines.get(id);if(!line){line=document.createElementNS(NS,'path');line.setAttribute('class','edge');line.style.setProperty('--edge-color',p.d.color);edges.append(line);lines.set(id,line)}
+ line.setAttribute('d',ink(a,p,p.ink??1));line.classList.toggle('search-route',searchAncestors.has(id));line.classList.toggle('search-target-edge',searchHits.has(id));line.style.opacity=searchHits.has(id)||searchAncestors.has(id)?1:.87;
+ }
+ }
+}
+function cleanup(map){for(const [id,b] of els)if(!map.has(id)){b.remove();els.delete(id)}for(const [id,p] of lines)if(!map.has(id)){p.remove();lines.delete(id)}}
+// The order of the final layout, not DOM insertion order, drives cascade.
+// When retargeting mid-flight, keep the exact previous presentation geometry and ink fraction.
+function motionPlan(before,next){
+ const additions=[...next.values()].filter(p=>!before.has(p.d.id)||(before.get(p.d.id).reveal??1)<.999||(before.get(p.d.id).ink??1)<.999);
+ const removals=[...before.values()].filter(p=>!next.has(p.d.id));
+ const sort=(a,b)=>a.d.depth-b.d.depth||a.y-b.y;
+ additions.sort(sort);removals.sort((a,b)=>b.d.depth-a.d.depth||b.y-a.y);
+ const plans=new Map();const addStep=additions.length>1?Math.min(44,160/(additions.length-1)):0,remStep=removals.length>1?Math.min(30,110/(removals.length-1)):0;
+ additions.forEach((p,i)=>plans.set(p.d.id,{enter:true,delay:i*addStep}));
+ removals.forEach((p,i)=>plans.set(p.d.id,{enter:false,delay:i*remStep}));
+ return {plans,duration:Math.max(330,additions.length?430+(additions.length-1)*addStep:0,removals.length?290+(removals.length-1)*remStep:0)};
+}
+function visual(a,b,plan,ms,isNote=false){
+ const av=a?.reveal??(a?1:0),ai=a?.ink??(a?1:0),ao=a?.opacity??(a?1:0);
+ if(!plan)return {reveal:1,ink:1,opacity:1};
+ const t=ms-plan.delay;
+ if(plan.enter){
+ const edge=lerp(ai,1,out(t/235));
+ // Card starts as the pen approaches the destination, never before the line has started.
+ const lag=isNote?35:Math.min(155,155*(1-ai));
+ const v=lerp(av,1,out((t-lag)/245)),opacity=lerp(ao,1,smooth((t-lag)/180));
+ return {ink:edge,reveal:v,opacity};
+ }
+ const v=av*(1-smooth(t/145)),opacity=ao*(1-smooth(t/115));
+ const edge=ai*(1-smooth((t-105)/175));
+ return {ink:edge,reveal:v,opacity};
+}
+function render(anchor=null,animate=false,focusId=null){
+ cancelAnimationFrame(cameraFrame);cancelAnimationFrame(animation);
+ const next=calculate(),before=current,old=anchor&&before.get(anchor),target=anchor&&next.get(anchor),startPan={...pan},endPan={...pan};
+ if(old&&target){endPan.x+=(old.x-target.x)*pan.z;endPan.y+=(old.y-target.y)*pan.z}
+ if(focusId&&next.has(focusId)){const p=next.get(focusId),z=pan.z,w=stage.clientWidth,h=stage.clientHeight,margin=22;const left=endPan.x+(p.x-p.w/2)*z,right=endPan.x+(p.x+p.w/2)*z,top=endPan.y+(p.y-p.h/2)*z,bottom=endPan.y+(p.y+p.h/2)*z;if(right-left>w-2*margin)endPan.x=w/2-p.x*z;else if(left<margin)endPan.x+=margin-left;else if(right>w-margin)endPan.x-=right-w+margin;if(bottom-top>h-2*margin)endPan.y=h/2-p.y*z;else if(top<margin)endPan.y+=margin-top;else if(bottom>h-margin)endPan.y-=bottom-h+margin}
+ if(!animate||reduced()||!before.size){current=next;pan=endPan;cleanup(next);paint(next);transform();return}
+ const {plans,duration}=motionPlan(before,next),union=new Set([...before.keys(),...next.keys()]),start=performance.now();let lastT=0;
+ function frame(now){
+ const ms=Math.min(duration,Math.max(0,now-start)),t=out(ms/duration),m=new Map();
+ for(const id of union){const a=before.get(id),b=next.get(id),p=b||a,from=a||b,to=b||a;
+ // Newly born nodes are already positioned at the intended end of their ink. Existing nodes flow to new positions.
+ let x=lerp(from.x,to.x,t),y=lerp(from.y,to.y,t);
+ if(!b&&a.d.parent&&next.has(a.d.parent.id)&&before.has(a.d.parent.id)){
+ const ap=before.get(a.d.parent.id),bp=next.get(a.d.parent.id);x=a.x+(bp.x-ap.x)*t;y=a.y+(bp.y-ap.y)*t;
+ }
+ m.set(id,{...p,x,y,...visual(a,b,plans.get(id),ms,role(p.d)==='overview')});
+ }
+ current=m;if(!gesture){pan.x+=(endPan.x-startPan.x)*(t-lastT);pan.y+=(endPan.y-startPan.y)*(t-lastT)}lastT=t;paint(m);transform();
+ if(ms<duration)animation=requestAnimationFrame(frame);else{current=next;cleanup(next);paint(next);transform()}
+ }
+ // Draw the zero-progress frame immediately, avoiding a one-frame flash of full nodes.
+ frame(start)
+}
+
+function transform(){world.style.transform='translate3d('+pan.x+'px,'+pan.y+'px,0) scale('+pan.z+')';$('scale').value=Math.round(pan.z*100)+'%'}
+function bounds(map=current){let x1=Infinity,x2=-Infinity,y1=Infinity,y2=-Infinity;for(const p of map.values()){x1=Math.min(x1,p.x-p.w/2);x2=Math.max(x2,p.x+p.w/2);y1=Math.min(y1,p.y-p.h/2);y2=Math.max(y2,p.y+p.h/2)}return {x1,x2,y1,y2}}
+function fit(){cancelAnimationFrame(cameraFrame);const b=bounds(calculate()),w=stage.clientWidth,h=stage.clientHeight;pan.z=Math.max(.08,Math.min(1.25,(w-28)/(b.x2-b.x1),(h-26)/(b.y2-b.y1)));pan.x=w/2-(b.x1+b.x2)/2*pan.z;pan.y=h/2-(b.y1+b.y2)/2*pan.z;transform()}
+function zoomAt(z,x=stage.clientWidth/2,y=stage.clientHeight/2){cancelAnimationFrame(cameraFrame);z=Math.min(3,Math.max(.08,z));pan.x=x-(x-pan.x)*z/pan.z;pan.y=y-(y-pan.y)*z/pan.z;pan.z=z;transform()}
+function clearHighlight(){searchTarget=null;searchAncestors.clear();searchHits.clear();cancelAnimationFrame(cameraFrame);searchSeq++;paint(current)}
+function setHighlight(d){searchTarget=d.id;searchAncestors=new Set();searchHits=new Set([d.id]);if(d.detail)searchHits.add(d.detail.id);let p=d.parent;while(p){searchAncestors.add(p.id);p=p.parent}}
+function focusSearch(d){cancelAnimationFrame(cameraFrame);const item=current.get(d.id),target=d.detail&&current.get(d.detail.id);if(!item)return;
+const w=stage.clientWidth,h=stage.clientHeight,margin=24,usableH=Math.max(70,h-62);
+let x1=item.x-item.w/2,x2=item.x+item.w/2,y1=item.y-item.h/2,y2=item.y+item.h/2;
+if(target){x1=Math.min(x1,target.x-target.w/2);x2=Math.max(x2,target.x+target.w/2);y1=Math.min(y1,target.y-target.h/2);y2=Math.max(y2,target.y+target.h/2)}
+let z=Math.max(.08,Math.min(1.2,(w-2*margin)/(x2-x1),usableH/(y2-y1)));let cx=(x1+x2)/2,cy=(y1+y2)/2;
+if(target&&z<.78){z=Math.max(.08,Math.min(1.1,(w-2*margin)/target.w,usableH/target.h));cx=target.x;cy=target.y}
+const from={...pan},to={z,x:w/2-cx*z,y:Math.max(35,(h-35)/2)-cy*z},start=performance.now();
+function arrive(){for(const id of searchHits){const b=els.get(id);if(b&&!reduced()){b.classList.remove('hit-arrive');void b.offsetWidth;b.classList.add('hit-arrive')}}}
+if(reduced()){pan=to;transform();arrive();return}function tick(now){const p=Math.min(1,(now-start)/460),t=1-Math.pow(1-p,3);pan={x:from.x+(to.x-from.x)*t,y:from.y+(to.y-from.y)*t,z:from.z+(to.z-from.z)*t};transform();if(p<1)cameraFrame=requestAnimationFrame(tick);else arrive()}cameraFrame=requestAnimationFrame(tick)}
+function reveal(d){let p=d.parent;while(p){open.add(p.id);p=p.parent}if(d.depth&&hasNext(d))open.add(d.id);else if(!d.depth)rootText=true;selected=d.id;setHighlight(d);render();const seq=++searchSeq;requestAnimationFrame(()=>{if(seq===searchSeq)focusSearch(d)})}
+$('reset').onclick=()=>{clearSearch(false);open.clear();open.add('root');rootText=false;selected=null;render();fit()};$('all').onclick=()=>{clearHighlight();index.forEach(d=>{if(hasNext(d))open.add(d.id)});rootText=true;render();fit()};$('fit').onclick=fit;$('plus').onclick=()=>zoomAt(pan.z*1.2);$('minus').onclick=()=>zoomAt(pan.z/1.2);$('theme').onclick=()=>document.body.classList.toggle('dark');
+const query=$('query'),results=$('results'),status=$('searchcount'),clearBtn=$('clearsearch');
+let matches=[];
+function hideResults(){results.hidden=true;query.setAttribute('aria-expanded','false')}
+function clearSearch(focus=true){query.value='';matches=[];results.replaceChildren();hideResults();status.textContent='';clearBtn.hidden=true;clearHighlight();if(focus)query.focus()}
+function matchPage(d,q){const m=q.match(/^(?:p\.?\s*|第\s*)?(\d+)(?:\s*页)?$/i);if(!m)return false;const page=Number(m[1]);return d.p.split(/[、,，]/).some(part=>{const a=part.match(/\d+/g);return a&&page>=Number(a[0])&&page<=Number(a[a.length-1])})}
+function markText(parent,t,q){const start=t.toLowerCase().indexOf(q);if(start<0){parent.textContent=t;return}parent.append(document.createTextNode(t.slice(0,start)),el('mark','',t.slice(start,start+q.length)),document.createTextNode(t.slice(start+q.length)))}
+function search(){const q=query.value.trim().toLowerCase();results.replaceChildren();clearBtn.hidden=!query.value&&!searchTarget;matches=[];if(!q){hideResults();status.textContent='';return}
+matches=[...index.values()].map(d=>{const t=d.t.toLowerCase(),desc=d.d.toLowerCase();return {d,score:t===q?5:t.startsWith(q)?4:t.includes(q)?3:desc.includes(q)?2:matchPage(d,q)?1:0}}).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).map(x=>x.d);
+status.textContent=matches.length+' 项结果';results.hidden=false;query.setAttribute('aria-expanded','true');if(!matches.length){results.append(el('span','empty','未找到匹配知识点'));return}
+matches.forEach(d=>{const b=el('button','fmv-press fmv-clean-focus');b.style.setProperty('--result-branch',d.color);const t=el('strong');markText(t,d.t,q);b.append(t,el('small','',(d.parent?.t||'第三章')+' · P'+d.p));b.onclick=()=>choose(d);results.append(b)});results.scrollLeft=0}
+function choose(d){hideResults();query.blur();status.textContent='已定位 · '+d.t;clearBtn.hidden=false;reveal(d)}
+query.addEventListener('input',()=>{clearHighlight();search()});query.addEventListener('focus',()=>{if(query.value.trim())search()});query.addEventListener('keydown',e=>{if(e.key==='Enter'&&matches.length){e.preventDefault();choose(matches[0])}if(e.key==='Escape'){hideResults();query.blur()}});clearBtn.onclick=()=>clearSearch();document.addEventListener('keydown',e=>{if(e.key==='Escape')hideResults()});document.addEventListener('pointerdown',e=>{if(!e.target.closest('.searchbar')&&!results.hidden)hideResults()});
+
+function local(e){const r=stage.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
+function begin(){const pts=[...pointers.values()];if(pts.length===1){gesture={kind:'drag',p:pts[0],x:pan.x,y:pan.y}}else if(pts.length>=2){const a=pts[0],b=pts[1],x=(a.x+b.x)/2,y=(a.y+b.y)/2;gesture={kind:'pinch',dist:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),z:pan.z,wx:(x-pan.x)/pan.z,wy:(y-pan.y)/pan.z};swallow=true}}
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('.hud,.results'))return;if(e.pointerType==='mouse'&&e.button!==0)return;cancelAnimationFrame(cameraFrame);searchSeq++;if(pointers.size===0)swallow=false;pointers.set(e.pointerId,local(e));begin()});stage.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,local(e));const pts=[...pointers.values()];if(!gesture)return;if(gesture.kind==='drag'&&pts.length===1){const p=pts[0],dx=p.x-gesture.p.x,dy=p.y-gesture.p.y;if(Math.hypot(dx,dy)>5||swallow){swallow=true;stage.classList.add('drag');if(!stage.hasPointerCapture(e.pointerId))stage.setPointerCapture(e.pointerId);pan.x=gesture.x+dx;pan.y=gesture.y+dy;transform()}}else if(gesture.kind==='pinch'&&pts.length>=2){const a=pts[0],b=pts[1],x=(a.x+b.x)/2,y=(a.y+b.y)/2;pan.z=Math.max(.08,Math.min(3,gesture.z*Math.hypot(a.x-b.x,a.y-b.y)/gesture.dist));pan.x=x-gesture.wx*pan.z;pan.y=y-gesture.wy*pan.z;transform()}});
+function end(e){if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);if(pointers.size)begin();else{gesture=null;stage.classList.remove('drag')}}window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);stage.addEventListener('wheel',e=>{if(e.target.closest('.results,.hud'))return;e.preventDefault();const p=local(e);zoomAt(pan.z*Math.exp(-e.deltaY*.0015),p.x,p.y)},{passive:false});
+let prevW=0,prevH=0;new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!prevW||Math.abs(w-prevW)>150)fit();else{pan.x+=(w-prevW)/2;pan.y+=(h-prevH)/2;transform()}prevW=w;prevH=h}).observe(stage);render();fit();
+</script></body></html>
