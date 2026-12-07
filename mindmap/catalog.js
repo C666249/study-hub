@@ -13,8 +13,8 @@ window.KnowledgeCatalog={
           "title": "决策与决策过程",
           "pages": 42,
           "nodes": 152,
-          "href": "chapters/management/chapter-03/v1/index.html",
-          "sourceVersion": "V12"
+          "href": "chapters/management/chapter-03/v2/index.html",
+          "sourceVersion": "V12.1"
         }
       ]
     }
