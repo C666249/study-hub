@@ -234,6 +234,20 @@ html.hub-theme-wave::view-transition-new(root) { z-index:2; animation:hub-theme-
 .hub-search-result-row{display:flex;align-items:center;gap:8px;width:100%;min-width:0;min-height:44px;padding:8px 10px;border-radius:11px;background:rgba(255,255,255,.67);color:#4b5563;text-align:left}
 .hub-dark .hub-search-result-row{background:#171f2b;color:#d4dce8}
 .hub-search-result-row:active{transform:scale(.99)}
+#hub-home-normal[hidden],.hub-search-pagination[hidden]{display:none!important}
+.hub-search-list-heading{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#89777c;margin:12px 0 8px}
+.hub-dark .hub-search-list-heading{color:#9aa8ba}
+.hub-search-pages{display:flex;width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y;align-items:flex-start;outline:none}
+.hub-search-pages:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:11px}
+.hub-search-pages::-webkit-scrollbar{display:none}
+.hub-search-page{flex:0 0 100%;min-width:0;display:grid;gap:7px;scroll-snap-align:start;scroll-snap-stop:always}
+.hub-search-page .hub-search-result-row{min-height:48px}
+.hub-search-pagination{display:flex;align-items:center;justify-content:center;gap:16px;margin:10px 0 4px;color:#89777c;font-size:12px;font-variant-numeric:tabular-nums}
+.hub-search-pagination button{display:grid;place-items:center;min-width:44px;min-height:44px;border:0;background:rgba(255,255,255,.55);border-radius:13px;color:inherit}
+.hub-search-pagination button:disabled{opacity:.28}
+.hub-search-pagination svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hub-dark .hub-search-pagination{color:#9aa8ba}
+.hub-dark .hub-search-pagination button{background:#171f2b}
 .hub-search-result-copy{flex:1;min-width:0;display:grid;gap:3px}
 .hub-search-result-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
 .hub-search-result-chapter{font-size:11px;color:#89777c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1256,6 +1270,8 @@ document.addEventListener('click',e=>{
 },true);
 function handleSearchInput(val) {
     searchQuery = val;
+    const normal=document.getElementById('hub-home-normal');
+    if(normal)normal.hidden=!!val.trim();
     const area = document.getElementById('search-results-area');
     if (!area) return;
     if (!val || !val.trim()) { area.innerHTML = ''; return; }
@@ -1279,13 +1295,37 @@ function handleSearchInput(val) {
         <div class="hub-search-chapters">
             ${chapters.map((g,i)=>'<button type="button" class="hub-search-chapter" data-search-chapter="'+i+'" aria-label="'+escapeContentHtml(g.label+'，练习匹配的'+g.items.length+'题')+'"><span class="hub-search-chapter-label">'+escapeContentHtml(g.label)+'</span><span class="hub-search-count">'+g.items.length+'</span>'+chevron+'</button>').join('')}
         </div>
-        <div class="space-y-1.5 max-h-48 overflow-y-auto">
-            ${results.slice(0, 8).map((q,i) => {
-                const hw = typeof q.homework === 'number' ? '作业'+q.homework : String(q.homework??'未分类');
+        <div class="hub-search-list-heading"><span>匹配题目</span><span>${results.length} 题</span></div>
+        <div class="hub-search-pages" tabindex="0" role="region" aria-label="匹配题目，左右滑动翻页">
+            ${Array.from({length:Math.ceil(results.length/4)},(_,p)=>'<div class="hub-search-page" role="group" aria-label="第 '+(p+1)+' 页">'+results.slice(p*4,p*4+4).map((q,j)=>{
+                const i=p*4+j;
+                const hw=typeof q.homework==='number'?'作业'+q.homework:String(q.homework??'未分类');
                 return '<button type="button" class="hub-search-result-row" data-search-question="'+i+'"><span class="shrink-0 w-6 h-6 rounded-md bg-red-100 text-red-500 flex items-center justify-center text-xs">'+(q.type==='judge'?'判':q.type==='multiple'?'多':q.type==='short'?'简':'单')+'</span><span class="hub-search-result-copy"><span class="hub-search-result-title">'+escapeContentHtml(q.question||'')+'</span><span class="hub-search-result-chapter">'+escapeContentHtml(hw)+'</span></span>'+chevron+'</button>';
-            }).join('')}
-            ${results.length > 8 ? '<div class="text-xs text-gray-400 text-center py-1">还有 '+(results.length-8)+' 题，可通过章节或全部练习查看</div>' : ''}
+            }).join('')+'</div>').join('')}
+        </div>
+        <div class="hub-search-pagination" ${results.length<=4?'hidden':''}>
+            <button type="button" data-search-prev aria-label="上一页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+            <span data-search-page-info aria-live="polite"></span>
+            <button type="button" data-search-next aria-label="下一页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
         </div>`;
+    const pages=area.querySelector('.hub-search-pages'),pageCount=Math.ceil(results.length/4);
+    const prev=area.querySelector('[data-search-prev]'),next=area.querySelector('[data-search-next]'),info=area.querySelector('[data-search-page-info]');
+    let page=0,frame=0;
+    const update=()=>{
+        frame=0;
+        if(!pages.isConnected)return;
+        page=Math.max(0,Math.min(pageCount-1,Math.round(pages.scrollLeft/Math.max(1,pages.clientWidth))));
+        prev.disabled=page===0;next.disabled=page===pageCount-1;
+        info.textContent=(page+1)+' / '+pageCount+' 页 · '+(page*4+1)+'–'+Math.min(results.length,(page+1)*4)+' 题';
+    };
+    const turn=(target)=>{
+        const p=Math.max(0,Math.min(pageCount-1,target));
+        pages.scrollTo({left:p*pages.clientWidth,behavior:hubMotionReduced.matches?'instant':'smooth'});
+    };
+    pages.addEventListener('scroll',()=>{if(!frame)frame=requestAnimationFrame(update);},{passive:true});
+    pages.addEventListener('keydown',e=>{if(e.target!==pages)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();turn(page+(e.key==='ArrowRight'?1:-1));}});
+    prev.onclick=()=>turn(page-1);next.onclick=()=>turn(page+1);
+    update();
     const launch=(pool,startId,hw)=>{
         if(requestedSubject&&requestedSubject!==currentSubject)return;
         if(!pool.length)return;
@@ -1390,6 +1430,7 @@ function renderHome() {
             <div id="search-results-area"></div>
         </div>
 
+        <div id="hub-home-normal" class="space-y-4" ${searchQuery.trim()?'hidden':''}>
         <!-- Homework (most important, first) -->
         <div>
             <div class="section-title flex items-center gap-1 cursor-pointer select-none" onclick="toggleSection('hw-section')">
@@ -1505,6 +1546,7 @@ function renderHome() {
             </button>
         </div>
 
+        </div>
     </div>`;
     if (isDark) {
         return `<div class="home-dark"><div class="aurora aurora-1"></div><div class="aurora aurora-2"></div><div class="aurora aurora-3"></div><div class="stars" id="home-stars"></div>${homeBody}</div>`;
