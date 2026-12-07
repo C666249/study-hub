@@ -1011,13 +1011,22 @@ function toggleHwActionDrawer(head){
         hwActionMotion.delete(shell);return;
     }
     const easing=open?'cubic-bezier(.18,.82,.22,1)':'cubic-bezier(.28,.62,.30,1)';
-    const duration=open?535:390;
-    const animations=[shell.animate([{height:height+'px'},{height:target+'px'}],{duration,easing,fill:'forwards'})];
+    // Closing: keep the measured curtain open until the reverse cascade is
+    // almost complete. Shrinking immediately clips the whole horizontal row.
+    const closeStep=78,closeItemMs=185;
+    const closeRelease=(buttons.length-1)*closeStep+closeItemMs;
+    const duration=open?535:closeRelease+240;
+    const frames=open?[{height:height+'px'},{height:target+'px'}]:[
+        {height:height+'px',offset:0},
+        {height:height+'px',offset:closeRelease/duration,easing:'cubic-bezier(.28,.62,.30,1)'},
+        {height:'0px',offset:1}
+    ];
+    const animations=[shell.animate(frames,{duration,easing:open?easing:'linear',fill:'forwards'})];
     const ordered=open?buttons:buttons.slice().reverse();
     ordered.forEach((b,i)=>{
         const from=open&&height<1?{opacity:0,transform:'translateY(-8px) scaleY(.84)'}:states[buttons.indexOf(b)];
         const to=open?{opacity:1,transform:'translateY(0) scaleY(1)'}:{opacity:0,transform:'translateY(-7px) scaleY(.85)'};
-        animations.push(b.animate([from,to],{duration:open?300:180,delay:(open?56:0)+i*(open?64:40),easing:open?'cubic-bezier(.18,.86,.25,1)':'cubic-bezier(.36,0,.70,.34)',fill:'both'}));
+        animations.push(b.animate([from,to],{duration:open?300:closeItemMs,delay:(open?56:0)+i*(open?64:closeStep),easing:open?'cubic-bezier(.18,.86,.25,1)':'cubic-bezier(.36,0,.70,.34)',fill:'both'}));
     });
     const run={animations};hwActionMotion.set(shell,run);
     Promise.allSettled(animations.map(a=>a.finished)).then(()=>{
@@ -1704,19 +1713,21 @@ function switchStudyAnalysis(button,target){
     outgoing.hidden=false;outgoing.inert=true;outgoing.setAttribute('aria-hidden','true');
     incoming.hidden=false;incoming.inert=false;incoming.removeAttribute('aria-hidden');
     const targetHeight=incoming.getBoundingClientRect().height;
-    const ease='cubic-bezier(.18,.78,.24,1)',duration=360;
+    const ease='cubic-bezier(.18,.78,.24,1)',duration=540;
     const after=ink.getBoundingClientRect(),dx=before.left+before.width/2-after.left-after.width/2;
-    const startScale=Math.min(32/26,Math.max(1,before.width/26));
+    // 26px resting, at most 46px stretched; no rail-spanning underline.
+    const base=26,peak=46,startScale=Math.min(peak/base,Math.max(1,before.width/base));
     const underline=ink.animate([
         {transform:'translateX('+dx+'px) scaleX('+startScale+')',offset:0},
-        {transform:'translateX('+(dx*.72)+'px) scaleX('+32/26+')',offset:.24},
-        {transform:'translateX('+(dx*.16)+'px) scaleX('+29/26+')',offset:.68},
+        {transform:'translateX('+(dx*.82)+'px) scaleX('+peak/base+')',offset:.23},
+        {transform:'translateX('+(dx*.43)+'px) scaleX('+44/base+')',offset:.45},
+        {transform:'translateX('+(dx*.08)+'px) scaleX('+34/base+')',offset:.78},
         {transform:'translateX(0px) scaleX(1)',offset:1}
-    ],{duration:340,easing:'cubic-bezier(.20,.68,.28,1)'});
+    ],{duration:510,easing:'linear'});
     const direction=target==='detail'?1:-1;
     const outState=states.get(outgoing),inState=states.get(incoming);
-    const outAnim=outgoing.animate([{opacity:outState.opacity,transform:outState.transform},{opacity:0,transform:'translateX('+(-direction*8)+'px)'}],{duration:170,easing:'ease-out',fill:'forwards'});
-    const inAnim=incoming.animate([inState.hidden?{opacity:0,transform:'translateX('+(direction*9)+'px)'}:{opacity:inState.opacity,transform:inState.transform},{opacity:1,transform:'translateX(0)'}],{duration:260,delay:inState.hidden?75:0,easing:ease,fill:'both'});
+    const outAnim=outgoing.animate([{opacity:outState.opacity,transform:outState.transform},{opacity:0,transform:'translateX('+(-direction*8)+'px)'}],{duration:255,easing:'ease-out',fill:'forwards'});
+    const inAnim=incoming.animate([inState.hidden?{opacity:0,transform:'translateX('+(direction*9)+'px)'}:{opacity:inState.opacity,transform:inState.transform},{opacity:1,transform:'translateX(0)'}],{duration:390,delay:inState.hidden?112:0,easing:ease,fill:'both'});
     const heightAnim=stage.animate([{height:height+'px'},{height:targetHeight+'px'}],{duration,easing:ease,fill:'forwards'});
     const run={animations:[underline,outAnim,inAnim,heightAnim],observer:null};
     studyPanelMotion.set(stage,run);
