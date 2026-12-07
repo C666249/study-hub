@@ -162,6 +162,27 @@ body { overscroll-behavior-y: none; }
 .image-viewer { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: max(18px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom)); background: rgba(3,7,18,.92); backdrop-filter: blur(8px); }
 .image-viewer img { display: block; max-width: 100%; max-height: 88dvh; object-fit: contain; border-radius: 12px; background: #fff; box-shadow: 0 20px 60px rgba(0,0,0,.45); }
 .image-viewer-close { position: absolute; top: max(14px, env(safe-area-inset-top)); right: 14px; width: 40px; height: 40px; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; color: #fff; background: rgba(15,23,42,.8); font-size: 24px; line-height: 1; }
+/* FMV-TAG-YIELD-JELLY-001: persistent, full-width neighbor-yield rail */
+#subject-shell { position:sticky; top:0; z-index:25; max-width:448px; margin:0 auto; padding:12px 16px 6px; background:linear-gradient(180deg,#fef2f2 80%,rgba(254,242,242,0)); }
+#subject-shell[hidden] { display:none; }
+#subject-rail { position:relative; isolation:isolate; display:flex; align-items:stretch; gap:3px; padding:3px; border-radius:23px; background:rgba(255,255,255,.72); min-width:0; }
+.subject-pill { position:relative; z-index:1; flex:0.9 1 0px; min-width:0; padding:0 1px; min-height:44px; border:0; border-radius:20px; background:none; color:#78615f; font-size:clamp(11px,3.4vw,14px); font-weight:600; white-space:nowrap; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; transition:flex-grow 365ms cubic-bezier(.16,.77,.23,1),color 180ms ease; }
+.subject-pill[aria-pressed="true"] { flex-grow:1.30; color:#fff; font-weight:750; }
+.subject-pill:focus { outline:none; }
+.subject-pill:focus-visible { text-decoration:underline 2px; text-underline-offset:4px; }
+.subject-pill:active { scale:.96; }
+#subject-thumb { position:absolute; z-index:0; pointer-events:none; left:0; top:3px; height:44px; width:0; border-radius:20px; background:#ef4444; transform-origin:center; visibility:hidden; }
+#local-bank-picker:empty,#subject-load-status:empty { display:none; }
+#local-bank-picker select { width:100%; margin-top:6px; padding:9px 12px; border-radius:13px; background:rgba(255,255,255,.78); color:#78615f; font-size:13px; }
+#subject-load-status { margin:5px 8px 0; font-size:12px; color:#b45309; }
+.hub-dark #subject-shell { background:linear-gradient(180deg,#080c14 80%,transparent); }
+.hub-dark #subject-rail { background:#1b202b; }
+.hub-dark .subject-pill { color:#b8becb; }
+.hub-dark .subject-pill[aria-pressed="true"] { color:white; }
+.hub-dark #local-bank-picker select { background:#242b38; color:#f1f5f9; }
+@keyframes subject-content-in { from { opacity:.55; transform:translateY(9px) } to { opacity:1; transform:translateY(0) } }
+#app.subject-enter { animation:subject-content-in 230ms cubic-bezier(.16,.77,.23,1) both; }
+@media(prefers-reduced-motion:reduce) { .subject-pill,#app.subject-enter { transition:none; animation:none; } .subject-pill:active { scale:1; } }
 </style>
 <script src="src/ai-history.js"></script>
 <script src="src/question-bank.js"></script>
@@ -172,6 +193,7 @@ body { overscroll-behavior-y: none; }
 <script>mermaid.initialize({startOnLoad:false,theme:"neutral",securityLevel:"loose"});</script>
 </head>
 <body class="min-h-dvh" style="background: linear-gradient(180deg, #fef2f2 0%, #fff7ed 50%, #fffbeb 100%);">
+<div id="subject-shell" hidden><div id="subject-rail" role="group" aria-label="科目切换"></div><div id="local-bank-picker"></div><div id="subject-load-status" role="status" aria-live="polite"></div></div>
 <div id="app"></div>
 <nav id="hub-tabs" class="hub-tabs" aria-label="Study Hub 导航">
     <div class="hub-rail" role="tablist" aria-label="Study Hub 页面">
@@ -313,11 +335,11 @@ function handleMediaError(img) {
 }
 function closeImageViewer() {
     const viewer = document.getElementById('image-viewer');
-    if (viewer) viewer.remove();
+    if (viewer) { viewer.remove(); closeRouteOverlay("image"); }
 }
 function openImageViewer(sourceImage) {
     if (!sourceImage || !sourceImage.currentSrc) return;
-    closeImageViewer();
+    document.getElementById("image-viewer")?.remove();
     const viewer = document.createElement('div');
     viewer.id = 'image-viewer';
     viewer.className = 'image-viewer';
@@ -336,6 +358,7 @@ function openImageViewer(sourceImage) {
     close.addEventListener('click', closeImageViewer);
     viewer.append(image, close);
     document.body.appendChild(viewer);
+    openRouteOverlay("image");
     close.focus();
 }
 document.addEventListener('keydown', event => { if (event.key === 'Escape') closeImageViewer(); });
@@ -425,7 +448,7 @@ let currentView = 'home';
 let questionList = [], userAnswers = {};
 let currentQuestionIndex = 0;
 let currentHomework = 'all', currentType = 'all', currentTag = null;
-let currentShuffleMode = false, currentWrongOnlyMode = false, currentFavoritesOnlyMode = false;
+let currentShuffleMode = false, currentWrongOnlyMode = false, currentFavoritesOnlyMode = false, currentFavReviewMode = false;
 let isExamMode = false;
 let searchQuery = '';
 let sessionWrongIds = [];  // 本轮答题中的错题ID
@@ -448,6 +471,87 @@ const SUBJECT_LIST = ['马原', '行政法', '刑法', '行测', '管理学'];
 // 所有科目通过 fetch JSON 动态加载
 const SUBJECT_DATA = Object.fromEntries(SUBJECT_LIST.map(s => [s, null]));
 let subjectRequest = 0;
+let requestedSubject = null, subjectFrame = 0, subjectVisual = null, subjectDrawn = null;
+const subjectRail = document.getElementById('subject-rail');
+const subjectShell = document.getElementById('subject-shell');
+const subjectReduced = matchMedia('(prefers-reduced-motion: reduce)');
+subjectRail.innerHTML = '<span id="subject-thumb" aria-hidden="true"></span>' + SUBJECT_LIST.map(key =>
+    '<button class="subject-pill" type="button" data-subject="' + escapeContentHtml(key) + '" aria-pressed="false">' + escapeContentHtml(key) + '</button>').join('');
+subjectRail.addEventListener('click', event => {
+    const tab = event.target.closest('[data-subject]');
+    if (tab && subjectRail.contains(tab)) switchSubject(tab.dataset.subject);
+});
+const subjectThumb = document.getElementById('subject-thumb');
+function drawSubjectThumb(center, width) {
+    subjectDrawn = {center, width};
+    subjectThumb.style.width = width + 'px';
+    subjectThumb.style.transform = 'translateX(' + (center - width / 2) + 'px)';
+    subjectThumb.style.visibility = 'visible';
+}
+function selectSubjectVisual(key, animate = true) {
+    const target = [...subjectRail.querySelectorAll('[data-subject]')].find(el => el.dataset.subject === key);
+    if (subjectVisual === key && animate && subjectDrawn) return;
+    subjectVisual = key;
+    cancelAnimationFrame(subjectFrame);
+    const from = subjectDrawn;
+    const prev = [...subjectRail.querySelectorAll('[data-subject]')].find(el => el.getAttribute('aria-pressed') === 'true');
+    const same = prev === target;
+    const instant = !animate || !from || same || subjectReduced.matches || subjectShell.hidden;
+    if (instant) subjectRail.style.setProperty('--subject-motion','0ms');
+    for (const tab of subjectRail.querySelectorAll('[data-subject]')) {
+        if (instant) tab.style.transitionDuration = '0ms';
+        tab.setAttribute('aria-pressed', String(tab === target));
+    }
+    if (!target) { subjectThumb.style.visibility='hidden'; subjectDrawn=null; }
+    else {
+        const measure = () => {
+            const b = target.getBoundingClientRect(), rail = subjectRail.getBoundingClientRect();
+            return {center:b.left-rail.left+b.width/2,width:b.width};
+        };
+        if (instant) { const g=measure(); if(g.width)drawSubjectThumb(g.center,g.width); }
+        else {
+            const start=performance.now();
+            const move = now => {
+                const p=Math.min(1,(now-start)/365);
+                const e=1-Math.pow(1-p,3);
+                const g=measure();
+                drawSubjectThumb(from.center+(g.center-from.center)*e,
+                    (from.width+(g.width-from.width)*e)*(1+.095*Math.sin(Math.PI*p)));
+                if(p<1)subjectFrame=requestAnimationFrame(move);
+                else drawSubjectThumb(g.center,g.width);
+            };
+            subjectFrame=requestAnimationFrame(move);
+        }
+    }
+    if (instant) {
+        // Flush the instant geometry before restoring transitions.
+        void subjectRail.offsetWidth;
+        for (const tab of subjectRail.querySelectorAll('[data-subject]')) tab.style.transitionDuration='';
+    }
+}
+let localPickerSignature = '';
+function syncSubjectRail() {
+    subjectShell.hidden = currentView !== 'home';
+    if(subjectShell.hidden){cancelAnimationFrame(subjectFrame);subjectDrawn=null;return;}
+    const key=requestedSubject||currentSubject;
+    selectSubjectVisual(key, !!subjectDrawn);
+    const picker=document.getElementById('local-bank-picker');
+    const signature=JSON.stringify([...localBankCatalog.entries()]);
+    if(signature!==localPickerSignature){
+        localPickerSignature=signature;
+        picker.innerHTML=localBankCatalog.size ? '<select aria-label="已导入题库"><option value="">选择已导入题库</option>'+[...localBankCatalog.keys()].map(k=>'<option value="'+escapeContentHtml(k)+'">'+escapeContentHtml(subjectLabel(k))+'</option>').join('')+'</select>' : '';
+        picker.querySelector('select')?.addEventListener('change',event=>{if(event.target.value)switchSubject(event.target.value);});
+    }
+    const select=picker.querySelector('select');if(select)select.value=localBankCatalog.has(key)?key:'';
+}
+new ResizeObserver(()=>{
+    if(subjectShell.hidden||!subjectDrawn)return;
+    const tab=[...subjectRail.querySelectorAll('[data-subject]')].find(el=>el.dataset.subject===subjectVisual);
+    if(tab && tab.offsetWidth && subjectRail.clientWidth!==subjectRail._lastWidth){
+        subjectRail._lastWidth=subjectRail.clientWidth;
+        selectSubjectVisual(subjectVisual,false);
+    }
+}).observe(subjectRail);
 
 function showSubject(subject, questions) {
     currentSubject = subject;
@@ -457,12 +561,22 @@ function showSubject(subject, questions) {
     ALL_QUESTIONS.length = 0;
     ALL_QUESTIONS.push(...questions);
     localStorage.setItem('studyhub_last_subject', subject);
-    if (currentView === 'mine') render();
-    else goHome();
+    requestedSubject = null;
+    document.getElementById('subject-load-status').textContent='';
+    if (currentView === 'home') {
+        searchQuery = ''; savedScrollY = 0; render();
+        const app=document.getElementById('app');
+        app.classList.remove('subject-enter'); void app.offsetWidth; app.classList.add('subject-enter');
+        window.scrollTo(0,0);
+    } else render();
 }
 
 async function switchSubject(subject) {
+    if (!SUBJECT_LIST.includes(subject) && !localBankCatalog.has(subject)) return;
+    if (subject === currentSubject && !requestedSubject && ALL_QUESTIONS.length) return;
     const request = ++subjectRequest;
+    requestedSubject=subject; selectSubjectVisual(subject);
+    const status=document.getElementById("subject-load-status"); status.textContent="";
     try {
         if (localBankCatalog.has(subject)) {
             const bank = await QuestionBank.get(localBankCatalog.get(subject).id);
@@ -473,13 +587,14 @@ async function switchSubject(subject) {
         if (!SUBJECT_LIST.includes(subject)) return;
         if (!SUBJECT_DATA[subject]) {
             const response = await fetch('data/' + subject + '.json');
-            SUBJECT_DATA[subject] = response.ok ? await response.json() : [];
+            if (!response.ok) throw new Error('HTTP '+response.status);
+            SUBJECT_DATA[subject] = await response.json();
         }
         if (request !== subjectRequest) return;
         activeBankMedia = emptyMedia;
         showSubject(subject, SUBJECT_DATA[subject]);
     } catch (error) {
-        if (request === subjectRequest) showToast(`题库读取失败：${escapeContentHtml(error.message)}`, 'warn');
+        if (request === subjectRequest) { requestedSubject=null; syncSubjectRail(); status.textContent='题库加载失败，点击科目可重试：'+error.message; }
     }
 }
 
@@ -487,6 +602,7 @@ async function switchSubject(subject) {
 // NAVIGATION
 // ============================================================
 function startPractice(opts = {}) {
+    rememberRoute();
     isExamMode = false;
     sessionWrongIds = [];
     currentHomework = opts.hw || 'all';
@@ -541,11 +657,12 @@ function startPractice(opts = {}) {
 
     currentHomework = opts.hw || 'all';
     currentType = opts.type || 'all';
-    currentView = 'quiz';
+    enterRoute('quiz', false);
     render();
 }
 
 function startExam() {
+    rememberRoute();
     isExamMode = true;
     sessionWrongIds = [];
     currentQuestionIndex = 0;
@@ -554,7 +671,7 @@ function startExam() {
     userAnswers = {};
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
     questionList.forEach(q => { userAnswers[q.id] = saved[q.id] || null; });
-    currentView = 'quiz';
+    enterRoute('quiz', false);
     render();
 }
 
@@ -567,22 +684,73 @@ function toggleSection(id) {
     const arrow = document.getElementById(id + '_arrow');
     if (arrow) arrow.style.transform = collapsedSections.has(id) ? 'rotate(-90deg)' : 'rotate(0deg)';
 }
-function goHome() { isExamMode = false; currentView = 'home'; searchQuery = ''; render(); }
+// Browser history stores real page levels; question sessions remain in memory and
+// durable answer data continues to use the existing localStorage keys.
+const routeSnapshots = new Map();
+let routeSerial = 0, routeId = 0, routeDepth = 0;
+const routeToken = 'studyhub-v12-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+function snapshotRoute(){
+    return {view:currentView,questionList,userAnswers,currentQuestionIndex,currentHomework,currentType,currentTag,currentShuffleMode,currentWrongOnlyMode,currentFavoritesOnlyMode,currentFavReviewMode,isExamMode,sessionWrongIds,currentMultipleSelections,searchQuery,savedScrollY,scroll:window.scrollY};
+}
+function rememberRoute(){routeSnapshots.set(routeId,snapshotRoute());}
+function routeState(modal){return {studyHub:routeToken,id:routeId,depth:routeDepth,view:currentView,modal:modal||null};}
+function enterRoute(view, remember=true){
+    if(remember)rememberRoute();
+    if(currentView==='home')savedScrollY=window.scrollY;
+    currentView=view;routeId=++routeSerial;routeDepth++;
+    history.pushState(routeState(),'',view==='mine'?'#mine':view==='quiz'?'#quiz':view==='result'?'#result':'#practice');
+    window.scrollTo(0,0);
+}
+function restoreRoute(s){
+    if(!s||s.studyHub!==routeToken)return;
+    const oldId=routeId;
+    clearRouteOverlays();
+    if(oldId!==s.id){
+        rememberRoute();
+        routeId=s.id;routeDepth=s.depth;
+        const snap=routeSnapshots.get(s.id);
+        if(snap){
+            ({view:currentView,questionList,userAnswers,currentQuestionIndex,currentHomework,currentType,currentTag,currentShuffleMode,currentWrongOnlyMode,currentFavoritesOnlyMode,currentFavReviewMode,isExamMode,sessionWrongIds,currentMultipleSelections,searchQuery,savedScrollY}=snap);
+            if(currentView==='home')savedScrollY=snap.scroll;
+        }else currentView=s.view;
+        render();
+        if(currentView!=='home')window.scrollTo(0,snap?.scroll||0);
+    }
+    // Forward navigation must not recreate stale transient dialogs.
+    if(s.modal)history.replaceState(routeState(),'');
+}
+function clearRouteOverlays(){
+    document.getElementById('image-viewer')?.remove();
+    document.getElementById('qnav-overlay')?.remove();
+    dismissNavPreview();
+    const panel=document.getElementById('ai-chat-panel');
+    if(panel&&!panel.classList.contains('hidden-panel')){panel.classList.add('hidden-panel');aiChatOpen=false;}
+}
+function openRouteOverlay(kind){
+    if(history.state?.studyHub!==routeToken||history.state?.modal)return;
+    history.pushState(routeState(kind),'');
+}
+function closeRouteOverlay(kind){
+    if(history.state?.studyHub===routeToken&&history.state.modal===kind)history.back();
+}
+function goBack(){
+    if(history.state?.studyHub===routeToken&&(history.state.modal||routeDepth>0))history.back();
+}
+function goHome(){
+    if(routeDepth>0){history.go(-routeDepth-(history.state?.modal?1:0));return;}
+    currentView='home';isExamMode=false;render();
+}
+window.addEventListener('popstate',e=>restoreRoute(e.state));
 
 const hubRail = document.querySelector('.hub-rail');
 const selectHubThumb = elasticTabs(hubRail);
 let selectedHubTab;
 
-function chooseHubTab(tab, updateHash = true) {
-    if (tab === currentView && selectedHubTab === tab) return;
-    if (currentView === 'home' && tab === 'mine') savedScrollY = window.scrollY;
-    currentView = tab;
-    if (updateHash) history.pushState(null, '', tab === 'mine' ? '#mine' : '#practice');
-    if (tab === 'mine') window.scrollTo(0, 0);
-    render();
+function chooseHubTab(tab) {
+    if(tab===currentView)return;
+    if(tab==='home'){goHome();return;}
+    enterRoute('mine');render();
 }
-
-window.addEventListener('hashchange', () => chooseHubTab(location.hash === '#mine' ? 'mine' : 'home', false));
 hubRail.addEventListener('keydown', event => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
@@ -607,7 +775,7 @@ function renderMine() {
         </section>
     </main>`;
 }
-function showResult() { currentView = 'result'; render(); }
+function showResult() { if(currentView!=='result'){enterRoute('result');render();} }
 function prevQuestion() { if (currentQuestionIndex > 0) { currentQuestionIndex--; currentMultipleSelections = {}; render(); } }
 function nextQuestion() { if (currentQuestionIndex < questionList.length - 1) { currentQuestionIndex++; currentMultipleSelections = {}; render(); } }
 
@@ -756,9 +924,7 @@ function renderHome() {
     if (total === 0) {
         const emptyBody = `
         <div class="max-w-md mx-auto px-4 py-4 space-y-4">
-            <div class="sticky top-0 z-20 pt-2 pb-1">
-                <div class="flex gap-1.5 overflow-x-auto">${subjectTabs()}</div>
-            </div>
+
             <div class="text-center pt-2"><h1 class="text-2xl font-extrabold break-words">${escapeContentHtml(subjectLabel(currentSubject))}</h1></div>
             <div class="text-center py-12">
                 <div class="text-5xl mb-4">📦</div>
@@ -773,12 +939,7 @@ function renderHome() {
     const homeBody = `
     <div class="max-w-md mx-auto px-4 py-4 space-y-4">
 
-        <!-- Sticky Tabs Bar -->
-        <div class="sticky top-0 z-20 pt-2 pb-1" style="background: linear-gradient(180deg, #fef2f2 0%, #fef2f2 85%, transparent 100%);">
-            <div class="flex gap-1.5 overflow-x-auto scrollbar-hide">
-                ${subjectTabs()}
-            </div>
-        </div>
+
 
 
         <!-- Header -->
@@ -1029,7 +1190,7 @@ function renderQuiz() {
         <!-- Sticky top bar + progress -->
         <div class="sticky top-0 z-20 px-4 pt-4 pb-2 bg-white/90 backdrop-blur-sm border-b border-gray-100">
             <div class="flex items-center justify-between mb-2">
-                <button onclick="goHome()" class="text-sm text-gray-500 hover:text-gray-700 px-3 py-1.5 bg-white/60 rounded-lg">← 返回</button>
+                <button onclick="goBack()" class="text-sm text-gray-500 hover:text-gray-700 px-3 py-1.5 bg-white/60 rounded-lg">← 返回</button>
                 <div class="flex flex-col items-center leading-tight">
                     <button onclick="showQuestionNav()" class="text-xs text-gray-500 hover:text-gray-700 bg-white/60 px-1.5 py-0.5 rounded-lg font-mono" style="font-size:11px">${currentQuestionIndex+1}/${total}</button>
                     <span class="text-gray-400" style="font-size:10px">已答${answered}</span>
@@ -1105,8 +1266,8 @@ function renderResult() {
     return `
     <div class="max-w-md mx-auto px-4 py-6">
         <div class="flex items-center justify-between mb-5">
-            <button onclick="goHome()" class="text-sm text-gray-500 hover:text-gray-700 px-3 py-1.5 bg-white/60 rounded-lg">← 返回首页</button>
-            <button onclick="currentView='quiz';render()" class="text-sm text-gray-500 hover:text-gray-700 px-3 py-1.5 bg-white/60 rounded-lg">继续做题</button>
+            <button onclick="goBack()" class="text-sm text-gray-500 hover:text-gray-700 px-3 py-1.5 bg-white/60 rounded-lg">← 返回</button>
+            <button onclick="goBack()" class="text-sm text-gray-500 hover:text-gray-700 px-3 py-1.5 bg-white/60 rounded-lg">继续做题</button>
         </div>
 
         <div class="glass-card p-5">
@@ -1223,8 +1384,8 @@ function toggleAiChat() {
     aiChatOpen = !aiChatOpen;
     const panel = document.getElementById('ai-chat-panel');
     if (!panel) return;
-    if (aiChatOpen) { panel.classList.remove('hidden-panel'); refreshAiProviderBtn();refreshTokenBtns(); }
-    else { panel.classList.add('hidden-panel'); }
+    if (aiChatOpen) { panel.classList.remove('hidden-panel'); refreshAiProviderBtn();refreshTokenBtns(); openRouteOverlay('ai'); }
+    else { panel.classList.add('hidden-panel'); closeRouteOverlay('ai'); }
 }
 
 // LaTeX $...$ → Unicode 数学符号转换
@@ -1394,9 +1555,10 @@ function sendAiMsg() {
 // ── 题号导航弹窗 ──
 let navPressTimer = null;
 function showQuestionNav() {
+    if(document.getElementById("qnav-overlay"))return;
     const overlay = document.createElement('div');
     overlay.className = 'fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4';
-    overlay.onclick = function(e) { if (e.target === overlay) { overlay.remove(); dismissNavPreview(); } };
+    overlay.onclick = function(e) { if (e.target === overlay) { overlay.remove(); dismissNavPreview(); closeRouteOverlay("qnav"); } };
     let h = '<div class="bg-white rounded-2xl p-5 max-w-sm w-full max-h-[80vh] overflow-y-auto">';
     h += '<div class="font-bold text-gray-800 mb-3">题目导航</div><div class="grid grid-cols-5 gap-2 select-none" style="-webkit-user-select:none;user-select:none">';
     questionList.forEach(function(q, i) {
@@ -1416,8 +1578,9 @@ function showQuestionNav() {
     overlay.innerHTML = h;
     overlay.id = 'qnav-overlay';
     document.body.appendChild(overlay);
+    openRouteOverlay("qnav");
 }
-function jumpToQuestion(idx) { currentQuestionIndex = idx; currentMultipleSelections = {}; dismissNavPreview(); var o=document.getElementById('qnav-overlay'); if(o) o.remove(); render(); }
+function jumpToQuestion(idx) { currentQuestionIndex = idx; currentMultipleSelections = {}; dismissNavPreview(); var o=document.getElementById('qnav-overlay'); if(o) {o.remove();closeRouteOverlay("qnav");} render(); }
 function startNavPreview(idx, e) {
     dismissNavPreview();
     navPressTimer = setTimeout(function() {
@@ -1465,10 +1628,7 @@ function render() {
         }
         for (const tab of hubRail.querySelectorAll('[data-tab]')) tab.tabIndex = tab.dataset.tab === currentView ? 0 : -1;
     } else app.removeAttribute('aria-labelledby');
-    // 离开首页时记住滚动（非首页视图且有星空元素说明刚从首页切走）
-    if (!atTabs && document.getElementById('home-stars')) {
-        savedScrollY = window.scrollY;
-    }
+    syncSubjectRail();
     if (currentView === 'home') {
         app.innerHTML = renderHome();
         // 生成星空
@@ -1492,7 +1652,9 @@ function render() {
 }
 
 (async function init() {
-    if (location.hash === '#mine') currentView = 'mine';
+    const initialMine=location.hash==='#mine';
+    history.replaceState(routeState(),'','#practice');
+    if(initialMine)enterRoute('mine');
     render();
     try {
         await loadQuestionBankCatalog();
