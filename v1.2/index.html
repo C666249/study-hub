@@ -165,12 +165,14 @@ body { overscroll-behavior-y: none; }
 /* FMV-TAG-YIELD-JELLY-001: persistent, full-width neighbor-yield rail */
 #subject-shell { position:sticky; top:0; z-index:25; max-width:448px; margin:0 auto; padding:12px 16px 6px; background:linear-gradient(180deg,#fef2f2 80%,rgba(254,242,242,0)); }
 #subject-shell[hidden] { display:none; }
-#subject-rail { position:relative; isolation:isolate; display:flex; flex-direction:column; gap:3px; padding:3px; border-radius:23px; background:rgba(255,255,255,.72); min-width:0; }
-.subject-row { display:flex; align-items:stretch; gap:3px; min-width:0; }
+#subject-rail { position:relative; isolation:isolate; padding:3px; border-radius:23px; background:rgba(255,255,255,.72); min-width:0; }
+.subject-scroll { overflow-x:auto; overflow-y:hidden; scrollbar-width:none; scroll-snap-type:x mandatory; overscroll-behavior-x:contain; border-radius:20px; }
+.subject-scroll::-webkit-scrollbar { display:none; }
+.subject-track { position:relative; display:flex; width:100%; align-items:stretch; isolation:isolate; }
+.subject-row { display:flex; flex:0 0 100%; width:100%; align-items:stretch; gap:3px; min-width:0; scroll-snap-align:start; scroll-snap-stop:always; }
+.subject-slot { flex:.9 1 0px; min-width:0; pointer-events:none; }
 .subject-pill { overflow:hidden; text-overflow:ellipsis; }
-.subject-more { width:100%; min-height:36px; font-size:12px; color:#78615f; border-radius:16px; }
-.hub-dark .subject-more { color:#b8becb; }
-.subject-pill { position:relative; z-index:1; flex:0.9 1 0px; min-width:0; padding:0 1px; min-height:44px; border:0; border-radius:20px; background:none; color:#78615f; font-size:clamp(11px,3.4vw,14px); font-weight:600; white-space:nowrap; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; transition:flex-grow 365ms cubic-bezier(.16,.77,.23,1),color 180ms ease; }
+.subject-pill { position:relative; z-index:1; flex:0.9 1 0px; min-width:0; padding:0 1px; min-height:44px; border:0; border-radius:20px; background:none; color:#78615f; font-size:clamp(11px,3.4vw,14px); font-weight:600; white-space:nowrap; cursor:pointer; touch-action:pan-x pan-y; -webkit-tap-highlight-color:transparent; transition:flex-grow 365ms cubic-bezier(.16,.77,.23,1),color 180ms ease; }
 .subject-pill[aria-pressed="true"] { flex-grow:1.30; color:#fff; font-weight:750; }
 .subject-pill:focus { outline:none; }
 .subject-pill:focus-visible { text-decoration:underline 2px; text-underline-offset:4px; }
@@ -215,6 +217,30 @@ html.hub-theme-wave::view-transition-new(root) { z-index:2; animation:hub-theme-
 .hub-dark .hub-search-field #search-input::placeholder{color:#8b98a9}
 #search-results-area:empty{display:none}
 #search-results-area:not(:empty){margin-top:9px}
+/* FMV-SEARCH-GROW-CASCADE-001: same field moves to a body-level portal. */
+.hub-search{min-height:49px}
+.hub-search-field{position:relative}
+.hub-search-trigger{display:grid;place-items:center;flex:0 0 36px;min-height:44px;margin-left:-8px;color:inherit;border:0;background:transparent;padding:0}
+.hub-search-trigger svg{pointer-events:none}
+.hub-search-portal{position:fixed;inset:0;z-index:160;pointer-events:none}
+.hub-search-scrim{position:absolute;inset:0;background:rgba(25,20,25,.20);opacity:0;pointer-events:auto;touch-action:none;transition:opacity 235ms ease}
+.hub-dark .hub-search-scrim{background:rgba(0,0,0,.52)}
+.hub-search-portal.is-open .hub-search-scrim{opacity:1}
+.hub-search-plane{position:absolute;pointer-events:auto;border-radius:17px;overflow:hidden;background:linear-gradient(120deg,#fffaf9,#f7e9e7);box-shadow:0 12px 36px rgba(50,30,37,.14);color:#5d4c50}
+.hub-dark .hub-search-plane{background:linear-gradient(120deg,#171f2b,#202935);box-shadow:0 12px 40px rgba(0,0,0,.44);color:#d9e2ed}
+.hub-search-plane .hub-search-field{background:transparent!important}
+.hub-search-plane .hub-search-field #search-input{font-size:16px}
+.hub-search-submit{flex:none;min-height:44px;padding:0 6px;color:#aa505b;font-size:13px;font-weight:700;background:none;border:0;white-space:nowrap}
+.hub-dark .hub-search-submit{color:#f0a3aa}
+.hub-search-history{height:0;overflow:hidden}
+.hub-search-history-inner{padding:0 10px 9px;overflow-y:auto;overscroll-behavior:contain}
+.hub-history-row{display:flex;align-items:center;gap:11px;min-height:44px;width:100%;border:0;background:none;color:inherit;text-align:left;padding:0 9px;border-radius:10px;touch-action:manipulation}
+.hub-history-row:active{background:rgba(127,127,127,.10)}
+.hub-history-row svg{flex:none;opacity:.65}
+.hub-history-word{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;font-size:14px}
+.hub-history-label{padding:3px 9px 2px;font-size:11px;opacity:.65}
+.hub-search-portal [hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.hub-search-scrim{transition:none}}
 /* Structured explanations: correctness is selection, including negative stems. */
 .study-option-list {display:grid;gap:8px;margin-top:8px}
 .study-option {border:1px solid #e6e8eb;border-radius:12px;background:rgba(255,255,255,.85);padding:10px 11px;color:#334155}
@@ -673,32 +699,29 @@ let requestedSubject = null, subjectFrame = 0, subjectVisual = null, subjectDraw
 const subjectRail = document.getElementById('subject-rail');
 const subjectShell = document.getElementById('subject-shell');
 const subjectReduced = matchMedia('(prefers-reduced-motion: reduce)');
-subjectRail.innerHTML = '<span id="subject-thumb" aria-hidden="true"></span>';
-let subjectExpanded=false, subjectLayoutSignature='';
+subjectRail.innerHTML='<div class="subject-scroll"><div class="subject-track"><span id="subject-thumb" aria-hidden="true"></span></div></div>';
+const subjectScroller=subjectRail.querySelector('.subject-scroll'),subjectTrack=subjectRail.querySelector('.subject-track');
+let subjectLayoutSignature='';
 function layoutSubjectRows(){
-    const width=subjectRail.clientWidth||window.innerWidth-32;
-    const perRow=Math.max(2,Math.min(5,Math.floor((width-6)/64)));
-    const current=requestedSubject||currentSubject;
-    const expanded=subjectExpanded;
-    const first=SUBJECT_LIST.slice(0,perRow);
-    if(!expanded&&SUBJECT_LIST.includes(current)&&!first.includes(current))first[first.length-1]=current;
-    const shown=expanded?SUBJECT_LIST:first;
-    const signature=JSON.stringify([shown,perRow,expanded]);
+    const signature=JSON.stringify(SUBJECT_LIST);
     if(signature===subjectLayoutSignature)return;
     subjectLayoutSignature=signature;cancelAnimationFrame(subjectFrame);subjectDrawn=null;
-    subjectRail.querySelectorAll('.subject-row,.subject-more').forEach(el=>el.remove());
-    const rows=Math.ceil(shown.length/perRow),size=Math.ceil(shown.length/rows);
-    for(let i=0;i<shown.length;i+=size){
+    subjectTrack.querySelectorAll('.subject-row').forEach(el=>el.remove());
+    for(let i=0;i<SUBJECT_LIST.length;i+=4){
         const row=document.createElement('div');row.className='subject-row';
-        for(const key of shown.slice(i,i+size)){
+        const keys=SUBJECT_LIST.slice(i,i+4);
+        for(const key of keys){
             const b=document.createElement('button');b.type='button';b.className='subject-pill';b.dataset.subject=key;b.textContent=key;b.title=key;b.setAttribute('aria-pressed','false');row.appendChild(b);
         }
-        subjectRail.appendChild(row);
+        for(let j=keys.length;j<4;j++){const slot=document.createElement('span');slot.className='subject-slot';slot.setAttribute('aria-hidden','true');row.appendChild(slot);}
+        subjectTrack.appendChild(row);
     }
-    if(SUBJECT_LIST.length>perRow){
-        const more=document.createElement('button');more.type='button';more.className='subject-more';more.textContent=expanded?'收起科目':'全部科目 · '+SUBJECT_LIST.length;more.setAttribute('aria-expanded',String(expanded));
-        more.onclick=()=>{subjectExpanded=!subjectExpanded;syncSubjectRail();};subjectRail.appendChild(more);
-    }
+}
+function revealSubjectSlot(target,animate){
+    if(!target||subjectShell.hidden)return;
+    const row=target.parentElement;
+    const x=row.offsetLeft;
+    if(Math.abs(subjectScroller.scrollLeft-x)>3)subjectScroller.scrollTo({left:x,behavior:animate&&!subjectReduced.matches?'smooth':'instant'});
 }
 subjectRail.addEventListener('click', event => {
     const tab = event.target.closest('[data-subject]');
@@ -727,7 +750,7 @@ function selectSubjectVisual(key, animate = true) {
     if (!target) { subjectThumb.style.visibility='hidden'; subjectDrawn=null; }
     else {
         const measure = () => {
-            const b = target.getBoundingClientRect(), rail = subjectRail.getBoundingClientRect();
+            const b = target.getBoundingClientRect(), rail = subjectTrack.getBoundingClientRect();
             return {center:b.left-rail.left+b.width/2,width:b.width,y:b.top-rail.top};
         };
         if (instant) { const g=measure(); if(g.width)drawSubjectThumb(g.center,g.width,g.y); }
@@ -745,6 +768,7 @@ function selectSubjectVisual(key, animate = true) {
             subjectFrame=requestAnimationFrame(move);
         }
     }
+    if(target&&(!same||!from))revealSubjectSlot(target,!instant);
     if (instant) {
         // Flush the instant geometry before restoring transitions.
         void subjectRail.offsetWidth;
@@ -929,6 +953,7 @@ function enterRoute(view, remember=true){
 function restoreRoute(s){
     if(!s||s.studyHub!==routeToken)return;
     const oldId=routeId;
+    if(hubSearch)collapseHubSearch(oldId!==s.id);
     clearRouteOverlays();
     if(oldId!==s.id){
         rememberRoute();
@@ -1079,6 +1104,128 @@ function resetAnswer(qid) {
 // ============================================================
 // SEARCH
 // ============================================================
+const HUB_SEARCH_HISTORY_KEY='studyhub_search_history_v1';
+let hubSearch=null;
+function hubRecentSearches(){
+    try {const v=JSON.parse(localStorage.getItem(HUB_SEARCH_HISTORY_KEY)||'[]');return Array.isArray(v)?v.filter(x=>typeof x==='string'&&x.trim()).slice(0,5):[];}catch{return [];}
+}
+function hubSaveSearch(value){
+    const q=value.trim();if(!q)return;
+    try{localStorage.setItem(HUB_SEARCH_HISTORY_KEY,JSON.stringify([q,...hubRecentSearches().filter(x=>x.toLocaleLowerCase()!==q.toLocaleLowerCase())].slice(0,5)));}catch{}
+}
+function activateHubSearch(btn){
+    if(hubSearch){submitHubSearch();return;}
+    btn.parentElement.querySelector('input')?.focus({preventScroll:true});
+}
+function placeHubSearch(s){
+    if(hubSearch!==s)return;
+    const vv=window.visualViewport,top=vv?.offsetTop||0,height=vv?.height||innerHeight;
+    const left=vv?.offsetLeft||0,width=vv?.width||innerWidth;
+    const anchor=s.host.getBoundingClientRect();
+    const w=Math.min(anchor.width,width-24);
+    const historyHeight=Math.min(s.inner.scrollHeight||s.fullHeight||0,Math.max(0,height-84));
+    const maxTop=top+Math.max(12,height-49-historyHeight-12);
+    const y=Math.min(Math.max(top+12,s.origin.top),maxTop);
+    s.plane.style.left=Math.max(left+12,Math.min(anchor.left,left+width-w-12))+'px';
+    s.plane.style.top=y+'px';s.plane.style.width=Math.max(0,w)+'px';
+    s.inner.style.maxHeight=Math.max(0,height-49-(y-top)-12)+'px';
+    s.fullHeight=s.inner.getBoundingClientRect().height;
+    if(s.phase==='open')s.drawer.style.height=s.fullHeight+'px';
+}
+function hubSearchAnimate(s,opening,done){
+    const token=++s.token;
+    const rows=[...s.inner.children];
+    const h=s.drawer.getBoundingClientRect().height;
+    const states=rows.map(el=>{const css=getComputedStyle(el);return {el,opacity:css.opacity,transform:css.transform};});
+    s.anims.forEach(a=>a.cancel());s.anims=[];
+    s.drawer.style.height=h+'px';
+    const target=opening?s.inner.getBoundingClientRect().height:0;
+    const duration=opening?Math.min(665,525+rows.length*18):415;
+    if(hubMotionReduced.matches||typeof s.drawer.animate!=='function'){
+        s.drawer.style.height=target+'px';rows.forEach(el=>{el.style.opacity=opening?'1':'0';el.style.transform='none';});done?.();return;
+    }
+    const easing=opening?'cubic-bezier(.18,.82,.22,1)':'cubic-bezier(.28,.62,.30,1)';
+    const parent=s.drawer.animate([{height:h+'px'},{height:target+'px'}],{duration,easing,fill:'forwards'});s.anims.push(parent);
+    const order=opening?states:states.slice().reverse();
+    const step=opening?Math.min(60,180/Math.max(1,rows.length-1)):Math.min(37,120/Math.max(1,rows.length-1));
+    order.forEach(({el,opacity,transform},i)=>{
+        const from=opening&&s.phase==='opening'&&h===0?{opacity:0,transform:'translateY(-10px)'}:{opacity,transform};
+        const to=opening?{opacity:1,transform:'translateY(0px)'}:{opacity:0,transform:'translateY(-8px)'};
+        const anim=el.animate([from,to],{duration:opening?290:190,delay:(opening?65:0)+i*step,easing:opening?'cubic-bezier(.18,.86,.25,1)':'cubic-bezier(.36,0,.70,.34)',fill:'both'});s.anims.push(anim);
+    });
+    Promise.allSettled(s.anims.map(a=>a.finished)).then(()=>{
+        if(hubSearch!==s||token!==s.token)return;
+        s.drawer.style.height=target+'px';rows.forEach(el=>{el.style.opacity=opening?'1':'0';el.style.transform='none';});
+        s.anims.forEach(a=>a.cancel());s.anims=[];done?.();
+    });
+}
+function openHubSearch(input){
+    if(hubSearch||currentView!=='home')return;
+    const field=input.closest('.hub-search-field'),host=field?.parentElement;
+    if(!host)return;
+    const origin=field.getBoundingClientRect();
+    const portal=document.createElement('div');portal.className='hub-search-portal';
+    portal.innerHTML='<div class="hub-search-scrim"></div><div class="hub-search-plane" role="dialog" aria-label="搜索"><div class="hub-search-history"><div class="hub-search-history-inner"></div></div></div>';
+    const plane=portal.querySelector('.hub-search-plane'),drawer=portal.querySelector('.hub-search-history'),inner=portal.querySelector('.hub-search-history-inner');
+    const placeholder=document.createElement('div');placeholder.style.height=origin.height+'px';placeholder.setAttribute('aria-hidden','true');
+    host.insertBefore(placeholder,field);
+    const s={portal,plane,drawer,inner,field,input,host,placeholder,origin,phase:'opening',token:0,anims:[],fullHeight:0};
+    hubSearch=s;document.body.appendChild(portal);plane.insertBefore(field,drawer);
+    const submit=document.createElement('button');submit.type='button';submit.className='hub-search-submit';submit.textContent='搜索';submit.onclick=submitHubSearch;field.appendChild(submit);s.submit=submit;
+    const history=hubRecentSearches();
+    if(history.length){
+        const label=document.createElement('div');label.className='hub-history-label';label.textContent='最近搜索';inner.appendChild(label);
+        for(const q of history){
+            const row=document.createElement('button');row.type='button';row.className='hub-history-row';
+            row.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3 2"/></svg><span class="hub-history-word"></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>';
+            row.querySelector('.hub-history-word').textContent=q;row.onclick=()=>submitHubSearch(q);inner.appendChild(row);
+        }
+    }else inner.style.padding='0';
+    // Input must remain on a single surface; its original node is moved, not cloned.
+    s.onViewport=()=>placeHubSearch(s);
+    window.visualViewport?.addEventListener('resize',s.onViewport,{passive:true});
+    window.visualViewport?.addEventListener('scroll',s.onViewport,{passive:true});
+    window.addEventListener('resize',s.onViewport,{passive:true});
+    const scrim=portal.querySelector('.hub-search-scrim');
+    scrim.onclick=()=>requestHubSearchClose();scrim.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});scrim.addEventListener('wheel',e=>e.preventDefault(),{passive:false});
+    placeHubSearch(s);
+    portal.classList.add('is-open');
+    if(typeof field.animate==='function'&&!hubMotionReduced.matches)plane.animate([{opacity:.84,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:180,easing:'ease-out'});
+    // Push exactly one overlay state. A Back closes history, never exits the page.
+    openRouteOverlay('search');
+    input.focus({preventScroll:true});
+    hubSearchAnimate(s,true,()=>{s.phase='open';placeHubSearch(s);});
+}
+function finishHubSearch(s){
+    if(hubSearch!==s)return;
+    ++s.token;s.anims.forEach(a=>a.cancel());s.anims=[];
+    s.input.blur();s.submit?.remove();
+    if(s.host.isConnected){s.host.insertBefore(s.field,s.placeholder);s.placeholder.remove();}
+    window.visualViewport?.removeEventListener('resize',s.onViewport);
+    window.visualViewport?.removeEventListener('scroll',s.onViewport);
+    window.removeEventListener('resize',s.onViewport);
+    s.portal.remove();hubSearch=null;
+}
+function collapseHubSearch(immediate=false){
+    const s=hubSearch;if(!s)return;
+    if(immediate){finishHubSearch(s);return;}
+    if(s.phase==='closing')return;
+    s.phase='closing';s.input.blur();s.submit.disabled=true;
+    s.portal.classList.remove('is-open');
+    hubSearchAnimate(s,false,()=>finishHubSearch(s));
+}
+function requestHubSearchClose(){
+    if(!hubSearch)return;
+    collapseHubSearch();
+    if(history.state?.studyHub===routeToken&&history.state.modal==='search')history.back();
+}
+function submitHubSearch(value){
+    const input=hubSearch?.input||document.getElementById('search-input');if(!input)return;
+    const query=(typeof value==='string'?value:input.value).trim();
+    if(query){input.value=query;hubSaveSearch(query);handleSearchInput(query);}
+    requestHubSearchClose();
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&hubSearch){e.preventDefault();requestHubSearchClose();}});
 function handleSearchInput(val) {
     searchQuery = val;
     const area = document.getElementById('search-results-area');
@@ -1190,9 +1337,9 @@ function renderHome() {
         <!-- Search: one surface; results only occupy space when populated. -->
         <div class="hub-search">
             <div class="hub-search-field">
-                <svg class="hub-search-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.3 4.3"/></svg>
-                <input id="search-input" type="search" placeholder="搜索知识点、题目或选项…" aria-label="搜索知识点、题目或选项"
-                    oninput="handleSearchInput(this.value)" value="${escapeContentHtml(searchQuery)}">
+                <button type="button" class="hub-search-trigger" aria-label="搜索" onclick="activateHubSearch(this)"><svg class="hub-search-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.3 4.3"/></svg></button>
+                <input id="search-input" type="search" enterkeyhint="search" placeholder="搜索知识点、题目或选项…" aria-label="搜索知识点、题目或选项"
+                    onfocus="openHubSearch(this)" oninput="handleSearchInput(this.value)" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();submitHubSearch();}" value="${escapeContentHtml(searchQuery)}">
             </div>
             <div id="search-results-area"></div>
         </div>
@@ -1860,6 +2007,7 @@ function escHtml(s) { if (!s) return ''; return s.replace(/&/g,'&amp;').replace(
 // ============================================================
 function render(options={}) {
     const app = document.getElementById('app');
+    if(hubSearch)collapseHubSearch(true);
     clearHubReveals();
     const atTabs = currentView === 'home' || currentView === 'mine';
     const pageTurning=atTabs&&!!(options.tabTurn||hubNavOrigin);
