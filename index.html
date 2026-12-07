@@ -24,14 +24,29 @@ body { overscroll-behavior-y: none; }
 .tag-card:active { transform: scale(0.96); }
 .option-btn:active { transform: scale(0.98); }
 #quiz-question-area{touch-action:pan-y pinch-zoom}
+/* Reveal only the new question, from top to bottom with a soft moving edge.
+   Do not animate the entire viewport, sticky bars or answer/favorite updates. */
+#quiz-question-card.quiz-turn-in{
+    -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 45%,transparent 55%,transparent 100%);
+    mask-image:linear-gradient(to bottom,#000 0%,#000 45%,transparent 55%,transparent 100%);
+    -webkit-mask-size:100% 250%;mask-size:100% 250%;
+    -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+    animation:quizTurnReveal 300ms cubic-bezier(.25,.65,.25,1) both;
+}
+@keyframes quizTurnReveal{
+    from{-webkit-mask-position:0 100%;mask-position:0 100%}
+    to{-webkit-mask-position:0 0%;mask-position:0 0%}
+}
+@supports not ((mask-image:linear-gradient(#000,transparent)) or (-webkit-mask-image:linear-gradient(#000,transparent))){
+    #quiz-question-card.quiz-turn-in{animation:quizTurnClip 300ms ease-out both}
+    @keyframes quizTurnClip{from{clip-path:inset(0 0 100% 0);opacity:.5}to{clip-path:inset(0);opacity:1}}
+}
+@media(prefers-reduced-motion:reduce){#quiz-question-card.quiz-turn-in{animation:none;-webkit-mask-image:none;mask-image:none}}
+
 #quiz-question-area .glass-card:active{transform:none;transition:none}
 #quiz-question-area .option-btn{transition-property:background-color,border-color,color,transform;transition-duration:140ms}
 #quiz-question-area [data-multi-mark]{min-width:1em;text-align:center}
 #quiz-favorite-button{transition:color 140ms ease}
-.hub-dark #quiz-chapter-hero{background:#202935;border-color:rgba(255,255,255,.08)}
-.hub-dark #quiz-chapter-hero [data-hero-part=title]{color:#e4eaf2}
-.hub-dark #quiz-chapter-hero [data-hero-part=meta]{color:#a1adbd}
-.hub-dark #quiz-chapter-hero [data-hero-part=track]{background:#354252}
 @media(prefers-reduced-motion:reduce){#quiz-question-area .option-btn,#quiz-favorite-button{transition:none}}
 
 /* AI 聊天面板 */
@@ -928,190 +943,6 @@ async function switchSubject(subject,origin=null) {
 // NAVIGATION
 // ============================================================
 
-// FMV core + Web adapter, pinned e63cadb1. Isolated namespace: no external runtime fetch.
-const studyHeroFMV=(()=>{// Shared element motion: platform-independent geometry, profiles and track sampling.
-// No DOM, artwork or business routing. All rects use one coordinate space.
-const clamp=x=>Math.max(0,Math.min(1,x));
-const lerp=(a,b,p)=>a+(b-a)*p;
-const easeOut=p=>1-(1-clamp(p))**3;
-const damped=(p,c=6.4)=>{p=clamp(p);if(p===0||p===1)return p;return (1-(1+c*p)*Math.exp(-c*p))/(1-(1+c)*Math.exp(-c))};
-const validRect=r=>!!r&&[r.x,r.y,r.w,r.h].every(Number.isFinite)&&r.w>0&&r.h>0;
-function localRect(r,root={x:0,y:0}){return {x:r.x-root.x,y:r.y-root.y,w:r.w,h:r.h}}
-function mixRect(a,b,p){
- if(!validRect(a)||!validRect(b))throw RangeError('Invalid hero bounds');
- p=clamp(p);return {x:lerp(a.x,b.x,p),y:lerp(a.y,b.y,p),w:lerp(a.w,b.w,p),h:lerp(a.h,b.h,p)};
-}
-function edgeError(a,b){return Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y),Math.abs(a.x+a.w-b.x-b.w),Math.abs(a.y+a.h-b.y-b.h))}
-function coverCrop(iw,ih,w,h,fx=.5,fy=.5){
- if(![iw,ih,w,h].every(v=>Number.isFinite(v)&&v>0))throw RangeError('invalid image size');
- const scale=Math.max(w/iw,h/ih);return {scale,x:(w-iw*scale)*clamp(fx),y:(h-ih*scale)*clamp(fy),w:iw*scale,h:ih*scale};
-}
-const PROFILES=Object.freeze({
- surface:Object.freeze({ms:770,handoff:55,curve:'cubic-out',arc:0}),
- media:Object.freeze({ms:770,handoff:0,curve:'cubic-out',arc:0}),
- group:Object.freeze({ms:840,handoff:0,curve:'cubic-out',arc:0}),
- text:Object.freeze({ms:610,handoff:0,curve:'cubic-out',arc:0}),
- moving:Object.freeze({ms:620,handoff:0,curve:'damped',arc:0})
-});
-// Generic defaults are independent of the exact native source choreography.
-function trackFrame(a,b,p,{kind='surface',arc=0}={}){
- p=clamp(p);const rect=mixRect(a.rect,b.rect,p);
- const lift=kind==='text'||p===0||p===1?0:Math.sin(Math.PI*p)*arc;
- rect.y+=lift;
- const radius=Math.min(rect.w/2,rect.h/2,Math.max(0,lerp(a.radius??0,b.radius??0,p)));
- const out={rect,radius};
- if(kind==='text'){
-  if(![a.baseline,b.baseline,a.fontSize,b.fontSize].every(Number.isFinite)||a.fontSize<=0||b.fontSize<=0)throw RangeError('text needs baseline/fontSize');
-  out.baseline=lerp(a.baseline,b.baseline,p);out.fontSize=lerp(a.fontSize,b.fontSize,p);
- }
- return out;
-}
-// Moving anchors: use actual bounds, not a stale initial destination. Both anchor
-// translation and interpolation contribute to velocity. A discontinuous anchor
-// replacement must instead rebase from the last presentation frame.
-function movingFrame(startLive,endLive,p,options){return trackFrame(startLive,endLive,p,options)}
-function remainingDuration(base,remaining,min=170){return remaining<=0?0:Math.max(min,Math.round(base*clamp(remaining)))}
-function sampleGroup(tracks,p){return tracks.map(t=>({id:t.id,...trackFrame(t.from,t.to,p,t)}))}
-function handoffReady(frame,target,tolerance=1){
- if(!frame||!target||!validRect(frame.rect)||!validRect(target.rect))return false;
- return edgeError(frame.rect,target.rect)<=tolerance&&Math.abs((frame.radius??0)-(target.radius??0))<=tolerance&&
- (target.baseline==null||Math.abs(frame.baseline-target.baseline)<=tolerance)&&
- (target.fontSize==null||Math.abs(frame.fontSize-target.fontSize)<=tolerance);
-}
-
-// Opt-in Web adapter. Host owns real content, routes, scroll, and focus.
-// No arbitrary DOM cloning. Renderers create an inert proxy and paint its geometry.
-const rectOf=el=>{if(!el?.isConnected)return null;const r=el.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height}};
-function measureElement(el,{radius=0,baseline,fontSize}={}){
- const rect=rectOf(el);return validRect(rect)?{rect,radius,...(baseline==null?{}:{baseline,fontSize})}:null;
-}
-function createHeroController({raf=requestAnimationFrame,caf=cancelAnimationFrame,reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches,now=()=>performance.now()}={}){
- let jobs=new Map(),frameId=0,disposed=false;
- const owners=new Map();
- const restore=job=>{for(const [el,v] of job.hidden){if(owners.get(el)===job){el.style.visibility=v;owners.delete(el)}}job.hidden.clear()};
- const hide=(job,el)=>{if(!el)return;if(owners.has(el)&&owners.get(el)!==job)throw Error('shared endpoint is owned by another group');if(!job.hidden.has(el)){job.hidden.set(el,el.style.visibility);owners.set(el,job);el.style.visibility='hidden'}};
- const finish=(job,status)=>{
-  if(jobs.get(job.id)!==job)return;
-  jobs.delete(job.id);restore(job);
-  for(const t of job.tracks){try{t.proxy.destroy()}catch{}}
-  if(status!=='superseded'){try{job.done?.(status)}catch(e){console.error(e)}}
- };
- function schedule(){if(!frameId&&jobs.size&&!disposed)frameId=raf(tick)}
- function tick(time){
-  frameId=0;const writes=[];
-  // Phase 1: read every active anchor before any render writes.
-  for(const job of [...jobs.values()]){
-   try{
-    let p=job.ms<=0?1:Math.max(0,Math.min(1,(time-job.start)/job.ms));
-    const e=job.curve==='damped'?damped(p):easeOut(p);
-    const targets=job.tracks.map(t=>({t,end:t.target(),start:t.liveSource?.()||t.from,el:t.targetElement?.()}));
-    if(targets.some(x=>!validRect(x.end?.rect)||!validRect(x.start?.rect))){writes.push(()=>finish(job,'fallback'));continue}
-    const frames=targets.map(x=>({ ...x,pose:trackFrame(x.start,x.end,e,x.t)}));
-    writes.push(()=>{
-     if(jobs.get(job.id)!==job)return;
-     try{
-      for(const x of frames){hide(job,x.el);x.t.current=x.pose;x.t.proxy.paint(x.pose,p)}
-      if(p===1){
-       // Hold exact target through a display turn. Re-read it again next frame.
-       if(job.landing){finish(job,'landed')}else job.landing=true;
-      }else job.landing=false;
-     }catch{finish(job,'fallback')}
-    });
-   }catch{writes.push(()=>finish(job,'fallback'))}
-  }
-  for(const w of writes)w();schedule();
- }
- function start({id,tracks,ms=620,curve='damped',done}){
-  if(disposed)throw Error('controller disposed');
-  if(!id||!Number.isFinite(ms)||ms<0||!tracks.length||new Set(tracks.map(t=>t.id)).size!==tracks.length)throw Error('unique group/track IDs required');
-  const old=jobs.get(id),saved=new Map(old?.tracks.map(t=>[t.id,t.current])||[]);
-  // Keep sampled pose across same-ID retarget. A host must not reuse a track ID for a different object.
-  if(old)finish(old,'superseded'); // same task: do not commit obsolete route via old done
-  if(reduced()){done?.('reduced');return false}
-  const job={id,tracks:[],hidden:new Map(),ms:Math.max(0,ms),curve,done,start:now(),landing:false};
-  jobs.set(id,job);
-  try{
-   for(const spec of tracks){
-    const from=saved.get(spec.id)||spec.from(),to=spec.target();
-    if(!validRect(from?.rect)||!validRect(to?.rect))throw Error('missing bounds');
-    const proxy=spec.createProxy(),t={...spec,from,proxy,current:from,liveSource:saved.has(spec.id)?null:spec.liveSource};
-    job.tracks.push(t);
-    proxy.paint(from,0);hide(job,spec.sourceElement?.());hide(job,spec.targetElement?.());
-   }
-  }catch{finish(job,'fallback');return false}
-  schedule();return true;
- }
- return {start,cancel(id){const job=jobs.get(id);if(job)finish(job,'cancelled');if(!jobs.size&&frameId){caf(frameId);frameId=0}},destroy(){disposed=true;for(const j of [...jobs.values()])finish(j,'cancelled');if(frameId)caf(frameId);frameId=0},get active(){return jobs.size}};
-}
-// Renderers are separate from geometry. A surface renderer never scales its interactive children.
-function surfaceProxy({root=document.body,background='#839bb7',zIndex=9999}={}){
- const el=document.createElement('div');el.setAttribute('aria-hidden','true');el.inert=true;
- Object.assign(el.style,{position:'fixed',left:'0',top:'0',pointerEvents:'none',background,zIndex:String(zIndex),willChange:'transform,width,height',overflow:'hidden',boxSizing:'border-box'});
- root.append(el);
- return {element:el,paint({rect,radius}){Object.assign(el.style,{transform:'translate3d('+rect.x+'px,'+rect.y+'px,0)',width:rect.w+'px',height:rect.h+'px',borderRadius:radius+'px'})},destroy(){el.remove()}};
-}
-function imageProxy({src,root,background='transparent',zIndex}){
- const p=surfaceProxy({root,background,zIndex});const image=document.createElement('img');image.alt='';image.src=src;Object.assign(image.style,{width:'100%',height:'100%',objectFit:'cover',display:'block'});p.element.append(image);return p;
-}
-// Single-line text baseline is caller-measured; renderer uses canvas baseline, not box center.
-function textProxy({text,fontFamily='sans-serif',weight='600',color='#26374d',root=document.body,zIndex=10000}){
- const el=document.createElement('canvas');el.setAttribute('aria-hidden','true');el.inert=true;
- Object.assign(el.style,{position:'fixed',inset:'0',width:'100vw',height:'100vh',pointerEvents:'none',zIndex:String(zIndex)});
- root.append(el);const ctx=el.getContext('2d');
- return {paint({rect,baseline,fontSize}){const d=Math.min(2,devicePixelRatio||1),w=Math.ceil(innerWidth*d),h=Math.ceil(innerHeight*d);if(el.width!==w||el.height!==h){el.width=w;el.height=h}ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w/d,h/d);ctx.fillStyle=color;ctx.font=weight+' '+fontSize+'px '+fontFamily;ctx.textBaseline='alphabetic';ctx.fillText(text,rect.x,baseline)},destroy(){el.remove()}};
-}
-
-return {createHeroController,measureElement,surfaceProxy,validRect};})();
-const studyHeroRoutes=new Map();
-const studyHeroController=studyHeroFMV.createHeroController();
-let studyHeroGroup=null;
-function cancelStudyHero(){if(studyHeroGroup){studyHeroController.cancel(studyHeroGroup);studyHeroGroup=null;}}
-function studyHeroSummary(){
-    const ctx=studyHeroRoutes.get(routeId);if(!ctx||ctx.subject!==currentSubject||!questionList.length)return '';
-    const qs=ALL_QUESTIONS.filter(q=>String(q.homework)===ctx.chapter);
-    const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}'),wrong=new Set(getWrongQuestions());
-    const n=qs.filter(q=>saved[q.id]).length,pct=qs.length?Math.round(n/qs.length*100):0;
-    const label=ctx.label||ctx.chapter;
-    return '<div id="quiz-chapter-hero" class="glass-card p-4 mb-3"><div class="flex items-center justify-between gap-2"><div class="min-w-0"><div data-hero-part="title" class="font-bold text-sm text-gray-800">'+escapeContentHtml(label)+'</div><div data-hero-part="meta" class="text-xs text-gray-400 mt-0.5">'+qs.length+'题 · 已答'+n+' · 错题'+qs.filter(q=>wrong.has(q.id)).length+'</div></div><span data-hero-part="percent" class="text-xs font-bold text-emerald-600">'+pct+'%</span></div><div data-hero-part="track" class="w-full bg-gray-200 rounded-full h-1.5 mt-3"><div data-hero-part="fill" class="bg-emerald-500 h-1.5 rounded-full" style="width:'+pct+'%"></div></div></div>';
-}
-function studyHeroPart(card,key){return key==='surface'?card:card.querySelector('[data-hero-part="'+key+'"]');}
-function studyHeroPose(el){
-    if(!el)return null;const cs=getComputedStyle(el);
-    return studyHeroFMV.measureElement(el,{radius:parseFloat(cs.borderTopLeftRadius)||0});
-}
-function captureStudyHero(card){
-    if(!card||hubMotionReduced.matches)return null;
-    const r=card.getBoundingClientRect();
-    if(r.bottom<0||r.top>innerHeight||r.width<1)return null;
-    const result={};
-    for(const key of ['surface','title','meta','percent','track','fill']){
-        const el=studyHeroPart(card,key),pose=studyHeroPose(el);if(!pose)continue;
-        const cs=getComputedStyle(el);
-        result[key]={pose,text:el.textContent,css:{background:cs.backgroundColor,border:cs.border,shadow:cs.boxShadow,color:cs.color,fontFamily:cs.fontFamily,fontSize:cs.fontSize,fontWeight:cs.fontWeight,lineHeight:cs.lineHeight,letterSpacing:cs.letterSpacing}};
-    }
-    return result.surface?result:null;
-}
-function runStudyHero(from,card,ctx){
-    if(!from||!card||hubMotionReduced.matches){cancelStudyHero();return;}
-    const id='chapter:'+ctx.subject+':'+ctx.chapter;
-    if(studyHeroGroup&&studyHeroGroup!==id)cancelStudyHero();
-    studyHeroGroup=id;
-    const tracks=[];
-    for(const key of ['surface','track','fill','title','meta','percent']){
-        const data=from[key],el=studyHeroPart(card,key);
-        if(!data||!studyHeroPose(el))continue;
-        const text=['title','meta','percent'].includes(key);
-        tracks.push({id,kind:'surface',from:()=>data.pose,target:()=>studyHeroPose(el),targetElement:()=>el,createProxy:()=>{
-            const p=studyHeroFMV.surfaceProxy({background:text?'transparent':data.css.background,zIndex:key==='surface'?180:key==='track'?181:182});
-            if(key==='surface'){p.element.style.border=data.css.border;p.element.style.boxShadow=data.css.shadow;}
-            if(text){p.element.textContent=data.text;Object.assign(p.element.style,{color:data.css.color,fontFamily:data.css.fontFamily,fontSize:data.css.fontSize,fontWeight:data.css.fontWeight,lineHeight:data.css.lineHeight,letterSpacing:data.css.letterSpacing,whiteSpace:'nowrap',overflow:'hidden'});}
-            return p;
-        }});
-        tracks[tracks.length-1].id=id+'/'+key;
-    }
-    if(!tracks.length){cancelStudyHero();return;}
-    studyHeroController.start({id,tracks,ms:550,curve:'cubic-out',done:()=>{if(studyHeroGroup===id)studyHeroGroup=null;}});
-}
 // Screen-side gesture zones, not a one-third travel requirement. Vertical motion always wins.
 let quizSwipe=null,quizSwipeSuppress=0;
 function quizSwipeEligible(e){
@@ -1140,11 +971,8 @@ document.addEventListener('pointerup',e=>{
 document.addEventListener('pointercancel',()=>{quizSwipe=null;},{passive:true});
 document.addEventListener('click',e=>{if(quizSwipeSuppress>performance.now()&&e.target.closest?.('#quiz-question-area')){quizSwipeSuppress=0;e.preventDefault();e.stopImmediatePropagation();}},{capture:true});
 
-function startPractice(opts = {},trigger=null) {
+function startPractice(opts = {}) {
     if(requestedSubject && requestedSubject!==currentSubject){document.getElementById("subject-load-status").textContent="正在加载所选科目，请稍候再开始练习";return;}
-    const heroCard=trigger?.closest('[data-hero-chapter]');
-    const heroFrom=currentView==='home'&&heroCard?captureStudyHero(heroCard):null;
-    const heroContext=heroFrom?{chapter:String(opts.hw),subject:currentSubject,homeRoute:routeId,scroll:window.scrollY,label:heroFrom.title?.text}:null;
     rememberRoute();
     isExamMode = false;
     sessionWrongIds = [];
@@ -1201,9 +1029,7 @@ function startPractice(opts = {},trigger=null) {
     currentHomework = opts.hw || 'all';
     currentType = opts.type || 'all';
     enterRoute('quiz', false);
-    if(heroContext&&questionList.length)studyHeroRoutes.set(routeId,heroContext);
-    render({heroPass:!!heroContext});
-    if(heroContext&&questionList.length)runStudyHero(heroFrom,document.getElementById('quiz-chapter-hero'),heroContext);
+    render();
 }
 
 function startExam() {
@@ -1299,8 +1125,6 @@ function enterRoute(view, remember=true){
 function restoreRoute(s){
     if(!s||s.studyHub!==routeToken)return;
     const oldId=routeId;
-    const heroContext=currentView==='quiz'&&s.view==='home'?studyHeroRoutes.get(oldId):null;
-    const reverse=heroContext&&s.id===heroContext.homeRoute?captureStudyHero(document.getElementById('quiz-chapter-hero')):null;
     if(hubSearch)collapseHubSearch(oldId!==s.id);
     clearRouteOverlays();
     if(oldId!==s.id){
@@ -1317,19 +1141,8 @@ function restoreRoute(s){
             ({view:currentView,questionList,userAnswers,currentQuestionIndex,currentHomework,currentType,currentTag,currentShuffleMode,currentWrongOnlyMode,currentFavoritesOnlyMode,currentFavReviewMode,isExamMode,sessionWrongIds,currentMultipleSelections,searchQuery,savedScrollY}=snap);
             if(currentView==='home')savedScrollY=snap.scroll;
         }else currentView=s.view;
-        render({heroPass:!!reverse,heroReturn:!!reverse});
+        render();
         if(currentView!=='home')window.scrollTo(0,snap?.scroll||0);
-        else if(reverse){
-            const card=[...document.querySelectorAll('[data-hero-chapter]')].find(el=>el.dataset.heroChapter===heroContext.chapter);
-            if(card){
-                const head=card.querySelector('.hw-action-head'),drawer=card.querySelector('.hw-action-drawer');
-                if(head&&drawer){head.setAttribute('aria-expanded','true');drawer.inert=false;drawer.setAttribute('aria-hidden','false');drawer.style.height='auto';}
-                window.scrollTo({top:snap?.scroll||heroContext.scroll,behavior:'instant'});
-                const state=hubRevealStates.get(card);state?.animation?.cancel();
-                if(state){state.phase='shown';state.animation=null;}card.classList.remove('hub-waiting');
-                runStudyHero(reverse,card,heroContext);
-            }else cancelStudyHero();
-        }
     }
     // Forward navigation must not recreate stale transient dialogs.
     if(s.modal)history.replaceState(routeState(),'');
@@ -1392,8 +1205,33 @@ function renderMine() {
     </main>`;
 }
 function showResult() { if(currentView!=='result'){enterRoute('result');render();} }
-function prevQuestion() { cancelAnswerScroll(); if (currentQuestionIndex > 0) { currentQuestionIndex--; currentMultipleSelections = {}; render(); window.scrollTo({top:0,behavior:'instant'}); } }
-function nextQuestion() { cancelAnswerScroll(); if (currentQuestionIndex < questionList.length - 1) { currentQuestionIndex++; currentMultipleSelections = {}; render(); window.scrollTo({top:0,behavior:'instant'}); } }
+// Keep the sticky chrome mounted; update only the question and navigation values.
+function turnQuizQuestion(index){
+    cancelAnswerScroll();
+    if(currentView!=='quiz'||!Number.isInteger(index)||index<0||index>=questionList.length||index===currentQuestionIndex)return;
+    currentQuestionIndex=index;currentMultipleSelections={};
+    const old=document.getElementById('quiz-question-card');
+    const tpl=document.createElement('template');tpl.innerHTML=renderQuiz();
+    const fresh=tpl.content.querySelector('#quiz-question-card');
+    if(!old||!fresh){render();window.scrollTo({top:0,behavior:'instant'});return;}
+    for(const id of ['quiz-index-label','quiz-answered-label','quiz-progress-fill','quiz-prev-button','quiz-next-button']){
+        const el=document.getElementById(id),next=tpl.content.querySelector('#'+id);if(!el||!next)continue;
+        if(id==='quiz-progress-fill')el.style.width=next.style.width;
+        else{
+            if(el.textContent!==next.textContent)el.textContent=next.textContent;
+            if(id==='quiz-prev-button'||id==='quiz-next-button'){el.disabled=next.disabled;el.setAttribute('onclick',next.getAttribute('onclick'));}
+        }
+    }
+    if(!hubMotionReduced.matches){
+        fresh.classList.add('quiz-turn-in');
+        fresh.addEventListener('animationend',()=>fresh.classList.remove('quiz-turn-in'),{once:true});
+    }
+    window.scrollTo({top:0,behavior:'instant'});
+    old.replaceWith(fresh);
+    window.scrollTo({top:0,behavior:'instant'});
+}
+function prevQuestion(){turnQuizQuestion(currentQuestionIndex-1);}
+function nextQuestion(){turnQuizQuestion(currentQuestionIndex+1);}
 
 // ============================================================
 // QUIZ LOGIC
@@ -1442,7 +1280,7 @@ function revealAnswerByScroll(qid){
             if(p<1)answerScrollFrame=requestAnimationFrame(step);
         }
         answerScrollFrame=requestAnimationFrame(step);
-    });},500);
+    });},300);
 }
 // Native touch, wheel, keyboard, and navigation remain immediately responsive.
 for(const event of ['pointerdown','touchstart','wheel','keydown','popstate','pagehide']){
@@ -1849,29 +1687,29 @@ function renderHome() {
                             const c = KP_COLORS[(gi * 10 + i) % KP_COLORS.length];
                             const pct = s.total>0 ? Math.round(s.answered/s.total*100) : 0;
                             return `
-                            <div class="glass-card p-4" data-hero-chapter="${escapeContentHtml(String(hw))}">
+                            <div class="glass-card p-4">
                                 ${hasQ ? `<button type="button" class="hw-action-head" aria-expanded="false" aria-controls="hw_${gkSafe}_${i}_d" onclick="toggleHwActionDrawer(this)">` : '<div>'}
                                 <div class="flex items-center justify-between">
                                     <div>
-                                        <div data-hero-part="title" class="font-bold text-sm text-gray-800">${escapeContentHtml(s.label)}</div>
-                                        <div data-hero-part="meta" class="text-xs text-gray-400 mt-0.5">${hasQ ? s.total+'题 · 已答'+s.answered+' · 错题'+s.wrong : '即将上线'}</div>
+                                        <div class="font-bold text-sm text-gray-800">${escapeContentHtml(s.label)}</div>
+                                        <div class="text-xs text-gray-400 mt-0.5">${hasQ ? s.total+'题 · 已答'+s.answered+' · 错题'+s.wrong : '即将上线'}</div>
                                     </div>
                                     ${hasQ ? `
                                     <div class="flex items-center gap-2">
-                                        <span data-hero-part="percent" class="text-xs font-bold ${c.text}">${pct}%</span>
+                                        <span class="text-xs font-bold ${c.text}">${pct}%</span>
                                         <svg class="hw-action-chevron text-gray-400" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
                                     </div>` : ''}
                                 </div>
                                 ${hasQ ? `
-                                <div data-hero-part="track" class="w-full bg-gray-200 rounded-full h-1.5 mt-3">
-                                    <div data-hero-part="fill" class="bg-emerald-500 h-1.5 rounded-full progress-bar" style="width:${pct}%"></div>
+                                <div class="w-full bg-gray-200 rounded-full h-1.5 mt-3">
+                                    <div class="bg-emerald-500 h-1.5 rounded-full progress-bar" style="width:${pct}%"></div>
                                 </div>
                                 </button>
                                 <div id="hw_${gkSafe}_${i}_d" class="hw-action-drawer" inert aria-hidden="true">
                                     <div class="hw-action-inner"><div class="hw-action-row">
-                                    <button onclick="startPractice({hw:${escapeContentHtml(JSON.stringify(hw))},wrongOnly:true,resetWrong:true},this)" class="bg-red-500 text-white hover:bg-red-600">错题重做</button>
-                                    <button onclick="startPractice({hw:${escapeContentHtml(JSON.stringify(hw))},shuffle:true},this)" class="bg-blue-500 text-white hover:bg-blue-600">随机挑战</button>
-                                    <button onclick="startPractice({hw:${escapeContentHtml(JSON.stringify(hw))},shuffle:false},this)" class="bg-emerald-500 text-white hover:bg-emerald-600">全部刷题</button>
+                                    <button onclick="startPractice({hw:${escapeContentHtml(JSON.stringify(hw))},wrongOnly:true,resetWrong:true})" class="bg-red-500 text-white hover:bg-red-600">错题重做</button>
+                                    <button onclick="startPractice({hw:${escapeContentHtml(JSON.stringify(hw))},shuffle:true})" class="bg-blue-500 text-white hover:bg-blue-600">随机挑战</button>
+                                    <button onclick="startPractice({hw:${escapeContentHtml(JSON.stringify(hw))},shuffle:false})" class="bg-emerald-500 text-white hover:bg-emerald-600">全部刷题</button>
                                     </div></div>
                                 </div>` : '</div>'}
                             </div>`;
@@ -2153,20 +1991,19 @@ function renderQuiz() {
             <div class="flex items-center justify-between mb-2">
                 <button onclick="goBack()" class="text-sm text-gray-500 hover:text-gray-700 px-3 py-1.5 bg-white/60 rounded-lg">← 返回</button>
                 <div class="flex flex-col items-center leading-tight">
-                    <button onclick="showQuestionNav()" class="text-xs text-gray-500 hover:text-gray-700 bg-white/60 px-1.5 py-0.5 rounded-lg font-mono" style="font-size:11px">${currentQuestionIndex+1}/${total}</button>
-                    <span class="text-gray-400" style="font-size:10px">已答${answered}</span>
+                    <button id="quiz-index-label" onclick="showQuestionNav()" class="text-xs text-gray-500 hover:text-gray-700 bg-white/60 px-1.5 py-0.5 rounded-lg font-mono" style="font-size:11px">${currentQuestionIndex+1}/${total}</button>
+                    <span id="quiz-answered-label" class="text-gray-400" style="font-size:10px">已答${answered}</span>
                 </div>
                 <button onclick="showResult()" class="text-sm text-gray-500 hover:text-gray-700 px-3 py-1.5 bg-white/60 rounded-lg">统计 →</button>
             </div>
             <div class="w-full bg-gray-200 rounded-full h-1.5">
-                <div class="bg-gradient-to-r from-red-500 to-amber-400 h-1.5 rounded-full progress-bar" style="width:${progress}%"></div>
+                <div id="quiz-progress-fill" class="bg-gradient-to-r from-red-500 to-amber-400 h-1.5 rounded-full progress-bar" style="width:${progress}%"></div>
             </div>
         </div>
 
         <!-- Scrollable question area -->
         <div id="quiz-question-area" class="flex-1 px-4 py-3 pb-24">
-            ${studyHeroSummary()}
-            <div class="glass-card p-5 mb-4 fade-in" id="quiz-question-card">
+            <div class="glass-card p-5 mb-4" id="quiz-question-card">
                 <div class="flex items-center gap-1.5 mb-3 flex-wrap">
                     ${isExamMode?'<span class="px-2 py-0.5 bg-red-100 text-red-500 rounded-full text-xs font-bold">考试</span>':''}
                     <span class="px-2 py-0.5 bg-amber-50 text-amber-600 rounded-full text-xs font-bold">${escapeContentHtml(getHwLabel(q.homework))}</span>
@@ -2192,9 +2029,9 @@ function renderQuiz() {
         <!-- Sticky bottom nav -->
         <div class="fixed bottom-0 left-0 right-0 z-20 bg-white/90 backdrop-blur-sm border-t border-gray-100">
             <div class="max-w-md mx-auto px-4 py-3 flex items-center gap-2">
-                <button onclick="prevQuestion()" class="flex-1 py-3 px-4 bg-white/70 border border-gray-200 text-gray-500 rounded-xl text-sm font-medium disabled:opacity-40" ${currentQuestionIndex===0?'disabled':''}>← 上一题</button>
+                <button onclick="prevQuestion()" id="quiz-prev-button" class="flex-1 py-3 px-4 bg-blue-500 text-white rounded-xl text-sm font-bold hover:bg-blue-600 transition-colors disabled:opacity-40" ${currentQuestionIndex===0?'disabled':''}>← 上一题</button>
                 <button onclick="toggleAiChat()" class="shrink-0 w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center text-lg active:scale-95 transition-all" title="AI 答疑" style="box-shadow:0 2px 12px rgba(139,92,246,0.35)">💬</button>
-                <button onclick="${currentQuestionIndex>=total-1?'showResult()':'nextQuestion()'}" class="flex-1 py-3 px-4 bg-red-500 text-white rounded-xl text-sm font-bold hover:bg-red-600 transition-all">${currentQuestionIndex>=total-1?'查看结果':'下一题 →'}</button>
+                <button onclick="${currentQuestionIndex>=total-1?'showResult()':'nextQuestion()'}" id="quiz-next-button" class="flex-1 py-3 px-4 bg-blue-500 text-white rounded-xl text-sm font-bold hover:bg-blue-600 transition-colors">${currentQuestionIndex>=total-1?'查看结果':'下一题 →'}</button>
             </div>
         </div>
 
@@ -2541,7 +2378,7 @@ function showQuestionNav() {
     document.body.appendChild(overlay);
     openRouteOverlay("qnav");
 }
-function jumpToQuestion(idx) { currentQuestionIndex = idx; currentMultipleSelections = {}; dismissNavPreview(); var o=document.getElementById('qnav-overlay'); if(o) {o.remove();closeRouteOverlay("qnav");} render(); }
+function jumpToQuestion(idx) { dismissNavPreview(); var o=document.getElementById('qnav-overlay'); if(o) {o.remove();closeRouteOverlay("qnav");} turnQuizQuestion(idx); }
 function startNavPreview(idx, e) {
     dismissNavPreview();
     navPressTimer = setTimeout(function() {
@@ -2576,7 +2413,6 @@ function escHtml(s) { if (!s) return ''; return s.replace(/&/g,'&amp;').replace(
 // ============================================================
 function render(options={}) {
     cancelAnswerScroll();
-    if(!options.heroPass)cancelStudyHero();
     const app = document.getElementById('app');
     if(hubSearch)collapseHubSearch(true);
     clearHubReveals();
@@ -2612,7 +2448,7 @@ function render(options={}) {
         }
         if (searchQuery) setTimeout(() => handleSearchInput(searchQuery), 50);
         // 恢复滚动位置
-        if (savedScrollY > 0&&!options.heroReturn) { if(pageTurning)window.scrollTo(0,savedScrollY);else setTimeout(() => {if(currentView==='home')window.scrollTo(0,savedScrollY);},60); }
+        if (savedScrollY > 0) { if(pageTurning)window.scrollTo(0,savedScrollY);else setTimeout(() => {if(currentView==='home')window.scrollTo(0,savedScrollY);},60); }
     }
     else if (currentView === 'mine') app.innerHTML = renderMine();
     else if (currentView === 'quiz') app.innerHTML = renderQuiz();
