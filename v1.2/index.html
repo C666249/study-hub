@@ -200,6 +200,21 @@ html.hub-theme-wave::view-transition-old(root) { z-index:1; }
 html.hub-theme-wave::view-transition-new(root) { z-index:2; animation:hub-theme-circle 520ms cubic-bezier(.22,.74,.24,1) both; }
 @keyframes hub-theme-circle { from { clip-path:circle(0px at var(--hub-wave-x) var(--hub-wave-y)); } to { clip-path:circle(var(--hub-wave-r) at var(--hub-wave-x) var(--hub-wave-y)); } }
 @media(prefers-reduced-motion:reduce) { .subject-pill { transition:none; } .subject-pill:active { scale:1; } #app [data-hub-reveal].hub-waiting { opacity:1; } .hub-touch-wave { display:none; } }
+/* Single, softly graduated search surface; no nested card or focus ring. */
+.hub-search{min-width:0}
+.hub-search-field{display:flex;align-items:center;gap:10px;min-height:49px;padding:0 15px;border-radius:17px;background:linear-gradient(120deg,#fffaf9,#f7e9e7);color:#9c7476;transition:background 180ms ease,color 180ms ease}
+.hub-search-icon{flex:0 0 19px;pointer-events:none}
+.hub-search-field #search-input{appearance:none;-webkit-appearance:none;display:block;width:100%;min-width:0;min-height:49px;padding:0;margin:0;border:0;outline:0;background:transparent;box-shadow:none;color:#40353a;font-size:14px}
+.hub-search-field #search-input::placeholder{color:#a08f91;opacity:1}
+.hub-search-field:focus-within{background:linear-gradient(120deg,#fffdfc,#faeeeb);color:#b0676e}
+.hub-search-field #search-input:focus-visible{outline:0}
+.hub-search-field #search-input:focus-visible::placeholder{color:#837174}
+.hub-dark .hub-search-field{background:linear-gradient(120deg,#171f2b,#202935);color:#8e9bae}
+.hub-dark .hub-search-field:focus-within{background:linear-gradient(120deg,#1b2634,#263342);color:#b6c7db}
+.hub-dark .hub-search-field #search-input{color:#e4eaf2}
+.hub-dark .hub-search-field #search-input::placeholder{color:#8b98a9}
+#search-results-area:empty{display:none}
+#search-results-area:not(:empty){margin-top:9px}
 /* Structured explanations: correctness is selection, including negative stems. */
 .study-option-list {display:grid;gap:8px;margin-top:8px}
 .study-option {border:1px solid #e6e8eb;border-radius:12px;background:rgba(255,255,255,.85);padding:10px 11px;color:#334155}
@@ -493,6 +508,7 @@ let currentTheme = localStorage.getItem('studyhub_theme') || 'light';  // 首页
 // FMV radial reveal + Lily portfolio independent viewport entrances.
 const hubMotionReduced=matchMedia('(prefers-reduced-motion: reduce)');
 let hubThemeTransition=null,hubSubjectOrigin=null,hubNavOrigin=null,hubPageAnimation=null,hubWave=null;
+let hubDiagonalFrame=0,hubDiagonalGeneration=0;
 const hubRevealStates=new Map();
 let hubRevealFrame=0;
 function hubPoint(event,element){
@@ -510,7 +526,7 @@ function playHubWave(point){
     const anim=el.animate([{transform:'translate(-50%,-50%) scale(0.5)',opacity:.65},{transform:'translate(-50%,-50%) scale('+scale+')',opacity:0}],{duration:480,easing:'cubic-bezier(.18,.75,.24,1)'});
     anim.finished.catch(()=>{}).then(()=>{el.remove();if(hubWave===el)hubWave=null;});
 }
-function revealHubPage(point){
+function revealHubThemeFallback(point){
     if(!point||hubMotionReduced.matches||typeof Element.prototype.animate!=='function')return;
     const app=document.getElementById('app'),rect=app.getBoundingClientRect();
     hubPageAnimation?.cancel();
@@ -521,11 +537,62 @@ function revealHubPage(point){
     anim.finished.catch(()=>{}).then(()=>{if(hubPageAnimation===anim)hubPageAnimation=null;});
     playHubWave(point);
 }
+// Tab navigation uses a soft diagonal page turn, not a touch-origin ripple.
+const HUB_TAB_TURN_MS=500;
+function stopHubDiagonal(){
+    ++hubDiagonalGeneration;cancelAnimationFrame(hubDiagonalFrame);hubDiagonalFrame=0;
+    const app=document.getElementById('app');
+    app.style.removeProperty('mask-image');
+    app.style.removeProperty('-webkit-mask-image');
+    app.style.removeProperty('clip-path');
+    app.style.removeProperty('opacity');
+}
+function revealHubDiagonal(){
+    stopHubDiagonal();
+    if(hubMotionReduced.matches)return;
+    const app=document.getElementById('app'),generation=hubDiagonalGeneration;
+    const maskSupported=typeof CSS!=='undefined'&&(CSS.supports('mask-image','linear-gradient(135deg,black,transparent)')||CSS.supports('-webkit-mask-image','linear-gradient(135deg,black,transparent)'));
+    const clipSupported=typeof CSS!=='undefined'&&CSS.supports('clip-path','polygon(0 0,100% 0,0 100%)');
+    let started=null;
+    function draw(progress){
+        // The sweep crosses the *visible viewport*, not the entire long document.
+        const r=app.getBoundingClientRect(),vv=window.visualViewport;
+        const vh=vv?.height||innerHeight,vt=vv?.offsetTop||0;
+        const y0=Math.max(0,vt-r.top),y1=Math.min(r.height,vt+vh-r.top);
+        const w=r.width,h=r.height;
+        const ease=progress*progress*(3-2*progress);
+        if(maskSupported){
+            const feather=Math.max(64,Math.min(128,(w+vh)*.095));
+            const start=y0/Math.SQRT2-feather-2,end=(w+Math.max(y0,y1))/Math.SQRT2+2;
+            const edge=start+(end-start)*ease;
+            const mask='linear-gradient(135deg,#000 '+edge+'px,transparent '+(edge+feather)+'px)';
+            app.style.setProperty('mask-image',mask);app.style.setProperty('-webkit-mask-image',mask);
+        }else if(clipSupported){
+            const edge=y0+(w+Math.max(y0,y1)-y0)*ease;
+            // Intersect x+y<=edge with the app's actual rectangular bounds.
+            const pts=[[0,0],[Math.min(w,Math.max(0,edge)),0],[w,Math.max(0,Math.min(h,edge-w))],[Math.max(0,Math.min(w,edge-h)),h],[0,Math.max(0,Math.min(h,edge))]];
+            // Remove vertices on the far edges if those edges have not yet been reached.
+            const poly=pts.filter((p,i)=>i!==2||edge>=w).filter(p=>p[1]!==h||edge>=h);
+            app.style.clipPath='polygon('+poly.map(p=>p[0]+'px '+p[1]+'px').join(',')+')';
+            app.style.opacity=String(Math.min(1,progress*3));
+        }else app.style.opacity=String(ease);
+    }
+    draw(0);
+    const tick=now=>{
+        if(generation!==hubDiagonalGeneration)return;
+        if(started===null)started=now;
+        const p=Math.min(1,(now-started)/HUB_TAB_TURN_MS);
+        if(p>=1){stopHubDiagonal();return;}
+        draw(p);hubDiagonalFrame=requestAnimationFrame(tick);
+    };
+    hubDiagonalFrame=requestAnimationFrame(tick);
+}
 function clearHubReveals(){
     cancelAnimationFrame(hubRevealFrame);hubRevealFrame=0;
     for(const [el,state] of hubRevealStates){state.animation?.cancel();el.classList.remove('hub-waiting');el.removeAttribute('data-hub-reveal');}
     hubRevealStates.clear();
     hubPageAnimation?.cancel();hubPageAnimation=null;
+    stopHubDiagonal();
 }
 function revealHubItem(el,delay=0){
     const s=hubRevealStates.get(el);if(!s||s.phase!=='waiting')return;
@@ -557,14 +624,20 @@ function scanHubReveals(){
     entering.forEach(({el},i)=>revealHubItem(el,Math.min(i*46,138)));
 }
 function scheduleHubReveals(){if(!hubRevealFrame)hubRevealFrame=requestAnimationFrame(scanHubReveals);}
-function setupHubReveals(){
+function setupHubReveals(pageTurning=false){
     if(hubMotionReduced.matches||typeof Element.prototype.animate!=='function')return;
     const app=document.getElementById('app');
     const candidates=currentView==='home'?[...app.querySelectorAll('.glass-card,.tag-card')]:currentView==='mine'?[...app.querySelectorAll('.hub-mine section')]:[];
     for(const el of candidates){
         // A whole card enters as one unit; never animate nested cards separately.
         if(candidates.some(parent=>parent!==el&&parent.contains(el)))continue;
-        el.setAttribute('data-hub-reveal','');el.classList.add('hub-waiting');hubRevealStates.set(el,{phase:'waiting',animation:null});
+        el.setAttribute('data-hub-reveal','');
+        // The first visible screen already enters via the page turn; don't replay its cards.
+        const rect=el.getBoundingClientRect(),vv=window.visualViewport;
+        const top=Math.max(vv?.offsetTop||0,currentView==='home'?subjectShell.getBoundingClientRect().bottom:0);
+        const bottom=Math.min((vv?.offsetTop||0)+(vv?.height||innerHeight),document.getElementById('hub-tabs').getBoundingClientRect().top);
+        const visible=pageTurning&&rect.height>0&&rect.width>0&&rect.bottom>top&&rect.top<bottom;
+        el.classList.toggle('hub-waiting',!visible);hubRevealStates.set(el,{phase:visible?'shown':'waiting',animation:null});
     }
     scanHubReveals();
 }
@@ -585,7 +658,7 @@ function toggleTheme(event) {
         const transition=document.startViewTransition(apply);hubThemeTransition=transition;
         transition.finished.catch(()=>{}).then(()=>{if(hubThemeTransition===transition){hubThemeTransition=null;html.classList.remove('hub-theme-wave');}});
     }else{
-        hubThemeTransition?.skipTransition?.();apply();revealHubPage(point);
+        hubThemeTransition?.skipTransition?.();apply();revealHubThemeFallback(point);
     }
 }
 
@@ -716,8 +789,7 @@ function showSubject(subject, questions) {
     document.getElementById('subject-load-status').textContent='';
     if (currentView === 'home') {
         const origin=hubSubjectOrigin;hubSubjectOrigin=null;
-        searchQuery = ''; savedScrollY = 0; window.scrollTo(0,0);render();
-        if(origin)revealHubPage(origin);
+        searchQuery = ''; savedScrollY = 0; window.scrollTo(0,0);render({tabTurn:!!origin});
     } else render();
 }
 
@@ -1115,13 +1187,14 @@ function renderHome() {
             </div>
         </div>
 
-        <!-- Search -->
-        <div class="glass-card p-3">
-            <input id="search-input" type="search" placeholder="🔍 搜索知识点、题目或选项…"
-                oninput="handleSearchInput(this.value)"
-                class="w-full px-4 py-3 bg-sky-50/50 rounded-xl text-sm border border-sky-100 outline-none focus:ring-2 focus:ring-sky-300 focus:bg-white transition-all"
-                value="${escHtml(searchQuery)}">
-            <div id="search-results-area" class="mt-2"></div>
+        <!-- Search: one surface; results only occupy space when populated. -->
+        <div class="hub-search">
+            <div class="hub-search-field">
+                <svg class="hub-search-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.3 4.3"/></svg>
+                <input id="search-input" type="search" placeholder="搜索知识点、题目或选项…" aria-label="搜索知识点、题目或选项"
+                    oninput="handleSearchInput(this.value)" value="${escapeContentHtml(searchQuery)}">
+            </div>
+            <div id="search-results-area"></div>
         </div>
 
         <!-- Homework (most important, first) -->
@@ -1785,10 +1858,12 @@ function escHtml(s) { if (!s) return ''; return s.replace(/&/g,'&amp;').replace(
 // ============================================================
 // RENDER LOOP
 // ============================================================
-function render() {
+function render(options={}) {
     const app = document.getElementById('app');
     clearHubReveals();
     const atTabs = currentView === 'home' || currentView === 'mine';
+    const pageTurning=atTabs&&!!(options.tabTurn||hubNavOrigin);
+    if(atTabs)hubNavOrigin=null;
     document.body.classList.toggle('hub-home-screen',currentView==='home');
     document.body.classList.toggle('hub-tab-screen', atTabs);
     document.body.classList.toggle('hub-dark', currentTheme === 'dark');
@@ -1818,13 +1893,13 @@ function render() {
         }
         if (searchQuery) setTimeout(() => handleSearchInput(searchQuery), 50);
         // 恢复滚动位置
-        if (savedScrollY > 0) setTimeout(() => window.scrollTo(0, savedScrollY), 60);
+        if (savedScrollY > 0) { if(pageTurning)window.scrollTo(0,savedScrollY);else setTimeout(() => {if(currentView==='home')window.scrollTo(0,savedScrollY);},60); }
     }
     else if (currentView === 'mine') app.innerHTML = renderMine();
     else if (currentView === 'quiz') app.innerHTML = renderQuiz();
     else if (currentView === 'result') app.innerHTML = renderResult();
-    setupHubReveals();
-    if(hubNavOrigin&&atTabs){const origin=hubNavOrigin;hubNavOrigin=null;revealHubPage(origin);}
+    setupHubReveals(pageTurning);
+    if(pageTurning)revealHubDiagonal();
 }
 
 (async function init() {
