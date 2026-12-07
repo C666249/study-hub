@@ -57,6 +57,30 @@ jobs:
             echo 'Study Atelier v0.2 upgrade applied'
           fi
       - uses: actions/configure-pages@v4
+      - name: Validate chapter 03 V2 release
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s management/chapter-03/index.html
+          test -s management/chapter-03/v2/index.html
+          node - <<'NODE'
+          const fs=require('fs');
+          const file=fs.readFileSync('management/chapter-03/v2/index.html','utf8');
+          const js=file.match(/<script>([\s\S]*?)<\/script>/)[1];
+          new Function(js);
+          const data=JSON.parse(js.match(/const data=(.*);\nconst \$=/s)[1]);
+          const count=x=>1+x.c.reduce((a,b)=>a+count(b),0);
+          if(count(data)!==132 || data.c.length!==6) throw Error('Unexpected chapter content');
+          console.log('Chapter V2: '+count(data)+' nodes, '+data.c.length+' branches');
+          NODE
+          if command -v google-chrome >/dev/null 2>&1; then
+            for size in 360,780 390,844 430,932 1280,800 1440,900 1920,1080; do
+              timeout 35s google-chrome --headless=new --no-sandbox --disable-gpu --disable-dev-shm-usage --window-size="$size" --virtual-time-budget=1000 --dump-dom "file://$GITHUB_WORKSPACE/management/chapter-03/v2/index.html" > "$RUNNER_TEMP/chapter-v2-dom.html" 2>/dev/null
+              grep -q 'class="tree depth1"' "$RUNNER_TEMP/chapter-v2-dom.html"
+              grep -q '6 条主线 · 132 节点' "$RUNNER_TEMP/chapter-v2-dom.html"
+              echo "Chapter V2 DOM smoke test $size passed"
+            done
+          fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
@@ -152,3 +176,14 @@ jobs:
             grep -q '<!doctype html>' "$RUNNER_TEMP/fmv-live.html"
           done
 
+
+      - name: Probe chapter 03 live URLs
+        shell: bash
+        run: |
+          set -euo pipefail
+          for path in management/chapter-03/index.html management/chapter-03/v2/index.html; do
+            url="https://c666249.github.io/study-hub/$path"
+            echo "Checking live site: $url"
+            curl -fLsS --retry 5 --retry-all-errors --retry-delay 3 --connect-timeout 12 --max-time 30 -o "$RUNNER_TEMP/chapter-live.html" -w "HTTP %{http_code} / bytes %{size_download}\n" "$url"
+            grep -q '决策与决策过程' "$RUNNER_TEMP/chapter-live.html"
+          done
