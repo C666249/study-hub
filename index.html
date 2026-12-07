@@ -337,6 +337,47 @@ html.study-analysis-transition,html.study-analysis-transition body{overflow-anch
 .hub-dark .study-analysis-ink{background:#7fcdb7}
 @media(prefers-reduced-motion:reduce){.study-analysis-tabs button{transition:none}}
 
+
+/* Stable-only knowledge tab: preserve the original shared v1.2 navigation assets. */
+.hub-rail button{width:33.333333%;flex:0 0 33.333333%}
+body.hub-dark.hub-knowledge-screen{background:#080c14!important}
+.knowledge-home{max-width:448px;margin:auto;padding:27px 16px 24px;color:#26364a}
+.knowledge-home h1{font-size:29px;font-weight:800;text-align:center;letter-spacing:-.03em;margin:0}
+.knowledge-home .knowledge-subtitle{text-align:center;font-size:12px;color:#92858a;margin:5px 0 25px}
+.knowledge-search{display:flex;align-items:center;gap:10px;padding:0 15px;min-height:49px;border-radius:17px;background:linear-gradient(120deg,#fffaf9,#f7e9e7);box-shadow:0 4px 13px #553b3b12;color:#9c7476}
+.knowledge-search svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8}
+.knowledge-search input{background:transparent;border:0;outline:none;min-width:0;flex:1;font-size:14px;color:inherit}
+.knowledge-subjects{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:19px 0}
+.knowledge-subjects button{flex:none;padding:9px 13px;border-radius:13px;font-size:12px;background:#ffffff9c;color:#776164}
+.knowledge-subjects button[aria-pressed=true]{color:#a02938;background:#fbe2df;font-weight:700}
+.knowledge-section-label{font-size:12px;color:#92858a;font-weight:600;margin:14px 0 9px}
+.knowledge-chapters{display:grid;gap:10px}
+.knowledge-chapter{display:flex;align-items:center;gap:13px;padding:17px 18px;text-decoration:none;color:inherit;min-height:96px}
+.knowledge-chapter:focus-visible,.knowledge-link:focus-visible{outline:none;text-decoration:underline;text-underline-offset:4px}
+.knowledge-chapter strong{display:block;font-size:17px;line-height:1.45;margin:4px 0;font-weight:750}
+.knowledge-chapter small,.knowledge-chapter .knowledge-meta{display:block;font-size:11.5px;color:#938b91}
+.knowledge-chapter .knowledge-chevron{font-size:21px;color:#a8a0a6;flex:none}
+.knowledge-empty{padding:18px 4px;color:#938b91;font-size:13px}
+.hub-dark .knowledge-home{color:#e5edf4}
+.hub-dark .knowledge-subtitle,.hub-dark .knowledge-section-label,.hub-dark .knowledge-chapter small,.hub-dark .knowledge-meta{color:#9eacbe}
+.hub-dark .knowledge-chapter{background:#141b24;border-color:#222b38}
+.hub-dark .knowledge-search{background:linear-gradient(120deg,#171f2b,#202935);color:#a5b5c8}
+.hub-dark .knowledge-subjects button{background:#1b2634;color:#b2c0d0}
+.hub-dark .knowledge-subjects button[aria-pressed=true]{background:#573443;color:#ffd0d7}
+.knowledge-link{display:flex;align-items:center;gap:8px;padding:10px 11px;margin:0 0 4px;min-height:43px;border-radius:11px;background:#eaf1fa;color:#31588c;font-size:12px;font-weight:650;text-decoration:none;line-height:1.5}
+.knowledge-link svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.knowledge-link span{flex:1;min-width:0;overflow-wrap:anywhere}
+.hub-dark .knowledge-link{background:#22334b;color:#b1cdef}
+#knowledge-overlay{position:fixed;inset:0;z-index:190;isolation:isolate;background:#f5f4f1;overflow:hidden;overscroll-behavior:contain}
+#knowledge-overlay[data-theme=dark]{background:#10151e;color:#e5edf4}
+#knowledge-overlay iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;opacity:0;pointer-events:none}
+#knowledge-overlay iframe.is-ready{opacity:1;pointer-events:auto}
+.knowledge-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:25px;text-align:center;color:inherit}
+.knowledge-loading button,.knowledge-loading a{font-size:13px;padding:12px;color:inherit;text-decoration:underline}
+.knowledge-loading [data-back]{position:absolute;top:max(12px,env(safe-area-inset-top));left:12px}
+.knowledge-loading small{opacity:.65}
+@media(prefers-reduced-motion:reduce){.knowledge-chapter:active{transform:none}}
+
 .study-key {color:#3158a5;font-weight:750}
 .study-right .study-key {color:#087c54}
 .study-wrong .study-key {color:#be4050}
@@ -345,6 +386,8 @@ html.study-analysis-transition,html.study-analysis-transition body{overflow-anch
 <script src="src/question-bank.js"></script>
 <script src="src/question-bank-ui.js"></script>
 <script src="src/elastic-tabs.js"></script>
+<script src="../mindmap/catalog.js"></script>
+<script src="../mindmap/question-links.js"></script>
 <link rel="stylesheet" href="src/navigation.css">
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
 <script>mermaid.initialize({startOnLoad:false,theme:"neutral",securityLevel:"loose"});</script>
@@ -356,6 +399,7 @@ html.study-analysis-transition,html.study-analysis-transition body{overflow-anch
     <div class="hub-rail" role="tablist" aria-label="Study Hub 页面">
         <span class="hub-thumb" data-thumb aria-hidden="true"></span>
         <button type="button" role="tab" data-tab="home" aria-controls="app" id="hub-home" onclick="chooseHubTab('home',event)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h6a2 2 0 0 1 2 2V20a3 3 0 0 0-3-3H4zM20 5.5h-6a2 2 0 0 0-2 2V20a3 3 0 0 1 3-3h5z"/></svg>刷题</button>
+        <button type="button" role="tab" data-tab="knowledge" aria-controls="app" id="hub-knowledge" onclick="chooseHubTab('knowledge',event)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="6" height="6" rx="1.5"/><rect x="16" y="3" width="5" height="5" rx="1.4"/><rect x="16" y="16" width="5" height="5" rx="1.4"/><path d="M9 12h3m0 0c2 0 1-6 4-6m-4 6c2 0 1 6 4 6"/></svg>知图</button>
         <button type="button" role="tab" data-tab="mine" aria-controls="app" id="hub-mine" onclick="chooseHubTab('mine',event)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/></svg>我的</button>
     </div>
 </nav>
@@ -737,7 +781,7 @@ function scheduleHubReveals(){if(!hubRevealFrame)hubRevealFrame=requestAnimation
 function setupHubReveals(pageTurning=false){
     if(hubMotionReduced.matches||typeof Element.prototype.animate!=='function')return;
     const app=document.getElementById('app');
-    const candidates=currentView==='home'?[...app.querySelectorAll('.glass-card,.tag-card')]:currentView==='mine'?[...app.querySelectorAll('.hub-mine section')]:[];
+    const candidates=currentView==='home'?[...app.querySelectorAll('.glass-card,.tag-card')]:currentView==='mine'?[...app.querySelectorAll('.hub-mine section')]:currentView==='knowledge'?[...app.querySelectorAll('.knowledge-chapter')]:[];
     for(const el of candidates){
         // A whole card enters as one unit; never animate nested cards separately.
         if(candidates.some(parent=>parent!==el&&parent.contains(el)))continue;
@@ -1113,7 +1157,7 @@ function enterRoute(view, remember=true){
     if(remember)rememberRoute();
     if(currentView==='home')savedScrollY=window.scrollY;
     currentView=view;routeId=++routeSerial;routeDepth++;
-    const nextHash=view==='mine'?'#mine':view==='quiz'?'#quiz':view==='result'?'#result':'#practice';
+    const nextHash=view==='mine'?'#mine':view==='knowledge'?'#knowledge':view==='quiz'?'#quiz':view==='result'?'#result':'#practice';
     // If an ordinary navigation happens with the nonmodal search history open,
     // consume the transient history entry instead of leaving a phantom layer.
     if(history.state?.studyHub===routeToken&&history.state.modal==='search')history.replaceState(routeState(),'',location.pathname+location.search+nextHash);
@@ -1124,7 +1168,7 @@ function restoreRoute(s){
     if(!s||s.studyHub!==routeToken)return;
     const oldId=routeId;
     if(hubSearch)collapseHubSearch(oldId!==s.id);
-    clearRouteOverlays();
+    clearRouteOverlays(oldId!==s.id);
     if(oldId!==s.id){
         rememberRoute();
         routeId=s.id;routeDepth=s.depth;
@@ -1145,7 +1189,8 @@ function restoreRoute(s){
     // Forward navigation must not recreate stale transient dialogs.
     if(s.modal)history.replaceState(routeState(),'');
 }
-function clearRouteOverlays(){
+function clearRouteOverlays(instant=false){
+    dismissKnowledgeMap(instant);
     document.getElementById('image-viewer')?.remove();
     document.getElementById('qnav-overlay')?.remove();
     dismissNavPreview();
@@ -1176,15 +1221,111 @@ function chooseHubTab(tab,event) {
     if(tab===currentView)return;
     hubNavOrigin=hubPoint(event,event?.currentTarget||document.getElementById('hub-'+tab));
     if(tab==='home'){goHome();return;}
-    enterRoute('mine');render();
+    if(tab==='knowledge'||tab==='mine'){enterRoute(tab);render();}
 }
 hubRail.addEventListener('keydown', event => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
-    const tab = event.key === 'Home' ? 'home' : event.key === 'End' ? 'mine' : selectedHubTab === 'home' ? 'mine' : 'home';
+    const tabs=['home','knowledge','mine'],idx=Math.max(0,tabs.indexOf(selectedHubTab));
+    const tab = event.key === 'Home' ? tabs[0] : event.key === 'End' ? tabs[2] : tabs[(idx+(event.key==='ArrowLeft'?-1:1)+tabs.length)%tabs.length];
     chooseHubTab(tab);
     document.getElementById(`hub-${tab}`).focus();
 });
+
+
+// Knowledge Hub: reuse the existing catalog/graph engine, and keep the originating
+// page mounted. A graph is a different visual object, so use lightweight navigation,
+// not a forced shared-element morph (FMV transfer / identity-continuity contract).
+let knowledgeSubject='all',knowledgeQuery='',knowledgeOverlay=null;
+const knowledgeIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="6" height="6" rx="1.5"/><rect x="16" y="3" width="5" height="5" rx="1.4"/><rect x="16" y="16" width="5" height="5" rx="1.4"/><path d="M9 12h3m0 0c2 0 1-6 4-6m-4 6c2 0 1 6 4 6"/></svg>';
+function knowledgeSubjects(){return window.KnowledgeCatalog?.subjects||[];}
+function knowledgeChapter(subject,chapter){
+    const s=knowledgeSubjects().find(x=>x.id===subject);
+    const c=s?.chapters.find(x=>x.id===chapter);
+    return c&&s?{s,c}:null;
+}
+function knowledgeHref(s,c,link=null,embed=false){
+    const url=new URL('../mindmap/'+c.href,document.baseURI);
+    if(url.origin!==location.origin||!url.pathname.startsWith(new URL('../mindmap/chapters/',document.baseURI).pathname))return '';
+    if(link?.node){url.searchParams.set('node',link.node);url.searchParams.set('title',link.title);}
+    if(embed){url.searchParams.set('hub','1');url.searchParams.set('theme',currentTheme);}
+    return url.href;
+}
+function knowledgeCards(){
+    const term=knowledgeQuery.trim().toLowerCase();
+    const entries=knowledgeSubjects().filter(s=>knowledgeSubject==='all'||s.id===knowledgeSubject).flatMap(s=>s.chapters.filter(c=>(s.name+' '+c.label+' '+c.title).toLowerCase().includes(term)).map(c=>({s,c})));
+    return entries.map(({s,c})=>'<a class="glass-card knowledge-chapter" href="'+escapeContentHtml(knowledgeHref(s,c))+'" data-knowledge-subject="'+escapeContentHtml(s.id)+'" data-knowledge-chapter="'+escapeContentHtml(c.id)+'"><div class="min-w-0 flex-1"><small>'+escapeContentHtml(s.name+' · '+c.label)+'</small><strong>'+escapeContentHtml(c.title)+'</strong><span class="knowledge-meta">'+escapeContentHtml(c.pages)+' 页课件 · '+escapeContentHtml(c.nodes)+' 个知识节点</span></div><span class="knowledge-chevron" aria-hidden="true">›</span></a>').join('')||'<p class="knowledge-empty">暂无匹配章节。</p>';
+}
+function renderKnowledge(){
+    const subjects=knowledgeSubjects();
+    if(!subjects.some(s=>s.id===knowledgeSubject))knowledgeSubject='all';
+    return '<main class="knowledge-home"><h1>知图</h1><p class="knowledge-subtitle">学科知识地图</p><label class="knowledge-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input type="search" aria-label="搜索科目、章节" placeholder="搜索科目、章节…" value="'+escapeContentHtml(knowledgeQuery)+'" oninput="filterKnowledge(this.value)"></label><div class="knowledge-subjects" role="group" aria-label="科目筛选">'+[{id:'all',name:'全部科目'},...subjects].map(s=>'<button type="button" data-knowledge-filter="'+escapeContentHtml(s.id)+'" aria-pressed="'+(s.id===knowledgeSubject)+'">'+escapeContentHtml(s.name)+'</button>').join('')+'</div><p class="knowledge-section-label">章节导图</p><div class="knowledge-chapters" id="knowledge-chapters">'+knowledgeCards()+'</div><a class="knowledge-empty" style="display:block" href="../mindmap/">独立知图入口 ↗</a></main>';
+}
+function filterKnowledge(value){
+    knowledgeQuery=value;const host=document.getElementById('knowledge-chapters');if(!host)return;
+    clearHubReveals();host.innerHTML=knowledgeCards();
+    if(!hubMotionReduced.matches&&host.animate)host.animate([{opacity:.72,translate:'0 3px'},{opacity:1,translate:'0 0'}],{duration:180,easing:'ease-out'});
+}
+function knowledgeQuestionLink(q){
+    if(currentSubject!=='管理学'||!q)return '';
+    const link=window.StudyHubKnowledgeLinks?.[q.id];if(!link)return '';
+    const entry=knowledgeChapter(link.subject,link.chapter);if(!entry)return '';
+    const href=knowledgeHref(entry.s,entry.c,link);
+    return '<a class="knowledge-link" href="'+escapeContentHtml(href)+'" data-knowledge-question="'+escapeContentHtml(q.id)+'">'+knowledgeIcon+'<span>查看知图 · '+escapeContentHtml(link.title)+'</span><b aria-hidden="true">›</b></a>';
+}
+function openKnowledgeMap(entry,link=null,origin=null){
+    if(!entry||knowledgeOverlay||history.state?.modal)return;
+    const url=knowledgeHref(entry.s,entry.c,link,true);if(!url)return;
+    cancelAnswerScroll();
+    const shell=document.createElement('section');shell.id='knowledge-overlay';shell.dataset.theme=currentTheme;
+    shell.setAttribute('role','dialog');shell.setAttribute('aria-modal','true');shell.setAttribute('aria-label',entry.c.title);
+    const loading=document.createElement('div');loading.className='knowledge-loading';
+    loading.innerHTML='<button type="button" data-back>← 返回</button><strong>'+escapeContentHtml(entry.c.title)+'</strong><small role="status">正在打开导图…</small><a hidden data-fallback href="'+escapeContentHtml(knowledgeHref(entry.s,entry.c,link))+'" target="_blank" rel="noopener">在独立网页打开</a>';
+    const frame=document.createElement('iframe');frame.title=entry.c.title;frame.src=url;
+    shell.append(loading,frame);
+    const record={shell,frame,loading,origin,scroll:window.scrollY,ready:false,closing:false,animation:null,timer:0};
+    knowledgeOverlay=record;
+    openRouteOverlay('knowledge');
+    const app=document.getElementById('app'),nav=document.getElementById('hub-tabs'),subjects=document.getElementById('subject-shell');
+    record.background=[app,nav,subjects].map(el=>[el,el.inert]);record.background.forEach(([el])=>el.inert=true);
+    document.body.append(shell);
+    loading.querySelector('[data-back]').onclick=()=>closeRouteOverlay('knowledge');
+    record.timer=setTimeout(()=>{if(knowledgeOverlay!==record||record.ready)return;loading.querySelector('small').textContent='导图尚未完成加载';loading.querySelector('[data-fallback]').hidden=false;},8000);
+    if(!hubMotionReduced.matches&&shell.animate)record.animation=shell.animate([{opacity:.3,transform:'translate3d(0,9px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],{duration:240,easing:'cubic-bezier(.18,.78,.23,1)'});
+}
+function dismissKnowledgeMap(instant=false){
+    const record=knowledgeOverlay;if(!record)return;
+    knowledgeOverlay=null;record.closing=true;clearTimeout(record.timer);record.animation?.cancel();
+    record.background.forEach(([el,value])=>el.inert=value);
+    record.shell.style.pointerEvents='none';record.shell.inert=true;record.shell.removeAttribute('aria-modal');
+    const remove=()=>{record.shell.remove();};
+    if(instant||hubMotionReduced.matches||!record.shell.animate)remove();
+    else{const animation=record.shell.animate([{opacity:1,transform:'translate3d(0,0,0)'},{opacity:0,transform:'translate3d(0,8px,0)'}],{duration:180,easing:'cubic-bezier(.25,.7,.25,1)',fill:'forwards'});animation.finished.catch(()=>{}).then(remove);}
+    if(!instant&&Math.abs(window.scrollY-record.scroll)>2)window.scrollTo({top:record.scroll,behavior:'instant'});
+    if(!instant&&record.origin?.isConnected)record.origin.focus({preventScroll:true});
+}
+window.addEventListener('message',event=>{
+    const record=knowledgeOverlay;
+    if(!record||event.origin!==location.origin||event.source!==record.frame.contentWindow||record.closing)return;
+    if(event.data?.type==='studyhub-map-back'){closeRouteOverlay('knowledge');return;}
+    if(event.data?.type!=='studyhub-map-ready'||record.ready)return;
+    record.ready=true;clearTimeout(record.timer);
+    record.loading.hidden=true;record.frame.classList.add('is-ready');
+    if(!hubMotionReduced.matches&&record.frame.animate)record.frame.animate([{opacity:.55},{opacity:1}],{duration:180,easing:'ease-out'});
+});
+document.addEventListener('click',event=>{
+    const filter=event.target.closest?.('[data-knowledge-filter]');
+    if(filter&&currentView==='knowledge'){
+        knowledgeSubject=filter.dataset.knowledgeFilter;document.querySelectorAll('[data-knowledge-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===filter)));filterKnowledge(knowledgeQuery);return;
+    }
+    const anchor=event.target.closest?.('a[data-knowledge-chapter],a[data-knowledge-question]');
+    if(!anchor||event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0)return;
+    const link=anchor.dataset.knowledgeQuestion?window.StudyHubKnowledgeLinks?.[anchor.dataset.knowledgeQuestion]:null;
+    const entry=knowledgeChapter(link?.subject||anchor.dataset.knowledgeSubject,link?.chapter||anchor.dataset.knowledgeChapter);
+    if(!entry)return;
+    event.preventDefault();openKnowledgeMap(entry,link,anchor);
+});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&knowledgeOverlay)closeRouteOverlay('knowledge');});
 
 function renderMine() {
     return `<main class="hub-mine">
@@ -1809,8 +1950,16 @@ function renderStudyOptions(q){
         return '<div class="study-option '+(selected?'study-right':'study-wrong')+'"><div class="study-option-title"><span class="study-letter">'+escapeContentHtml(k)+'</span>'+mark+'<span class="study-option-text">'+escapeContentHtml(v)+'</span></div><div class="study-reason">'+studyInline(reason)+'</div></div>';
     }).join('')+'</div>';
 }
-function renderStudyDetail(detail){
-    return '<div class="study-detail">'+String(detail).split(/\n+/).filter(Boolean).map(line=>'<p>'+studyInline(line)+'</p>').join('')+'</div>';
+function renderStudyDetail(detail,q){
+    const related=knowledgeQuestionLink(q);
+    let inserted=false;
+    const rows=String(detail).split(/\n+/).filter(Boolean).map(line=>{
+        const isTopic=!inserted&&related&&line.includes('知识点拓展');
+        if(isTopic)inserted=true;
+        return '<p>'+studyInline(line)+'</p>'+(isTopic?related:'');
+    });
+    if(related&&!inserted)rows.push(related);
+    return '<div class="study-detail">'+rows.join('')+'</div>';
 }
 let studyAnalysisQuestion=null,studyAnalysisChoice='options';
 function renderStudyAnalysisTabs(q,hasExplanation,hasDetail,explanationBody,detailBody){
@@ -1924,7 +2073,7 @@ function renderQuiz() {
     const explanationBody = Array.isArray(q.explanationContent) && q.explanationContent.length > 0
         ? renderContentBlocks(q.explanationContent, q.explanation || '')
         : q.optionAnalysis ? renderStudyOptions(q) : formatExplanation(q.explanation || '');
-    const detailBody = q.detail && !q.detailContent && q.optionAnalysis ? renderStudyDetail(q.detail) : renderContentBlocks(q.detailContent, q.detail || q.explanation || '');
+    const detailBody = q.detail && !q.detailContent && q.optionAnalysis ? renderStudyDetail(q.detail,q) : renderContentBlocks(q.detailContent, q.detail || q.explanation || '');
     const optionBody = (key, legacyText) => renderContentBlocks(
         q.optionContent && q.optionContent[key],
         typeof legacyText === 'string' ? legacyText : '',
@@ -2421,10 +2570,11 @@ function render(options={}) {
     const app = document.getElementById('app');
     if(hubSearch)collapseHubSearch(true);
     clearHubReveals();
-    const atTabs = currentView === 'home' || currentView === 'mine';
+    const atTabs = ['home','knowledge','mine'].includes(currentView);
     const pageTurning=atTabs&&!!(options.tabTurn||hubNavOrigin);
     if(atTabs)hubNavOrigin=null;
     document.body.classList.toggle('hub-home-screen',currentView==='home');
+    document.body.classList.toggle('hub-knowledge-screen',currentView==='knowledge');
     document.body.classList.toggle('hub-tab-screen', atTabs);
     document.body.classList.toggle('hub-dark', currentTheme === 'dark');
     document.getElementById('hub-tabs').hidden = !atTabs;
@@ -2455,6 +2605,7 @@ function render(options={}) {
         // 恢复滚动位置
         if (savedScrollY > 0) { if(pageTurning)window.scrollTo(0,savedScrollY);else setTimeout(() => {if(currentView==='home')window.scrollTo(0,savedScrollY);},60); }
     }
+    else if (currentView === 'knowledge') app.innerHTML = renderKnowledge();
     else if (currentView === 'mine') app.innerHTML = renderMine();
     else if (currentView === 'quiz') app.innerHTML = renderQuiz();
     else if (currentView === 'result') app.innerHTML = renderResult();
@@ -2463,9 +2614,9 @@ function render(options={}) {
 }
 
 (async function init() {
-    const initialMine=location.hash==='#mine';
+    const initialTab=location.hash==='#mine'?'mine':location.hash==='#knowledge'?'knowledge':null;
     history.replaceState(routeState(),'',location.pathname+location.search+'#practice');
-    if(initialMine)enterRoute('mine');
+    if(initialTab)enterRoute(initialTab);
     render();
     try {
         await loadQuestionBankCatalog();
