@@ -497,7 +497,6 @@ function selectSubjectVisual(key, animate = true) {
     const prev = [...subjectRail.querySelectorAll('[data-subject]')].find(el => el.getAttribute('aria-pressed') === 'true');
     const same = prev === target;
     const instant = !animate || !from || same || subjectReduced.matches || subjectShell.hidden;
-    if (instant) subjectRail.style.setProperty('--subject-motion','0ms');
     for (const tab of subjectRail.querySelectorAll('[data-subject]')) {
         if (instant) tab.style.transitionDuration = '0ms';
         tab.setAttribute('aria-pressed', String(tab === target));
@@ -534,6 +533,7 @@ function syncSubjectRail() {
     subjectShell.hidden = currentView !== 'home';
     if(subjectShell.hidden){cancelAnimationFrame(subjectFrame);subjectDrawn=null;return;}
     const key=requestedSubject||currentSubject;
+    subjectRail._lastWidth=subjectRail.clientWidth;
     selectSubjectVisual(key, !!subjectDrawn);
     const picker=document.getElementById('local-bank-picker');
     const signature=JSON.stringify([...localBankCatalog.entries()]);
@@ -602,6 +602,7 @@ async function switchSubject(subject) {
 // NAVIGATION
 // ============================================================
 function startPractice(opts = {}) {
+    if(requestedSubject && requestedSubject!==currentSubject){document.getElementById("subject-load-status").textContent="正在加载所选科目，请稍候再开始练习";return;}
     rememberRoute();
     isExamMode = false;
     sessionWrongIds = [];
@@ -662,6 +663,7 @@ function startPractice(opts = {}) {
 }
 
 function startExam() {
+    if(requestedSubject && requestedSubject!==currentSubject){document.getElementById("subject-load-status").textContent="正在加载所选科目，请稍候再开始考试";return;}
     rememberRoute();
     isExamMode = true;
     sessionWrongIds = [];
@@ -690,7 +692,7 @@ const routeSnapshots = new Map();
 let routeSerial = 0, routeId = 0, routeDepth = 0;
 const routeToken = 'studyhub-v12-' + Date.now() + '-' + Math.random().toString(36).slice(2);
 function snapshotRoute(){
-    return {view:currentView,questionList,userAnswers,currentQuestionIndex,currentHomework,currentType,currentTag,currentShuffleMode,currentWrongOnlyMode,currentFavoritesOnlyMode,currentFavReviewMode,isExamMode,sessionWrongIds,currentMultipleSelections,searchQuery,savedScrollY,scroll:window.scrollY};
+    return {view:currentView,subject:currentSubject,bankQuestions:[...ALL_QUESTIONS],bankMedia:activeBankMedia,questionList,userAnswers,currentQuestionIndex,currentHomework,currentType,currentTag,currentShuffleMode,currentWrongOnlyMode,currentFavoritesOnlyMode,currentFavReviewMode,isExamMode,sessionWrongIds,currentMultipleSelections,searchQuery,savedScrollY,scroll:window.scrollY};
 }
 function rememberRoute(){routeSnapshots.set(routeId,snapshotRoute());}
 function routeState(modal){return {studyHub:routeToken,id:routeId,depth:routeDepth,view:currentView,modal:modal||null};}
@@ -710,6 +712,12 @@ function restoreRoute(s){
         routeId=s.id;routeDepth=s.depth;
         const snap=routeSnapshots.get(s.id);
         if(snap){
+            if(snap.subject!==currentSubject){
+                ++subjectRequest;requestedSubject=null;currentSubject=snap.subject;
+                STORAGE_KEY="studyhub_progress_"+currentSubject;WRONG_KEY="studyhub_wrong_"+currentSubject;FAVORITES_KEY="studyhub_fav_"+currentSubject;
+                ALL_QUESTIONS.splice(0,ALL_QUESTIONS.length,...snap.bankQuestions);activeBankMedia=snap.bankMedia;
+                localStorage.setItem("studyhub_last_subject",currentSubject);
+            }
             ({view:currentView,questionList,userAnswers,currentQuestionIndex,currentHomework,currentType,currentTag,currentShuffleMode,currentWrongOnlyMode,currentFavoritesOnlyMode,currentFavReviewMode,isExamMode,sessionWrongIds,currentMultipleSelections,searchQuery,savedScrollY}=snap);
             if(currentView==='home')savedScrollY=snap.scroll;
         }else currentView=s.view;
