@@ -32,10 +32,15 @@ body:has(#quiz-screen){overscroll-behavior-x:contain}
 #quiz-question-area .glass-card:active{transform:none;transition:none}
 #quiz-question-area .option-btn{transition-property:background-color,border-color,color,transform;transition-duration:140ms}
 #quiz-question-area [data-multi-mark]{display:inline-flex;width:20px;height:20px;align-items:center;justify-content:center;color:inherit}
+/* Selection comes from aria-pressed, not a persistent touch hover.
+   Unanswered multi-choice frames have no drawing/scale/hover animation. */
+#quiz-question-area [data-multi-key]:not(:disabled){transition:none;transform:none;-webkit-tap-highlight-color:transparent}
+#quiz-question-area [data-multi-key]:not(:disabled)[aria-pressed=false]{border-color:#e5e7eb;background-color:transparent;color:inherit}
+#quiz-question-area [data-multi-key]:not(:disabled)[aria-pressed=true]{border-color:#22c55e;background-color:#f0fdf4;color:#15803d}
 .quiz-multi-check{width:20px;height:20px;overflow:visible}
-.quiz-multi-check path{fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 180ms cubic-bezier(.4,0,.6,1)}
-[data-multi-key][aria-pressed=true] .quiz-multi-check path{stroke-dashoffset:0;transition-duration:260ms;transition-timing-function:cubic-bezier(.25,.65,.35,1)}
-@media(prefers-reduced-motion:reduce){.quiz-multi-check path,[data-multi-key][aria-pressed=true] .quiz-multi-check path{transition:none}}
+.quiz-multi-check path{fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+[data-multi-key][aria-pressed=true] .quiz-multi-check path{opacity:1}
+[data-multi-key]:not(:disabled) .quiz-multi-check{color:#15803d}
 #quiz-favorite-button{transition:color 140ms ease}
 @media(prefers-reduced-motion:reduce){#quiz-question-area .option-btn,#quiz-favorite-button{transition:none}}
 
@@ -1482,6 +1487,41 @@ function toggleFavorite(qid) {
     }
 }
 
+// Draw only the actual tick path, using measured SVG length in CSS pixels.
+ // Explicit frame sampling avoids pathLength normalization quirks in mobile WebViews.
+const quizCheckMotion=new WeakMap();
+function drawQuizMultiCheck(button,selected){
+    const path=button.querySelector('.quiz-multi-check path');
+    const prior=path&&quizCheckMotion.get(path);
+    const from=prior?prior.progress:(button.getAttribute('aria-pressed')==='true'?1:0);
+    if(prior){cancelAnimationFrame(prior.frame);quizCheckMotion.delete(path);}
+    button.setAttribute('aria-pressed',String(selected));
+    if(!path)return;
+    const to=selected?1:0;
+    const clear=()=>{path.style.removeProperty('stroke-dasharray');path.style.removeProperty('stroke-dashoffset');path.style.removeProperty('opacity');};
+    if(hubMotionReduced.matches||typeof path.getTotalLength!=='function'||Math.abs(to-from)<.001){clear();return;}
+    const length=path.getTotalLength();
+    if(!Number.isFinite(length)||length<=0){clear();return;}
+    const state={progress:from,frame:0};quizCheckMotion.set(path,state);
+    const paint=p=>{
+        state.progress=p;path.style.strokeDasharray=length+' '+(length+6);
+        path.style.strokeDashoffset=String(length*(1-p));
+        path.style.opacity=p<=.001?'0':'1';
+    };
+    paint(from);
+    const duration=Math.max(90,(selected?420:210)*Math.abs(to-from));
+    let start=null;
+    function tick(now){
+        if(quizCheckMotion.get(path)!==state||!path.isConnected)return;
+        if(start===null)start=now;
+        const t=Math.min(1,(now-start)/duration);
+        const p=t<1?t*t*(3-2*t):1;
+        paint(from+(to-from)*p);
+        if(t<1)state.frame=requestAnimationFrame(tick);
+        else{quizCheckMotion.delete(path);clear();}
+    }
+    state.frame=requestAnimationFrame(tick);
+}
 function toggleMultipleOption(qid, key) {
     if (userAnswers[qid]) return;
     if (!currentMultipleSelections) currentMultipleSelections = {};
@@ -1490,8 +1530,9 @@ function toggleMultipleOption(qid, key) {
     const b=[...document.querySelectorAll('#quiz-question-area [data-multi-key]')].find(el=>el.dataset.multiKey===key);
     if(!b)return;
     for(const name of ['border-green-500','bg-green-50','text-green-700'])b.classList.toggle(name,selected);
-    for(const name of ['border-gray-200','hover:border-green-400','hover:bg-green-50'])b.classList.toggle(name,!selected);
-    b.setAttribute('aria-pressed',String(selected));
+    b.classList.remove('hover:border-green-400','hover:bg-green-50');
+    b.classList.toggle('border-gray-200',!selected);
+    drawQuizMultiCheck(b,selected);
     const submit=document.getElementById('quiz-multi-confirm');
     if(submit)submit.disabled=!Object.values(currentMultipleSelections).some(Boolean);
 }
@@ -2122,9 +2163,9 @@ function renderQuiz() {
                     else if (sel && !q.answer.includes(k)) cls = 'border-red-500 bg-red-50 text-red-700';
                     else cls = 'border-gray-200 text-gray-300';
                 } else {
-                    cls = sel ? 'border-green-500 bg-green-50 text-green-700' : 'border-gray-200 hover:border-green-400 hover:bg-green-50';
+                    cls = sel ? 'border-green-500 bg-green-50 text-green-700' : 'border-gray-200';
                 }
-                return `<div class="relative"><button data-multi-key="${escapeContentHtml(k)}" aria-pressed="${sel}" onclick="toggleMultipleOption('${q.id}','${k}')" class="option-btn w-full text-left p-3.5 rounded-xl border-2 transition-all ${cls}" ${isAns?'disabled':''}><div class="flex items-start gap-2"><span class="font-bold shrink-0">${k}.</span><div class="flex-1 min-w-0">${optionBody(k,v)}</div><span class="shrink-0" data-multi-mark aria-hidden="true"><svg class="quiz-multi-check" viewBox="0 0 24 24"><path pathLength="1" d="M4.2 12.5 Q6.7 14.6 9.1 18.1 Q13.8 11.2 20.5 5.2"/></svg></span></div></button>${optionHasImage(k)?'<button type="button" class="option-image-zoom" onclick="event.stopPropagation();openImageViewer(this.parentElement.querySelector(\'.content-image img\'))" aria-label="放大查看选项'+k+'">⌕</button>':''}</div>`;
+                return `<div class="relative"><button data-multi-key="${escapeContentHtml(k)}" aria-pressed="${sel}" onclick="toggleMultipleOption('${q.id}','${k}')" class="option-btn w-full text-left p-3.5 rounded-xl border-2 transition-all ${cls}" ${isAns?'disabled':''}><div class="flex items-start gap-2"><span class="font-bold shrink-0">${k}.</span><div class="flex-1 min-w-0">${optionBody(k,v)}</div><span class="shrink-0" data-multi-mark aria-hidden="true"><svg class="quiz-multi-check" viewBox="0 0 24 24"><path d="M4.2 12.5 Q6.7 14.6 9.1 18.1 Q13.8 11.2 20.5 5.2"/></svg></span></div></button>${optionHasImage(k)?'<button type="button" class="option-image-zoom" onclick="event.stopPropagation();openImageViewer(this.parentElement.querySelector(\'.content-image img\'))" aria-label="放大查看选项'+k+'">⌕</button>':''}</div>`;
             }).join('')}
         </div>
         ${!isAns ? `<button id="quiz-multi-confirm" onclick="confirmMultipleAnswer('${q.id}')" ${Object.values(currentMultipleSelections).some(Boolean)?'':'disabled'} class="w-full py-3 bg-green-500 text-white rounded-xl font-bold text-sm hover:bg-green-600 transition-colors disabled:opacity-50">确认答案</button>` : `<button onclick="resetAnswer('${q.id}')" class="w-full py-2.5 bg-blue-500 text-white rounded-xl text-sm font-medium hover:bg-blue-600 transition-all">重新答题</button>`}`;
