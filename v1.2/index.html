@@ -179,14 +179,27 @@ body { overscroll-behavior-y: none; }
 #local-bank-picker:empty,#subject-load-status:empty { display:none; }
 #local-bank-picker select { width:100%; margin-top:6px; padding:9px 12px; border-radius:13px; background:rgba(255,255,255,.78); color:#78615f; font-size:13px; }
 #subject-load-status { margin:5px 8px 0; font-size:12px; color:#b45309; }
-.hub-dark #subject-shell { background:linear-gradient(180deg,#080c14 80%,transparent); }
+/* The sticky rail and page share one continuous opaque dark canvas. */
+body.hub-dark.hub-home-screen { background:#080c14 !important; }
+body.hub-dark.hub-home-screen #app { background:#080c14; }
+.hub-dark #subject-shell { background:linear-gradient(180deg,#080c14 0%,#080c14 88%,rgba(8,12,20,0)); }
+.hub-dark .home-dark { background:#080c14; }
+.hub-dark .home-dark .section-title span[id$="_arrow"],.hub-dark .home-dark span[id^="hwgroup-"][id$="_arrow"] { color:#94a3b8; }
 .hub-dark #subject-rail { background:#1b202b; }
 .hub-dark .subject-pill { color:#b8becb; }
 .hub-dark .subject-pill[aria-pressed="true"] { color:white; }
 .hub-dark #local-bank-picker select { background:#242b38; color:#f1f5f9; }
-@keyframes subject-content-in { from { opacity:.55; transform:translateY(9px) } to { opacity:1; transform:translateY(0) } }
-#app.subject-enter { animation:subject-content-in 230ms cubic-bezier(.16,.77,.23,1) both; }
-@media(prefers-reduced-motion:reduce) { .subject-pill,#app.subject-enter { transition:none; animation:none; } .subject-pill:active { scale:1; } }
+/* Independent viewport-triggered entrances, adapted from Lily portfolio motion.js v3.
+   Hide the entire unrevealed card, not only its text. No parent/child double reveals. */
+#app [data-hub-reveal].hub-waiting { opacity:0; }
+#app [data-hub-reveal].hub-waiting:focus-within { opacity:1; }
+.hub-touch-wave { position:fixed; z-index:60; pointer-events:none; border-radius:50%; width:12px; height:12px; border:1px solid rgba(239,68,68,.28); background:radial-gradient(circle,transparent 74%,rgba(239,68,68,.065) 100%); transform:translate(-50%,-50%); }
+.hub-dark .hub-touch-wave { border-color:rgba(248,113,113,.22); background:radial-gradient(circle,transparent 74%,rgba(248,113,113,.055) 100%); }
+html.hub-theme-wave::view-transition-old(root),html.hub-theme-wave::view-transition-new(root) { animation:none; mix-blend-mode:normal; }
+html.hub-theme-wave::view-transition-old(root) { z-index:1; }
+html.hub-theme-wave::view-transition-new(root) { z-index:2; animation:hub-theme-circle 520ms cubic-bezier(.22,.74,.24,1) both; }
+@keyframes hub-theme-circle { from { clip-path:circle(0px at var(--hub-wave-x) var(--hub-wave-y)); } to { clip-path:circle(var(--hub-wave-r) at var(--hub-wave-x) var(--hub-wave-y)); } }
+@media(prefers-reduced-motion:reduce) { .subject-pill { transition:none; } .subject-pill:active { scale:1; } #app [data-hub-reveal].hub-waiting { opacity:1; } .hub-touch-wave { display:none; } }
 /* Structured explanations: correctness is selection, including negative stems. */
 .study-option-list {display:grid;gap:8px;margin-top:8px}
 .study-option {border:1px solid #e6e8eb;border-radius:12px;background:rgba(255,255,255,.85);padding:10px 11px;color:#334155}
@@ -217,8 +230,8 @@ body { overscroll-behavior-y: none; }
 <nav id="hub-tabs" class="hub-tabs" aria-label="Study Hub 导航">
     <div class="hub-rail" role="tablist" aria-label="Study Hub 页面">
         <span class="hub-thumb" data-thumb aria-hidden="true"></span>
-        <button type="button" role="tab" data-tab="home" aria-controls="app" id="hub-home" onclick="chooseHubTab('home')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h6a2 2 0 0 1 2 2V20a3 3 0 0 0-3-3H4zM20 5.5h-6a2 2 0 0 0-2 2V20a3 3 0 0 1 3-3h5z"/></svg>刷题</button>
-        <button type="button" role="tab" data-tab="mine" aria-controls="app" id="hub-mine" onclick="chooseHubTab('mine')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/></svg>我的</button>
+        <button type="button" role="tab" data-tab="home" aria-controls="app" id="hub-home" onclick="chooseHubTab('home',event)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h6a2 2 0 0 1 2 2V20a3 3 0 0 0-3-3H4zM20 5.5h-6a2 2 0 0 0-2 2V20a3 3 0 0 1 3-3h5z"/></svg>刷题</button>
+        <button type="button" role="tab" data-tab="mine" aria-controls="app" id="hub-mine" onclick="chooseHubTab('mine',event)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/></svg>我的</button>
     </div>
 </nav>
 
@@ -477,10 +490,103 @@ let collapsedSections = new Set();  // 折叠的节
 let savedScrollY = 0;              // 离开首页时的滚动位置
 let currentTheme = localStorage.getItem('studyhub_theme') || 'light';  // 首页主题
 
-function toggleTheme() {
-    currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
-    localStorage.setItem('studyhub_theme', currentTheme);
-    render();
+// FMV radial reveal + Lily portfolio independent viewport entrances.
+const hubMotionReduced=matchMedia('(prefers-reduced-motion: reduce)');
+let hubThemeTransition=null,hubSubjectOrigin=null,hubNavOrigin=null,hubPageAnimation=null,hubWave=null;
+const hubRevealStates=new Map();
+let hubRevealFrame=0;
+function hubPoint(event,element){
+    if(event&&event.detail!==0&&Number.isFinite(event.clientX)&&Number.isFinite(event.clientY))return {x:event.clientX,y:event.clientY};
+    const r=element?.getBoundingClientRect();
+    return r?{x:r.left+r.width/2,y:r.top+r.height/2}:{x:innerWidth/2,y:innerHeight/2};
+}
+function hubRadius(point){return Math.ceil(Math.hypot(Math.max(point.x,innerWidth-point.x),Math.max(point.y,innerHeight-point.y)))+24;}
+function playHubWave(point){
+    if(!point||hubMotionReduced.matches||typeof Element.prototype.animate!=='function')return;
+    hubWave?.remove();
+    const el=document.createElement('div');el.className='hub-touch-wave';el.setAttribute('aria-hidden','true');
+    el.style.left=point.x+'px';el.style.top=point.y+'px';document.body.appendChild(el);hubWave=el;
+    const radius=hubRadius(point),scale=radius/6;
+    const anim=el.animate([{transform:'translate(-50%,-50%) scale(0.5)',opacity:.65},{transform:'translate(-50%,-50%) scale('+scale+')',opacity:0}],{duration:480,easing:'cubic-bezier(.18,.75,.24,1)'});
+    anim.finished.catch(()=>{}).then(()=>{el.remove();if(hubWave===el)hubWave=null;});
+}
+function revealHubPage(point){
+    if(!point||hubMotionReduced.matches||typeof Element.prototype.animate!=='function')return;
+    const app=document.getElementById('app'),rect=app.getBoundingClientRect();
+    hubPageAnimation?.cancel();
+    const x=point.x-rect.left,y=point.y-rect.top,r=hubRadius(point);
+    const center=' at '+x+'px '+y+'px)';
+    const anim=app.animate([{clipPath:'circle(0px'+center},{clipPath:'circle('+r+'px'+center}],{duration:420,easing:'cubic-bezier(.2,.76,.25,1)'});
+    hubPageAnimation=anim;
+    anim.finished.catch(()=>{}).then(()=>{if(hubPageAnimation===anim)hubPageAnimation=null;});
+    playHubWave(point);
+}
+function clearHubReveals(){
+    cancelAnimationFrame(hubRevealFrame);hubRevealFrame=0;
+    for(const [el,state] of hubRevealStates){state.animation?.cancel();el.classList.remove('hub-waiting');el.removeAttribute('data-hub-reveal');}
+    hubRevealStates.clear();
+    hubPageAnimation?.cancel();hubPageAnimation=null;
+}
+function revealHubItem(el,delay=0){
+    const s=hubRevealStates.get(el);if(!s||s.phase!=='waiting')return;
+    s.phase='shown';el.classList.remove('hub-waiting');
+    if(hubMotionReduced.matches||typeof el.animate!=='function')return;
+    const anim=el.animate([{opacity:0,translate:'0 26px'},{opacity:1,translate:'0 0'}],{duration:500,delay,easing:'cubic-bezier(.21,.74,.25,1)',fill:'backwards'});
+    s.animation=anim;anim.finished.catch(()=>{}).then(()=>{if(s.animation===anim)s.animation=null;});
+}
+function scanHubReveals(){
+    hubRevealFrame=0;if(hubMotionReduced.matches||document.hidden)return;
+    const vv=window.visualViewport,top=vv?.offsetTop||0,height=vv?.height||innerHeight,bottom=top+height;
+    const header=currentView==='home'&&!subjectShell.hidden?subjectShell.getBoundingClientRect().bottom:top;
+    const footer=document.getElementById('hub-tabs');
+    const usableTop=Math.max(top,header),usableBottom=Math.min(bottom,footer.hidden?bottom:footer.getBoundingClientRect().top);
+    const span=Math.max(1,usableBottom-usableTop);
+    const entering=[];
+    for(const [el,state] of hubRevealStates){
+        if(!el.isConnected)continue;
+        const rect=el.getBoundingClientRect();if(!rect.width||!rect.height)continue;
+        // Like Lily's V3: rearm only after genuine exit, not scroll bounce.
+        if(state.phase==='shown'&&(rect.bottom<usableTop-48||rect.top>usableBottom+48)){
+            state.animation?.cancel();state.animation=null;state.phase='waiting';el.classList.add('hub-waiting');
+        }
+        const overlap=Math.max(0,Math.min(rect.bottom,usableBottom)-Math.max(rect.top,usableTop));
+        // Lower-third entry band; earlier visible items also reveal on initial render.
+        if(state.phase==='waiting'&&overlap>=Math.min(rect.height*.18,span*.075,42))entering.push({el,rect});
+    }
+    entering.sort((a,b)=>Math.abs(a.rect.top-b.rect.top)<10?a.rect.left-b.rect.left:a.rect.top-b.rect.top);
+    entering.forEach(({el},i)=>revealHubItem(el,Math.min(i*46,138)));
+}
+function scheduleHubReveals(){if(!hubRevealFrame)hubRevealFrame=requestAnimationFrame(scanHubReveals);}
+function setupHubReveals(){
+    if(hubMotionReduced.matches||typeof Element.prototype.animate!=='function')return;
+    const app=document.getElementById('app');
+    const candidates=currentView==='home'?[...app.querySelectorAll('.glass-card,.tag-card')]:currentView==='mine'?[...app.querySelectorAll('.hub-mine section')]:[];
+    for(const el of candidates){
+        // A whole card enters as one unit; never animate nested cards separately.
+        if(candidates.some(parent=>parent!==el&&parent.contains(el)))continue;
+        el.setAttribute('data-hub-reveal','');el.classList.add('hub-waiting');hubRevealStates.set(el,{phase:'waiting',animation:null});
+    }
+    scanHubReveals();
+}
+window.addEventListener('scroll',scheduleHubReveals,{passive:true});
+window.addEventListener('resize',scheduleHubReveals,{passive:true});
+window.visualViewport?.addEventListener('resize',scheduleHubReveals,{passive:true});
+window.visualViewport?.addEventListener('scroll',scheduleHubReveals,{passive:true});
+document.addEventListener('focusin',event=>{const el=event.target.closest?.('[data-hub-reveal]');if(el)revealHubItem(el);});
+document.addEventListener('click',()=>scheduleHubReveals(),{passive:true});
+hubMotionReduced.addEventListener?.('change',()=>{clearHubReveals();if(!hubMotionReduced.matches)setupHubReveals();});
+function toggleTheme(event) {
+    const point=hubPoint(event,event?.currentTarget);
+    const apply=()=>{currentTheme=currentTheme==='dark'?'light':'dark';localStorage.setItem('studyhub_theme',currentTheme);render();};
+    if(hubMotionReduced.matches){apply();return;}
+    if(typeof document.startViewTransition==='function'&&!hubThemeTransition){
+        const html=document.documentElement;
+        html.style.setProperty('--hub-wave-x',point.x+'px');html.style.setProperty('--hub-wave-y',point.y+'px');html.style.setProperty('--hub-wave-r',hubRadius(point)+'px');html.classList.add('hub-theme-wave');
+        const transition=document.startViewTransition(apply);hubThemeTransition=transition;
+        transition.finished.catch(()=>{}).then(()=>{if(hubThemeTransition===transition){hubThemeTransition=null;html.classList.remove('hub-theme-wave');}});
+    }else{
+        hubThemeTransition?.skipTransition?.();apply();revealHubPage(point);
+    }
 }
 
 // 科目题库映射（Trae 的 JSON 加载后会填充这里）
@@ -523,7 +629,7 @@ function layoutSubjectRows(){
 }
 subjectRail.addEventListener('click', event => {
     const tab = event.target.closest('[data-subject]');
-    if (tab && subjectRail.contains(tab)) switchSubject(tab.dataset.subject);
+    if (tab && subjectRail.contains(tab)) switchSubject(tab.dataset.subject,hubPoint(event,tab));
 });
 const subjectThumb = document.getElementById('subject-thumb');
 function drawSubjectThumb(center, width, y) {
@@ -609,17 +715,17 @@ function showSubject(subject, questions) {
     requestedSubject = null;
     document.getElementById('subject-load-status').textContent='';
     if (currentView === 'home') {
-        searchQuery = ''; savedScrollY = 0; render();
-        const app=document.getElementById('app');
-        app.classList.remove('subject-enter'); void app.offsetWidth; app.classList.add('subject-enter');
-        window.scrollTo(0,0);
+        const origin=hubSubjectOrigin;hubSubjectOrigin=null;
+        searchQuery = ''; savedScrollY = 0; window.scrollTo(0,0);render();
+        if(origin)revealHubPage(origin);
     } else render();
 }
 
-async function switchSubject(subject) {
+async function switchSubject(subject,origin=null) {
     if (!SUBJECT_LIST.includes(subject) && !localBankCatalog.has(subject)) return;
     if (subject === currentSubject && !requestedSubject && ALL_QUESTIONS.length) return;
     const request = ++subjectRequest;
+    hubSubjectOrigin=origin;
     requestedSubject=subject; selectSubjectVisual(subject);
     const status=document.getElementById("subject-load-status"); status.textContent="";
     try {
@@ -639,7 +745,7 @@ async function switchSubject(subject) {
         activeBankMedia = emptyMedia;
         showSubject(subject, SUBJECT_DATA[subject]);
     } catch (error) {
-        if (request === subjectRequest) { requestedSubject=null; syncSubjectRail(); status.textContent='题库加载失败，点击科目可重试：'+error.message; }
+        if (request === subjectRequest) { requestedSubject=null; hubSubjectOrigin=null; syncSubjectRail(); status.textContent='题库加载失败，点击科目可重试：'+error.message; }
     }
 }
 
@@ -799,8 +905,9 @@ const hubRail = document.querySelector('.hub-rail');
 const selectHubThumb = elasticTabs(hubRail);
 let selectedHubTab;
 
-function chooseHubTab(tab) {
+function chooseHubTab(tab,event) {
     if(tab===currentView)return;
+    hubNavOrigin=hubPoint(event,event?.currentTarget||document.getElementById('hub-'+tab));
     if(tab==='home'){goHome();return;}
     enterRoute('mine');render();
 }
@@ -823,7 +930,7 @@ function renderMine() {
             <input type="file" id="import-file" accept=".json,application/json" onchange="importData(this)" hidden>
         </section>
         <section aria-labelledby="mine-app"><h2 id="mine-app">应用</h2>
-            <button type="button" onclick="toggleTheme()">${currentTheme === 'dark' ? '切换浅色模式' : '切换深色模式'}</button>
+            <button type="button" onclick="toggleTheme(event)">${currentTheme === 'dark' ? '切换浅色模式' : '切换深色模式'}</button>
             ${/\bStudyHubAndroid\//.test(navigator.userAgent) ? '<a href="?studyhub-action=check-update">检查更新</a>' : '<a href="https://github.com/C666249/study-hub/releases/tag/study-hub-v1.2.0">检查更新 · Android 下载</a>'}
         </section>
     </main>`;
@@ -1680,7 +1787,9 @@ function escHtml(s) { if (!s) return ''; return s.replace(/&/g,'&amp;').replace(
 // ============================================================
 function render() {
     const app = document.getElementById('app');
+    clearHubReveals();
     const atTabs = currentView === 'home' || currentView === 'mine';
+    document.body.classList.toggle('hub-home-screen',currentView==='home');
     document.body.classList.toggle('hub-tab-screen', atTabs);
     document.body.classList.toggle('hub-dark', currentTheme === 'dark');
     document.getElementById('hub-tabs').hidden = !atTabs;
@@ -1714,6 +1823,8 @@ function render() {
     else if (currentView === 'mine') app.innerHTML = renderMine();
     else if (currentView === 'quiz') app.innerHTML = renderQuiz();
     else if (currentView === 'result') app.innerHTML = renderResult();
+    setupHubReveals();
+    if(hubNavOrigin&&atTabs){const origin=hubNavOrigin;hubNavOrigin=null;revealHubPage(origin);}
 }
 
 (async function init() {
