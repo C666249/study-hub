@@ -23,29 +23,19 @@ body { overscroll-behavior-y: none; }
 .tag-card { transition: all 0.2s ease; }
 .tag-card:active { transform: scale(0.96); }
 .option-btn:active { transform: scale(0.98); }
-#quiz-question-area{touch-action:pan-y pinch-zoom}
-/* Reveal only the new question, from top to bottom with a soft moving edge.
-   Do not animate the entire viewport, sticky bars or answer/favorite updates. */
-#quiz-question-card.quiz-turn-in{
-    -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 45%,transparent 55%,transparent 100%);
-    mask-image:linear-gradient(to bottom,#000 0%,#000 45%,transparent 55%,transparent 100%);
-    -webkit-mask-size:100% 250%;mask-size:100% 250%;
-    -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
-    animation:quizTurnReveal 300ms cubic-bezier(.25,.65,.25,1) both;
-}
-@keyframes quizTurnReveal{
-    from{-webkit-mask-position:0 100%;mask-position:0 100%}
-    to{-webkit-mask-position:0 0%;mask-position:0 0%}
-}
-@supports not ((mask-image:linear-gradient(#000,transparent)) or (-webkit-mask-image:linear-gradient(#000,transparent))){
-    #quiz-question-card.quiz-turn-in{animation:quizTurnClip 300ms ease-out both}
-    @keyframes quizTurnClip{from{clip-path:inset(0 0 100% 0);opacity:.5}to{clip-path:inset(0);opacity:1}}
-}
-@media(prefers-reduced-motion:reduce){#quiz-question-card.quiz-turn-in{animation:none;-webkit-mask-image:none;mask-image:none}}
-
+#quiz-screen,#quiz-question-area{touch-action:pan-y pinch-zoom}
+body:has(#quiz-screen){overscroll-behavior-x:contain}
+/* Keep the glass surface mounted. Reveal content in reading order without a blank mask. */
+#quiz-question-area .quiz-turn-part{animation:quizReadingReveal 200ms cubic-bezier(.22,.72,.24,1) both;animation-delay:var(--quiz-turn-delay,0ms)}
+@keyframes quizReadingReveal{from{opacity:.58;translate:0 -2px}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:reduce){#quiz-question-area .quiz-turn-part{animation:none}}
 #quiz-question-area .glass-card:active{transform:none;transition:none}
 #quiz-question-area .option-btn{transition-property:background-color,border-color,color,transform;transition-duration:140ms}
-#quiz-question-area [data-multi-mark]{min-width:1em;text-align:center}
+#quiz-question-area [data-multi-mark]{display:inline-flex;width:20px;height:20px;align-items:center;justify-content:center;color:inherit}
+.quiz-multi-check{width:20px;height:20px;overflow:visible}
+.quiz-multi-check path{fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 180ms cubic-bezier(.4,0,.6,1)}
+[data-multi-key][aria-pressed=true] .quiz-multi-check path{stroke-dashoffset:0;transition-duration:260ms;transition-timing-function:cubic-bezier(.25,.65,.35,1)}
+@media(prefers-reduced-motion:reduce){.quiz-multi-check path,[data-multi-key][aria-pressed=true] .quiz-multi-check path{transition:none}}
 #quiz-favorite-button{transition:color 140ms ease}
 @media(prefers-reduced-motion:reduce){#quiz-question-area .option-btn,#quiz-favorite-button{transition:none}}
 
@@ -943,33 +933,41 @@ async function switchSubject(subject,origin=null) {
 // NAVIGATION
 // ============================================================
 
-// Screen-side gesture zones, not a one-third travel requirement. Vertical motion always wins.
+// Full quiz viewport. A gesture is exclusively horizontal or vertical; never steal native vertical scroll.
 let quizSwipe=null,quizSwipeSuppress=0;
+function quizSwipeAxis(dx,dy){
+    const x=Math.abs(dx),y=Math.abs(dy);
+    if(Math.max(x,y)<12)return null;
+    if(x>y*1.45)return 'x';
+    if(y>=x*.85||Math.max(x,y)>=24)return 'y';
+    return null;
+}
 function quizSwipeEligible(e){
-    const area=e.target.closest?.('#quiz-question-area');
-    if(!area||e.target.closest('input,textarea,select,a,[role=tablist],.option-image-zoom,.content-image')||e.target.closest('button:not(.option-btn)'))return false;
-    const w=innerWidth;return e.clientX<=w/3||e.clientX>=w*2/3;
+    if(!document.getElementById('quiz-screen'))return false;
+    if(document.getElementById('qnav-overlay')||document.getElementById('image-viewer')||aiChatOpen)return false;
+    return !e.target.closest?.('input,textarea,select,[contenteditable=true],#ai-chat-panel,[role=tablist],.option-image-zoom,.content-image');
 }
 document.addEventListener('pointerdown',e=>{
     quizSwipe=null;quizSwipeSuppress=0;
     if(currentView!=='quiz'||e.pointerType==='mouse'||!e.isPrimary||!quizSwipeEligible(e))return;
-    quizSwipe={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0,axis:null,qid:questionList[currentQuestionIndex]?.id};
+    quizSwipe={id:e.pointerId,x:e.clientX,y:e.clientY,axis:null,qid:questionList[currentQuestionIndex]?.id};
 },{passive:true});
 document.addEventListener('pointermove',e=>{
     const s=quizSwipe;if(!s||s.id!==e.pointerId)return;
-    s.dx=e.clientX-s.x;s.dy=e.clientY-s.y;
-    if(!s.axis&&Math.max(Math.abs(s.dx),Math.abs(s.dy))>=10)s.axis=Math.abs(s.dx)>Math.abs(s.dy)*1.35?'x':'y';
+    const dx=e.clientX-s.x,dy=e.clientY-s.y;
+    if(!s.axis)s.axis=quizSwipeAxis(dx,dy);
     if(s.axis==='x'&&e.cancelable)e.preventDefault();
 },{passive:false});
 document.addEventListener('pointerup',e=>{
-    const s=quizSwipe;quizSwipe=null;if(!s||s.id!==e.pointerId||s.axis!=='x'||currentView!=='quiz'||questionList[currentQuestionIndex]?.id!==s.qid)return;
+    const s=quizSwipe;if(!s||s.id!==e.pointerId)return;quizSwipe=null;
+    if(s.axis!=='x'||currentView!=='quiz'||questionList[currentQuestionIndex]?.id!==s.qid)return;
     const dx=e.clientX-s.x,dy=e.clientY-s.y,threshold=Math.max(45,Math.min(80,innerWidth*.16));
     if(Math.abs(dx)>20)quizSwipeSuppress=performance.now()+350;
-    if(Math.abs(dx)<threshold||Math.abs(dx)<Math.abs(dy)*1.35)return;
+    if(Math.abs(dx)<threshold||Math.abs(dx)<Math.abs(dy)*1.45)return;
     if(dx>0)prevQuestion();else nextQuestion();
 },{passive:true});
-document.addEventListener('pointercancel',()=>{quizSwipe=null;},{passive:true});
-document.addEventListener('click',e=>{if(quizSwipeSuppress>performance.now()&&e.target.closest?.('#quiz-question-area')){quizSwipeSuppress=0;e.preventDefault();e.stopImmediatePropagation();}},{capture:true});
+document.addEventListener('pointercancel',e=>{if(quizSwipe?.id===e.pointerId)quizSwipe=null;},{passive:true});
+document.addEventListener('click',e=>{if(quizSwipeSuppress>performance.now()&&currentView==='quiz'){quizSwipeSuppress=0;e.preventDefault();e.stopImmediatePropagation();}},{capture:true});
 
 function startPractice(opts = {}) {
     if(requestedSubject && requestedSubject!==currentSubject){document.getElementById("subject-load-status").textContent="正在加载所选科目，请稍候再开始练习";return;}
@@ -1222,13 +1220,21 @@ function turnQuizQuestion(index){
             if(id==='quiz-prev-button'||id==='quiz-next-button'){el.disabled=next.disabled;el.setAttribute('onclick',next.getAttribute('onclick'));}
         }
     }
+    // Preserve the real glass card itself (including its backdrop and rounded border).
+    // Animate the new rows, not the whole surface; opacity never falls to zero.
+    old.replaceChildren(...fresh.childNodes);
+    window.scrollTo({top:0,behavior:'instant'});
     if(!hubMotionReduced.matches){
-        fresh.classList.add('quiz-turn-in');
-        fresh.addEventListener('animationend',()=>fresh.classList.remove('quiz-turn-in'),{once:true});
+        const parts=[...old.children].flatMap(el=>el.querySelector(':scope > .option-btn, :scope > .relative > .option-btn')?[...el.children]:[el]);
+        parts.forEach((el,i)=>{
+            el.style.setProperty('--quiz-turn-delay',(parts.length>1?Math.round(i*100/(parts.length-1)):0)+'ms');
+            el.classList.add('quiz-turn-part');
+            el.addEventListener('animationend',event=>{
+                if(event.target!==el||event.animationName!=='quizReadingReveal')return;
+                el.classList.remove('quiz-turn-part');el.style.removeProperty('--quiz-turn-delay');
+            });
+        });
     }
-    window.scrollTo({top:0,behavior:'instant'});
-    old.replaceWith(fresh);
-    window.scrollTo({top:0,behavior:'instant'});
 }
 function prevQuestion(){turnQuizQuestion(currentQuestionIndex-1);}
 function nextQuestion(){turnQuizQuestion(currentQuestionIndex+1);}
@@ -1344,7 +1350,6 @@ function toggleMultipleOption(qid, key) {
     for(const name of ['border-green-500','bg-green-50','text-green-700'])b.classList.toggle(name,selected);
     for(const name of ['border-gray-200','hover:border-green-400','hover:bg-green-50'])b.classList.toggle(name,!selected);
     b.setAttribute('aria-pressed',String(selected));
-    b.querySelector('[data-multi-mark]').textContent=selected?'✓':'';
     const submit=document.getElementById('quiz-multi-confirm');
     if(submit)submit.disabled=!Object.values(currentMultipleSelections).some(Boolean);
 }
@@ -1969,7 +1974,7 @@ function renderQuiz() {
                 } else {
                     cls = sel ? 'border-green-500 bg-green-50 text-green-700' : 'border-gray-200 hover:border-green-400 hover:bg-green-50';
                 }
-                return `<div class="relative"><button data-multi-key="${escapeContentHtml(k)}" aria-pressed="${sel}" onclick="toggleMultipleOption('${q.id}','${k}')" class="option-btn w-full text-left p-3.5 rounded-xl border-2 transition-all ${cls}" ${isAns?'disabled':''}><div class="flex items-start gap-2"><span class="font-bold shrink-0">${k}.</span><div class="flex-1 min-w-0">${optionBody(k,v)}</div><span class="shrink-0" data-multi-mark>${sel?'✓':''}</span></div></button>${optionHasImage(k)?'<button type="button" class="option-image-zoom" onclick="event.stopPropagation();openImageViewer(this.parentElement.querySelector(\'.content-image img\'))" aria-label="放大查看选项'+k+'">⌕</button>':''}</div>`;
+                return `<div class="relative"><button data-multi-key="${escapeContentHtml(k)}" aria-pressed="${sel}" onclick="toggleMultipleOption('${q.id}','${k}')" class="option-btn w-full text-left p-3.5 rounded-xl border-2 transition-all ${cls}" ${isAns?'disabled':''}><div class="flex items-start gap-2"><span class="font-bold shrink-0">${k}.</span><div class="flex-1 min-w-0">${optionBody(k,v)}</div><span class="shrink-0" data-multi-mark aria-hidden="true"><svg class="quiz-multi-check" viewBox="0 0 24 24"><path pathLength="1" d="M4.2 12.5 Q6.7 14.6 9.1 18.1 Q13.8 11.2 20.5 5.2"/></svg></span></div></button>${optionHasImage(k)?'<button type="button" class="option-image-zoom" onclick="event.stopPropagation();openImageViewer(this.parentElement.querySelector(\'.content-image img\'))" aria-label="放大查看选项'+k+'">⌕</button>':''}</div>`;
             }).join('')}
         </div>
         ${!isAns ? `<button id="quiz-multi-confirm" onclick="confirmMultipleAnswer('${q.id}')" ${Object.values(currentMultipleSelections).some(Boolean)?'':'disabled'} class="w-full py-3 bg-green-500 text-white rounded-xl font-bold text-sm hover:bg-green-600 transition-colors disabled:opacity-50">确认答案</button>` : `<button onclick="resetAnswer('${q.id}')" class="w-full py-2.5 bg-blue-500 text-white rounded-xl text-sm font-medium hover:bg-blue-600 transition-all">重新答题</button>`}`;
@@ -1985,7 +1990,7 @@ function renderQuiz() {
     }
 
     return `
-    <div class="max-w-md mx-auto min-h-dvh flex flex-col">
+    <div id="quiz-screen" class="max-w-md mx-auto min-h-dvh flex flex-col">
         <!-- Sticky top bar + progress -->
         <div id="quiz-sticky-header" class="sticky top-0 z-20 px-4 pt-4 pb-2 bg-white/90 backdrop-blur-sm border-b border-gray-100">
             <div class="flex items-center justify-between mb-2">
