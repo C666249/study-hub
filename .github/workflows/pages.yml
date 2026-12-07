@@ -81,6 +81,38 @@ jobs:
               echo "Chapter V2 DOM smoke test $size passed"
             done
           fi
+      - name: Validate Knowledge Maps and ink growth lab
+        shell: bash
+        run: |
+          set -euo pipefail
+          node - <<'NODE'
+          const fs=require('fs'),path=require('path');
+          const read=p=>fs.readFileSync(p,'utf8');
+          const win={};
+          new Function('window',read('mindmap/catalog.js'))(win);
+          new Function(read('mindmap/engine/v1/map.js'));
+          for(const s of win.KnowledgeCatalog.subjects)for(const c of s.chapters){
+            const p=path.join('mindmap',c.href),html=read(p);
+            for(const m of html.matchAll(/(?:src|href)="([^"]+\.js|[^"]+\.css)"/g))if(!fs.existsSync(path.resolve(path.dirname(p),m[1])))throw Error('Broken asset '+m[1]);
+            const local={};new Function('window',read(path.join(path.dirname(p),'../chapter.js')))(local);
+            const n=x=>1+x.c.reduce((a,b)=>a+n(b),0);
+            if(n(local.KnowledgeChapter.data)!==c.nodes)throw Error('Wrong knowledge count '+c.id);
+          }
+          for(const p of ['mindmap/index.html','fmv/ink-growth/index.html']){
+            for(const x of read(p).matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(x[1]);
+          }
+          console.log('Knowledge Maps catalog, assets, node count and lab syntax passed');
+          NODE
+          if command -v google-chrome >/dev/null 2>&1; then
+            for path in mindmap/index.html mindmap/chapters/management/chapter-03/v1/index.html fmv/ink-growth/index.html; do
+              timeout 35s google-chrome --headless=new --no-sandbox --disable-gpu --disable-dev-shm-usage --window-size=844,390 --virtual-time-budget=1800 --dump-dom "file://$GITHUB_WORKSPACE/$path" > "$RUNNER_TEMP/knowledge-dom.html" 2>/dev/null
+              case "$path" in
+                mindmap/index.html) grep -q 'class="chapter"' "$RUNNER_TEMP/knowledge-dom.html" ;;
+                mindmap/chapters/*) grep -q 'data-id="root-0"' "$RUNNER_TEMP/knowledge-dom.html" ;;
+                fmv/*) grep -q 'id="targets"><g' "$RUNNER_TEMP/knowledge-dom.html" ;;
+              esac
+            done
+          fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
@@ -186,4 +218,13 @@ jobs:
             echo "Checking live site: $url"
             curl -fLsS --retry 5 --retry-all-errors --retry-delay 3 --connect-timeout 12 --max-time 30 -o "$RUNNER_TEMP/chapter-live.html" -w "HTTP %{http_code} / bytes %{size_download}\n" "$url"
             grep -q '决策与决策过程' "$RUNNER_TEMP/chapter-live.html"
+          done
+
+      - name: Probe Knowledge Maps and ink growth live URLs
+        shell: bash
+        run: |
+          set -euo pipefail
+          for path in mindmap/ mindmap/chapters/management/chapter-03/v1/index.html fmv/ink-growth/; do
+            curl -fLsS --retry 5 --retry-all-errors --retry-delay 3 --connect-timeout 12 --max-time 30 -o "$RUNNER_TEMP/knowledge-live.html" -w "HTTP %{http_code} $path\n" "https://c666249.github.io/study-hub/$path"
+            grep -q '<!doctype html>' "$RUNNER_TEMP/knowledge-live.html"
           done
