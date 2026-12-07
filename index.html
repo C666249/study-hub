@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>学习系统</title>
+<!-- Canonical Stable entry: /study-hub/; keep using existing v1.2 assets. -->
+<base href="./v1.2/">
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <style>
@@ -21,6 +23,17 @@ body { overscroll-behavior-y: none; }
 .tag-card { transition: all 0.2s ease; }
 .tag-card:active { transform: scale(0.96); }
 .option-btn:active { transform: scale(0.98); }
+#quiz-question-area{touch-action:pan-y pinch-zoom}
+#quiz-question-area .glass-card:active{transform:none;transition:none}
+#quiz-question-area .option-btn{transition-property:background-color,border-color,color,transform;transition-duration:140ms}
+#quiz-question-area [data-multi-mark]{min-width:1em;text-align:center}
+#quiz-favorite-button{transition:color 140ms ease}
+.hub-dark #quiz-chapter-hero{background:#202935;border-color:rgba(255,255,255,.08)}
+.hub-dark #quiz-chapter-hero [data-hero-part=title]{color:#e4eaf2}
+.hub-dark #quiz-chapter-hero [data-hero-part=meta]{color:#a1adbd}
+.hub-dark #quiz-chapter-hero [data-hero-part=track]{background:#354252}
+@media(prefers-reduced-motion:reduce){#quiz-question-area .option-btn,#quiz-favorite-button{transition:none}}
+
 /* AI 聊天面板 */
 #ai-chat-panel { transition: transform 0.3s ease, opacity 0.3s ease; }
 #ai-chat-panel.hidden-panel { transform: translateY(20px); opacity: 0; pointer-events: none; }
@@ -162,15 +175,185 @@ body { overscroll-behavior-y: none; }
 .image-viewer { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: max(18px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom)); background: rgba(3,7,18,.92); backdrop-filter: blur(8px); }
 .image-viewer img { display: block; max-width: 100%; max-height: 88dvh; object-fit: contain; border-radius: 12px; background: #fff; box-shadow: 0 20px 60px rgba(0,0,0,.45); }
 .image-viewer-close { position: absolute; top: max(14px, env(safe-area-inset-top)); right: 14px; width: 40px; height: 40px; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; color: #fff; background: rgba(15,23,42,.8); font-size: 24px; line-height: 1; }
+/* FMV-TAG-YIELD-JELLY-001: persistent, full-width neighbor-yield rail */
+#subject-shell { position:sticky; top:0; z-index:25; max-width:448px; margin:0 auto; padding:12px 16px 6px; background:linear-gradient(180deg,#fef2f2 80%,rgba(254,242,242,0)); }
+#subject-shell[hidden] { display:none; }
+#subject-rail { position:relative; isolation:isolate; padding:3px; border-radius:23px; background:rgba(255,255,255,.72); min-width:0; }
+.subject-scroll { overflow-x:auto; overflow-y:hidden; scrollbar-width:none; scroll-snap-type:x mandatory; overscroll-behavior-x:contain; border-radius:20px; }
+.subject-scroll::-webkit-scrollbar { display:none; }
+.subject-track { position:relative; display:flex; width:100%; align-items:stretch; isolation:isolate; }
+.subject-row { display:flex; flex:0 0 100%; width:100%; align-items:stretch; gap:3px; min-width:0; scroll-snap-align:start; scroll-snap-stop:always; }
+.subject-slot { flex:.9 1 0px; min-width:0; pointer-events:none; }
+.subject-pill { overflow:hidden; text-overflow:ellipsis; }
+.subject-pill { position:relative; z-index:1; flex:0.9 1 0px; min-width:0; padding:0 1px; min-height:44px; border:0; border-radius:20px; background:none; color:#78615f; font-size:clamp(11px,3.4vw,14px); font-weight:600; white-space:nowrap; cursor:pointer; touch-action:pan-x pan-y; -webkit-tap-highlight-color:transparent; transition:flex-grow 365ms cubic-bezier(.16,.77,.23,1),color 180ms ease; }
+.subject-pill[aria-pressed="true"] { flex-grow:1.30; color:#fff; font-weight:750; }
+.subject-pill:focus { outline:none; }
+.subject-pill:focus-visible { text-decoration:underline 2px; text-underline-offset:4px; }
+.subject-pill:active { scale:.96; }
+#subject-thumb { position:absolute; z-index:0; pointer-events:none; left:0; top:0; height:44px; width:0; border-radius:20px; background:#ef4444; transform-origin:center; visibility:hidden; }
+#local-bank-picker:empty,#subject-load-status:empty { display:none; }
+#local-bank-picker select { width:100%; margin-top:6px; padding:9px 12px; border-radius:13px; background:rgba(255,255,255,.78); color:#78615f; font-size:13px; }
+#subject-load-status { margin:5px 8px 0; font-size:12px; color:#b45309; }
+/* The sticky rail and page share one continuous opaque dark canvas. */
+body.hub-dark.hub-home-screen { background:#080c14 !important; }
+body.hub-dark.hub-home-screen #app { background:#080c14; }
+.hub-dark #subject-shell { background:linear-gradient(180deg,#080c14 0%,#080c14 88%,rgba(8,12,20,0)); }
+.hub-dark .home-dark { background:#080c14; }
+.hub-dark .home-dark .section-title span[id$="_arrow"],.hub-dark .home-dark span[id^="hwgroup-"][id$="_arrow"] { color:#94a3b8; }
+.hub-dark #subject-rail { background:#1b202b; }
+.hub-dark .subject-pill { color:#b8becb; }
+.hub-dark .subject-pill[aria-pressed="true"] { color:white; }
+.hub-dark #local-bank-picker select { background:#242b38; color:#f1f5f9; }
+/* Independent viewport-triggered entrances, adapted from Lily portfolio motion.js v3.
+   Hide the entire unrevealed card, not only its text. No parent/child double reveals. */
+#app [data-hub-reveal].hub-waiting { opacity:0; }
+#app [data-hub-reveal].hub-waiting:focus-within { opacity:1; }
+.hub-touch-wave { position:fixed; z-index:60; pointer-events:none; border-radius:50%; width:12px; height:12px; border:1px solid rgba(239,68,68,.28); background:radial-gradient(circle,transparent 74%,rgba(239,68,68,.065) 100%); transform:translate(-50%,-50%); }
+.hub-dark .hub-touch-wave { border-color:rgba(248,113,113,.22); background:radial-gradient(circle,transparent 74%,rgba(248,113,113,.055) 100%); }
+html.hub-theme-wave::view-transition-old(root),html.hub-theme-wave::view-transition-new(root) { animation:none; mix-blend-mode:normal; }
+html.hub-theme-wave::view-transition-old(root) { z-index:1; }
+html.hub-theme-wave::view-transition-new(root) { z-index:2; animation:hub-theme-circle 520ms cubic-bezier(.22,.74,.24,1) both; }
+@keyframes hub-theme-circle { from { clip-path:circle(0px at var(--hub-wave-x) var(--hub-wave-y)); } to { clip-path:circle(var(--hub-wave-r) at var(--hub-wave-x) var(--hub-wave-y)); } }
+@media(prefers-reduced-motion:reduce) { .subject-pill { transition:none; } .subject-pill:active { scale:1; } #app [data-hub-reveal].hub-waiting { opacity:1; } .hub-touch-wave { display:none; } }
+/* Single, softly graduated search surface; no nested card or focus ring. */
+.hub-search{min-width:0}
+.hub-search-field{display:flex;align-items:center;gap:10px;min-height:49px;padding:0 15px;border-radius:17px;background:linear-gradient(120deg,#fffaf9,#f7e9e7);color:#9c7476;transition:background 180ms ease,color 180ms ease}
+.hub-search-icon{flex:0 0 19px;pointer-events:none}
+.hub-search-field #search-input{appearance:none;-webkit-appearance:none;display:block;width:100%;min-width:0;min-height:49px;padding:0;margin:0;border:0;outline:0;background:transparent;box-shadow:none;color:#40353a;font-size:14px}
+.hub-search-field #search-input::placeholder{color:#a08f91;opacity:1}
+.hub-search-field:focus-within{background:linear-gradient(120deg,#fffdfc,#faeeeb);color:#b0676e}
+.hub-search-field #search-input:focus-visible{outline:0}
+.hub-search-field #search-input:focus-visible::placeholder{color:#837174}
+.hub-dark .hub-search-field{background:linear-gradient(120deg,#171f2b,#202935);color:#8e9bae}
+.hub-dark .hub-search-field:focus-within{background:linear-gradient(120deg,#1b2634,#263342);color:#b6c7db}
+.hub-dark .hub-search-field #search-input{color:#e4eaf2}
+.hub-dark .hub-search-field #search-input::placeholder{color:#8b98a9}
+#search-results-area:empty{display:none}
+#search-results-area:not(:empty){margin-top:9px}
+/* FMV-SEARCH-GROW-CASCADE-001: same field moves to a body-level portal. */
+.hub-search{min-height:49px}
+.hub-search-field{position:relative;box-shadow:0 4px 12px rgba(112,68,74,.10),0 1px 3px rgba(112,68,74,.04)}
+.hub-dark .hub-search-field{box-shadow:0 5px 14px rgba(0,0,0,.30)}
+.hub-search-chapters{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.hub-search-chapter{display:inline-flex;align-items:center;gap:7px;max-width:100%;min-height:38px;padding:7px 10px;border-radius:11px;background:rgba(255,255,255,.62);border:0;color:#a44e58;text-align:left;font-size:12px;line-height:1.45;transition:transform 130ms ease,background 130ms ease}
+.hub-search-chapter:active{transform:scale(.97);background:#f8e2e1}
+.hub-search-chapter:focus-visible{text-decoration:underline 2px;text-underline-offset:3px}
+.hub-search-chapter-label{min-width:0;overflow-wrap:anywhere}
+.hub-search-count{flex:none;color:#a44e58;font-weight:700;font-variant-numeric:tabular-nums}
+.hub-search-chapter svg{flex:none;opacity:.55}
+.hub-dark .hub-search-chapter{background:#171f2b;color:#f1a5ac}
+.hub-dark .hub-search-count{color:#f1a5ac}
+.hub-dark .hub-search-chapter:active{background:#273341}
+.hub-search-result-row{display:flex;align-items:center;gap:8px;width:100%;min-width:0;min-height:44px;padding:8px 10px;border-radius:11px;background:rgba(255,255,255,.67);color:#4b5563;text-align:left}
+.hub-dark .hub-search-result-row{background:#171f2b;color:#d4dce8}
+.hub-search-result-row:active{transform:scale(.99)}
+#hub-home-normal[hidden],.hub-search-pagination[hidden]{display:none!important}
+.hub-search-list-heading{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#89777c;margin:12px 0 8px}
+.hub-dark .hub-search-list-heading{color:#9aa8ba}
+.hub-search-pages{display:flex;width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y;align-items:flex-start;outline:none}
+.hub-search-pages:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:11px}
+.hub-search-pages::-webkit-scrollbar{display:none}
+.hub-search-page{flex:0 0 100%;min-width:0;display:grid;gap:7px;scroll-snap-align:start;scroll-snap-stop:always}
+.hub-search-page .hub-search-result-row{min-height:48px}
+.hub-search-pagination{display:flex;align-items:center;justify-content:center;gap:16px;margin:10px 0 4px;color:#89777c;font-size:12px;font-variant-numeric:tabular-nums}
+.hub-search-pagination button{display:grid;place-items:center;min-width:44px;min-height:44px;border:0;background:rgba(255,255,255,.55);border-radius:13px;color:inherit}
+.hub-search-pagination button:disabled{opacity:.28}
+.hub-search-pagination svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hub-dark .hub-search-pagination{color:#9aa8ba}
+.hub-dark .hub-search-pagination button{background:#171f2b}
+.hub-search-result-copy{flex:1;min-width:0;display:grid;gap:3px}
+.hub-search-result-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.hub-search-result-chapter{font-size:11px;color:#89777c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hub-dark .hub-search-result-chapter{color:#9aa8ba}
+
+.hub-search-trigger{display:grid;place-items:center;flex:0 0 36px;min-height:44px;margin-left:-8px;color:inherit;border:0;background:transparent;padding:0}
+.hub-search-trigger svg{pointer-events:none}
+.hub-search-portal{position:fixed;inset:0;z-index:160;pointer-events:none}
+.hub-search-plane{position:absolute;pointer-events:auto;border-radius:0 0 17px 17px;overflow:hidden;background:linear-gradient(120deg,#fffaf9,#f7e9e7);box-shadow:0 12px 26px rgba(50,30,37,.12);color:#5d4c50}
+.hub-dark .hub-search-plane{background:linear-gradient(120deg,#171f2b,#202935);box-shadow:0 12px 30px rgba(0,0,0,.34);color:#d9e2ed}
+.hub-search-field.hub-history-open{border-radius:17px 17px 0 0}
+.hub-search-history{height:0;overflow:hidden}
+.hub-search-history-inner{padding:0 10px 9px;overflow-y:auto;overscroll-behavior:contain}
+.hub-history-row{display:flex;align-items:center;gap:11px;min-height:44px;width:100%;border:0;background:none;color:inherit;text-align:left;padding:0 9px;border-radius:10px;touch-action:manipulation}
+.hub-history-row:active{background:rgba(127,127,127,.10)}
+.hub-history-row svg{flex:none;opacity:.65}
+.hub-history-word{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;font-size:14px}
+.hub-history-label{padding:3px 9px 2px;font-size:11px;opacity:.65}
+.hub-search-portal [hidden]{display:none!important}
+
+/* Structured explanations: correctness is selection, including negative stems. */
+.study-option-list {display:grid;gap:8px;margin-top:8px}
+.study-option {border:1px solid #e6e8eb;border-radius:12px;background:rgba(255,255,255,.85);padding:10px 11px;color:#334155}
+.study-option-title {display:flex;gap:6px;align-items:flex-start;font-size:12px;line-height:1.55}
+.study-letter {font-weight:800;min-width:16px}
+.study-hand-mark{width:19px;height:19px;flex:0 0 19px;align-self:flex-start;margin-top:1px;overflow:visible;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.study-right .study-hand-mark{color:#0b9367}
+.study-wrong .study-hand-mark{color:#cf4658}
+.hub-dark .study-right .study-hand-mark{color:#4ed3a0}
+.hub-dark .study-wrong .study-hand-mark{color:#f07888}
+.hw-action-head{display:block;width:100%;text-align:left;border:0;padding:0;background:none;color:inherit;outline:none;-webkit-tap-highlight-color:transparent}
+.hw-action-head:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:8px}
+.hw-action-chevron{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform 450ms cubic-bezier(.18,.82,.22,1)}
+.hw-action-head[aria-expanded=true] .hw-action-chevron{transform:rotate(90deg)}
+.hw-action-drawer{height:0;overflow:hidden;min-width:0}
+.hw-action-inner{padding-top:12px}
+.hw-action-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding-top:12px;border-top:1px solid rgba(127,127,127,.12)}
+.hw-action-row button{min-width:0;min-height:43px;padding:8px 3px;font-size:12px;font-weight:600;line-height:1.4;white-space:nowrap;border-radius:11px;transform-origin:top center}
+@media(max-width:350px){.hw-action-row{gap:4px}.hw-action-row button{font-size:11px;padding-inline:2px}}
+@media(prefers-reduced-motion:reduce){.hw-action-chevron{transition:none}}
+
+.study-option-title strong {white-space:nowrap}
+.study-right .study-option-title strong,.study-right .study-letter {color:#087c54}
+.study-wrong .study-option-title strong,.study-wrong .study-letter {color:#be4050}
+.study-option-text {flex:1;min-width:0;color:#475569}
+.study-reason {font-size:13px;line-height:1.7;margin-top:5px;overflow-wrap:anywhere}
+.study-detail {display:grid;gap:8px;font-size:13px;line-height:1.75;background:rgba(255,255,255,.8);padding:12px;border-radius:12px;margin-top:8px;color:#334155}
+.study-detail p {margin:0}
+/* Stable: compact spring underline, fixed width cap, no full-rail stretch. */
+.study-analysis-tabs{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:9px;border-top:1px solid rgba(127,127,127,.12);padding-top:3px}
+.study-analysis-tabs button{min-width:0;min-height:43px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:13px;font-weight:600;color:#84908c;background:transparent;border:0;outline:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:color 180ms ease}
+.study-analysis-tabs button[aria-selected=true]{color:#314f46;font-weight:750}
+.study-analysis-tabs button:focus-visible{text-decoration:underline;text-underline-offset:4px}
+.study-analysis-tabs button span{font-size:14px;line-height:1}
+.study-analysis-ink{position:absolute;bottom:0;height:3px;width:26px;left:calc(25% - 13px);border-radius:999px;background:#26876b;pointer-events:none;transform-origin:center}
+.study-analysis-tabs[data-active=detail] .study-analysis-ink{left:calc(75% - 13px)}
+.study-analysis-body{padding-top:8px;font-size:12px;line-height:1.7;color:#4b5563}
+.study-analysis-body[hidden]{display:none!important}
+.study-analysis-stage{position:relative;min-width:0;display:flow-root;overflow-anchor:none}
+.study-analysis-stage.is-switching{overflow:hidden}
+.study-analysis-stage.is-switching .study-analysis-body{position:absolute;top:0;left:0;right:0;width:100%;box-sizing:border-box;display:flow-root}
+.study-analysis-stage.is-switching .study-analysis-body[hidden]{display:none!important}
+.study-analysis-tabs,.study-analysis-stage{overflow-anchor:none}
+html.study-analysis-transition,html.study-analysis-transition body{overflow-anchor:none}
+
+.study-analysis-single{margin-top:9px;padding-top:9px;border-top:1px solid rgba(127,127,127,.12)}
+.hub-dark .study-analysis-tabs button{color:#9daab9}
+.hub-dark .study-analysis-tabs button[aria-selected=true]{color:#e0e9f3}
+.hub-dark .study-analysis-ink{background:#7fcdb7}
+@media(prefers-reduced-motion:reduce){.study-analysis-tabs button{transition:none}}
+
+.study-key {color:#3158a5;font-weight:750}
+.study-right .study-key {color:#087c54}
+.study-wrong .study-key {color:#be4050}
 </style>
 <script src="src/ai-history.js"></script>
 <script src="src/question-bank.js"></script>
 <script src="src/question-bank-ui.js"></script>
+<script src="src/elastic-tabs.js"></script>
+<link rel="stylesheet" href="src/navigation.css">
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
 <script>mermaid.initialize({startOnLoad:false,theme:"neutral",securityLevel:"loose"});</script>
 </head>
 <body class="min-h-dvh" style="background: linear-gradient(180deg, #fef2f2 0%, #fff7ed 50%, #fffbeb 100%);">
+<div id="subject-shell" hidden><div id="subject-rail" role="group" aria-label="科目切换"></div><div id="local-bank-picker"></div><div id="subject-load-status" role="status" aria-live="polite"></div></div>
 <div id="app"></div>
+<nav id="hub-tabs" class="hub-tabs" aria-label="Study Hub 导航">
+    <div class="hub-rail" role="tablist" aria-label="Study Hub 页面">
+        <span class="hub-thumb" data-thumb aria-hidden="true"></span>
+        <button type="button" role="tab" data-tab="home" aria-controls="app" id="hub-home" onclick="chooseHubTab('home',event)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h6a2 2 0 0 1 2 2V20a3 3 0 0 0-3-3H4zM20 5.5h-6a2 2 0 0 0-2 2V20a3 3 0 0 1 3-3h5z"/></svg>刷题</button>
+        <button type="button" role="tab" data-tab="mine" aria-controls="app" id="hub-mine" onclick="chooseHubTab('mine',event)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/></svg>我的</button>
+    </div>
+</nav>
 
 <script>
 // ============================================================
@@ -304,11 +487,11 @@ function handleMediaError(img) {
 }
 function closeImageViewer() {
     const viewer = document.getElementById('image-viewer');
-    if (viewer) viewer.remove();
+    if (viewer) { viewer.remove(); closeRouteOverlay("image"); }
 }
 function openImageViewer(sourceImage) {
     if (!sourceImage || !sourceImage.currentSrc) return;
-    closeImageViewer();
+    document.getElementById("image-viewer")?.remove();
     const viewer = document.createElement('div');
     viewer.id = 'image-viewer';
     viewer.className = 'image-viewer';
@@ -327,6 +510,7 @@ function openImageViewer(sourceImage) {
     close.addEventListener('click', closeImageViewer);
     viewer.append(image, close);
     document.body.appendChild(viewer);
+    openRouteOverlay("image");
     close.focus();
 }
 document.addEventListener('keydown', event => { if (event.key === 'Escape') closeImageViewer(); });
@@ -416,7 +600,7 @@ let currentView = 'home';
 let questionList = [], userAnswers = {};
 let currentQuestionIndex = 0;
 let currentHomework = 'all', currentType = 'all', currentTag = null;
-let currentShuffleMode = false, currentWrongOnlyMode = false, currentFavoritesOnlyMode = false;
+let currentShuffleMode = false, currentWrongOnlyMode = false, currentFavoritesOnlyMode = false, currentFavReviewMode = false;
 let isExamMode = false;
 let searchQuery = '';
 let sessionWrongIds = [];  // 本轮答题中的错题ID
@@ -426,19 +610,275 @@ let collapsedSections = new Set();  // 折叠的节
 let savedScrollY = 0;              // 离开首页时的滚动位置
 let currentTheme = localStorage.getItem('studyhub_theme') || 'light';  // 首页主题
 
-function toggleTheme() {
-    currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
-    localStorage.setItem('studyhub_theme', currentTheme);
-    render();
+// FMV radial reveal + Lily portfolio independent viewport entrances.
+const hubMotionReduced=matchMedia('(prefers-reduced-motion: reduce)');
+let hubThemeTransition=null,hubSubjectOrigin=null,hubNavOrigin=null,hubPageAnimation=null,hubWave=null;
+let hubDiagonalFrame=0,hubDiagonalGeneration=0;
+const hubRevealStates=new Map();
+let hubRevealFrame=0;
+function hubPoint(event,element){
+    if(event&&event.detail!==0&&Number.isFinite(event.clientX)&&Number.isFinite(event.clientY))return {x:event.clientX,y:event.clientY};
+    const r=element?.getBoundingClientRect();
+    return r?{x:r.left+r.width/2,y:r.top+r.height/2}:{x:innerWidth/2,y:innerHeight/2};
+}
+function hubRadius(point){return Math.ceil(Math.hypot(Math.max(point.x,innerWidth-point.x),Math.max(point.y,innerHeight-point.y)))+24;}
+function playHubWave(point){
+    if(!point||hubMotionReduced.matches||typeof Element.prototype.animate!=='function')return;
+    hubWave?.remove();
+    const el=document.createElement('div');el.className='hub-touch-wave';el.setAttribute('aria-hidden','true');
+    el.style.left=point.x+'px';el.style.top=point.y+'px';document.body.appendChild(el);hubWave=el;
+    const radius=hubRadius(point),scale=radius/6;
+    const anim=el.animate([{transform:'translate(-50%,-50%) scale(0.5)',opacity:.65},{transform:'translate(-50%,-50%) scale('+scale+')',opacity:0}],{duration:480,easing:'cubic-bezier(.18,.75,.24,1)'});
+    anim.finished.catch(()=>{}).then(()=>{el.remove();if(hubWave===el)hubWave=null;});
+}
+function revealHubThemeFallback(point){
+    if(!point||hubMotionReduced.matches||typeof Element.prototype.animate!=='function')return;
+    const app=document.getElementById('app'),rect=app.getBoundingClientRect();
+    hubPageAnimation?.cancel();
+    const x=point.x-rect.left,y=point.y-rect.top,r=hubRadius(point);
+    const center=' at '+x+'px '+y+'px)';
+    const anim=app.animate([{clipPath:'circle(0px'+center},{clipPath:'circle('+r+'px'+center}],{duration:420,easing:'cubic-bezier(.2,.76,.25,1)'});
+    hubPageAnimation=anim;
+    anim.finished.catch(()=>{}).then(()=>{if(hubPageAnimation===anim)hubPageAnimation=null;});
+    playHubWave(point);
+}
+// Tab navigation uses a soft diagonal page turn, not a touch-origin ripple.
+const HUB_TAB_TURN_MS=500;
+function stopHubDiagonal(){
+    ++hubDiagonalGeneration;cancelAnimationFrame(hubDiagonalFrame);hubDiagonalFrame=0;
+    const app=document.getElementById('app');
+    app.style.removeProperty('mask-image');
+    app.style.removeProperty('-webkit-mask-image');
+    app.style.removeProperty('clip-path');
+    app.style.removeProperty('opacity');
+}
+function revealHubDiagonal(){
+    stopHubDiagonal();
+    if(hubMotionReduced.matches)return;
+    const app=document.getElementById('app'),generation=hubDiagonalGeneration;
+    const maskSupported=typeof CSS!=='undefined'&&(CSS.supports('mask-image','linear-gradient(135deg,black,transparent)')||CSS.supports('-webkit-mask-image','linear-gradient(135deg,black,transparent)'));
+    const clipSupported=typeof CSS!=='undefined'&&CSS.supports('clip-path','polygon(0 0,100% 0,0 100%)');
+    let started=null;
+    function draw(progress){
+        // The sweep crosses the *visible viewport*, not the entire long document.
+        const r=app.getBoundingClientRect(),vv=window.visualViewport;
+        const vh=vv?.height||innerHeight,vt=vv?.offsetTop||0;
+        const y0=Math.max(0,vt-r.top),y1=Math.min(r.height,vt+vh-r.top);
+        const w=r.width,h=r.height;
+        const ease=progress*progress*(3-2*progress);
+        if(maskSupported){
+            const feather=Math.max(64,Math.min(128,(w+vh)*.095));
+            const start=y0/Math.SQRT2-feather-2,end=(w+Math.max(y0,y1))/Math.SQRT2+2;
+            const edge=start+(end-start)*ease;
+            const mask='linear-gradient(135deg,#000 '+edge+'px,transparent '+(edge+feather)+'px)';
+            app.style.setProperty('mask-image',mask);app.style.setProperty('-webkit-mask-image',mask);
+        }else if(clipSupported){
+            const edge=y0+(w+Math.max(y0,y1)-y0)*ease;
+            // Intersect x+y<=edge with the app's actual rectangular bounds.
+            const pts=[[0,0],[Math.min(w,Math.max(0,edge)),0],[w,Math.max(0,Math.min(h,edge-w))],[Math.max(0,Math.min(w,edge-h)),h],[0,Math.max(0,Math.min(h,edge))]];
+            // Remove vertices on the far edges if those edges have not yet been reached.
+            const poly=pts.filter((p,i)=>i!==2||edge>=w).filter(p=>p[1]!==h||edge>=h);
+            app.style.clipPath='polygon('+poly.map(p=>p[0]+'px '+p[1]+'px').join(',')+')';
+            app.style.opacity=String(Math.min(1,progress*3));
+        }else app.style.opacity=String(ease);
+    }
+    draw(0);
+    const tick=now=>{
+        if(generation!==hubDiagonalGeneration)return;
+        if(started===null)started=now;
+        const p=Math.min(1,(now-started)/HUB_TAB_TURN_MS);
+        if(p>=1){stopHubDiagonal();return;}
+        draw(p);hubDiagonalFrame=requestAnimationFrame(tick);
+    };
+    hubDiagonalFrame=requestAnimationFrame(tick);
+}
+function clearHubReveals(){
+    cancelAnimationFrame(hubRevealFrame);hubRevealFrame=0;
+    for(const [el,state] of hubRevealStates){state.animation?.cancel();el.classList.remove('hub-waiting');el.removeAttribute('data-hub-reveal');}
+    hubRevealStates.clear();
+    hubPageAnimation?.cancel();hubPageAnimation=null;
+    stopHubDiagonal();
+}
+function revealHubItem(el,delay=0){
+    const s=hubRevealStates.get(el);if(!s||s.phase!=='waiting')return;
+    s.phase='shown';el.classList.remove('hub-waiting');
+    if(hubMotionReduced.matches||typeof el.animate!=='function')return;
+    const anim=el.animate([{opacity:0,translate:'0 26px'},{opacity:1,translate:'0 0'}],{duration:500,delay,easing:'cubic-bezier(.21,.74,.25,1)',fill:'backwards'});
+    s.animation=anim;anim.finished.catch(()=>{}).then(()=>{if(s.animation===anim)s.animation=null;});
+}
+function scanHubReveals(){
+    hubRevealFrame=0;if(hubMotionReduced.matches||document.hidden)return;
+    const vv=window.visualViewport,top=vv?.offsetTop||0,height=vv?.height||innerHeight,bottom=top+height;
+    const header=currentView==='home'&&!subjectShell.hidden?subjectShell.getBoundingClientRect().bottom:top;
+    const footer=document.getElementById('hub-tabs');
+    const usableTop=Math.max(top,header),usableBottom=Math.min(bottom,footer.hidden?bottom:footer.getBoundingClientRect().top);
+    const span=Math.max(1,usableBottom-usableTop);
+    const entering=[];
+    for(const [el,state] of hubRevealStates){
+        if(!el.isConnected)continue;
+        const rect=el.getBoundingClientRect();if(!rect.width||!rect.height)continue;
+        // Like Lily's V3: rearm only after genuine exit, not scroll bounce.
+        if(state.phase==='shown'&&(rect.bottom<usableTop-48||rect.top>usableBottom+48)){
+            state.animation?.cancel();state.animation=null;state.phase='waiting';el.classList.add('hub-waiting');
+        }
+        const overlap=Math.max(0,Math.min(rect.bottom,usableBottom)-Math.max(rect.top,usableTop));
+        // Lower-third entry band; earlier visible items also reveal on initial render.
+        if(state.phase==='waiting'&&overlap>=Math.min(rect.height*.18,span*.075,42))entering.push({el,rect});
+    }
+    entering.sort((a,b)=>Math.abs(a.rect.top-b.rect.top)<10?a.rect.left-b.rect.left:a.rect.top-b.rect.top);
+    entering.forEach(({el},i)=>revealHubItem(el,Math.min(i*46,138)));
+}
+function scheduleHubReveals(){if(!hubRevealFrame)hubRevealFrame=requestAnimationFrame(scanHubReveals);}
+function setupHubReveals(pageTurning=false){
+    if(hubMotionReduced.matches||typeof Element.prototype.animate!=='function')return;
+    const app=document.getElementById('app');
+    const candidates=currentView==='home'?[...app.querySelectorAll('.glass-card,.tag-card')]:currentView==='mine'?[...app.querySelectorAll('.hub-mine section')]:[];
+    for(const el of candidates){
+        // A whole card enters as one unit; never animate nested cards separately.
+        if(candidates.some(parent=>parent!==el&&parent.contains(el)))continue;
+        el.setAttribute('data-hub-reveal','');
+        // The first visible screen already enters via the page turn; don't replay its cards.
+        const rect=el.getBoundingClientRect(),vv=window.visualViewport;
+        const top=Math.max(vv?.offsetTop||0,currentView==='home'?subjectShell.getBoundingClientRect().bottom:0);
+        const bottom=Math.min((vv?.offsetTop||0)+(vv?.height||innerHeight),document.getElementById('hub-tabs').getBoundingClientRect().top);
+        const visible=pageTurning&&rect.height>0&&rect.width>0&&rect.bottom>top&&rect.top<bottom;
+        el.classList.toggle('hub-waiting',!visible);hubRevealStates.set(el,{phase:visible?'shown':'waiting',animation:null});
+    }
+    scanHubReveals();
+}
+window.addEventListener('scroll',scheduleHubReveals,{passive:true});
+window.addEventListener('resize',scheduleHubReveals,{passive:true});
+window.visualViewport?.addEventListener('resize',scheduleHubReveals,{passive:true});
+window.visualViewport?.addEventListener('scroll',scheduleHubReveals,{passive:true});
+document.addEventListener('focusin',event=>{const el=event.target.closest?.('[data-hub-reveal]');if(el)revealHubItem(el);});
+document.addEventListener('click',()=>scheduleHubReveals(),{passive:true});
+hubMotionReduced.addEventListener?.('change',()=>{clearHubReveals();if(!hubMotionReduced.matches)setupHubReveals();});
+function toggleTheme(event) {
+    const point=hubPoint(event,event?.currentTarget);
+    const apply=()=>{currentTheme=currentTheme==='dark'?'light':'dark';localStorage.setItem('studyhub_theme',currentTheme);render();};
+    if(hubMotionReduced.matches){apply();return;}
+    if(typeof document.startViewTransition==='function'&&!hubThemeTransition){
+        const html=document.documentElement;
+        html.style.setProperty('--hub-wave-x',point.x+'px');html.style.setProperty('--hub-wave-y',point.y+'px');html.style.setProperty('--hub-wave-r',hubRadius(point)+'px');html.classList.add('hub-theme-wave');
+        const transition=document.startViewTransition(apply);hubThemeTransition=transition;
+        transition.finished.catch(()=>{}).then(()=>{if(hubThemeTransition===transition){hubThemeTransition=null;html.classList.remove('hub-theme-wave');}});
+    }else{
+        hubThemeTransition?.skipTransition?.();apply();revealHubThemeFallback(point);
+    }
 }
 
 // 科目题库映射（Trae 的 JSON 加载后会填充这里）
 // ★ 科目注册表 — 加新科目只改这一行
-const SUBJECT_LIST = ['马原', '行政法', '刑法', '行测'];
+const SUBJECT_LIST = ['马原', '行政法', '行测', '管理学'];
 
 // 所有科目通过 fetch JSON 动态加载
 const SUBJECT_DATA = Object.fromEntries(SUBJECT_LIST.map(s => [s, null]));
 let subjectRequest = 0;
+let requestedSubject = null, subjectFrame = 0, subjectVisual = null, subjectDrawn = null;
+const subjectRail = document.getElementById('subject-rail');
+const subjectShell = document.getElementById('subject-shell');
+const subjectReduced = matchMedia('(prefers-reduced-motion: reduce)');
+subjectRail.innerHTML='<div class="subject-scroll"><div class="subject-track"><span id="subject-thumb" aria-hidden="true"></span></div></div>';
+const subjectScroller=subjectRail.querySelector('.subject-scroll'),subjectTrack=subjectRail.querySelector('.subject-track');
+let subjectLayoutSignature='';
+function layoutSubjectRows(){
+    const signature=JSON.stringify(SUBJECT_LIST);
+    if(signature===subjectLayoutSignature)return;
+    subjectLayoutSignature=signature;cancelAnimationFrame(subjectFrame);subjectDrawn=null;
+    subjectTrack.querySelectorAll('.subject-row').forEach(el=>el.remove());
+    for(let i=0;i<SUBJECT_LIST.length;i+=4){
+        const row=document.createElement('div');row.className='subject-row';
+        const keys=SUBJECT_LIST.slice(i,i+4);
+        for(const key of keys){
+            const b=document.createElement('button');b.type='button';b.className='subject-pill';b.dataset.subject=key;b.textContent=key;b.title=key;b.setAttribute('aria-pressed','false');row.appendChild(b);
+        }
+        for(let j=keys.length;j<4;j++){const slot=document.createElement('span');slot.className='subject-slot';slot.setAttribute('aria-hidden','true');row.appendChild(slot);}
+        subjectTrack.appendChild(row);
+    }
+}
+function revealSubjectSlot(target,animate){
+    if(!target||subjectShell.hidden)return;
+    const row=target.parentElement;
+    const x=row.offsetLeft;
+    if(Math.abs(subjectScroller.scrollLeft-x)>3)subjectScroller.scrollTo({left:x,behavior:animate&&!subjectReduced.matches?'smooth':'instant'});
+}
+subjectRail.addEventListener('click', event => {
+    const tab = event.target.closest('[data-subject]');
+    if (tab && subjectRail.contains(tab)) switchSubject(tab.dataset.subject,hubPoint(event,tab));
+});
+const subjectThumb = document.getElementById('subject-thumb');
+function drawSubjectThumb(center, width, y) {
+    subjectDrawn = {center, width, y};
+    subjectThumb.style.width = width + 'px';
+    subjectThumb.style.transform = 'translate(' + (center - width / 2) + 'px,' + y + 'px)';
+    subjectThumb.style.visibility = 'visible';
+}
+function selectSubjectVisual(key, animate = true) {
+    const target = [...subjectRail.querySelectorAll('[data-subject]')].find(el => el.dataset.subject === key);
+    if (subjectVisual === key && animate && subjectDrawn) return;
+    subjectVisual = key;
+    cancelAnimationFrame(subjectFrame);
+    const from = subjectDrawn;
+    const prev = [...subjectRail.querySelectorAll('[data-subject]')].find(el => el.getAttribute('aria-pressed') === 'true');
+    const same = prev === target;
+    const instant = !animate || !from || same || subjectReduced.matches || subjectShell.hidden;
+    for (const tab of subjectRail.querySelectorAll('[data-subject]')) {
+        if (instant) tab.style.transitionDuration = '0ms';
+        tab.setAttribute('aria-pressed', String(tab === target));
+    }
+    if (!target) { subjectThumb.style.visibility='hidden'; subjectDrawn=null; }
+    else {
+        const measure = () => {
+            const b = target.getBoundingClientRect(), rail = subjectTrack.getBoundingClientRect();
+            return {center:b.left-rail.left+b.width/2,width:b.width,y:b.top-rail.top};
+        };
+        if (instant) { const g=measure(); if(g.width)drawSubjectThumb(g.center,g.width,g.y); }
+        else {
+            const start=performance.now();
+            const move = now => {
+                const p=Math.min(1,(now-start)/365);
+                const e=1-Math.pow(1-p,3);
+                const g=measure();
+                drawSubjectThumb(from.center+(g.center-from.center)*e,
+                    (from.width+(g.width-from.width)*e)*(1+.095*Math.sin(Math.PI*p)),from.y+(g.y-from.y)*e);
+                if(p<1)subjectFrame=requestAnimationFrame(move);
+                else drawSubjectThumb(g.center,g.width,g.y);
+            };
+            subjectFrame=requestAnimationFrame(move);
+        }
+    }
+    if(target&&(!same||!from))revealSubjectSlot(target,!instant);
+    if (instant) {
+        // Flush the instant geometry before restoring transitions.
+        void subjectRail.offsetWidth;
+        for (const tab of subjectRail.querySelectorAll('[data-subject]')) tab.style.transitionDuration='';
+    }
+}
+let localPickerSignature = '';
+function syncSubjectRail() {
+    subjectShell.hidden = currentView !== 'home';
+    if(subjectShell.hidden){cancelAnimationFrame(subjectFrame);subjectDrawn=null;return;}
+    const key=requestedSubject||currentSubject;
+    subjectRail._lastWidth=subjectRail.clientWidth;
+    layoutSubjectRows();
+    selectSubjectVisual(key, !!subjectDrawn);
+    const picker=document.getElementById('local-bank-picker');
+    const signature=JSON.stringify([...localBankCatalog.entries()]);
+    if(signature!==localPickerSignature){
+        localPickerSignature=signature;
+        picker.innerHTML=localBankCatalog.size ? '<select aria-label="已导入题库"><option value="">选择已导入题库</option>'+[...localBankCatalog.keys()].map(k=>'<option value="'+escapeContentHtml(k)+'">'+escapeContentHtml(subjectLabel(k))+'</option>').join('')+'</select>' : '';
+        picker.querySelector('select')?.addEventListener('change',event=>{if(event.target.value)switchSubject(event.target.value);});
+    }
+    const select=picker.querySelector('select');if(select)select.value=localBankCatalog.has(key)?key:'';
+}
+new ResizeObserver(()=>{
+    if(subjectShell.hidden||!subjectDrawn)return;
+    const tab=[...subjectRail.querySelectorAll('[data-subject]')].find(el=>el.dataset.subject===subjectVisual);
+    if(tab && tab.offsetWidth && subjectRail.clientWidth!==subjectRail._lastWidth){
+        subjectRail._lastWidth=subjectRail.clientWidth;
+        layoutSubjectRows();selectSubjectVisual(subjectVisual,false);
+    }
+}).observe(subjectRail);
 
 function showSubject(subject, questions) {
     currentSubject = subject;
@@ -448,11 +888,21 @@ function showSubject(subject, questions) {
     ALL_QUESTIONS.length = 0;
     ALL_QUESTIONS.push(...questions);
     localStorage.setItem('studyhub_last_subject', subject);
-    goHome();
+    requestedSubject = null;
+    document.getElementById('subject-load-status').textContent='';
+    if (currentView === 'home') {
+        const origin=hubSubjectOrigin;hubSubjectOrigin=null;
+        searchQuery = ''; savedScrollY = 0; window.scrollTo(0,0);render({tabTurn:!!origin});
+    } else render();
 }
 
-async function switchSubject(subject) {
+async function switchSubject(subject,origin=null) {
+    if (!SUBJECT_LIST.includes(subject) && !localBankCatalog.has(subject)) return;
+    if (subject === currentSubject && !requestedSubject && ALL_QUESTIONS.length) return;
     const request = ++subjectRequest;
+    hubSubjectOrigin=origin;
+    requestedSubject=subject; selectSubjectVisual(subject);
+    const status=document.getElementById("subject-load-status"); status.textContent="";
     try {
         if (localBankCatalog.has(subject)) {
             const bank = await QuestionBank.get(localBankCatalog.get(subject).id);
@@ -463,20 +913,239 @@ async function switchSubject(subject) {
         if (!SUBJECT_LIST.includes(subject)) return;
         if (!SUBJECT_DATA[subject]) {
             const response = await fetch('data/' + subject + '.json');
-            SUBJECT_DATA[subject] = response.ok ? await response.json() : [];
+            if (!response.ok) throw new Error('HTTP '+response.status);
+            SUBJECT_DATA[subject] = await response.json();
         }
         if (request !== subjectRequest) return;
         activeBankMedia = emptyMedia;
         showSubject(subject, SUBJECT_DATA[subject]);
     } catch (error) {
-        if (request === subjectRequest) showToast(`题库读取失败：${escapeContentHtml(error.message)}`, 'warn');
+        if (request === subjectRequest) { requestedSubject=null; hubSubjectOrigin=null; syncSubjectRail(); status.textContent='题库加载失败，点击科目可重试：'+error.message; }
     }
 }
 
 // ============================================================
 // NAVIGATION
 // ============================================================
-function startPractice(opts = {}) {
+
+// FMV core + Web adapter, pinned e63cadb1. Isolated namespace: no external runtime fetch.
+const studyHeroFMV=(()=>{// Shared element motion: platform-independent geometry, profiles and track sampling.
+// No DOM, artwork or business routing. All rects use one coordinate space.
+const clamp=x=>Math.max(0,Math.min(1,x));
+const lerp=(a,b,p)=>a+(b-a)*p;
+const easeOut=p=>1-(1-clamp(p))**3;
+const damped=(p,c=6.4)=>{p=clamp(p);if(p===0||p===1)return p;return (1-(1+c*p)*Math.exp(-c*p))/(1-(1+c)*Math.exp(-c))};
+const validRect=r=>!!r&&[r.x,r.y,r.w,r.h].every(Number.isFinite)&&r.w>0&&r.h>0;
+function localRect(r,root={x:0,y:0}){return {x:r.x-root.x,y:r.y-root.y,w:r.w,h:r.h}}
+function mixRect(a,b,p){
+ if(!validRect(a)||!validRect(b))throw RangeError('Invalid hero bounds');
+ p=clamp(p);return {x:lerp(a.x,b.x,p),y:lerp(a.y,b.y,p),w:lerp(a.w,b.w,p),h:lerp(a.h,b.h,p)};
+}
+function edgeError(a,b){return Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y),Math.abs(a.x+a.w-b.x-b.w),Math.abs(a.y+a.h-b.y-b.h))}
+function coverCrop(iw,ih,w,h,fx=.5,fy=.5){
+ if(![iw,ih,w,h].every(v=>Number.isFinite(v)&&v>0))throw RangeError('invalid image size');
+ const scale=Math.max(w/iw,h/ih);return {scale,x:(w-iw*scale)*clamp(fx),y:(h-ih*scale)*clamp(fy),w:iw*scale,h:ih*scale};
+}
+const PROFILES=Object.freeze({
+ surface:Object.freeze({ms:770,handoff:55,curve:'cubic-out',arc:0}),
+ media:Object.freeze({ms:770,handoff:0,curve:'cubic-out',arc:0}),
+ group:Object.freeze({ms:840,handoff:0,curve:'cubic-out',arc:0}),
+ text:Object.freeze({ms:610,handoff:0,curve:'cubic-out',arc:0}),
+ moving:Object.freeze({ms:620,handoff:0,curve:'damped',arc:0})
+});
+// Generic defaults are independent of the exact native source choreography.
+function trackFrame(a,b,p,{kind='surface',arc=0}={}){
+ p=clamp(p);const rect=mixRect(a.rect,b.rect,p);
+ const lift=kind==='text'||p===0||p===1?0:Math.sin(Math.PI*p)*arc;
+ rect.y+=lift;
+ const radius=Math.min(rect.w/2,rect.h/2,Math.max(0,lerp(a.radius??0,b.radius??0,p)));
+ const out={rect,radius};
+ if(kind==='text'){
+  if(![a.baseline,b.baseline,a.fontSize,b.fontSize].every(Number.isFinite)||a.fontSize<=0||b.fontSize<=0)throw RangeError('text needs baseline/fontSize');
+  out.baseline=lerp(a.baseline,b.baseline,p);out.fontSize=lerp(a.fontSize,b.fontSize,p);
+ }
+ return out;
+}
+// Moving anchors: use actual bounds, not a stale initial destination. Both anchor
+// translation and interpolation contribute to velocity. A discontinuous anchor
+// replacement must instead rebase from the last presentation frame.
+function movingFrame(startLive,endLive,p,options){return trackFrame(startLive,endLive,p,options)}
+function remainingDuration(base,remaining,min=170){return remaining<=0?0:Math.max(min,Math.round(base*clamp(remaining)))}
+function sampleGroup(tracks,p){return tracks.map(t=>({id:t.id,...trackFrame(t.from,t.to,p,t)}))}
+function handoffReady(frame,target,tolerance=1){
+ if(!frame||!target||!validRect(frame.rect)||!validRect(target.rect))return false;
+ return edgeError(frame.rect,target.rect)<=tolerance&&Math.abs((frame.radius??0)-(target.radius??0))<=tolerance&&
+ (target.baseline==null||Math.abs(frame.baseline-target.baseline)<=tolerance)&&
+ (target.fontSize==null||Math.abs(frame.fontSize-target.fontSize)<=tolerance);
+}
+
+// Opt-in Web adapter. Host owns real content, routes, scroll, and focus.
+// No arbitrary DOM cloning. Renderers create an inert proxy and paint its geometry.
+const rectOf=el=>{if(!el?.isConnected)return null;const r=el.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height}};
+function measureElement(el,{radius=0,baseline,fontSize}={}){
+ const rect=rectOf(el);return validRect(rect)?{rect,radius,...(baseline==null?{}:{baseline,fontSize})}:null;
+}
+function createHeroController({raf=requestAnimationFrame,caf=cancelAnimationFrame,reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches,now=()=>performance.now()}={}){
+ let jobs=new Map(),frameId=0,disposed=false;
+ const owners=new Map();
+ const restore=job=>{for(const [el,v] of job.hidden){if(owners.get(el)===job){el.style.visibility=v;owners.delete(el)}}job.hidden.clear()};
+ const hide=(job,el)=>{if(!el)return;if(owners.has(el)&&owners.get(el)!==job)throw Error('shared endpoint is owned by another group');if(!job.hidden.has(el)){job.hidden.set(el,el.style.visibility);owners.set(el,job);el.style.visibility='hidden'}};
+ const finish=(job,status)=>{
+  if(jobs.get(job.id)!==job)return;
+  jobs.delete(job.id);restore(job);
+  for(const t of job.tracks){try{t.proxy.destroy()}catch{}}
+  if(status!=='superseded'){try{job.done?.(status)}catch(e){console.error(e)}}
+ };
+ function schedule(){if(!frameId&&jobs.size&&!disposed)frameId=raf(tick)}
+ function tick(time){
+  frameId=0;const writes=[];
+  // Phase 1: read every active anchor before any render writes.
+  for(const job of [...jobs.values()]){
+   try{
+    let p=job.ms<=0?1:Math.max(0,Math.min(1,(time-job.start)/job.ms));
+    const e=job.curve==='damped'?damped(p):easeOut(p);
+    const targets=job.tracks.map(t=>({t,end:t.target(),start:t.liveSource?.()||t.from,el:t.targetElement?.()}));
+    if(targets.some(x=>!validRect(x.end?.rect)||!validRect(x.start?.rect))){writes.push(()=>finish(job,'fallback'));continue}
+    const frames=targets.map(x=>({ ...x,pose:trackFrame(x.start,x.end,e,x.t)}));
+    writes.push(()=>{
+     if(jobs.get(job.id)!==job)return;
+     try{
+      for(const x of frames){hide(job,x.el);x.t.current=x.pose;x.t.proxy.paint(x.pose,p)}
+      if(p===1){
+       // Hold exact target through a display turn. Re-read it again next frame.
+       if(job.landing){finish(job,'landed')}else job.landing=true;
+      }else job.landing=false;
+     }catch{finish(job,'fallback')}
+    });
+   }catch{writes.push(()=>finish(job,'fallback'))}
+  }
+  for(const w of writes)w();schedule();
+ }
+ function start({id,tracks,ms=620,curve='damped',done}){
+  if(disposed)throw Error('controller disposed');
+  if(!id||!Number.isFinite(ms)||ms<0||!tracks.length||new Set(tracks.map(t=>t.id)).size!==tracks.length)throw Error('unique group/track IDs required');
+  const old=jobs.get(id),saved=new Map(old?.tracks.map(t=>[t.id,t.current])||[]);
+  // Keep sampled pose across same-ID retarget. A host must not reuse a track ID for a different object.
+  if(old)finish(old,'superseded'); // same task: do not commit obsolete route via old done
+  if(reduced()){done?.('reduced');return false}
+  const job={id,tracks:[],hidden:new Map(),ms:Math.max(0,ms),curve,done,start:now(),landing:false};
+  jobs.set(id,job);
+  try{
+   for(const spec of tracks){
+    const from=saved.get(spec.id)||spec.from(),to=spec.target();
+    if(!validRect(from?.rect)||!validRect(to?.rect))throw Error('missing bounds');
+    const proxy=spec.createProxy(),t={...spec,from,proxy,current:from,liveSource:saved.has(spec.id)?null:spec.liveSource};
+    job.tracks.push(t);
+    proxy.paint(from,0);hide(job,spec.sourceElement?.());hide(job,spec.targetElement?.());
+   }
+  }catch{finish(job,'fallback');return false}
+  schedule();return true;
+ }
+ return {start,cancel(id){const job=jobs.get(id);if(job)finish(job,'cancelled');if(!jobs.size&&frameId){caf(frameId);frameId=0}},destroy(){disposed=true;for(const j of [...jobs.values()])finish(j,'cancelled');if(frameId)caf(frameId);frameId=0},get active(){return jobs.size}};
+}
+// Renderers are separate from geometry. A surface renderer never scales its interactive children.
+function surfaceProxy({root=document.body,background='#839bb7',zIndex=9999}={}){
+ const el=document.createElement('div');el.setAttribute('aria-hidden','true');el.inert=true;
+ Object.assign(el.style,{position:'fixed',left:'0',top:'0',pointerEvents:'none',background,zIndex:String(zIndex),willChange:'transform,width,height',overflow:'hidden',boxSizing:'border-box'});
+ root.append(el);
+ return {element:el,paint({rect,radius}){Object.assign(el.style,{transform:'translate3d('+rect.x+'px,'+rect.y+'px,0)',width:rect.w+'px',height:rect.h+'px',borderRadius:radius+'px'})},destroy(){el.remove()}};
+}
+function imageProxy({src,root,background='transparent',zIndex}){
+ const p=surfaceProxy({root,background,zIndex});const image=document.createElement('img');image.alt='';image.src=src;Object.assign(image.style,{width:'100%',height:'100%',objectFit:'cover',display:'block'});p.element.append(image);return p;
+}
+// Single-line text baseline is caller-measured; renderer uses canvas baseline, not box center.
+function textProxy({text,fontFamily='sans-serif',weight='600',color='#26374d',root=document.body,zIndex=10000}){
+ const el=document.createElement('canvas');el.setAttribute('aria-hidden','true');el.inert=true;
+ Object.assign(el.style,{position:'fixed',inset:'0',width:'100vw',height:'100vh',pointerEvents:'none',zIndex:String(zIndex)});
+ root.append(el);const ctx=el.getContext('2d');
+ return {paint({rect,baseline,fontSize}){const d=Math.min(2,devicePixelRatio||1),w=Math.ceil(innerWidth*d),h=Math.ceil(innerHeight*d);if(el.width!==w||el.height!==h){el.width=w;el.height=h}ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w/d,h/d);ctx.fillStyle=color;ctx.font=weight+' '+fontSize+'px '+fontFamily;ctx.textBaseline='alphabetic';ctx.fillText(text,rect.x,baseline)},destroy(){el.remove()}};
+}
+
+return {createHeroController,measureElement,surfaceProxy,validRect};})();
+const studyHeroRoutes=new Map();
+const studyHeroController=studyHeroFMV.createHeroController();
+let studyHeroGroup=null;
+function cancelStudyHero(){if(studyHeroGroup){studyHeroController.cancel(studyHeroGroup);studyHeroGroup=null;}}
+function studyHeroSummary(){
+    const ctx=studyHeroRoutes.get(routeId);if(!ctx||ctx.subject!==currentSubject||!questionList.length)return '';
+    const qs=ALL_QUESTIONS.filter(q=>String(q.homework)===ctx.chapter);
+    const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}'),wrong=new Set(getWrongQuestions());
+    const n=qs.filter(q=>saved[q.id]).length,pct=qs.length?Math.round(n/qs.length*100):0;
+    const label=ctx.label||ctx.chapter;
+    return '<div id="quiz-chapter-hero" class="glass-card p-4 mb-3"><div class="flex items-center justify-between gap-2"><div class="min-w-0"><div data-hero-part="title" class="font-bold text-sm text-gray-800">'+escapeContentHtml(label)+'</div><div data-hero-part="meta" class="text-xs text-gray-400 mt-0.5">'+qs.length+'题 · 已答'+n+' · 错题'+qs.filter(q=>wrong.has(q.id)).length+'</div></div><span data-hero-part="percent" class="text-xs font-bold text-emerald-600">'+pct+'%</span></div><div data-hero-part="track" class="w-full bg-gray-200 rounded-full h-1.5 mt-3"><div data-hero-part="fill" class="bg-emerald-500 h-1.5 rounded-full" style="width:'+pct+'%"></div></div></div>';
+}
+function studyHeroPart(card,key){return key==='surface'?card:card.querySelector('[data-hero-part="'+key+'"]');}
+function studyHeroPose(el){
+    if(!el)return null;const cs=getComputedStyle(el);
+    return studyHeroFMV.measureElement(el,{radius:parseFloat(cs.borderTopLeftRadius)||0});
+}
+function captureStudyHero(card){
+    if(!card||hubMotionReduced.matches)return null;
+    const r=card.getBoundingClientRect();
+    if(r.bottom<0||r.top>innerHeight||r.width<1)return null;
+    const result={};
+    for(const key of ['surface','title','meta','percent','track','fill']){
+        const el=studyHeroPart(card,key),pose=studyHeroPose(el);if(!pose)continue;
+        const cs=getComputedStyle(el);
+        result[key]={pose,text:el.textContent,css:{background:cs.backgroundColor,border:cs.border,shadow:cs.boxShadow,color:cs.color,fontFamily:cs.fontFamily,fontSize:cs.fontSize,fontWeight:cs.fontWeight,lineHeight:cs.lineHeight,letterSpacing:cs.letterSpacing}};
+    }
+    return result.surface?result:null;
+}
+function runStudyHero(from,card,ctx){
+    if(!from||!card||hubMotionReduced.matches){cancelStudyHero();return;}
+    const id='chapter:'+ctx.subject+':'+ctx.chapter;
+    if(studyHeroGroup&&studyHeroGroup!==id)cancelStudyHero();
+    studyHeroGroup=id;
+    const tracks=[];
+    for(const key of ['surface','track','fill','title','meta','percent']){
+        const data=from[key],el=studyHeroPart(card,key);
+        if(!data||!studyHeroPose(el))continue;
+        const text=['title','meta','percent'].includes(key);
+        tracks.push({id,kind:'surface',from:()=>data.pose,target:()=>studyHeroPose(el),targetElement:()=>el,createProxy:()=>{
+            const p=studyHeroFMV.surfaceProxy({background:text?'transparent':data.css.background,zIndex:key==='surface'?180:key==='track'?181:182});
+            if(key==='surface'){p.element.style.border=data.css.border;p.element.style.boxShadow=data.css.shadow;}
+            if(text){p.element.textContent=data.text;Object.assign(p.element.style,{color:data.css.color,fontFamily:data.css.fontFamily,fontSize:data.css.fontSize,fontWeight:data.css.fontWeight,lineHeight:data.css.lineHeight,letterSpacing:data.css.letterSpacing,whiteSpace:'nowrap',overflow:'hidden'});}
+            return p;
+        }});
+        tracks[tracks.length-1].id=id+'/'+key;
+    }
+    if(!tracks.length){cancelStudyHero();return;}
+    studyHeroController.start({id,tracks,ms:550,curve:'cubic-out',done:()=>{if(studyHeroGroup===id)studyHeroGroup=null;}});
+}
+// Screen-side gesture zones, not a one-third travel requirement. Vertical motion always wins.
+let quizSwipe=null,quizSwipeSuppress=0;
+function quizSwipeEligible(e){
+    const area=e.target.closest?.('#quiz-question-area');
+    if(!area||e.target.closest('input,textarea,select,a,[role=tablist],.option-image-zoom,.content-image')||e.target.closest('button:not(.option-btn)'))return false;
+    const w=innerWidth;return e.clientX<=w/3||e.clientX>=w*2/3;
+}
+document.addEventListener('pointerdown',e=>{
+    quizSwipe=null;quizSwipeSuppress=0;
+    if(currentView!=='quiz'||e.pointerType==='mouse'||!e.isPrimary||!quizSwipeEligible(e))return;
+    quizSwipe={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0,axis:null,qid:questionList[currentQuestionIndex]?.id};
+},{passive:true});
+document.addEventListener('pointermove',e=>{
+    const s=quizSwipe;if(!s||s.id!==e.pointerId)return;
+    s.dx=e.clientX-s.x;s.dy=e.clientY-s.y;
+    if(!s.axis&&Math.max(Math.abs(s.dx),Math.abs(s.dy))>=10)s.axis=Math.abs(s.dx)>Math.abs(s.dy)*1.35?'x':'y';
+    if(s.axis==='x'&&e.cancelable)e.preventDefault();
+},{passive:false});
+document.addEventListener('pointerup',e=>{
+    const s=quizSwipe;quizSwipe=null;if(!s||s.id!==e.pointerId||s.axis!=='x'||currentView!=='quiz'||questionList[currentQuestionIndex]?.id!==s.qid)return;
+    const dx=e.clientX-s.x,dy=e.clientY-s.y,threshold=Math.max(45,Math.min(80,innerWidth*.16));
+    if(Math.abs(dx)>20)quizSwipeSuppress=performance.now()+350;
+    if(Math.abs(dx)<threshold||Math.abs(dx)<Math.abs(dy)*1.35)return;
+    if(dx>0)prevQuestion();else nextQuestion();
+},{passive:true});
+document.addEventListener('pointercancel',()=>{quizSwipe=null;},{passive:true});
+document.addEventListener('click',e=>{if(quizSwipeSuppress>performance.now()&&e.target.closest?.('#quiz-question-area')){quizSwipeSuppress=0;e.preventDefault();e.stopImmediatePropagation();}},{capture:true});
+
+function startPractice(opts = {},trigger=null) {
+    if(requestedSubject && requestedSubject!==currentSubject){document.getElementById("subject-load-status").textContent="正在加载所选科目，请稍候再开始练习";return;}
+    const heroCard=trigger?.closest('[data-hero-chapter]');
+    const heroFrom=currentView==='home'&&heroCard?captureStudyHero(heroCard):null;
+    const heroContext=heroFrom?{chapter:String(opts.hw),subject:currentSubject,homeRoute:routeId,scroll:window.scrollY,label:heroFrom.title?.text}:null;
+    rememberRoute();
     isExamMode = false;
     sessionWrongIds = [];
     currentHomework = opts.hw || 'all';
@@ -531,11 +1200,15 @@ function startPractice(opts = {}) {
 
     currentHomework = opts.hw || 'all';
     currentType = opts.type || 'all';
-    currentView = 'quiz';
-    render();
+    enterRoute('quiz', false);
+    if(heroContext&&questionList.length)studyHeroRoutes.set(routeId,heroContext);
+    render({heroPass:!!heroContext});
+    if(heroContext&&questionList.length)runStudyHero(heroFrom,document.getElementById('quiz-chapter-hero'),heroContext);
 }
 
 function startExam() {
+    if(requestedSubject && requestedSubject!==currentSubject){document.getElementById("subject-load-status").textContent="正在加载所选科目，请稍候再开始考试";return;}
+    rememberRoute();
     isExamMode = true;
     sessionWrongIds = [];
     currentQuestionIndex = 0;
@@ -544,10 +1217,55 @@ function startExam() {
     userAnswers = {};
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
     questionList.forEach(q => { userAnswers[q.id] = saved[q.id] || null; });
-    currentView = 'quiz';
+    enterRoute('quiz', false);
     render();
 }
 
+// FMV-DISCLOSURE-CASCADE-001: measured curtain, capped left-to-right stagger.
+const hwActionMotion = new WeakMap();
+function toggleHwActionDrawer(head){
+    const shell=document.getElementById(head.getAttribute('aria-controls'));
+    if(!shell)return;
+    const open=head.getAttribute('aria-expanded')!=='true';
+    const inner=shell.firstElementChild;
+    const buttons=[...inner.querySelectorAll('button')];
+    const height=shell.getBoundingClientRect().height;
+    const previous=hwActionMotion.get(shell);
+    const states=buttons.map(b=>{const s=getComputedStyle(b);return {opacity:s.opacity,transform:s.transform};});
+    previous?.animations.forEach(a=>a.cancel());
+    head.setAttribute('aria-expanded',String(open));
+    shell.inert=!open;shell.setAttribute('aria-hidden',String(!open));
+    shell.style.height=height+'px';
+    const target=open?inner.getBoundingClientRect().height:0;
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches||typeof shell.animate!=='function'){
+        shell.style.height=open?'auto':'0px';
+        hwActionMotion.delete(shell);return;
+    }
+    const easing=open?'cubic-bezier(.18,.82,.22,1)':'cubic-bezier(.28,.62,.30,1)';
+    // Closing: keep the measured curtain open until the reverse cascade is
+    // almost complete. Shrinking immediately clips the whole horizontal row.
+    const closeStep=78,closeItemMs=185;
+    const closeRelease=(buttons.length-1)*closeStep+closeItemMs;
+    const duration=open?535:closeRelease+240;
+    const frames=open?[{height:height+'px'},{height:target+'px'}]:[
+        {height:height+'px',offset:0},
+        {height:height+'px',offset:closeRelease/duration,easing:'cubic-bezier(.28,.62,.30,1)'},
+        {height:'0px',offset:1}
+    ];
+    const animations=[shell.animate(frames,{duration,easing:open?easing:'linear',fill:'forwards'})];
+    const ordered=open?buttons:buttons.slice().reverse();
+    ordered.forEach((b,i)=>{
+        const from=open&&height<1?{opacity:0,transform:'translateY(-8px) scaleY(.84)'}:states[buttons.indexOf(b)];
+        const to=open?{opacity:1,transform:'translateY(0) scaleY(1)'}:{opacity:0,transform:'translateY(-7px) scaleY(.85)'};
+        animations.push(b.animate([from,to],{duration:open?300:closeItemMs,delay:(open?56:0)+i*(open?64:closeStep),easing:open?'cubic-bezier(.18,.86,.25,1)':'cubic-bezier(.36,0,.70,.34)',fill:'both'}));
+    });
+    const run={animations};hwActionMotion.set(shell,run);
+    Promise.allSettled(animations.map(a=>a.finished)).then(()=>{
+        if(hwActionMotion.get(shell)!==run)return;
+        shell.style.height=open?'auto':'0px';
+        animations.forEach(a=>a.cancel());hwActionMotion.delete(shell);
+    });
+}
 function toggleSection(id) {
     if (collapsedSections.has(id)) collapsedSections.delete(id);
     else collapsedSections.add(id);
@@ -557,14 +1275,180 @@ function toggleSection(id) {
     const arrow = document.getElementById(id + '_arrow');
     if (arrow) arrow.style.transform = collapsedSections.has(id) ? 'rotate(-90deg)' : 'rotate(0deg)';
 }
-function goHome() { isExamMode = false; currentView = 'home'; searchQuery = ''; render(); }
-function showResult() { currentView = 'result'; render(); }
-function prevQuestion() { if (currentQuestionIndex > 0) { currentQuestionIndex--; currentMultipleSelections = {}; render(); } }
-function nextQuestion() { if (currentQuestionIndex < questionList.length - 1) { currentQuestionIndex++; currentMultipleSelections = {}; render(); } }
+// Browser history stores real page levels; question sessions remain in memory and
+// durable answer data continues to use the existing localStorage keys.
+const routeSnapshots = new Map();
+let routeSerial = 0, routeId = 0, routeDepth = 0;
+const routeToken = 'studyhub-v12-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+function snapshotRoute(){
+    return {view:currentView,subject:currentSubject,bankQuestions:[...ALL_QUESTIONS],bankMedia:activeBankMedia,questionList,userAnswers,currentQuestionIndex,currentHomework,currentType,currentTag,currentShuffleMode,currentWrongOnlyMode,currentFavoritesOnlyMode,currentFavReviewMode,isExamMode,sessionWrongIds,currentMultipleSelections,searchQuery,savedScrollY,scroll:window.scrollY};
+}
+function rememberRoute(){routeSnapshots.set(routeId,snapshotRoute());}
+function routeState(modal){return {studyHub:routeToken,id:routeId,depth:routeDepth,view:currentView,modal:modal||null};}
+function enterRoute(view, remember=true){
+    if(remember)rememberRoute();
+    if(currentView==='home')savedScrollY=window.scrollY;
+    currentView=view;routeId=++routeSerial;routeDepth++;
+    const nextHash=view==='mine'?'#mine':view==='quiz'?'#quiz':view==='result'?'#result':'#practice';
+    // If an ordinary navigation happens with the nonmodal search history open,
+    // consume the transient history entry instead of leaving a phantom layer.
+    if(history.state?.studyHub===routeToken&&history.state.modal==='search')history.replaceState(routeState(),'',location.pathname+location.search+nextHash);
+    else history.pushState(routeState(),'',location.pathname+location.search+nextHash);
+    window.scrollTo(0,0);
+}
+function restoreRoute(s){
+    if(!s||s.studyHub!==routeToken)return;
+    const oldId=routeId;
+    const heroContext=currentView==='quiz'&&s.view==='home'?studyHeroRoutes.get(oldId):null;
+    const reverse=heroContext&&s.id===heroContext.homeRoute?captureStudyHero(document.getElementById('quiz-chapter-hero')):null;
+    if(hubSearch)collapseHubSearch(oldId!==s.id);
+    clearRouteOverlays();
+    if(oldId!==s.id){
+        rememberRoute();
+        routeId=s.id;routeDepth=s.depth;
+        const snap=routeSnapshots.get(s.id);
+        if(snap){
+            if(snap.subject!==currentSubject){
+                ++subjectRequest;requestedSubject=null;currentSubject=snap.subject;
+                STORAGE_KEY="studyhub_progress_"+currentSubject;WRONG_KEY="studyhub_wrong_"+currentSubject;FAVORITES_KEY="studyhub_fav_"+currentSubject;
+                ALL_QUESTIONS.splice(0,ALL_QUESTIONS.length,...snap.bankQuestions);activeBankMedia=snap.bankMedia;
+                localStorage.setItem("studyhub_last_subject",currentSubject);
+            }
+            ({view:currentView,questionList,userAnswers,currentQuestionIndex,currentHomework,currentType,currentTag,currentShuffleMode,currentWrongOnlyMode,currentFavoritesOnlyMode,currentFavReviewMode,isExamMode,sessionWrongIds,currentMultipleSelections,searchQuery,savedScrollY}=snap);
+            if(currentView==='home')savedScrollY=snap.scroll;
+        }else currentView=s.view;
+        render({heroPass:!!reverse,heroReturn:!!reverse});
+        if(currentView!=='home')window.scrollTo(0,snap?.scroll||0);
+        else if(reverse){
+            const card=[...document.querySelectorAll('[data-hero-chapter]')].find(el=>el.dataset.heroChapter===heroContext.chapter);
+            if(card){
+                const head=card.querySelector('.hw-action-head'),drawer=card.querySelector('.hw-action-drawer');
+                if(head&&drawer){head.setAttribute('aria-expanded','true');drawer.inert=false;drawer.setAttribute('aria-hidden','false');drawer.style.height='auto';}
+                window.scrollTo({top:snap?.scroll||heroContext.scroll,behavior:'instant'});
+                const state=hubRevealStates.get(card);state?.animation?.cancel();
+                if(state){state.phase='shown';state.animation=null;}card.classList.remove('hub-waiting');
+                runStudyHero(reverse,card,heroContext);
+            }else cancelStudyHero();
+        }
+    }
+    // Forward navigation must not recreate stale transient dialogs.
+    if(s.modal)history.replaceState(routeState(),'');
+}
+function clearRouteOverlays(){
+    document.getElementById('image-viewer')?.remove();
+    document.getElementById('qnav-overlay')?.remove();
+    dismissNavPreview();
+    const panel=document.getElementById('ai-chat-panel');
+    if(panel&&!panel.classList.contains('hidden-panel')){panel.classList.add('hidden-panel');aiChatOpen=false;}
+}
+function openRouteOverlay(kind){
+    if(history.state?.studyHub!==routeToken||history.state?.modal)return;
+    history.pushState(routeState(kind),'');
+}
+function closeRouteOverlay(kind){
+    if(history.state?.studyHub===routeToken&&history.state.modal===kind)history.back();
+}
+function goBack(){
+    if(history.state?.studyHub===routeToken&&(history.state.modal||routeDepth>0))history.back();
+}
+function goHome(){
+    if(routeDepth>0){history.go(-routeDepth-(history.state?.modal?1:0));return;}
+    currentView='home';isExamMode=false;render();
+}
+window.addEventListener('popstate',e=>restoreRoute(e.state));
+
+const hubRail = document.querySelector('.hub-rail');
+const selectHubThumb = elasticTabs(hubRail);
+let selectedHubTab;
+
+function chooseHubTab(tab,event) {
+    if(tab===currentView)return;
+    hubNavOrigin=hubPoint(event,event?.currentTarget||document.getElementById('hub-'+tab));
+    if(tab==='home'){goHome();return;}
+    enterRoute('mine');render();
+}
+hubRail.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const tab = event.key === 'Home' ? 'home' : event.key === 'End' ? 'mine' : selectedHubTab === 'home' ? 'mine' : 'home';
+    chooseHubTab(tab);
+    document.getElementById(`hub-${tab}`).focus();
+});
+
+function renderMine() {
+    return `<main class="hub-mine">
+        <h1>我的</h1>
+        <section aria-labelledby="mine-import"><h2 id="mine-import">题库</h2>${questionBankControls()}</section>
+        <section aria-labelledby="mine-data"><h2 id="mine-data">学习记录</h2>
+            <button type="button" onclick="exportData()">备份学习记录</button>
+            <button type="button" onclick="document.getElementById('import-file').click()">恢复学习记录</button>
+            <button type="button" class="hub-danger" onclick="resetAll()">重置当前题库进度</button>
+            <input type="file" id="import-file" accept=".json,application/json" onchange="importData(this)" hidden>
+        </section>
+        <section aria-labelledby="mine-app"><h2 id="mine-app">应用</h2>
+            <button type="button" onclick="toggleTheme(event)">${currentTheme === 'dark' ? '切换浅色模式' : '切换深色模式'}</button>
+            ${/\bStudyHubAndroid\//.test(navigator.userAgent) ? '<a href="?studyhub-action=check-update">检查更新</a>' : '<a href="https://github.com/C666249/study-hub/releases/tag/study-hub-v1.2.0">检查更新 · Android 下载</a>'}
+        </section>
+    </main>`;
+}
+function showResult() { if(currentView!=='result'){enterRoute('result');render();} }
+function prevQuestion() { cancelAnswerScroll(); if (currentQuestionIndex > 0) { currentQuestionIndex--; currentMultipleSelections = {}; render(); window.scrollTo({top:0,behavior:'instant'}); } }
+function nextQuestion() { cancelAnswerScroll(); if (currentQuestionIndex < questionList.length - 1) { currentQuestionIndex++; currentMultipleSelections = {}; render(); window.scrollTo({top:0,behavior:'instant'}); } }
 
 // ============================================================
 // QUIZ LOGIC
 // ============================================================
+// An answer is saved immediately; scrolling is a separate, interruptible
+// enhancement. Never disable the navigation or intercept touch gestures.
+let answerScrollFrame=0,answerScrollToken=0,answerScrollTimer=0;
+function cancelAnswerScroll(){
+    ++answerScrollToken;clearTimeout(answerScrollTimer);answerScrollTimer=0;
+    if(answerScrollFrame)cancelAnimationFrame(answerScrollFrame);
+    answerScrollFrame=0;
+}
+// Minimum-jerk quintic: zero velocity and acceleration at both endpoints.
+// v(p)=30*p^2*(1-p)^2, peak at p=.5; no overshoot.
+function answerScrollEase(p){
+    p=Math.max(0,Math.min(1,p));
+    return p*p*p*(10+p*(-15+6*p));
+}
+function revealAnswerByScroll(qid){
+    cancelAnswerScroll();
+    const token=answerScrollToken;
+    const valid=()=>token===answerScrollToken&&currentView==='quiz'&&questionList[currentQuestionIndex]?.id===qid;
+    // Let the learner register correctness before moving; input can cancel the pending timer.
+    answerScrollTimer=setTimeout(()=>{answerScrollTimer=0;if(!valid())return;
+    answerScrollFrame=requestAnimationFrame(()=>{
+        answerScrollFrame=0;
+        if(!valid())return;
+        const panel=document.getElementById('quiz-answer-feedback'),header=document.getElementById('quiz-sticky-header');
+        if(!panel||!header)return;
+        const root=document.scrollingElement||document.documentElement;
+        const start=window.scrollY;
+        const headerBottom=header.getBoundingClientRect().bottom;
+        const rect=panel.getBoundingClientRect();
+        const target=Math.max(start,Math.min(Math.max(0,root.scrollHeight-root.clientHeight),start+rect.top-headerBottom-12));
+        const distance=target-start;
+        if(distance<4)return;
+        if(matchMedia('(prefers-reduced-motion: reduce)').matches){window.scrollTo({top:target,behavior:'instant'});return;}
+        const duration=Math.min(720,Math.max(380,380+distance*.43));
+        let t0=null;
+        function step(now){
+            answerScrollFrame=0;
+            if(!valid()||!panel.isConnected)return;
+            if(t0===null)t0=now;
+            const p=Math.min(1,(now-t0)/duration);
+            window.scrollTo({top:start+distance*answerScrollEase(p),behavior:'instant'});
+            if(p<1)answerScrollFrame=requestAnimationFrame(step);
+        }
+        answerScrollFrame=requestAnimationFrame(step);
+    });},500);
+}
+// Native touch, wheel, keyboard, and navigation remain immediately responsive.
+for(const event of ['pointerdown','touchstart','wheel','keydown','popstate','pagehide']){
+    window.addEventListener(event,cancelAnswerScroll,{passive:true,capture:true});
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnswerScroll();});
 function submitAnswer(qid, answer) {
     if (userAnswers[qid]) return;
     userAnswers[qid] = answer;
@@ -596,6 +1480,7 @@ function submitAnswer(qid, answer) {
     saved[qid] = answer;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
     render();
+    if(currentView==='quiz'&&questionList[currentQuestionIndex]?.id===qid)revealAnswerByScroll(qid);
 }
 
 function toggleFavorite(qid) {
@@ -603,14 +1488,27 @@ function toggleFavorite(qid) {
     const idx = favs.indexOf(qid);
     if (idx >= 0) favs.splice(idx, 1); else favs.push(qid);
     saveFavorites(favs);
-    render();
+    const button=document.getElementById('quiz-favorite-button');
+    if(currentView==='quiz'&&questionList[currentQuestionIndex]?.id===qid&&button){
+        const on=favs.includes(qid);
+        button.classList.toggle('text-amber-500',on);button.classList.toggle('text-gray-400',!on);
+        button.textContent=on?'⭐ 已收藏':'☆ 收藏此题';button.setAttribute('aria-pressed',String(on));
+    }
 }
 
 function toggleMultipleOption(qid, key) {
     if (userAnswers[qid]) return;
     if (!currentMultipleSelections) currentMultipleSelections = {};
-    currentMultipleSelections[key] = !currentMultipleSelections[key];
-    render();
+    if(currentView!=='quiz'||questionList[currentQuestionIndex]?.id!==qid)return;
+    const selected=!!(currentMultipleSelections[key]=!currentMultipleSelections[key]);
+    const b=[...document.querySelectorAll('#quiz-question-area [data-multi-key]')].find(el=>el.dataset.multiKey===key);
+    if(!b)return;
+    for(const name of ['border-green-500','bg-green-50','text-green-700'])b.classList.toggle(name,selected);
+    for(const name of ['border-gray-200','hover:border-green-400','hover:bg-green-50'])b.classList.toggle(name,!selected);
+    b.setAttribute('aria-pressed',String(selected));
+    b.querySelector('[data-multi-mark]').textContent=selected?'✓':'';
+    const submit=document.getElementById('quiz-multi-confirm');
+    if(submit)submit.disabled=!Object.values(currentMultipleSelections).some(Boolean);
 }
 function confirmMultipleAnswer(qid) {
     const sel = Object.keys(currentMultipleSelections||{}).filter(k => currentMultipleSelections[k]).sort().join('');
@@ -630,8 +1528,143 @@ function resetAnswer(qid) {
 // ============================================================
 // SEARCH
 // ============================================================
+const HUB_SEARCH_HISTORY_KEY='studyhub_search_history_v1';
+let hubSearch=null;
+function hubRecentSearches(){
+    try {const v=JSON.parse(localStorage.getItem(HUB_SEARCH_HISTORY_KEY)||'[]');return Array.isArray(v)?v.filter(x=>typeof x==='string'&&x.trim()).slice(0,5):[];}catch{return [];}
+}
+function hubSaveSearch(value){
+    const q=value.trim();if(!q)return;
+    try{localStorage.setItem(HUB_SEARCH_HISTORY_KEY,JSON.stringify([q,...hubRecentSearches().filter(x=>x.toLocaleLowerCase()!==q.toLocaleLowerCase())].slice(0,5)));}catch{}
+}
+function activateHubSearch(btn){
+    if(hubSearch){submitHubSearch();return;}
+    btn.parentElement.querySelector('input')?.focus({preventScroll:true});
+}
+function placeHubSearch(s){
+    if(hubSearch!==s)return;
+    const vv=window.visualViewport,top=vv?.offsetTop||0,height=vv?.height||innerHeight;
+    const left=vv?.offsetLeft||0,width=vv?.width||innerWidth;
+    const anchor=s.field.getBoundingClientRect();
+    const header=subjectShell.hidden?top:Math.max(top,subjectShell.getBoundingClientRect().bottom);
+    const visible=anchor.width>0&&anchor.bottom>header&&anchor.top<top+height;
+    const w=Math.max(0,Math.min(anchor.width,width));
+    const y=anchor.bottom;
+    // Keep the real input in the page; only history floats under it.
+    s.plane.style.left=Math.max(left,Math.min(anchor.left,left+width-w))+'px';
+    s.plane.style.top=y+'px';s.plane.style.width=w+'px';
+    s.plane.style.visibility=visible?'visible':'hidden';
+    s.inner.style.maxHeight=Math.max(0,top+height-y-12)+'px';
+    s.fullHeight=s.inner.getBoundingClientRect().height;
+    if(s.phase==='open')s.drawer.style.height=s.fullHeight+'px';
+}
+function hubSearchAnimate(s,opening,done){
+    const token=++s.token;
+    const rows=[...s.inner.children];
+    const h=s.drawer.getBoundingClientRect().height;
+    const states=rows.map(el=>{const css=getComputedStyle(el);return {el,opacity:css.opacity,transform:css.transform};});
+    s.anims.forEach(a=>a.cancel());s.anims=[];
+    s.drawer.style.height=h+'px';
+    const target=opening?s.inner.getBoundingClientRect().height:0;
+    const duration=opening?Math.min(665,525+rows.length*18):415;
+    if(hubMotionReduced.matches||typeof s.drawer.animate!=='function'){
+        s.drawer.style.height=target+'px';rows.forEach(el=>{el.style.opacity=opening?'1':'0';el.style.transform='none';});done?.();return;
+    }
+    const easing=opening?'cubic-bezier(.18,.82,.22,1)':'cubic-bezier(.28,.62,.30,1)';
+    const parent=s.drawer.animate([{height:h+'px'},{height:target+'px'}],{duration,easing,fill:'forwards'});s.anims.push(parent);
+    const order=opening?states:states.slice().reverse();
+    const step=opening?Math.min(60,180/Math.max(1,rows.length-1)):Math.min(37,120/Math.max(1,rows.length-1));
+    order.forEach(({el,opacity,transform},i)=>{
+        const from=opening&&s.phase==='opening'&&h===0?{opacity:0,transform:'translateY(-10px)'}:{opacity,transform};
+        const to=opening?{opacity:1,transform:'translateY(0px)'}:{opacity:0,transform:'translateY(-8px)'};
+        const anim=el.animate([from,to],{duration:opening?290:190,delay:(opening?65:0)+i*step,easing:opening?'cubic-bezier(.18,.86,.25,1)':'cubic-bezier(.36,0,.70,.34)',fill:'both'});s.anims.push(anim);
+    });
+    Promise.allSettled(s.anims.map(a=>a.finished)).then(()=>{
+        if(hubSearch!==s||token!==s.token)return;
+        s.drawer.style.height=target+'px';rows.forEach(el=>{el.style.opacity=opening?'1':'0';el.style.transform='none';});
+        s.anims.forEach(a=>a.cancel());s.anims=[];done?.();
+    });
+}
+function openHubSearch(input){
+    if(hubSearch||currentView!=='home')return;
+    const field=input.closest('.hub-search-field'),host=field?.parentElement;
+    if(!host)return;
+    const portal=document.createElement('div');portal.className='hub-search-portal';
+    portal.innerHTML='<div class="hub-search-plane" role="region" aria-label="最近搜索"><div class="hub-search-history"><div class="hub-search-history-inner"></div></div></div>';
+    const plane=portal.querySelector('.hub-search-plane'),drawer=portal.querySelector('.hub-search-history'),inner=portal.querySelector('.hub-search-history-inner');
+    const s={portal,plane,drawer,inner,field,input,host,phase:'opening',token:0,anims:[],fullHeight:0};
+    hubSearch=s;document.body.appendChild(portal);
+    const history=hubRecentSearches();
+    if(history.length){
+        const label=document.createElement('div');label.className='hub-history-label';label.textContent='最近搜索';inner.appendChild(label);
+        for(const q of history){
+            const row=document.createElement('button');row.type='button';row.className='hub-history-row';
+            row.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3 2"/></svg><span class="hub-history-word"></span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>';
+            row.querySelector('.hub-history-word').textContent=q;row.onclick=()=>submitHubSearch(q);inner.appendChild(row);
+        }
+    }else inner.style.padding='0';
+    field.classList.toggle('hub-history-open',history.length>0);
+    // Nonmodal: the document scrolls normally and the input never changes parent.
+    s.onViewport=()=>placeHubSearch(s);
+    window.visualViewport?.addEventListener('resize',s.onViewport,{passive:true});
+    window.visualViewport?.addEventListener('scroll',s.onViewport,{passive:true});
+    window.addEventListener('resize',s.onViewport,{passive:true});
+    window.addEventListener('scroll',s.onViewport,{passive:true});
+    placeHubSearch(s);
+    // Push exactly one overlay state. A Back closes history, never exits the page.
+    openRouteOverlay('search');
+    hubSearchAnimate(s,true,()=>{s.phase='open';placeHubSearch(s);});
+}
+function finishHubSearch(s){
+    if(hubSearch!==s)return;
+    ++s.token;s.anims.forEach(a=>a.cancel());s.anims=[];
+    s.input.blur();s.field.classList.remove('hub-history-open');
+    window.visualViewport?.removeEventListener('resize',s.onViewport);
+    window.visualViewport?.removeEventListener('scroll',s.onViewport);
+    window.removeEventListener('resize',s.onViewport);
+    window.removeEventListener('scroll',s.onViewport);
+    s.portal.remove();hubSearch=null;
+}
+function collapseHubSearch(immediate=false){
+    const s=hubSearch;if(!s)return;
+    if(immediate){finishHubSearch(s);return;}
+    if(s.phase==='closing')return;
+    s.phase='closing';s.input.blur();
+    s.portal.style.pointerEvents='none';s.plane.style.pointerEvents='none';
+    hubSearchAnimate(s,false,()=>finishHubSearch(s));
+}
+function requestHubSearchClose(){
+    if(!hubSearch)return;
+    collapseHubSearch();
+    if(history.state?.studyHub===routeToken&&history.state.modal==='search')history.back();
+}
+function submitHubSearch(value){
+    const input=hubSearch?.input||document.getElementById('search-input');if(!input)return;
+    const query=(typeof value==='string'?value:input.value).trim();
+    if(query){input.value=query;hubSaveSearch(query);handleSearchInput(query);}
+    requestHubSearchClose();
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&hubSearch){e.preventDefault();requestHubSearchClose();}});
+// Outside clicks are never swallowed: ordinary buttons, tabs and scrolling work.
+document.addEventListener('click',e=>{
+    const s=hubSearch;
+    if(!s){
+        if(history.state?.studyHub===routeToken&&history.state.modal==='search')history.back();
+        return;
+    }
+    if(s.field.contains(e.target)||s.portal.contains(e.target))return;
+    requestHubSearchClose();
+});
+document.addEventListener('click',e=>{
+    if(e.target.closest?.('#search-results-area button')){
+        const input=document.getElementById('search-input');
+        const value=input?.value||searchQuery;if(value?.trim())hubSaveSearch(value);
+    }
+},true);
 function handleSearchInput(val) {
     searchQuery = val;
+    const normal=document.getElementById('hub-home-normal');
+    if(normal)normal.hidden=!!val.trim();
     const area = document.getElementById('search-results-area');
     if (!area) return;
     if (!val || !val.trim()) { area.innerHTML = ''; return; }
@@ -640,29 +1673,71 @@ function handleSearchInput(val) {
         area.innerHTML = '<div class="text-center text-gray-400 text-sm py-3">未找到匹配题目</div>';
         return;
     }
-    const kpStats = getKnowledgePointStats(results);
+    // Group only the already-matched pool by its actual chapter.
+    const chapterMap=new Map();
+    for(const q of results){
+        const key=String(q.homework??'');
+        if(!chapterMap.has(key))chapterMap.set(key,{hw:q.homework,label:typeof q.homework==='number'?'作业'+q.homework:(key||'未分类'),items:[]});
+        chapterMap.get(key).items.push(q);
+    }
+    const chapters=[...chapterMap.values()];
+    const chevron='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
     area.innerHTML = `
-        <button onclick="document.getElementById('search-input').value='';startPractice({searchIds:'${results.map(r=>r.id).join(',')}',shuffle:false})"
-            class="w-full py-2.5 bg-red-500 text-white rounded-xl text-sm font-medium hover:bg-red-600 transition-all mb-2">
-            练习全部 ${results.length} 题
-        </button>
-        <div class="text-xs text-gray-400 mb-2">
-            匹配知识点：${Object.entries(kpStats).map(([k,v]) => '<span class="inline-block px-2 py-0.5 bg-red-50 text-red-500 rounded-full mr-1">'+escapeContentHtml(k)+'('+v+')</span>').join(' ')}
+        <button type="button" data-search-all class="w-full py-2.5 bg-red-500 text-white rounded-xl text-sm font-medium hover:bg-red-600 transition-all mb-2">练习全部 ${results.length} 题</button>
+        <div class="text-xs text-gray-400">匹配章节 · 点击进入该章匹配题目</div>
+        <div class="hub-search-chapters">
+            ${chapters.map((g,i)=>'<button type="button" class="hub-search-chapter" data-search-chapter="'+i+'" aria-label="'+escapeContentHtml(g.label+'，练习匹配的'+g.items.length+'题')+'"><span class="hub-search-chapter-label">'+escapeContentHtml(g.label)+'</span><span class="hub-search-count">'+g.items.length+'</span>'+chevron+'</button>').join('')}
         </div>
-        <div class="space-y-1.5 max-h-48 overflow-y-auto">
-            ${results.slice(0, 8).map(r => {
-                const hw = typeof r.homework === 'number' ? `作业${r.homework}` : r.homework;
-                const preview = r.question.length > 35 ? r.question.substring(0,35)+'…' : r.question;
-                return `<button onclick="document.getElementById('search-input').value='';startPractice({searchIds:'${results.map(r=>r.id).join(',')}',startId:'${r.id}'})"
-                    class="w-full text-left text-xs text-gray-600 py-1.5 px-2 bg-gray-50 rounded-lg flex items-center gap-2 hover:bg-gray-100 transition-all">
-                    <span class="shrink-0 w-5 h-5 rounded-md bg-red-100 text-red-500 flex items-center justify-center" style="font-size:10px">${r.type==='judge'?'判':r.type==='multiple'?'多':'单'}</span>
-                    <span class="truncate">${escHtml(preview)}</span>
-                    <span class="shrink-0 text-gray-400">${escapeContentHtml(hw)}</span>
-                    ${(r.tags||[]).map(t=>'<span class="shrink-0 px-1.5 py-0.5 rounded text-red-400 bg-red-50" style="font-size:10px">'+escapeContentHtml(t)+'</span>').join('')}
-                </button>`;
-            }).join('')}
-            ${results.length > 8 ? '<div class="text-xs text-gray-400 text-center py-1">还有 '+(results.length-8)+' 题…</div>' : ''}
+        <div class="hub-search-list-heading"><span>匹配题目</span><span>${results.length} 题</span></div>
+        <div class="hub-search-pages" tabindex="0" role="region" aria-label="匹配题目，左右滑动翻页">
+            ${Array.from({length:Math.ceil(results.length/4)},(_,p)=>'<div class="hub-search-page" role="group" aria-label="第 '+(p+1)+' 页">'+results.slice(p*4,p*4+4).map((q,j)=>{
+                const i=p*4+j;
+                const hw=typeof q.homework==='number'?'作业'+q.homework:String(q.homework??'未分类');
+                return '<button type="button" class="hub-search-result-row" data-search-question="'+i+'"><span class="shrink-0 w-6 h-6 rounded-md bg-red-100 text-red-500 flex items-center justify-center text-xs">'+(q.type==='judge'?'判':q.type==='multiple'?'多':q.type==='short'?'简':'单')+'</span><span class="hub-search-result-copy"><span class="hub-search-result-title">'+escapeContentHtml(q.question||'')+'</span><span class="hub-search-result-chapter">'+escapeContentHtml(hw)+'</span></span>'+chevron+'</button>';
+            }).join('')+'</div>').join('')}
+        </div>
+        <div class="hub-search-pagination" ${results.length<=4?'hidden':''}>
+            <button type="button" data-search-prev aria-label="上一页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+            <span data-search-page-info aria-live="polite"></span>
+            <button type="button" data-search-next aria-label="下一页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
         </div>`;
+    const pages=area.querySelector('.hub-search-pages'),pageCount=Math.ceil(results.length/4);
+    const prev=area.querySelector('[data-search-prev]'),next=area.querySelector('[data-search-next]'),info=area.querySelector('[data-search-page-info]');
+    let page=0,frame=0;
+    const update=()=>{
+        frame=0;
+        if(!pages.isConnected)return;
+        page=Math.max(0,Math.min(pageCount-1,Math.round(pages.scrollLeft/Math.max(1,pages.clientWidth))));
+        prev.disabled=page===0;next.disabled=page===pageCount-1;
+        info.textContent=(page+1)+' / '+pageCount+' 页 · '+(page*4+1)+'–'+Math.min(results.length,(page+1)*4)+' 题';
+    };
+    const turn=(target)=>{
+        const p=Math.max(0,Math.min(pageCount-1,target));
+        pages.scrollTo({left:p*pages.clientWidth,behavior:hubMotionReduced.matches?'instant':'smooth'});
+    };
+    pages.addEventListener('scroll',()=>{if(!frame)frame=requestAnimationFrame(update);},{passive:true});
+    pages.addEventListener('keydown',e=>{if(e.target!==pages)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();turn(page+(e.key==='ArrowRight'?1:-1));}});
+    prev.onclick=()=>turn(page-1);next.onclick=()=>turn(page+1);
+    update();
+    const launch=(pool,startId,hw)=>{
+        if(requestedSubject&&requestedSubject!==currentSubject)return;
+        if(!pool.length)return;
+        hubSaveSearch(val);
+        if(hubSearch)collapseHubSearch(true);
+        const opts={searchIds:pool.map(q=>q.id).join(','),shuffle:false};
+        if(startId)opts.startId=startId;
+        if(hw!==undefined&&hw!==null&&hw!=='')opts.hw=hw;
+        startPractice(opts);
+    };
+    area.querySelector('[data-search-all]').onclick=()=>launch(results);
+    area.querySelectorAll('[data-search-chapter]').forEach(btn=>{
+        const g=chapters[Number(btn.dataset.searchChapter)];
+        btn.onclick=()=>launch(g.items,null,g.hw);
+    });
+    area.querySelectorAll('[data-search-question]').forEach(btn=>{
+        const q=results[Number(btn.dataset.searchQuestion)];
+        btn.onclick=()=>launch(results,q.id);
+    });
 }
 
 // ============================================================
@@ -707,10 +1782,7 @@ function renderHome() {
     if (total === 0) {
         const emptyBody = `
         <div class="max-w-md mx-auto px-4 py-4 space-y-4">
-            <div class="sticky top-0 z-20 pt-2 pb-1">
-                <div class="flex gap-1.5 overflow-x-auto">${subjectTabs()}</div>
-            </div>
-            ${questionBankControls()}
+
             <div class="text-center pt-2"><h1 class="text-2xl font-extrabold break-words">${escapeContentHtml(subjectLabel(currentSubject))}</h1></div>
             <div class="text-center py-12">
                 <div class="text-5xl mb-4">📦</div>
@@ -725,20 +1797,13 @@ function renderHome() {
     const homeBody = `
     <div class="max-w-md mx-auto px-4 py-4 space-y-4">
 
-        <!-- Sticky Tabs Bar -->
-        <div class="sticky top-0 z-20 pt-2 pb-1" style="background: linear-gradient(180deg, #fef2f2 0%, #fef2f2 85%, transparent 100%);">
-            <div class="flex gap-1.5 overflow-x-auto scrollbar-hide">
-                ${subjectTabs()}
-            </div>
-        </div>
 
-        ${questionBankControls()}
+
 
         <!-- Header -->
         <div class="text-center pt-2 pb-1">
             <div class="flex items-center justify-center gap-2">
                 <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight min-w-0 break-words">${escapeContentHtml(subjectLabel(currentSubject))}</h1>
-                <button onclick="toggleTheme()" class="shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-sm bg-white/60 hover:bg-white transition-all" title="切换深色/浅色">${isDark?'☀️':'🌙'}</button>
             </div>
             <div class="flex justify-center gap-4 mt-2 text-xs text-gray-500">
                 <span>已答 <b class="text-emerald-500">${allAnswered}</b></span>
@@ -748,15 +1813,17 @@ function renderHome() {
             </div>
         </div>
 
-        <!-- Search -->
-        <div class="glass-card p-3">
-            <input id="search-input" type="search" placeholder="🔍 搜索知识点、题目或选项…"
-                oninput="handleSearchInput(this.value)"
-                class="w-full px-4 py-3 bg-sky-50/50 rounded-xl text-sm border border-sky-100 outline-none focus:ring-2 focus:ring-sky-300 focus:bg-white transition-all"
-                value="${escHtml(searchQuery)}">
-            <div id="search-results-area" class="mt-2"></div>
+        <!-- Search: one surface; results only occupy space when populated. -->
+        <div class="hub-search">
+            <div class="hub-search-field">
+                <button type="button" class="hub-search-trigger" aria-label="搜索" onclick="activateHubSearch(this)"><svg class="hub-search-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.3 4.3"/></svg></button>
+                <input id="search-input" type="search" enterkeyhint="search" placeholder="搜索知识点、题目或选项…" aria-label="搜索知识点、题目或选项"
+                    onfocus="openHubSearch(this)" oninput="handleSearchInput(this.value)" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();submitHubSearch();}" value="${escapeContentHtml(searchQuery)}">
+            </div>
+            <div id="search-results-area"></div>
         </div>
 
+        <div id="hub-home-normal" class="space-y-4" ${searchQuery.trim()?'hidden':''}>
         <!-- Homework (most important, first) -->
         <div>
             <div class="section-title flex items-center gap-1 cursor-pointer select-none" onclick="toggleSection('hw-section')">
@@ -782,27 +1849,31 @@ function renderHome() {
                             const c = KP_COLORS[(gi * 10 + i) % KP_COLORS.length];
                             const pct = s.total>0 ? Math.round(s.answered/s.total*100) : 0;
                             return `
-                            <div class="glass-card p-4" ${hasQ ? `onclick="document.getElementById('hw_${gkSafe}_${i}_d').classList.toggle('hidden')"` : ''}>
+                            <div class="glass-card p-4" data-hero-chapter="${escapeContentHtml(String(hw))}">
+                                ${hasQ ? `<button type="button" class="hw-action-head" aria-expanded="false" aria-controls="hw_${gkSafe}_${i}_d" onclick="toggleHwActionDrawer(this)">` : '<div>'}
                                 <div class="flex items-center justify-between">
                                     <div>
-                                        <div class="font-bold text-sm text-gray-800">${escapeContentHtml(s.label)}</div>
-                                        <div class="text-xs text-gray-400 mt-0.5">${hasQ ? s.total+'题 · 已答'+s.answered+' · 错题'+s.wrong : '即将上线'}</div>
+                                        <div data-hero-part="title" class="font-bold text-sm text-gray-800">${escapeContentHtml(s.label)}</div>
+                                        <div data-hero-part="meta" class="text-xs text-gray-400 mt-0.5">${hasQ ? s.total+'题 · 已答'+s.answered+' · 错题'+s.wrong : '即将上线'}</div>
                                     </div>
                                     ${hasQ ? `
                                     <div class="flex items-center gap-2">
-                                        <span class="text-xs font-bold ${c.text}">${pct}%</span>
-                                        <span class="text-gray-300 text-lg">›</span>
+                                        <span data-hero-part="percent" class="text-xs font-bold ${c.text}">${pct}%</span>
+                                        <svg class="hw-action-chevron text-gray-400" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
                                     </div>` : ''}
                                 </div>
                                 ${hasQ ? `
-                                <div class="w-full bg-gray-200 rounded-full h-1.5 mt-3">
-                                    <div class="bg-emerald-500 h-1.5 rounded-full progress-bar" style="width:${pct}%"></div>
+                                <div data-hero-part="track" class="w-full bg-gray-200 rounded-full h-1.5 mt-3">
+                                    <div data-hero-part="fill" class="bg-emerald-500 h-1.5 rounded-full progress-bar" style="width:${pct}%"></div>
                                 </div>
-                                <div id="hw_${gkSafe}_${i}_d" class="hidden mt-3 pt-3 border-t border-gray-100 space-y-1.5">
-                                    <button onclick="event.stopPropagation();startPractice({hw:${escapeContentHtml(JSON.stringify(hw))},shuffle:false})" class="w-full py-2.5 bg-emerald-500 text-white rounded-xl text-sm font-medium hover:bg-emerald-600 transition-all">全部刷题</button>
-                                    <button onclick="event.stopPropagation();startPractice({hw:${escapeContentHtml(JSON.stringify(hw))},shuffle:true})" class="w-full py-2.5 bg-blue-500 text-white rounded-xl text-sm font-medium hover:bg-blue-600 transition-all">随机挑战</button>
-                                    <button onclick="event.stopPropagation();startPractice({hw:${escapeContentHtml(JSON.stringify(hw))},wrongOnly:true,resetWrong:true})" class="w-full py-2.5 bg-rose-50 text-rose-500 rounded-xl text-sm font-medium hover:bg-rose-100 transition-all">错题重做</button>
-                                </div>` : ''}
+                                </button>
+                                <div id="hw_${gkSafe}_${i}_d" class="hw-action-drawer" inert aria-hidden="true">
+                                    <div class="hw-action-inner"><div class="hw-action-row">
+                                    <button onclick="startPractice({hw:${escapeContentHtml(JSON.stringify(hw))},wrongOnly:true,resetWrong:true},this)" class="bg-red-500 text-white hover:bg-red-600">错题重做</button>
+                                    <button onclick="startPractice({hw:${escapeContentHtml(JSON.stringify(hw))},shuffle:true},this)" class="bg-blue-500 text-white hover:bg-blue-600">随机挑战</button>
+                                    <button onclick="startPractice({hw:${escapeContentHtml(JSON.stringify(hw))},shuffle:false},this)" class="bg-emerald-500 text-white hover:bg-emerald-600">全部刷题</button>
+                                    </div></div>
+                                </div>` : '</div>'}
                             </div>`;
                         }).join('')}
                     </div>
@@ -870,14 +1941,9 @@ function renderHome() {
             <button onclick="startExam()" class="w-full py-3 bg-gradient-to-r from-rose-500 to-amber-500 text-white rounded-xl font-bold text-sm hover:from-rose-600 hover:to-amber-600 transition-all">
                 🎯 模拟考试（${total}题）
             </button>
-            <button onclick="resetAll()" class="w-full py-2.5 mt-2 bg-gray-100 text-gray-400 rounded-xl text-xs font-medium hover:bg-gray-200 transition-all">重置进度</button>
-            <div class="flex gap-2 mt-2">
-                <button onclick="exportData()" class="flex-1 py-2 bg-white/60 border border-gray-200 text-gray-500 rounded-xl text-xs font-medium hover:bg-white transition-all">💾 备份</button>
-                <button onclick="document.getElementById('import-file').click()" class="flex-1 py-2 bg-white/60 border border-gray-200 text-gray-500 rounded-xl text-xs font-medium hover:bg-white transition-all">📥 恢复</button>
-                <input type="file" id="import-file" accept=".json" onchange="importData(this)" class="hidden">
-            </div>
         </div>
 
+        </div>
     </div>`;
     if (isDark) {
         return `<div class="home-dark"><div class="aurora aurora-1"></div><div class="aurora aurora-2"></div><div class="aurora aurora-3"></div><div class="stars" id="home-stars"></div>${homeBody}</div>`;
@@ -888,6 +1954,102 @@ function renderHome() {
 // ============================================================
 // RENDER QUIZ
 // ============================================================
+function studyInline(s){
+    return escapeContentHtml(String(s||'')).replace(/\*\*([^*\n]+)\*\*/g,'<strong class="study-key">$1</strong>');
+}
+function renderStudyOptions(q){
+    return '<div class="study-option-list">'+Object.entries(q.options||{}).map(([k,v])=>{
+        const selected=q.answer.includes(k),reason=q.optionAnalysis[k]||'';
+        const mark=selected
+            ? '<svg class="study-hand-mark" viewBox="0 0 24 24" role="img" aria-label="答案包含此项"><path d="M4.2 12.5 Q6.7 14.6 9.1 18.1 Q13.8 11.2 20.5 5.2"/></svg>'
+            : '<svg class="study-hand-mark" viewBox="0 0 24 24" role="img" aria-label="答案不包含此项"><path d="M5.5 5.1 Q11.8 10.7 18.4 18.6 M18.5 5.6 Q11.8 12.4 5.2 18.1"/></svg>';
+        return '<div class="study-option '+(selected?'study-right':'study-wrong')+'"><div class="study-option-title"><span class="study-letter">'+escapeContentHtml(k)+'</span>'+mark+'<span class="study-option-text">'+escapeContentHtml(v)+'</span></div><div class="study-reason">'+studyInline(reason)+'</div></div>';
+    }).join('')+'</div>';
+}
+function renderStudyDetail(detail){
+    return '<div class="study-detail">'+String(detail).split(/\n+/).filter(Boolean).map(line=>'<p>'+studyInline(line)+'</p>').join('')+'</div>';
+}
+let studyAnalysisQuestion=null,studyAnalysisChoice='options';
+function renderStudyAnalysisTabs(q,hasExplanation,hasDetail,explanationBody,detailBody){
+    if(!hasExplanation&&!hasDetail)return '';
+    const key=currentSubject+'::'+q.id;
+    if(studyAnalysisQuestion!==key){studyAnalysisQuestion=key;studyAnalysisChoice='options';}
+    if(!hasExplanation||!hasDetail){
+        const label=hasDetail?'📖 详细':'📖 解析';
+        return '<div class="study-analysis-single"><span class="font-bold text-gray-500">'+label+'</span><div class="study-analysis-body">'+(hasDetail?detailBody:explanationBody)+'</div></div>';
+    }
+    const selected=studyAnalysisChoice;
+    return '<div class="study-analysis-tabs" role="tablist" aria-label="题目解析" data-active="'+selected+'"><button id="study-tab-options" type="button" role="tab" aria-controls="study-panel-options" aria-selected="'+(selected==='options')+'" tabindex="'+(selected==='options'?0:-1)+'" onclick="switchStudyAnalysis(this,\'options\')" onkeydown="studyAnalysisKey(event)"><span aria-hidden="true">📝</span>逐项</button><button id="study-tab-detail" type="button" role="tab" aria-controls="study-panel-detail" aria-selected="'+(selected==='detail')+'" tabindex="'+(selected==='detail'?0:-1)+'" onclick="switchStudyAnalysis(this,\'detail\')" onkeydown="studyAnalysisKey(event)"><span aria-hidden="true">📖</span>详细</button><i class="study-analysis-ink" aria-hidden="true"></i></div>'+
+    '<div class="study-analysis-stage"><div id="study-panel-options" role="tabpanel" aria-labelledby="study-tab-options" class="study-analysis-body" '+(selected==='options'?'':'hidden')+'>'+explanationBody+'</div>'+
+    '<div id="study-panel-detail" role="tabpanel" aria-labelledby="study-tab-detail" class="study-analysis-body" '+(selected==='detail'?'':'hidden')+'>'+detailBody+'</div></div>';
+}
+function studyAnalysisKey(event){
+    if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+    event.preventDefault();
+    const tab=event.currentTarget.closest('[role=tablist]');
+    const target=event.key==='Home'?'options':event.key==='End'?'detail':tab.dataset.active==='options'?'detail':'options';
+    const button=tab.querySelector('#study-tab-'+target);
+    if(button){switchStudyAnalysis(button,target);button.focus({preventScroll:true});}
+}
+const studyPanelMotion=new WeakMap();
+let studyMotionSerial=0;
+function switchStudyAnalysis(button,target){
+    const rail=button.closest('.study-analysis-tabs');
+    if(!rail||rail.dataset.active===target)return;
+    const ink=rail.querySelector('.study-analysis-ink'),stage=rail.nextElementSibling;
+    if(!stage||!stage.classList.contains('study-analysis-stage'))return;
+    const oldName=rail.dataset.active;
+    const outgoing=stage.querySelector('#study-panel-'+oldName),incoming=stage.querySelector('#study-panel-'+target);
+    if(!outgoing||!incoming)return;
+    const before=ink.getBoundingClientRect(),height=stage.getBoundingClientRect().height;
+    const states=new Map([outgoing,incoming].map(p=>{const s=getComputedStyle(p);return [p,{hidden:p.hidden,opacity:s.opacity,transform:s.transform}]}));
+    const prior=studyPanelMotion.get(stage);
+    const serial=++studyMotionSerial;
+    ink.getAnimations?.().forEach(a=>a.cancel());
+    if(prior){prior.animations.forEach(a=>a.cancel());prior.observer?.disconnect();}
+    rail.dataset.active=target;studyAnalysisChoice=target;
+    for(const b of rail.querySelectorAll('[role=tab]')){const yes=b===button;b.setAttribute('aria-selected',String(yes));b.tabIndex=yes?0:-1;}
+    if(typeof ink.animate!=='function'||matchMedia('(prefers-reduced-motion: reduce)').matches){
+        outgoing.hidden=true;outgoing.inert=true;outgoing.setAttribute('aria-hidden','true');
+        incoming.hidden=false;incoming.inert=false;incoming.removeAttribute('aria-hidden');
+        stage.style.height='';stage.classList.remove('is-switching');
+        studyPanelMotion.delete(stage);document.documentElement.classList.remove('study-analysis-transition');return;
+    }
+    // Retain the current visual height before revealing the next panel.
+    // Both panels stay mounted; no render(), no scrollTo(), no full-page refresh.
+    document.documentElement.classList.add('study-analysis-transition');
+    stage.style.height=height+'px';stage.classList.add('is-switching');
+    outgoing.hidden=false;outgoing.inert=true;outgoing.setAttribute('aria-hidden','true');
+    incoming.hidden=false;incoming.inert=false;incoming.removeAttribute('aria-hidden');
+    const targetHeight=incoming.getBoundingClientRect().height;
+    const ease='cubic-bezier(.18,.78,.24,1)',duration=200;
+    const after=ink.getBoundingClientRect(),dx=before.left+before.width/2-after.left-after.width/2;
+    // 26px resting, at most 46px stretched; no rail-spanning underline.
+    const base=26,peak=46,startScale=Math.min(peak/base,Math.max(1,before.width/base));
+    // The underline has its own lifetime; content never waits for it.
+    ink.animate([
+        {transform:'translateX('+dx+'px) scaleX('+startScale+')',offset:0},
+        {transform:'translateX('+(dx*.82)+'px) scaleX('+peak/base+')',offset:.23},
+        {transform:'translateX('+(dx*.43)+'px) scaleX('+44/base+')',offset:.45},
+        {transform:'translateX('+(dx*.08)+'px) scaleX('+34/base+')',offset:.78},
+        {transform:'translateX(0px) scaleX(1)',offset:1}
+    ],{duration:300,easing:'linear'});
+    const direction=target==='detail'?1:-1;
+    const outState=states.get(outgoing),inState=states.get(incoming);
+    const outAnim=outgoing.animate([{opacity:outState.opacity,transform:outState.transform},{opacity:0,transform:'translateX('+(-direction*8)+'px)'}],{duration:85,easing:'ease-out',fill:'forwards'});
+    const inAnim=incoming.animate([inState.hidden?{opacity:0,transform:'translateX('+(direction*9)+'px)'}:{opacity:inState.opacity,transform:inState.transform},{opacity:1,transform:'translateX(0)'}],{duration:145,delay:0,easing:ease,fill:'both'});
+    const heightAnim=stage.animate([{height:height+'px'},{height:targetHeight+'px'}],{duration,easing:ease,fill:'forwards'});
+    // Finalize the content geometry independently after 200ms. The ink
+    // continues on the persistent tab rail until its own resting position.
+    const run={animations:[outAnim,inAnim,heightAnim],observer:null};
+    studyPanelMotion.set(stage,run);
+    Promise.allSettled(run.animations.map(a=>a.finished)).then(()=>{
+        if(studyPanelMotion.get(stage)!==run)return;
+        outgoing.hidden=true;stage.classList.remove('is-switching');stage.style.height='';
+        run.animations.forEach(a=>a.cancel());studyPanelMotion.delete(stage);
+        if(serial===studyMotionSerial)document.documentElement.classList.remove('study-analysis-transition');
+    });
+}
 function renderQuiz() {
     if (!questionList.length) {
         return `<div class="max-w-md mx-auto p-6 text-center pt-20">
@@ -918,8 +2080,8 @@ function renderQuiz() {
     const hasDetail = !!q.detail || (Array.isArray(q.detailContent) && q.detailContent.length > 0);
     const explanationBody = Array.isArray(q.explanationContent) && q.explanationContent.length > 0
         ? renderContentBlocks(q.explanationContent, q.explanation || '')
-        : formatExplanation(q.explanation || '');
-    const detailBody = renderContentBlocks(q.detailContent, q.detail || q.explanation || '');
+        : q.optionAnalysis ? renderStudyOptions(q) : formatExplanation(q.explanation || '');
+    const detailBody = q.detail && !q.detailContent && q.optionAnalysis ? renderStudyDetail(q.detail) : renderContentBlocks(q.detailContent, q.detail || q.explanation || '');
     const optionBody = (key, legacyText) => renderContentBlocks(
         q.optionContent && q.optionContent[key],
         typeof legacyText === 'string' ? legacyText : '',
@@ -969,10 +2131,10 @@ function renderQuiz() {
                 } else {
                     cls = sel ? 'border-green-500 bg-green-50 text-green-700' : 'border-gray-200 hover:border-green-400 hover:bg-green-50';
                 }
-                return `<div class="relative"><button onclick="toggleMultipleOption('${q.id}','${k}')" class="option-btn w-full text-left p-3.5 rounded-xl border-2 transition-all ${cls}" ${isAns?'disabled':''}><div class="flex items-start gap-2"><span class="font-bold shrink-0">${k}.</span><div class="flex-1 min-w-0">${optionBody(k,v)}</div><span class="shrink-0">${sel?'✓':''}</span></div></button>${optionHasImage(k)?'<button type="button" class="option-image-zoom" onclick="event.stopPropagation();openImageViewer(this.parentElement.querySelector(\'.content-image img\'))" aria-label="放大查看选项'+k+'">⌕</button>':''}</div>`;
+                return `<div class="relative"><button data-multi-key="${escapeContentHtml(k)}" aria-pressed="${sel}" onclick="toggleMultipleOption('${q.id}','${k}')" class="option-btn w-full text-left p-3.5 rounded-xl border-2 transition-all ${cls}" ${isAns?'disabled':''}><div class="flex items-start gap-2"><span class="font-bold shrink-0">${k}.</span><div class="flex-1 min-w-0">${optionBody(k,v)}</div><span class="shrink-0" data-multi-mark>${sel?'✓':''}</span></div></button>${optionHasImage(k)?'<button type="button" class="option-image-zoom" onclick="event.stopPropagation();openImageViewer(this.parentElement.querySelector(\'.content-image img\'))" aria-label="放大查看选项'+k+'">⌕</button>':''}</div>`;
             }).join('')}
         </div>
-        ${!isAns ? `<button onclick="confirmMultipleAnswer('${q.id}')" class="w-full py-3 bg-green-500 text-white rounded-xl font-bold text-sm hover:bg-green-600 transition-all">确认答案</button>` : `<button onclick="resetAnswer('${q.id}')" class="w-full py-2.5 bg-blue-500 text-white rounded-xl text-sm font-medium hover:bg-blue-600 transition-all">重新答题</button>`}`;
+        ${!isAns ? `<button id="quiz-multi-confirm" onclick="confirmMultipleAnswer('${q.id}')" ${Object.values(currentMultipleSelections).some(Boolean)?'':'disabled'} class="w-full py-3 bg-green-500 text-white rounded-xl font-bold text-sm hover:bg-green-600 transition-colors disabled:opacity-50">确认答案</button>` : `<button onclick="resetAnswer('${q.id}')" class="w-full py-2.5 bg-blue-500 text-white rounded-xl text-sm font-medium hover:bg-blue-600 transition-all">重新答题</button>`}`;
     } else if (q.type === 'short') {
         answerSection = `
         <div class="p-4 bg-orange-50 rounded-xl border border-orange-200">
@@ -987,9 +2149,9 @@ function renderQuiz() {
     return `
     <div class="max-w-md mx-auto min-h-dvh flex flex-col">
         <!-- Sticky top bar + progress -->
-        <div class="sticky top-0 z-20 px-4 pt-4 pb-2 bg-white/90 backdrop-blur-sm border-b border-gray-100">
+        <div id="quiz-sticky-header" class="sticky top-0 z-20 px-4 pt-4 pb-2 bg-white/90 backdrop-blur-sm border-b border-gray-100">
             <div class="flex items-center justify-between mb-2">
-                <button onclick="goHome()" class="text-sm text-gray-500 hover:text-gray-700 px-3 py-1.5 bg-white/60 rounded-lg">← 返回</button>
+                <button onclick="goBack()" class="text-sm text-gray-500 hover:text-gray-700 px-3 py-1.5 bg-white/60 rounded-lg">← 返回</button>
                 <div class="flex flex-col items-center leading-tight">
                     <button onclick="showQuestionNav()" class="text-xs text-gray-500 hover:text-gray-700 bg-white/60 px-1.5 py-0.5 rounded-lg font-mono" style="font-size:11px">${currentQuestionIndex+1}/${total}</button>
                     <span class="text-gray-400" style="font-size:10px">已答${answered}</span>
@@ -1002,8 +2164,9 @@ function renderQuiz() {
         </div>
 
         <!-- Scrollable question area -->
-        <div class="flex-1 px-4 py-3 pb-24">
-            <div class="glass-card p-5 mb-4 fade-in">
+        <div id="quiz-question-area" class="flex-1 px-4 py-3 pb-24">
+            ${studyHeroSummary()}
+            <div class="glass-card p-5 mb-4 fade-in" id="quiz-question-card">
                 <div class="flex items-center gap-1.5 mb-3 flex-wrap">
                     ${isExamMode?'<span class="px-2 py-0.5 bg-red-100 text-red-500 rounded-full text-xs font-bold">考试</span>':''}
                     <span class="px-2 py-0.5 bg-amber-50 text-amber-600 rounded-full text-xs font-bold">${escapeContentHtml(getHwLabel(q.homework))}</span>
@@ -1015,12 +2178,11 @@ function renderQuiz() {
                 ${answerSection}
 
                 ${isAns && q.type !== 'short' ? `
-                <div class="mt-5 p-4 rounded-xl ${isCorrect?'bg-green-50 border border-green-200':'bg-red-50 border border-red-200'}">
+                <div id="quiz-answer-feedback" class="mt-5 p-4 rounded-xl ${isCorrect?'bg-green-50 border border-green-200':'bg-red-50 border border-red-200'}">
                     <div class="font-bold text-sm ${isCorrect?'text-green-700':'text-red-700'} mb-1">${isCorrect?'✅ 回答正确！':'❌ 回答错误'}</div>
                     <div class="text-xs ${isCorrect?'text-green-600':'text-red-600'} mb-2">正确答案：${escHtml(String(q.answer).replace(/\d+分\s*$/,''))}</div>
-                    ${hasDetail && hasExplanation ? '<div class="mt-2 pt-2 border-t border-gray-200/50 text-xs text-gray-500 leading-relaxed"><span class="font-bold text-gray-500">📝 逐项分析：</span><div class="mt-1">'+explanationBody+'</div></div>' : ''}
-                    ${hasDetail ? '<div class="mt-2 pt-2 border-t border-gray-200/50 text-xs text-gray-600 leading-relaxed"><span class="font-bold">📖 解析：</span>'+detailBody+'</div>' : (hasExplanation ? '<div class="mt-2 pt-2 border-t border-gray-200/50 text-xs text-gray-600 leading-relaxed"><span class="font-bold">📖 解析：</span>'+explanationBody+'</div>' : '')}
-                    <button onclick="toggleFavorite('${q.id}')" class="mt-3 text-xs font-medium ${isFav?'text-amber-500':'text-gray-400'} hover:text-amber-500 transition-all">
+                    ${renderStudyAnalysisTabs(q,hasExplanation,hasDetail,explanationBody,detailBody)}
+                    <button id="quiz-favorite-button" aria-pressed="${isFav}" onclick="toggleFavorite('${q.id}')" class="mt-3 text-xs font-medium ${isFav?'text-amber-500':'text-gray-400'} hover:text-amber-500 transition-all">
                         ${isFav ? '⭐ 已收藏' : '☆ 收藏此题'}
                     </button>
                 </div>` : ''}
@@ -1065,8 +2227,8 @@ function renderResult() {
     return `
     <div class="max-w-md mx-auto px-4 py-6">
         <div class="flex items-center justify-between mb-5">
-            <button onclick="goHome()" class="text-sm text-gray-500 hover:text-gray-700 px-3 py-1.5 bg-white/60 rounded-lg">← 返回首页</button>
-            <button onclick="currentView='quiz';render()" class="text-sm text-gray-500 hover:text-gray-700 px-3 py-1.5 bg-white/60 rounded-lg">继续做题</button>
+            <button onclick="goBack()" class="text-sm text-gray-500 hover:text-gray-700 px-3 py-1.5 bg-white/60 rounded-lg">← 返回</button>
+            <button onclick="goBack()" class="text-sm text-gray-500 hover:text-gray-700 px-3 py-1.5 bg-white/60 rounded-lg">继续做题</button>
         </div>
 
         <div class="glass-card p-5">
@@ -1183,8 +2345,8 @@ function toggleAiChat() {
     aiChatOpen = !aiChatOpen;
     const panel = document.getElementById('ai-chat-panel');
     if (!panel) return;
-    if (aiChatOpen) { panel.classList.remove('hidden-panel'); refreshAiProviderBtn();refreshTokenBtns(); }
-    else { panel.classList.add('hidden-panel'); }
+    if (aiChatOpen) { panel.classList.remove('hidden-panel'); refreshAiProviderBtn();refreshTokenBtns(); openRouteOverlay('ai'); }
+    else { panel.classList.add('hidden-panel'); closeRouteOverlay('ai'); }
 }
 
 // LaTeX $...$ → Unicode 数学符号转换
@@ -1335,7 +2497,7 @@ function sendAiMsg() {
                     // 段落结束（空行）或满100字 → 渲染 markdown
                     if (inner) inner.textContent += token;
                     var atBottom = msgs.scrollTop + msgs.clientHeight >= msgs.scrollHeight - 30; if (atBottom) msgs.scrollTop = msgs.scrollHeight;
-                    
+
 	                } catch(e) {}
 	            }
 	        }
@@ -1354,9 +2516,10 @@ function sendAiMsg() {
 // ── 题号导航弹窗 ──
 let navPressTimer = null;
 function showQuestionNav() {
+    if(document.getElementById("qnav-overlay"))return;
     const overlay = document.createElement('div');
     overlay.className = 'fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4';
-    overlay.onclick = function(e) { if (e.target === overlay) { overlay.remove(); dismissNavPreview(); } };
+    overlay.onclick = function(e) { if (e.target === overlay) { overlay.remove(); dismissNavPreview(); closeRouteOverlay("qnav"); } };
     let h = '<div class="bg-white rounded-2xl p-5 max-w-sm w-full max-h-[80vh] overflow-y-auto">';
     h += '<div class="font-bold text-gray-800 mb-3">题目导航</div><div class="grid grid-cols-5 gap-2 select-none" style="-webkit-user-select:none;user-select:none">';
     questionList.forEach(function(q, i) {
@@ -1376,8 +2539,9 @@ function showQuestionNav() {
     overlay.innerHTML = h;
     overlay.id = 'qnav-overlay';
     document.body.appendChild(overlay);
+    openRouteOverlay("qnav");
 }
-function jumpToQuestion(idx) { currentQuestionIndex = idx; currentMultipleSelections = {}; dismissNavPreview(); var o=document.getElementById('qnav-overlay'); if(o) o.remove(); render(); }
+function jumpToQuestion(idx) { currentQuestionIndex = idx; currentMultipleSelections = {}; dismissNavPreview(); var o=document.getElementById('qnav-overlay'); if(o) {o.remove();closeRouteOverlay("qnav");} render(); }
 function startNavPreview(idx, e) {
     dismissNavPreview();
     navPressTimer = setTimeout(function() {
@@ -1410,12 +2574,29 @@ function escHtml(s) { if (!s) return ''; return s.replace(/&/g,'&amp;').replace(
 // ============================================================
 // RENDER LOOP
 // ============================================================
-function render() {
+function render(options={}) {
+    cancelAnswerScroll();
+    if(!options.heroPass)cancelStudyHero();
     const app = document.getElementById('app');
-    // 离开首页时记住滚动（非首页视图且有星空元素说明刚从首页切走）
-    if (currentView !== 'home' && document.getElementById('home-stars')) {
-        savedScrollY = window.scrollY;
-    }
+    if(hubSearch)collapseHubSearch(true);
+    clearHubReveals();
+    const atTabs = currentView === 'home' || currentView === 'mine';
+    const pageTurning=atTabs&&!!(options.tabTurn||hubNavOrigin);
+    if(atTabs)hubNavOrigin=null;
+    document.body.classList.toggle('hub-home-screen',currentView==='home');
+    document.body.classList.toggle('hub-tab-screen', atTabs);
+    document.body.classList.toggle('hub-dark', currentTheme === 'dark');
+    document.getElementById('hub-tabs').hidden = !atTabs;
+    app.setAttribute('role', atTabs ? 'tabpanel' : 'main');
+    if (atTabs) {
+        app.setAttribute('aria-labelledby', `hub-${currentView}`);
+        if (selectedHubTab !== currentView) {
+            selectHubThumb(currentView);
+            selectedHubTab = currentView;
+        }
+        for (const tab of hubRail.querySelectorAll('[data-tab]')) tab.tabIndex = tab.dataset.tab === currentView ? 0 : -1;
+    } else app.removeAttribute('aria-labelledby');
+    syncSubjectRail();
     if (currentView === 'home') {
         app.innerHTML = renderHome();
         // 生成星空
@@ -1431,13 +2612,19 @@ function render() {
         }
         if (searchQuery) setTimeout(() => handleSearchInput(searchQuery), 50);
         // 恢复滚动位置
-        if (savedScrollY > 0) setTimeout(() => window.scrollTo(0, savedScrollY), 60);
+        if (savedScrollY > 0&&!options.heroReturn) { if(pageTurning)window.scrollTo(0,savedScrollY);else setTimeout(() => {if(currentView==='home')window.scrollTo(0,savedScrollY);},60); }
     }
+    else if (currentView === 'mine') app.innerHTML = renderMine();
     else if (currentView === 'quiz') app.innerHTML = renderQuiz();
     else if (currentView === 'result') app.innerHTML = renderResult();
+    setupHubReveals(pageTurning);
+    if(pageTurning)revealHubDiagonal();
 }
 
 (async function init() {
+    const initialMine=location.hash==='#mine';
+    history.replaceState(routeState(),'',location.pathname+location.search+'#practice');
+    if(initialMine)enterRoute('mine');
     render();
     try {
         await loadQuestionBankCatalog();
