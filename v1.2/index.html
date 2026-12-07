@@ -273,6 +273,22 @@ html.hub-theme-wave::view-transition-new(root) { z-index:2; animation:hub-theme-
 .study-option {border:1px solid #e6e8eb;border-radius:12px;background:rgba(255,255,255,.85);padding:10px 11px;color:#334155}
 .study-option-title {display:flex;gap:6px;align-items:flex-start;font-size:12px;line-height:1.55}
 .study-letter {font-weight:800;min-width:16px}
+.study-hand-mark{width:19px;height:19px;flex:0 0 19px;align-self:flex-start;margin-top:1px;overflow:visible;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.study-right .study-hand-mark{color:#0b9367}
+.study-wrong .study-hand-mark{color:#cf4658}
+.hub-dark .study-right .study-hand-mark{color:#4ed3a0}
+.hub-dark .study-wrong .study-hand-mark{color:#f07888}
+.hw-action-head{display:block;width:100%;text-align:left;border:0;padding:0;background:none;color:inherit;outline:none;-webkit-tap-highlight-color:transparent}
+.hw-action-head:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:8px}
+.hw-action-chevron{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform 450ms cubic-bezier(.18,.82,.22,1)}
+.hw-action-head[aria-expanded=true] .hw-action-chevron{transform:rotate(90deg)}
+.hw-action-drawer{height:0;overflow:hidden;min-width:0}
+.hw-action-inner{padding-top:12px}
+.hw-action-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding-top:12px;border-top:1px solid rgba(127,127,127,.12)}
+.hw-action-row button{min-width:0;min-height:43px;padding:8px 3px;font-size:12px;font-weight:600;line-height:1.4;white-space:nowrap;border-radius:11px;transform-origin:top center}
+@media(max-width:350px){.hw-action-row{gap:4px}.hw-action-row button{font-size:11px;padding-inline:2px}}
+@media(prefers-reduced-motion:reduce){.hw-action-chevron{transition:none}}
+
 .study-option-title strong {white-space:nowrap}
 .study-right .study-option-title strong,.study-right .study-letter {color:#087c54}
 .study-wrong .study-option-title strong,.study-wrong .study-letter {color:#be4050}
@@ -967,6 +983,42 @@ function startExam() {
     render();
 }
 
+// FMV-DISCLOSURE-CASCADE-001: measured curtain, capped left-to-right stagger.
+const hwActionMotion = new WeakMap();
+function toggleHwActionDrawer(head){
+    const shell=document.getElementById(head.getAttribute('aria-controls'));
+    if(!shell)return;
+    const open=head.getAttribute('aria-expanded')!=='true';
+    const inner=shell.firstElementChild;
+    const buttons=[...inner.querySelectorAll('button')];
+    const height=shell.getBoundingClientRect().height;
+    const previous=hwActionMotion.get(shell);
+    const states=buttons.map(b=>{const s=getComputedStyle(b);return {opacity:s.opacity,transform:s.transform};});
+    previous?.animations.forEach(a=>a.cancel());
+    head.setAttribute('aria-expanded',String(open));
+    shell.inert=!open;shell.setAttribute('aria-hidden',String(!open));
+    shell.style.height=height+'px';
+    const target=open?inner.getBoundingClientRect().height:0;
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches||typeof shell.animate!=='function'){
+        shell.style.height=open?'auto':'0px';
+        hwActionMotion.delete(shell);return;
+    }
+    const easing=open?'cubic-bezier(.18,.82,.22,1)':'cubic-bezier(.28,.62,.30,1)';
+    const duration=open?535:390;
+    const animations=[shell.animate([{height:height+'px'},{height:target+'px'}],{duration,easing,fill:'forwards'})];
+    const ordered=open?buttons:buttons.slice().reverse();
+    ordered.forEach((b,i)=>{
+        const from=open&&height<1?{opacity:0,transform:'translateY(-8px) scaleY(.84)'}:states[buttons.indexOf(b)];
+        const to=open?{opacity:1,transform:'translateY(0) scaleY(1)'}:{opacity:0,transform:'translateY(-7px) scaleY(.85)'};
+        animations.push(b.animate([from,to],{duration:open?300:180,delay:(open?56:0)+i*(open?64:40),easing:open?'cubic-bezier(.18,.86,.25,1)':'cubic-bezier(.36,0,.70,.34)',fill:'both'}));
+    });
+    const run={animations};hwActionMotion.set(shell,run);
+    Promise.allSettled(animations.map(a=>a.finished)).then(()=>{
+        if(hwActionMotion.get(shell)!==run)return;
+        shell.style.height=open?'auto':'0px';
+        animations.forEach(a=>a.cancel());hwActionMotion.delete(shell);
+    });
+}
 function toggleSection(id) {
     if (collapsedSections.has(id)) collapsedSections.delete(id);
     else collapsedSections.add(id);
@@ -1472,7 +1524,8 @@ function renderHome() {
                             const c = KP_COLORS[(gi * 10 + i) % KP_COLORS.length];
                             const pct = s.total>0 ? Math.round(s.answered/s.total*100) : 0;
                             return `
-                            <div class="glass-card p-4" ${hasQ ? `onclick="document.getElementById('hw_${gkSafe}_${i}_d').classList.toggle('hidden')"` : ''}>
+                            <div class="glass-card p-4">
+                                ${hasQ ? `<button type="button" class="hw-action-head" aria-expanded="false" aria-controls="hw_${gkSafe}_${i}_d" onclick="toggleHwActionDrawer(this)">` : '<div>'}
                                 <div class="flex items-center justify-between">
                                     <div>
                                         <div class="font-bold text-sm text-gray-800">${escapeContentHtml(s.label)}</div>
@@ -1481,18 +1534,21 @@ function renderHome() {
                                     ${hasQ ? `
                                     <div class="flex items-center gap-2">
                                         <span class="text-xs font-bold ${c.text}">${pct}%</span>
-                                        <span class="text-gray-300 text-lg">›</span>
+                                        <svg class="hw-action-chevron text-gray-400" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
                                     </div>` : ''}
                                 </div>
                                 ${hasQ ? `
                                 <div class="w-full bg-gray-200 rounded-full h-1.5 mt-3">
                                     <div class="bg-emerald-500 h-1.5 rounded-full progress-bar" style="width:${pct}%"></div>
                                 </div>
-                                <div id="hw_${gkSafe}_${i}_d" class="hidden mt-3 pt-3 border-t border-gray-100 space-y-1.5">
-                                    <button onclick="event.stopPropagation();startPractice({hw:${escapeContentHtml(JSON.stringify(hw))},shuffle:false})" class="w-full py-2.5 bg-emerald-500 text-white rounded-xl text-sm font-medium hover:bg-emerald-600 transition-all">全部刷题</button>
-                                    <button onclick="event.stopPropagation();startPractice({hw:${escapeContentHtml(JSON.stringify(hw))},shuffle:true})" class="w-full py-2.5 bg-blue-500 text-white rounded-xl text-sm font-medium hover:bg-blue-600 transition-all">随机挑战</button>
-                                    <button onclick="event.stopPropagation();startPractice({hw:${escapeContentHtml(JSON.stringify(hw))},wrongOnly:true,resetWrong:true})" class="w-full py-2.5 bg-rose-50 text-rose-500 rounded-xl text-sm font-medium hover:bg-rose-100 transition-all">错题重做</button>
-                                </div>` : ''}
+                                </button>
+                                <div id="hw_${gkSafe}_${i}_d" class="hw-action-drawer" inert aria-hidden="true">
+                                    <div class="hw-action-inner"><div class="hw-action-row">
+                                    <button onclick="startPractice({hw:${escapeContentHtml(JSON.stringify(hw))},shuffle:false})" class="bg-emerald-500 text-white hover:bg-emerald-600">全部刷题</button>
+                                    <button onclick="startPractice({hw:${escapeContentHtml(JSON.stringify(hw))},shuffle:true})" class="bg-blue-500 text-white hover:bg-blue-600">随机挑战</button>
+                                    <button onclick="startPractice({hw:${escapeContentHtml(JSON.stringify(hw))},wrongOnly:true,resetWrong:true})" class="bg-rose-50 text-rose-500 hover:bg-rose-100">错题重做</button>
+                                    </div></div>
+                                </div>` : '</div>'}
                             </div>`;
                         }).join('')}
                     </div>
@@ -1579,7 +1635,10 @@ function studyInline(s){
 function renderStudyOptions(q){
     return '<div class="study-option-list">'+Object.entries(q.options||{}).map(([k,v])=>{
         const selected=q.answer.includes(k),reason=q.optionAnalysis[k]||'';
-        return '<div class="study-option '+(selected?'study-right':'study-wrong')+'"><div class="study-option-title"><span class="study-letter">'+k+'</span><strong>'+ (selected?'应选':'不选')+'</strong><span class="study-option-text">'+escapeContentHtml(v)+'</span></div><div class="study-reason">'+studyInline(reason)+'</div></div>';
+        const mark=selected
+            ? '<svg class="study-hand-mark" viewBox="0 0 24 24" role="img" aria-label="答案包含此项"><path d="M4.2 12.5 Q6.7 14.6 9.1 18.1 Q13.8 11.2 20.5 5.2"/></svg>'
+            : '<svg class="study-hand-mark" viewBox="0 0 24 24" role="img" aria-label="答案不包含此项"><path d="M5.5 5.1 Q11.8 10.7 18.4 18.6 M18.5 5.6 Q11.8 12.4 5.2 18.1"/></svg>';
+        return '<div class="study-option '+(selected?'study-right':'study-wrong')+'"><div class="study-option-title"><span class="study-letter">'+escapeContentHtml(k)+'</span>'+mark+'<span class="study-option-text">'+escapeContentHtml(v)+'</span></div><div class="study-reason">'+studyInline(reason)+'</div></div>';
     }).join('')+'</div>';
 }
 function renderStudyDetail(detail){
