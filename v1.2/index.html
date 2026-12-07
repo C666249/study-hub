@@ -306,6 +306,13 @@ html.hub-theme-wave::view-transition-new(root) { z-index:2; animation:hub-theme-
 .study-analysis-tabs[data-active=detail] .study-analysis-ink{left:calc(75% - 13px)}
 .study-analysis-body{padding-top:8px;font-size:12px;line-height:1.7;color:#4b5563}
 .study-analysis-body[hidden]{display:none!important}
+.study-analysis-stage{position:relative;min-width:0;display:flow-root;overflow-anchor:none}
+.study-analysis-stage.is-switching{overflow:hidden}
+.study-analysis-stage.is-switching .study-analysis-body{position:absolute;top:0;left:0;right:0;width:100%;box-sizing:border-box;display:flow-root}
+.study-analysis-stage.is-switching .study-analysis-body[hidden]{display:none!important}
+.study-analysis-tabs,.study-analysis-stage{overflow-anchor:none}
+html.study-analysis-transition,html.study-analysis-transition body{overflow-anchor:none}
+
 .study-analysis-single{margin-top:9px;padding-top:9px;border-top:1px solid rgba(127,127,127,.12)}
 .hub-dark .study-analysis-tabs button{color:#9daab9}
 .hub-dark .study-analysis-tabs button[aria-selected=true]{color:#e0e9f3}
@@ -1546,7 +1553,7 @@ function renderHome() {
                                     <div class="hw-action-inner"><div class="hw-action-row">
                                     <button onclick="startPractice({hw:${escapeContentHtml(JSON.stringify(hw))},shuffle:false})" class="bg-emerald-500 text-white hover:bg-emerald-600">全部刷题</button>
                                     <button onclick="startPractice({hw:${escapeContentHtml(JSON.stringify(hw))},shuffle:true})" class="bg-blue-500 text-white hover:bg-blue-600">随机挑战</button>
-                                    <button onclick="startPractice({hw:${escapeContentHtml(JSON.stringify(hw))},wrongOnly:true,resetWrong:true})" class="bg-rose-50 text-rose-500 hover:bg-rose-100">错题重做</button>
+                                    <button onclick="startPractice({hw:${escapeContentHtml(JSON.stringify(hw))},wrongOnly:true,resetWrong:true})" class="bg-red-500 text-white hover:bg-red-600">错题重做</button>
                                     </div></div>
                                 </div>` : '</div>'}
                             </div>`;
@@ -1655,8 +1662,8 @@ function renderStudyAnalysisTabs(q,hasExplanation,hasDetail,explanationBody,deta
     }
     const selected=studyAnalysisChoice;
     return '<div class="study-analysis-tabs" role="tablist" aria-label="题目解析" data-active="'+selected+'"><button id="study-tab-options" type="button" role="tab" aria-controls="study-panel-options" aria-selected="'+(selected==='options')+'" tabindex="'+(selected==='options'?0:-1)+'" onclick="switchStudyAnalysis(this,\'options\')" onkeydown="studyAnalysisKey(event)"><span aria-hidden="true">📝</span>逐项</button><button id="study-tab-detail" type="button" role="tab" aria-controls="study-panel-detail" aria-selected="'+(selected==='detail')+'" tabindex="'+(selected==='detail'?0:-1)+'" onclick="switchStudyAnalysis(this,\'detail\')" onkeydown="studyAnalysisKey(event)"><span aria-hidden="true">📖</span>详细</button><i class="study-analysis-ink" aria-hidden="true"></i></div>'+
-    '<div id="study-panel-options" role="tabpanel" aria-labelledby="study-tab-options" class="study-analysis-body" '+(selected==='options'?'':'hidden')+'>'+explanationBody+'</div>'+
-    '<div id="study-panel-detail" role="tabpanel" aria-labelledby="study-tab-detail" class="study-analysis-body" '+(selected==='detail'?'':'hidden')+'>'+detailBody+'</div>';
+    '<div class="study-analysis-stage"><div id="study-panel-options" role="tabpanel" aria-labelledby="study-tab-options" class="study-analysis-body" '+(selected==='options'?'':'hidden')+'>'+explanationBody+'</div>'+
+    '<div id="study-panel-detail" role="tabpanel" aria-labelledby="study-tab-detail" class="study-analysis-body" '+(selected==='detail'?'':'hidden')+'>'+detailBody+'</div></div>';
 }
 function studyAnalysisKey(event){
     if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
@@ -1666,26 +1673,59 @@ function studyAnalysisKey(event){
     const button=tab.querySelector('#study-tab-'+target);
     if(button){switchStudyAnalysis(button,target);button.focus({preventScroll:true});}
 }
+const studyPanelMotion=new WeakMap();
+let studyMotionSerial=0;
 function switchStudyAnalysis(button,target){
     const rail=button.closest('.study-analysis-tabs');
     if(!rail||rail.dataset.active===target)return;
-    const ink=rail.querySelector('.study-analysis-ink');
-    const before=ink.getBoundingClientRect();
+    const ink=rail.querySelector('.study-analysis-ink'),stage=rail.nextElementSibling;
+    if(!stage||!stage.classList.contains('study-analysis-stage'))return;
+    const oldName=rail.dataset.active;
+    const outgoing=stage.querySelector('#study-panel-'+oldName),incoming=stage.querySelector('#study-panel-'+target);
+    if(!outgoing||!incoming)return;
+    const before=ink.getBoundingClientRect(),height=stage.getBoundingClientRect().height;
+    const states=new Map([outgoing,incoming].map(p=>{const s=getComputedStyle(p);return [p,{hidden:p.hidden,opacity:s.opacity,transform:s.transform}]}));
+    const prior=studyPanelMotion.get(stage);
+    const serial=++studyMotionSerial;
     ink.getAnimations?.().forEach(a=>a.cancel());
+    if(prior){prior.animations.forEach(a=>a.cancel());prior.observer?.disconnect();}
     rail.dataset.active=target;studyAnalysisChoice=target;
     for(const b of rail.querySelectorAll('[role=tab]')){const yes=b===button;b.setAttribute('aria-selected',String(yes));b.tabIndex=yes?0:-1;}
-    const parent=rail.parentElement;
-    for(const name of ['options','detail']){const p=parent.querySelector('#study-panel-'+name);if(p)p.hidden=name!==target;}
-    if(typeof ink.animate!=='function'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    if(typeof ink.animate!=='function'||matchMedia('(prefers-reduced-motion: reduce)').matches){
+        outgoing.hidden=true;outgoing.inert=true;outgoing.setAttribute('aria-hidden','true');
+        incoming.hidden=false;incoming.inert=false;incoming.removeAttribute('aria-hidden');
+        stage.style.height='';stage.classList.remove('is-switching');
+        studyPanelMotion.delete(stage);document.documentElement.classList.remove('study-analysis-transition');return;
+    }
+    // Retain the current visual height before revealing the next panel.
+    // Both panels stay mounted; no render(), no scrollTo(), no full-page refresh.
+    document.documentElement.classList.add('study-analysis-transition');
+    stage.style.height=height+'px';stage.classList.add('is-switching');
+    outgoing.hidden=false;outgoing.inert=true;outgoing.setAttribute('aria-hidden','true');
+    incoming.hidden=false;incoming.inert=false;incoming.removeAttribute('aria-hidden');
+    const targetHeight=incoming.getBoundingClientRect().height;
+    const ease='cubic-bezier(.18,.78,.24,1)',duration=360;
     const after=ink.getBoundingClientRect(),dx=before.left+before.width/2-after.left-after.width/2;
-    // The center travels to the target, while width expands by at most 6px (26 → 32).
     const startScale=Math.min(32/26,Math.max(1,before.width/26));
-    ink.animate([
-      {transform:'translateX('+dx+'px) scaleX('+startScale+')',offset:0},
-      {transform:'translateX('+(dx*.72)+'px) scaleX('+32/26+')',offset:.24},
-      {transform:'translateX('+(dx*.16)+'px) scaleX('+29/26+')',offset:.68},
-      {transform:'translateX(0px) scaleX(1)',offset:1}
+    const underline=ink.animate([
+        {transform:'translateX('+dx+'px) scaleX('+startScale+')',offset:0},
+        {transform:'translateX('+(dx*.72)+'px) scaleX('+32/26+')',offset:.24},
+        {transform:'translateX('+(dx*.16)+'px) scaleX('+29/26+')',offset:.68},
+        {transform:'translateX(0px) scaleX(1)',offset:1}
     ],{duration:340,easing:'cubic-bezier(.20,.68,.28,1)'});
+    const direction=target==='detail'?1:-1;
+    const outState=states.get(outgoing),inState=states.get(incoming);
+    const outAnim=outgoing.animate([{opacity:outState.opacity,transform:outState.transform},{opacity:0,transform:'translateX('+(-direction*8)+'px)'}],{duration:170,easing:'ease-out',fill:'forwards'});
+    const inAnim=incoming.animate([inState.hidden?{opacity:0,transform:'translateX('+(direction*9)+'px)'}:{opacity:inState.opacity,transform:inState.transform},{opacity:1,transform:'translateX(0)'}],{duration:260,delay:inState.hidden?75:0,easing:ease,fill:'both'});
+    const heightAnim=stage.animate([{height:height+'px'},{height:targetHeight+'px'}],{duration,easing:ease,fill:'forwards'});
+    const run={animations:[underline,outAnim,inAnim,heightAnim],observer:null};
+    studyPanelMotion.set(stage,run);
+    Promise.allSettled(run.animations.map(a=>a.finished)).then(()=>{
+        if(studyPanelMotion.get(stage)!==run)return;
+        outgoing.hidden=true;stage.classList.remove('is-switching');stage.style.height='';
+        run.animations.forEach(a=>a.cancel());studyPanelMotion.delete(stage);
+        if(serial===studyMotionSerial)document.documentElement.classList.remove('study-analysis-transition');
+    });
 }
 function renderQuiz() {
     if (!questionList.length) {
