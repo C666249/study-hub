@@ -339,7 +339,7 @@ html.study-analysis-transition,html.study-analysis-transition body{overflow-anch
 
 
 /* Stable-only knowledge tab: preserve the original shared v1.2 navigation assets. */
-.hub-rail button{width:33.333333%;flex:0 0 33.333333%}
+#hub-tabs .hub-rail button{width:33.333333%;flex:0 0 33.333333%;min-width:0}
 body.hub-dark.hub-knowledge-screen{background:#080c14!important}
 .knowledge-home{max-width:448px;margin:auto;padding:27px 16px 24px;color:#26364a}
 .knowledge-home h1{font-size:29px;font-weight:800;text-align:center;letter-spacing:-.03em;margin:0}
@@ -373,6 +373,7 @@ body.hub-dark.hub-knowledge-screen{background:#080c14!important}
 #knowledge-overlay iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;opacity:0;pointer-events:none}
 #knowledge-overlay iframe.is-ready{opacity:1;pointer-events:auto}
 .knowledge-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:25px;text-align:center;color:inherit}
+.knowledge-loading[hidden],.knowledge-loading [hidden]{display:none!important}
 .knowledge-loading button,.knowledge-loading a{font-size:13px;padding:12px;color:inherit;text-decoration:underline}
 .knowledge-loading [data-back]{position:absolute;top:max(12px,env(safe-area-inset-top));left:12px}
 .knowledge-loading small{opacity:.65}
@@ -1302,7 +1303,7 @@ function dismissKnowledgeMap(instant=false){
     if(instant||hubMotionReduced.matches||!record.shell.animate)remove();
     else{const animation=record.shell.animate([{opacity:1,transform:'translate3d(0,0,0)'},{opacity:0,transform:'translate3d(0,8px,0)'}],{duration:180,easing:'cubic-bezier(.25,.7,.25,1)',fill:'forwards'});animation.finished.catch(()=>{}).then(remove);}
     if(!instant&&Math.abs(window.scrollY-record.scroll)>2)window.scrollTo({top:record.scroll,behavior:'instant'});
-    if(!instant&&record.origin?.isConnected)record.origin.focus({preventScroll:true});
+    if(!instant&&record.origin?.isConnected&&record.origin.matches(':focus-visible'))record.origin.focus({preventScroll:true});
 }
 window.addEventListener('message',event=>{
     const record=knowledgeOverlay;
