@@ -1221,7 +1221,12 @@ function submitHubSearch(value){
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&hubSearch){e.preventDefault();requestHubSearchClose();}});
 // Outside clicks are never swallowed: ordinary buttons, tabs and scrolling work.
 document.addEventListener('click',e=>{
-    const s=hubSearch;if(!s||s.field.contains(e.target)||s.portal.contains(e.target))return;
+    const s=hubSearch;
+    if(!s){
+        if(history.state?.studyHub===routeToken&&history.state.modal==='search')history.back();
+        return;
+    }
+    if(s.field.contains(e.target)||s.portal.contains(e.target))return;
     requestHubSearchClose();
 });
 document.addEventListener('click',e=>{
