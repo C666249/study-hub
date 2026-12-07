@@ -1148,12 +1148,57 @@ function renderMine() {
     </main>`;
 }
 function showResult() { if(currentView!=='result'){enterRoute('result');render();} }
-function prevQuestion() { if (currentQuestionIndex > 0) { currentQuestionIndex--; currentMultipleSelections = {}; render(); } }
-function nextQuestion() { if (currentQuestionIndex < questionList.length - 1) { currentQuestionIndex++; currentMultipleSelections = {}; render(); } }
+function prevQuestion() { cancelAnswerScroll(); if (currentQuestionIndex > 0) { currentQuestionIndex--; currentMultipleSelections = {}; render(); window.scrollTo({top:0,behavior:'instant'}); } }
+function nextQuestion() { cancelAnswerScroll(); if (currentQuestionIndex < questionList.length - 1) { currentQuestionIndex++; currentMultipleSelections = {}; render(); window.scrollTo({top:0,behavior:'instant'}); } }
 
 // ============================================================
 // QUIZ LOGIC
 // ============================================================
+// An answer is saved immediately; scrolling is a separate, interruptible
+// enhancement. Never disable the navigation or intercept touch gestures.
+let answerScrollFrame=0,answerScrollToken=0;
+function cancelAnswerScroll(){
+    ++answerScrollToken;
+    if(answerScrollFrame)cancelAnimationFrame(answerScrollFrame);
+    answerScrollFrame=0;
+}
+function answerScrollEase(p){return 1-Math.pow(1-p,3);}
+function revealAnswerByScroll(qid){
+    cancelAnswerScroll();
+    const token=answerScrollToken;
+    const valid=()=>token===answerScrollToken&&currentView==='quiz'&&questionList[currentQuestionIndex]?.id===qid;
+    // Wait for the newly rendered answer card to have a measurable layout.
+    answerScrollFrame=requestAnimationFrame(()=>{
+        answerScrollFrame=0;
+        if(!valid())return;
+        const panel=document.getElementById('quiz-answer-feedback'),header=document.getElementById('quiz-sticky-header');
+        if(!panel||!header)return;
+        const root=document.scrollingElement||document.documentElement;
+        const start=window.scrollY;
+        const headerBottom=header.getBoundingClientRect().bottom;
+        const rect=panel.getBoundingClientRect();
+        const target=Math.max(start,Math.min(Math.max(0,root.scrollHeight-root.clientHeight),start+rect.top-headerBottom-12));
+        const distance=target-start;
+        if(distance<4)return;
+        if(matchMedia('(prefers-reduced-motion: reduce)').matches){window.scrollTo({top:target,behavior:'instant'});return;}
+        const duration=Math.min(720,Math.max(380,380+distance*.43));
+        let t0=null;
+        function step(now){
+            answerScrollFrame=0;
+            if(!valid()||!panel.isConnected)return;
+            if(t0===null)t0=now;
+            const p=Math.min(1,(now-t0)/duration);
+            window.scrollTo({top:start+distance*answerScrollEase(p),behavior:'instant'});
+            if(p<1)answerScrollFrame=requestAnimationFrame(step);
+        }
+        answerScrollFrame=requestAnimationFrame(step);
+    });
+}
+// Native touch, wheel, keyboard, and navigation remain immediately responsive.
+for(const event of ['pointerdown','touchstart','wheel','keydown','popstate','pagehide']){
+    window.addEventListener(event,cancelAnswerScroll,{passive:true,capture:true});
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnswerScroll();});
 function submitAnswer(qid, answer) {
     if (userAnswers[qid]) return;
     userAnswers[qid] = answer;
@@ -1185,6 +1230,7 @@ function submitAnswer(qid, answer) {
     saved[qid] = answer;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
     render();
+    if(currentView==='quiz'&&questionList[currentQuestionIndex]?.id===qid)revealAnswerByScroll(qid);
 }
 
 function toggleFavorite(qid) {
@@ -1840,7 +1886,7 @@ function renderQuiz() {
     return `
     <div class="max-w-md mx-auto min-h-dvh flex flex-col">
         <!-- Sticky top bar + progress -->
-        <div class="sticky top-0 z-20 px-4 pt-4 pb-2 bg-white/90 backdrop-blur-sm border-b border-gray-100">
+        <div id="quiz-sticky-header" class="sticky top-0 z-20 px-4 pt-4 pb-2 bg-white/90 backdrop-blur-sm border-b border-gray-100">
             <div class="flex items-center justify-between mb-2">
                 <button onclick="goBack()" class="text-sm text-gray-500 hover:text-gray-700 px-3 py-1.5 bg-white/60 rounded-lg">← 返回</button>
                 <div class="flex flex-col items-center leading-tight">
@@ -1868,7 +1914,7 @@ function renderQuiz() {
                 ${answerSection}
 
                 ${isAns && q.type !== 'short' ? `
-                <div class="mt-5 p-4 rounded-xl ${isCorrect?'bg-green-50 border border-green-200':'bg-red-50 border border-red-200'}">
+                <div id="quiz-answer-feedback" class="mt-5 p-4 rounded-xl ${isCorrect?'bg-green-50 border border-green-200':'bg-red-50 border border-red-200'}">
                     <div class="font-bold text-sm ${isCorrect?'text-green-700':'text-red-700'} mb-1">${isCorrect?'✅ 回答正确！':'❌ 回答错误'}</div>
                     <div class="text-xs ${isCorrect?'text-green-600':'text-red-600'} mb-2">正确答案：${escHtml(String(q.answer).replace(/\d+分\s*$/,''))}</div>
                     ${renderStudyAnalysisTabs(q,hasExplanation,hasDetail,explanationBody,detailBody)}
@@ -2265,6 +2311,7 @@ function escHtml(s) { if (!s) return ''; return s.replace(/&/g,'&amp;').replace(
 // RENDER LOOP
 // ============================================================
 function render(options={}) {
+    cancelAnswerScroll();
     const app = document.getElementById('app');
     if(hubSearch)collapseHubSearch(true);
     clearHubReveals();
