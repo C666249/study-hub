@@ -12,3 +12,6 @@
 
 ## 来源
 首个章节源：`management/chapter-03/v12/index.html`（blob 5c8ddb3330d53b5ee0a4260f81a6e82d849740e8）。
+
+## V12.1 点击反馈修正
+实时目录切换到独立 v2 章节及 engine/v2；旧 v1 冻结。鼠标/触屏禁用 tap highlight 和残留焦点框，节点不再保留普通点击 selected 底色，仅保留短暂按压、搜索高亮和键盘焦点。后续新增章节默认采用 v2 或更新引擎。
