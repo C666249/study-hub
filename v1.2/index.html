@@ -1713,23 +1713,26 @@ function switchStudyAnalysis(button,target){
     outgoing.hidden=false;outgoing.inert=true;outgoing.setAttribute('aria-hidden','true');
     incoming.hidden=false;incoming.inert=false;incoming.removeAttribute('aria-hidden');
     const targetHeight=incoming.getBoundingClientRect().height;
-    const ease='cubic-bezier(.18,.78,.24,1)',duration=540;
+    const ease='cubic-bezier(.18,.78,.24,1)',duration=200;
     const after=ink.getBoundingClientRect(),dx=before.left+before.width/2-after.left-after.width/2;
     // 26px resting, at most 46px stretched; no rail-spanning underline.
     const base=26,peak=46,startScale=Math.min(peak/base,Math.max(1,before.width/base));
-    const underline=ink.animate([
+    // The underline has its own lifetime; content never waits for it.
+    ink.animate([
         {transform:'translateX('+dx+'px) scaleX('+startScale+')',offset:0},
         {transform:'translateX('+(dx*.82)+'px) scaleX('+peak/base+')',offset:.23},
         {transform:'translateX('+(dx*.43)+'px) scaleX('+44/base+')',offset:.45},
         {transform:'translateX('+(dx*.08)+'px) scaleX('+34/base+')',offset:.78},
         {transform:'translateX(0px) scaleX(1)',offset:1}
-    ],{duration:510,easing:'linear'});
+    ],{duration:650,easing:'linear'});
     const direction=target==='detail'?1:-1;
     const outState=states.get(outgoing),inState=states.get(incoming);
-    const outAnim=outgoing.animate([{opacity:outState.opacity,transform:outState.transform},{opacity:0,transform:'translateX('+(-direction*8)+'px)'}],{duration:255,easing:'ease-out',fill:'forwards'});
-    const inAnim=incoming.animate([inState.hidden?{opacity:0,transform:'translateX('+(direction*9)+'px)'}:{opacity:inState.opacity,transform:inState.transform},{opacity:1,transform:'translateX(0)'}],{duration:390,delay:inState.hidden?112:0,easing:ease,fill:'both'});
+    const outAnim=outgoing.animate([{opacity:outState.opacity,transform:outState.transform},{opacity:0,transform:'translateX('+(-direction*8)+'px)'}],{duration:85,easing:'ease-out',fill:'forwards'});
+    const inAnim=incoming.animate([inState.hidden?{opacity:0,transform:'translateX('+(direction*9)+'px)'}:{opacity:inState.opacity,transform:inState.transform},{opacity:1,transform:'translateX(0)'}],{duration:145,delay:0,easing:ease,fill:'both'});
     const heightAnim=stage.animate([{height:height+'px'},{height:targetHeight+'px'}],{duration,easing:ease,fill:'forwards'});
-    const run={animations:[underline,outAnim,inAnim,heightAnim],observer:null};
+    // Finalize the content geometry independently after 200ms. The ink
+    // continues on the persistent tab rail until its own resting position.
+    const run={animations:[outAnim,inAnim,heightAnim],observer:null};
     studyPanelMotion.set(stage,run);
     Promise.allSettled(run.animations.map(a=>a.finished)).then(()=>{
         if(studyPanelMotion.get(stage)!==run)return;
