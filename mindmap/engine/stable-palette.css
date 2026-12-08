@@ -46,3 +46,8 @@ body.dark{
 .searchline{background:linear-gradient(120deg,var(--map-input-start),var(--map-input-end));border:0;border-radius:17px;box-shadow:var(--map-input-shadow)}
 .searchline:focus-within{outline:1px solid color-mix(in srgb,var(--primary) 35%,transparent)}
 .searchbar .search input::placeholder{color:var(--sub);opacity:1}
+
+/* Preserve contrast for importance stars on all semantic card surfaces. */
+:root{--star-ink:#80561b}
+body.dark{--star-ink:#ffe2a1}
+body.dark .tile.search-hit .title-key{color:var(--hit-ink)}
