@@ -57,6 +57,23 @@ window.KnowledgeCatalog={
           "sourceVersion": "V1"
         }
       ]
+    },
+    {
+      "id": "criminal-procedure",
+      "name": "刑事诉讼法",
+      "color": "#b45055",
+      "chapters": [
+        {
+          "id": "chapter-05",
+          "number": 5,
+          "label": "第五章",
+          "title": "回避",
+          "pages": 26,
+          "nodes": 63,
+          "href": "chapters/criminal-procedure/chapter-05/v1/index.html",
+          "sourceVersion": "V1"
+        }
+      ]
     }
   ]
 };
