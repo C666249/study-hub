@@ -79,3 +79,12 @@ test('immersive WebView reserves the device cutout and stable top inset natively
   assert.match(activity, /safeContent\.requestApplyInsets\(\)/);
   assert.doesNotMatch(activity, /WindowInsets\.CONSUMED/);
 });
+
+test('compact native top remains camera-bound and the appearance bridge only accepts theme', () => {
+  const activity = read('app/src/main/java/io/github/c666249/studyhub/MainActivity.kt');
+  assert.match(activity, /displayWidth \* 50f \/ 702f/);
+  assert.match(activity, /maxOf\(minTop, top - requested\)/);
+  assert.match(activity, /physicalCutoutBottom - internalTopSpace/);
+  assert.match(activity, /fun setDark\(dark: Boolean\)/);
+  assert.match(activity, /safeContent\.setBackgroundColor\(chromeColor\)/);
+});

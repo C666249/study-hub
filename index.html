@@ -13,6 +13,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Study Hub">
 <script src="/study-hub/pwa/install.js"></script>
+<script src="/study-hub/src/subject-material.js"></script>
+<link rel="stylesheet" href="/study-hub/src/subject-material.css">
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <style>
@@ -1088,6 +1090,7 @@ function drawSubjectThumb(center, width, y) {
     subjectThumb.style.width = width + 'px';
     subjectThumb.style.transform = 'translate(' + (center - width / 2) + 'px,' + y + 'px)';
     subjectThumb.style.visibility = 'visible';
+    StudyTabMaterial.drawSubject(center,width,y);
 }
 function selectSubjectVisual(key, animate = true) {
     const target = [...subjectRail.querySelectorAll('[data-subject]')].find(el => el.dataset.subject === key);
@@ -1574,6 +1577,7 @@ function renderMine() {
             <button type="button" class="hub-danger" onclick="resetAll()">重置当前题库进度</button>
             <input type="file" id="import-file" accept=".json,application/json" onchange="importData(this)" hidden>
         </section>
+        ${StudyTabMaterial.roomHtml()}
         <section aria-labelledby="mine-app"><h2 id="mine-app">应用</h2>
             <button type="button" onclick="installStudyHub()">安装 Study Hub 到桌面</button>
             <button type="button" onclick="toggleTheme(event)">${currentTheme === 'dark' ? '切换浅色模式' : '切换深色模式'}</button>
@@ -2931,6 +2935,7 @@ function render(options={}) {
     document.body.classList.toggle('hub-knowledge-screen',currentView==='knowledge');
     document.body.classList.toggle('hub-tab-screen', atTabs);
     document.body.classList.toggle('hub-dark', currentTheme === 'dark');
+    StudyTabMaterial.setTheme(currentTheme);
     document.getElementById('hub-tabs').hidden = !atTabs;
     app.setAttribute('role', atTabs ? 'tabpanel' : 'main');
     if (atTabs) {
@@ -2960,9 +2965,10 @@ function render(options={}) {
         if (savedScrollY > 0) { if(pageTurning)window.scrollTo(0,savedScrollY);else setTimeout(() => {if(currentView==='home')window.scrollTo(0,savedScrollY);},60); }
     }
     else if (currentView === 'knowledge') app.innerHTML = renderKnowledge();
-    else if (currentView === 'mine') app.innerHTML = renderMine();
+    else if (currentView === 'mine') {app.innerHTML = renderMine();StudyTabMaterial.mountRoom();}
     else if (currentView === 'quiz') {app.innerHTML = renderQuiz();scheduleStudyMedia(questionList,currentQuestionIndex);}
     else if (currentView === 'result') app.innerHTML = renderResult();
+    StudyTabMaterial.syncHome(currentView==='home');
     setupHubReveals(pageTurning);
     if(pageTurning)revealHubDiagonal();
 }

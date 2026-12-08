@@ -27,12 +27,17 @@ import android.webkit.WebView
 import android.webkit.WebChromeClient
 import android.webkit.ValueCallback
 import android.webkit.WebViewClient
+import android.webkit.JavascriptInterface
+import android.animation.ValueAnimator
+import android.animation.ArgbEvaluator
 
 class MainActivity : Activity() {
     private val update by lazy { StudyHubUpdate(this) }
     private var documentCallback: ValueCallback<Array<Uri>>? = null
     private lateinit var webView: WebView
     private lateinit var safeContent: View
+    private var chromeColor = Color.WHITE
+    private var chromeAnimation: ValueAnimator? = null
     private var showingOfflinePage = false
     private lateinit var startupPanel: LinearLayout
     private lateinit var startupText: TextView
@@ -70,6 +75,7 @@ class MainActivity : Activity() {
                 userAgentString = "$userAgentString StudyHubAndroid/${BuildConfig.VERSION_NAME}"
             }
             webViewClient = StudyHubWebViewClient()
+            addJavascriptInterface(ChromeAppearance(), "StudyHubChrome")
             webChromeClient = object : WebChromeClient() {
                 override fun onShowFileChooser(
                     view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams
@@ -113,7 +119,7 @@ class MainActivity : Activity() {
         // startup overlay. Padding this container changes the real viewport,
         // so CSS fixed/sticky headers and dialogs are safe automatically.
         safeContent = findViewById<View>(android.R.id.content)
-        safeContent.setBackgroundColor(Color.rgb(252, 239, 238))
+        safeContent.setBackgroundColor(chromeColor)
         safeContent.setOnApplyWindowInsetsListener { view, insets ->
             var left = 0
             var right = 0
@@ -132,6 +138,21 @@ class MainActivity : Activity() {
                 right = cutout?.safeInsetRight ?: 0
                 bottom = cutout?.safeInsetBottom ?: 0
                 top = maxOf(insets.stableInsetTop, cutout?.safeInsetTop ?: 0)
+            }
+            // Portrait compact mode: user requests 50px reduction on a 702px
+            // reference screenshot. Convert using current window width, not DPR.
+            // The earliest control starts at 12dp inside the WebView; never
+            // credit more than that against the actual camera bounds.
+            if (resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT &&
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && top > 0) {
+                val displayWidth = view.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
+                val requested = (displayWidth * 50f / 702f).toInt()
+                val physicalCutoutBottom = insets.displayCutout?.boundingRects
+                    ?.filter { it.top <= top && it.bottom > 0 }
+                    ?.maxOfOrNull { it.bottom } ?: top
+                val internalTopSpace = (12f * resources.displayMetrics.density).toInt()
+                val minTop = maxOf(0, physicalCutoutBottom - internalTopSpace)
+                top = maxOf(minTop, top - requested).coerceAtMost(top)
             }
             // Never change padding just because transient system bars appear.
             // The hidden status bar has the same reserved height as when shown.
@@ -158,6 +179,29 @@ class MainActivity : Activity() {
                     maxOf(0, insets.systemWindowInsetBottom - bottom)
                 )
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) remaining.consumeDisplayCutout() else remaining
+            }
+        }
+    }
+
+    // This bridge accepts only a boolean appearance hint, never a URL,
+    // file, arbitrary script or privileged operation.
+    private inner class ChromeAppearance {
+        @JavascriptInterface
+        fun setDark(dark: Boolean) {
+            runOnUiThread {
+                if (isDestroyed || !::safeContent.isInitialized ||
+                    webView.url?.let { isStudyHubUrl(Uri.parse(it)) } != true) return@runOnUiThread
+                val target = if (dark) Color.rgb(8, 12, 20) else Color.WHITE
+                if (target == chromeColor && chromeAnimation == null) return@runOnUiThread
+                chromeAnimation?.cancel()
+                chromeAnimation = ValueAnimator.ofObject(ArgbEvaluator(), chromeColor, target).apply {
+                    duration = 160L
+                    addUpdateListener {
+                        chromeColor = it.animatedValue as Int
+                        safeContent.setBackgroundColor(chromeColor)
+                    }
+                    start()
+                }
             }
         }
     }
@@ -257,6 +301,8 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         startupPending = false
         startupGeneration++
+        chromeAnimation?.cancel()
+        webView.removeJavascriptInterface("StudyHubChrome")
         documentCallback?.onReceiveValue(null)
         documentCallback = null
         webView.stopLoading()
@@ -338,6 +384,7 @@ class MainActivity : Activity() {
                 return true
             }
             if (isStudyHubUrl(uri)) return false
+            if (!request.isForMainFrame) return false
             openExternal(uri)
             return true
         }
