@@ -1122,12 +1122,28 @@ function finishThemeChoiceDrawer(){
 
 // 科目题库映射（Trae 的 JSON 加载后会填充这里）
 // ★ 科目注册表 — 加新科目只改这一行
-const SUBJECT_LIST = ['马原', '行政法', '行测', '管理学'];
+const SUBJECT_BANKS = {
+  "马原": "/study-hub/v1.2/data/马原.json",
+  "行政法": "/study-hub/v1.2/data/行政法.json",
+  "行测": "/study-hub/data/stable-xingce-image.json",
+  "管理学": "/study-hub/v1.2/data/管理学.json"
+};
+const SUBJECT_LIST = Object.keys(SUBJECT_BANKS);
 
 // 所有科目通过 fetch JSON 动态加载
 const SUBJECT_DATA = Object.fromEntries(SUBJECT_LIST.map(s => [s, null]));
 // Stable-only illustrated bank; legacy and Lab retain their existing data sources.
-function subjectBankUrl(subject){return subject==='行测'?'/study-hub/data/stable-xingce-image.json':'data/'+subject+'.json';}
+const studyHubRevision=document.querySelector('meta[name="studyhub-revision"]')?.content||'';
+function versionStudyUrl(value,base=document.baseURI){
+    const url=new URL(value,base);
+    if(studyHubRevision&&url.origin===location.origin)url.searchParams.set('rev',studyHubRevision);
+    return url.href;
+}
+function subjectBankUrl(subject){return versionStudyUrl(SUBJECT_BANKS[subject]);}
+function refreshStudyContent(){
+    // Explicit fresh HTML load; keep current hash and all device-local data.
+    const url=new URL(location.href);url.pathname='/study-hub/';url.searchParams.set('refresh',Date.now().toString());location.replace(url.href);
+}
 let subjectRequest = 0;
 let requestedSubject = null, subjectFrame = 0, subjectVisual = null, subjectDrawn = null;
 const subjectRail = document.getElementById('subject-rail');
@@ -1268,7 +1284,7 @@ async function switchSubject(subject,origin=null) {
         }
         if (!SUBJECT_LIST.includes(subject)) return;
         if (!SUBJECT_DATA[subject]) {
-            const response = await fetch(subjectBankUrl(subject));
+            const response = await fetch(subjectBankUrl(subject),{cache:'no-cache'});
             if (!response.ok) throw new Error('HTTP '+response.status);
             SUBJECT_DATA[subject] = await response.json();
         }
@@ -1561,7 +1577,7 @@ function knowledgeChapter(subject,chapter){
     return c&&s?{s,c}:null;
 }
 function knowledgeHref(s,c,link=null,embed=false){
-    const url=new URL('../mindmap/'+c.href,document.baseURI);
+    const url=new URL(versionStudyUrl('/study-hub/mindmap/'+c.href));
     if(url.origin!==location.origin||!url.pathname.startsWith(new URL('../mindmap/chapters/',document.baseURI).pathname))return '';
     if(link?.node){url.searchParams.set('node',link.node);url.searchParams.set('title',link.title);}
     if(embed){url.searchParams.set('hub','1');url.searchParams.set('theme',currentTheme==='dark'?'dark':'light');}
@@ -1575,7 +1591,7 @@ function knowledgeCards(){
 function renderKnowledge(){
     const subjects=knowledgeSubjects();
     if(!subjects.some(s=>s.id===knowledgeSubject))knowledgeSubject='all';
-    return '<main class="knowledge-home"><h1>知图</h1><p class="knowledge-subtitle">学科知识地图</p><label class="knowledge-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input type="search" aria-label="搜索科目、章节" placeholder="搜索科目、章节…" value="'+escapeContentHtml(knowledgeQuery)+'" oninput="filterKnowledge(this.value)"></label><div class="knowledge-subjects" role="group" aria-label="科目筛选">'+[{id:'all',name:'全部科目'},...subjects].map(s=>'<button type="button" data-knowledge-filter="'+escapeContentHtml(s.id)+'" aria-pressed="'+(s.id===knowledgeSubject)+'">'+escapeContentHtml(s.name)+'</button>').join('')+'</div><p class="knowledge-section-label">章节导图</p><div class="knowledge-chapters" id="knowledge-chapters">'+knowledgeCards()+'</div><a class="knowledge-empty" style="display:block" href="../mindmap/">独立知图入口 ↗</a></main>';
+    return '<main class="knowledge-home"><h1>知图</h1><p class="knowledge-subtitle">学科知识地图</p><label class="knowledge-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input type="search" aria-label="搜索科目、章节" placeholder="搜索科目、章节…" value="'+escapeContentHtml(knowledgeQuery)+'" oninput="filterKnowledge(this.value)"></label><div class="knowledge-subjects" role="group" aria-label="科目筛选">'+[{id:'all',name:'全部科目'},...subjects].map(s=>'<button type="button" data-knowledge-filter="'+escapeContentHtml(s.id)+'" aria-pressed="'+(s.id===knowledgeSubject)+'">'+escapeContentHtml(s.name)+'</button>').join('')+'</div><p class="knowledge-section-label">章节导图</p><div class="knowledge-chapters" id="knowledge-chapters">'+knowledgeCards()+'</div><a class="knowledge-empty" style="display:block" href="'+escapeContentHtml(versionStudyUrl('/study-hub/mindmap/'))+'">独立知图入口 ↗</a></main>';
 }
 function filterKnowledge(value){
     knowledgeQuery=value;const host=document.getElementById('knowledge-chapters');if(!host)return;
@@ -1583,9 +1599,9 @@ function filterKnowledge(value){
     if(!hubMotionReduced.matches&&host.animate)host.animate([{opacity:.72,translate:'0 3px'},{opacity:1,translate:'0 0'}],{duration:180,easing:'ease-out'});
 }
 function knowledgeQuestionLink(q){
-    if(currentSubject!=='管理学'||!q)return '';
+    if(!q)return '';
     const link=window.StudyHubKnowledgeLinks?.[q.id];if(!link)return '';
-    const entry=knowledgeChapter(link.subject,link.chapter);if(!entry)return '';
+    const entry=knowledgeChapter(link.subject,link.chapter);if(!entry||entry.s.name!==currentSubject)return '';
     const href=knowledgeHref(entry.s,entry.c,link);
     return '<a class="knowledge-link" href="'+escapeContentHtml(href)+'" data-knowledge-question="'+escapeContentHtml(q.id)+'" aria-label="查看知图：'+escapeContentHtml(link.title)+'" title="'+escapeContentHtml(link.title)+'">'+knowledgeIcon+'<span>查看知图</span></a>';
 }
@@ -1656,7 +1672,9 @@ function renderMine() {
         <section aria-labelledby="mine-app"><h2 id="mine-app">应用</h2>
             <button type="button" onclick="installStudyHub()">安装 Study Hub 到桌面</button>
             ${hubThemePickerHtml()}
-            ${/\bStudyHubAndroid\//.test(navigator.userAgent) ? '<a href="?studyhub-action=check-update">检查更新</a>' : '<a href="https://github.com/C666249/study-hub/releases/tag/study-hub-v1.2.0">检查更新 · Android 下载</a>'}
+            <button type="button" onclick="refreshStudyContent()">刷新网页内容</button>
+            <p class="text-xs text-gray-400 px-2">网页版本：${escapeContentHtml(studyHubRevision?studyHubRevision.slice(0,10):'开发预览')}</p>
+            ${/\bStudyHubAndroid\//.test(navigator.userAgent) ? '<a href="/study-hub/?studyhub-action=check-update">检查更新</a>' : '<a href="https://github.com/C666249/study-hub/releases/latest">检查更新 · Android 下载</a>'}
         </section>
     </main>`;
 }
@@ -3069,7 +3087,7 @@ function render(options={}) {
     }
     for (const subj of SUBJECT_LIST) {
         try {
-            const resp = await fetch(subjectBankUrl(subj));
+            const resp = await fetch(subjectBankUrl(subj),{cache:'no-cache'});
             if (resp.ok) {
                 const data = await resp.json();
                 SUBJECT_DATA[subj] = data;

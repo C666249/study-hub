@@ -1,7 +1,7 @@
 name: Deploy to GitHub Pages
 on:
   push:
-    branches: [master, diagnose-streaming]
+    branches: [master]
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,6 +12,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -113,6 +114,8 @@ jobs:
               esac
             done
           fi
+      - name: Validate canonical Study Hub and stamp current release
+        run: node tools/validate-stable-pages.js --prepare "$GITHUB_SHA"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
@@ -228,3 +231,21 @@ jobs:
             curl -fLsS --retry 5 --retry-all-errors --retry-delay 3 --connect-timeout 12 --max-time 30 -o "$RUNNER_TEMP/knowledge-live.html" -w "HTTP %{http_code} $path\n" "https://c666249.github.io/study-hub/$path"
             grep -q '<!doctype html>' "$RUNNER_TEMP/knowledge-live.html"
           done
+
+      - name: Verify published Stable revision and canonical redirect
+        shell: bash
+        run: |
+          set -euo pipefail
+          site=https://c666249.github.io/study-hub
+          for attempt in 1 2 3 4 5 6; do
+            if curl -fLsS --connect-timeout 10 --max-time 25 "$site/stable-release.json?rev=$GITHUB_SHA" -o "$RUNNER_TEMP/stable-release.json" \
+              && node -e 'const d=require(process.argv[1]);if(d.revision!==process.argv[2])process.exit(1)' "$RUNNER_TEMP/stable-release.json" "$GITHUB_SHA"; then break; fi
+            test "$attempt" -lt 6
+            sleep 5
+          done
+          for endpoint in "" mindmap/; do
+            curl -fLsS --retry 3 --connect-timeout 10 --max-time 25 "$site/$endpoint?rev=$GITHUB_SHA" -o "$RUNNER_TEMP/stable-live.html"
+            grep -q "content=\"$GITHUB_SHA\"" "$RUNNER_TEMP/stable-live.html"
+          done
+          curl -fLsS --retry 3 --connect-timeout 10 --max-time 25 "$site/v1.2/?rev=$GITHUB_SHA" | grep -F "location.replace('/study-hub/'+location.search+location.hash)"
+          echo 'Live Stable and Knowledge revision verified.'

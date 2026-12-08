@@ -10,4 +10,4 @@
 
 Android 编译、正式渠道签名和更新流程见 [Android 发布文档](docs/android-build.md)。把题库作为公共内置科目发布的流程见 [内置科目文档](docs/add-subject.md)。
 
-网页 Stable 的长期固定入口为 `/study-hub/`，开发入口为根目录 `index.html`；目前继续复用 `v1.2/` 内的题库、脚本和样式。旧 `/v1.2/` HTML 入口保留，不是独立的最新版开发线。Lab、知图及 Android 发布渠道保持独立。
+网页 Stable 的唯一长期固定入口为 `/study-hub/`，开发入口为根目录 `index.html`；`/v1.2/` 只作跳转，仍需保留其中的共享资源。新增课件、题库、知图和精准联动，请先阅读 [AI 开发规范](AGENTS.md) 与 [内容接入手册](docs/content-integration.md)。Lab 和历史展示保持独立；Android 与 PWA 同步读取正式网页。

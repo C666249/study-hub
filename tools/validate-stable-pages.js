@@ -1,0 +1,68 @@
+// Validate the production graph before every Pages publish, then stamp its assets.
+// Run: node tools/validate-stable-pages.js [--prepare <git SHA>]
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const write=(p,c)=>fs.writeFileSync(path.join(root,p),c);
+const source=read('index.html');
+const bankMatch=source.match(/const SUBJECT_BANKS = (\{[\s\S]*?\});/);
+assert.ok(bankMatch,'Missing canonical subject registry');
+const banks=JSON.parse(bankMatch[1]),bySubject=new Map(),pages=new Set(['index.html','mindmap/index.html']);
+function local(url){assert.ok(url.startsWith('/study-hub/'),'Stable bank must use an explicit site path: '+url);const p=url.slice('/study-hub/'.length);assert.ok(!p.split('/').includes('..'));return p;}
+for(const [subject,url] of Object.entries(banks)){
+ const q=JSON.parse(read(local(url)));assert.ok(Array.isArray(q)&&q.length,'Empty bank '+subject);
+ const ids=new Set();for(const item of q){assert.ok(typeof item.id==='string'&&item.id,'Missing question ID '+subject);assert.ok(!ids.has(item.id),'Duplicate question ID '+subject+' '+item.id);ids.add(item.id);}
+ bySubject.set(subject,ids);console.log(subject+': '+q.length+' questions');
+}
+function load(p,name){const w={};new Function('window',read(p))(w);assert.ok(w[name],p+' missing '+name);return w[name];}
+const catalog=load('mindmap/catalog.js','KnowledgeCatalog'),links=load('mindmap/question-links.js','StudyHubKnowledgeLinks'),nodesByChapter=new Map(),subjects=new Map();
+assert.equal(catalog.schema,1);
+function checkPageAssets(p){const html=read(p);for(const m of html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="([^"]+)"/g)){
+ const url=m[1];if(/^(?:https?:|\/\/|data:|#)/.test(url))continue;
+ const clean=url.split(/[?#]/)[0];if(!/\.(?:js|mjs|css)$/i.test(clean))continue;
+ const resolved=clean.startsWith('/study-hub/')?local(clean):path.posix.normalize(path.posix.join(path.posix.dirname(p),clean));
+ assert.ok(fs.existsSync(path.join(root,resolved)),p+' missing asset '+resolved);
+ }for(const x of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(x[1].trim())new Function(x[1]);}
+for(const s of catalog.subjects){
+ assert.ok(!subjects.has(s.id),'Duplicate map subject '+s.id);subjects.set(s.id,s);
+ for(const c of s.chapters){
+  const key=s.id+'/'+c.id;assert.ok(!nodesByChapter.has(key),'Duplicate chapter '+key);
+  assert.ok(/^chapters\/[a-z0-9_-]+\/[a-z0-9_-]+\/[a-z0-9_.-]+\/index\.html$/i.test(c.href),'Invalid chapter entry '+c.href);
+  const p='mindmap/'+c.href;pages.add(p);checkPageAssets(p);
+  assert.match(read(p),/engine\/hub-bridge\.js/,'Missing integration bridge '+p);
+  const chapter=load(path.posix.join(path.posix.dirname(p),'../chapter.js'),'KnowledgeChapter');
+  assert.equal(chapter.id,key,'Chapter ID mismatch');assert.equal(chapter.title,c.title,'Chapter title mismatch');
+  const nodes=new Map();
+  function walk(n,id){assert.ok(typeof n.t==='string'&&n.t.trim()&&Array.isArray(n.c),'Malformed map node '+key+' '+id);nodes.set(id,n.t);n.c.forEach((v,i)=>walk(v,id+'-'+i));}
+  walk(chapter.data,'root');assert.equal(nodes.size,c.nodes,'Chapter node count '+key);nodesByChapter.set(key,nodes);
+  console.log(key+': '+nodes.size+' nodes');
+ }
+}
+for(const [id,link] of Object.entries(links)){
+ const subject=subjects.get(link.subject);assert.ok(subject,'Unknown link subject '+id);
+ assert.ok(bySubject.get(subject.name)?.has(id),'Question ID missing in correct subject '+id);
+ const title=nodesByChapter.get(link.subject+'/'+link.chapter)?.get(link.node);
+ assert.equal(title,link.title,'Broken node/title link '+id);
+}
+assert.match(read('v1.2/index.html'),/location\.replace\('\/study-hub\/'\+location\.search\+location\.hash\)/);
+assert.equal(JSON.parse(read('manifest.webmanifest')).start_url,'/study-hub/');
+assert.match(read('android/app/src/main/java/io/github/c666249/studyhub/MainActivity.kt'),/STUDY_HUB_URL = "https:\/\/c666249\.github\.io\/study-hub\/"/);
+assert.match(source,/entry\.s\.name!==currentSubject/);
+assert.match(source,/function refreshStudyContent\(/);
+assert.match(source,/cache:'no-cache'/);
+console.log('Validated '+Object.keys(links).length+' precise question-to-node links and canonical entries');
+if(process.argv[2]==='--prepare'){
+ const rev=process.argv[3];assert.match(rev,/^[a-f0-9]{40}$/);
+ for(const p of pages){
+  let html=read(p);
+  html=html.replace(/<head(?:\s[^>]*)?>/i,m=>m+'<meta name="studyhub-revision" content="'+rev+'">');
+  // Version only local JS/CSS. Historical demos and Lab are not touched.
+  html=html.replace(/(<(?:script|link)\b[^>]*?\b(?:src|href)=")([^"]+)(")/g,(m,a,url,b)=>{
+    if(/^(?:https?:|\/\/|data:|#)/.test(url)||!/\.(?:js|mjs|css)(?:[?#]|$)/i.test(url))return m;
+    const hash=url.indexOf('#'),before=hash<0?url:url.slice(0,hash),after=hash<0?'':url.slice(hash);
+    return a+before+(before.includes('?')?'&':'?')+'rev='+rev+after+b;
+  });
+  write(p,html);
+ }
+ write('stable-release.json',JSON.stringify({revision:rev,banks:Object.fromEntries([...bySubject].map(([k,v])=>[k,v.size])),chapters:nodesByChapter.size,links:Object.keys(links).length},null,2)+'\n');
+ console.log('Stamped active Stable and Knowledge pages at '+rev);
+}

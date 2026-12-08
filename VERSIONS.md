@@ -3,7 +3,7 @@
 | 入口 | 网页 | 内容 |
 | --- | --- | --- |
 | Stable（长期固定） | [当前正式版](https://c666249.github.io/study-hub/) | 根目录 index.html；自原 v1.2 最新版迁入，后续网页更新固定在此 |
-| 1.2 旧入口 | [兼容旧链接](https://c666249.github.io/study-hub/v1.2/) | 迁移时的页面快照；保留 Android 1.2.0 原入口与共享资源，不作为新网页开发入口 |
+| 1.2 旧入口 | [兼容旧链接](https://c666249.github.io/study-hub/v1.2/) | 自动跳转到根目录；只保留共享资源，不再是独立页面 |
 | Lab | [实验版](https://c666249.github.io/study-hub/lab/) | 独立实验线 |
 | 知图 | [思维导图](https://c666249.github.io/study-hub/mindmap/) | 独立页面 |
 

@@ -1,0 +1,30 @@
+# Study Hub — 新 AI / 新章节接入手册（正式线）
+
+唯一正式刷题入口：https://c666249.github.io/study-hub/ 。原生 Android WebView、PWA 与浏览器读取同一正式网页；不需要为了新增题或导图构建 APK。唯一独立知图入口：https://c666249.github.io/study-hub/mindmap/ 。
+
+## 目录职责
+
+- 根 index.html：正式 UI、科目注册表 SUBJECT_BANKS、刷题与导图联动。不要复制新的正式入口。
+- v1.2/index.html：旧链接跳转，不再开发；v1.2/data/、v1.2/src/ 是仍在使用的共享资源，严禁整目录删除。
+- src/：正式页面增量模块；data/stable-xingce-image.json：正式行测内置题库。其他科目见 SUBJECT_BANKS（马原、行政法、管理学在 v1.2/data/）。
+- mindmap/catalog.js：唯一正式知图目录；mindmap/chapters/<subject>/<chapter>/chapter.js 是内容，版本目录 index.html 是渲染入口。沿用现有 engine 和 hub-bridge，不要新造整套页面。
+- mindmap/question-links.js：真实题目 ID → subject、chapter、node、title、pages。两个网页入口读取同一目录。
+- lab/：独立实验线（部分基础题库只读共享）；fmv/、management/、study-atelier/：历史展示/实验/独立内容，不是正式刷题数据入口。不要无关修改。
+- android/：原生壳和正式签名更新流程；内容更新不动 Android 版本号。studyhub-android-channel 分支只由正式 Android 发布流程维护。
+
+## 接到 PPTX 时
+
+1. 阅读全部实际幻灯片、图表、图像及文字，按原课件层级归纳，不编造知识点；保留原页码、概念表述、易混辨析和重点词。
+2. 先打开现有 catalog.js 和 chapter-03、chapter-05 的 chapter.js 及对应 HTML，按其真实结构生成新章节。当前数据结构 window.KnowledgeChapter={schema:1,id:'subject/chapter',subject:'中文科目',chapter:'第X章',title,source,release,studyTerms,titleTerms,data:{t,p,d,c,tag}}；以实际参考章节字段为准。节点 t=标题、p=课件页码、d=正文、c=子节点数组；节点地址由树路径 root-0-1 生成，不能随意改变已有树顺序。
+3. 复用当前已注册章节的 HTML 壳和相匹配的 engine 版本，更新标题、章号、节点数、提示；保留 hub-bridge.js 与原版脚注式层级、生长曲线、连线同步、关键词高亮、搜索定位、展开/收起、横屏拖拽缩放。不得仅生成一张静态导图或新网页孤岛。FMV 参考仓库：https://github.com/C666249/FMV 。新 AI 应先读 FMV 的 README、组件目录及对应 motion 规范，理解并迁移，不机械抄动画。
+4. 在 mindmap/catalog.js 的对应学科 chapters 追加真实 id、number、label、title、pages、nodes、href、sourceVersion；新学科注册 subject id/name/color。已有章节不重复注册。
+5. 如有题库，读取根 index.html 的 SUBJECT_BANKS 定位正确文件，追加或更新该章节题目，保留旧题 ID、题库及其他科目；每道客观题提供真实答案、逐项 optionAnalysis（逐项理由）、explanation、detail（详细原理/易混辨析）。图题按现有 questionContent、optionContent、detailContent 的图片块格式，资源放 v1.2/data/media/ 对应独立目录，来源许可合规。个人题源只允许个人导入的，不公开转载。
+6. 将真正关联的题目写入 mindmap/question-links.js；必须使用实际存在的题目 ID、目录 subject/chapter ID、树节点地址和完全一致的节点标题。例：读取现存 mgmt2026-ch3-single-1 对应链接作为结构示例。题目与节点语义不对应时不要硬链。其他科目也允许联动，只要 catalog 的中文 name 与刷题科目一致。更新树结构时重新核验已有链接，不可仅凭章节标题猜测。
+7. 执行 node tools/validate-stable-pages.js，并在浏览器实际验证：正式首页题库数量、知图列表新增章节、打开导图、答案解析的「查看知图」跳到正确节点并展开祖先、高亮、返回后保持原刷题状态。新数据与目录/链接同一提交，推 master，不另开 Pages 地址。
+8. 查看 Pages Actions 的成功状态；它会校验题库 ID、注册章节、文件和链接，并为活跃脚本/样式及题库 URL 绑定发布版本。网页与 App 内「我的 → 刷新网页内容」重新加载即可。GitHub CDN 生效可能有短暂延迟。不要声称尚未验收的手机效果已经通过。
+9. 不改变原有 localStorage/IndexedDB 键、题目 ID、包名、固定签名。个人下载题库、进度、收藏不会自动跨设备同步；本地备份恢复另走既有流程。
+
+## 新会话最短指令
+
+“读取 C666249/study-hub 仓库根目录 AGENTS.md 和 docs/content-integration.md，按正式线接入我上传的 PPTX：生成知图章节、注册同一目录、匹配现有刷题题目并补充精确节点链接；必要时增加题库但保留其他科目，执行验证并推送 master，确认 Pages 部署。保持唯一正式网址，不新建版本 URL，不改 Lab 或 Android 壳。”
+

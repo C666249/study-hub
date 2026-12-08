@@ -1,6 +1,8 @@
-# Study Hub 开发入口
+# Study Hub — AGENTS.md
 
-用户指定网页 Stable 的唯一长期固定网址：https://c666249.github.io/study-hub/ 。
-- 后续 Stable UI 与交互更新修改仓库根目录 `index.html`，不创建新的 Stable URL。当前页面使用 `<base href="./v1.2/">` 复用现有题库、脚本和样式；History API 显式使用当前路径，避免返回旧入口。
-- `/v1.2/` 保留迁移时旧 HTML 入口及现有资源，Android 使用路径不自动更改。修改共享资源前检查旧入口和 Android 的兼容性。
-- `/lab/` 与 `/mindmap/` 独立；用户未明确要求不修改。保留本机存储键、题库 ID 和题目 ID。
+唯一正式入口：https://c666249.github.io/study-hub/ 。所有新 AI 开工前必须阅读 [内容接入手册](docs/content-integration.md)。
+- 网页正式开发只修改根 index.html 与明确的活动资源；v1.2/index.html 是兼容跳转，v1.2/data/ 和 v1.2/src/ 仍被引用，严禁整体删除。
+- 根 index.html 中 SUBJECT_BANKS 是正式内置题库唯一注册表。知图统一使用 mindmap/catalog.js、chapters/ 与 question-links.js；新增科目/章节/题目不能建立平行站点。
+- 先读原课件与现有实现，沿用 FMV 设计原则；新图谱必须能从刷题答案解析精确定位节点。
+- 保持 Lab、历史演示和 Android 壳独立。保留用户数据存储键及已有题目 ID，不任意改变目录与签名。内容发布不构建 APK。
+- 推送 master 前执行 node tools/validate-stable-pages.js；等待实际 Pages 成功再声称上线，旧入口只跳转到正式根地址。详见手册。
