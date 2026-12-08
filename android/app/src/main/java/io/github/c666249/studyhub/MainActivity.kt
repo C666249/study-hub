@@ -5,6 +5,8 @@ import android.app.Activity
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.Insets
+import android.view.WindowManager
 import android.view.Gravity
 import android.widget.Button
 import android.widget.FrameLayout
@@ -30,6 +32,7 @@ class MainActivity : Activity() {
     private val update by lazy { StudyHubUpdate(this) }
     private var documentCallback: ValueCallback<Array<Uri>>? = null
     private lateinit var webView: WebView
+    private lateinit var safeContent: View
     private var showingOfflinePage = false
     private lateinit var startupPanel: LinearLayout
     private lateinit var startupText: TextView
@@ -43,6 +46,16 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         update.cleanInterruptedDownload()
+        // Opt in to consistent edge-to-edge geometry, but never put controls
+        // behind a camera cutout. Insets are handled by the native container.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            window.attributes = window.attributes.apply {
+                layoutInDisplayCutoutMode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                else WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) window.setDecorFitsSystemWindows(false)
 
         webView = WebView(this).apply {
             settings.apply {
@@ -85,11 +98,68 @@ class MainActivity : Activity() {
         setContentView(webView)
         // Add a native startup overlay without changing the WebView data directory.
         setupStartupPanel()
+        setupSafeContent()
         hideSystemBars()
+        safeContent.requestApplyInsets()
 
         // Always start at the current Stable root, never restore the obsolete
         // /v1.2/ history entry after upgrading the APK.
         beginStartup()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun setupSafeContent() {
+        // The framework content FrameLayout contains both the WebView and
+        // startup overlay. Padding this container changes the real viewport,
+        // so CSS fixed/sticky headers and dialogs are safe automatically.
+        safeContent = findViewById<View>(android.R.id.content)
+        safeContent.setBackgroundColor(Color.rgb(252, 239, 238))
+        safeContent.setOnApplyWindowInsetsListener { view, insets ->
+            var left = 0
+            var right = 0
+            var bottom = 0
+            var top = 0
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                val cutout = insets.getInsetsIgnoringVisibility(WindowInsets.Type.displayCutout())
+                val status = insets.getInsetsIgnoringVisibility(WindowInsets.Type.statusBars())
+                left = maxOf(cutout.left, status.left)
+                right = maxOf(cutout.right, status.right)
+                top = maxOf(cutout.top, status.top)
+                bottom = cutout.bottom
+            } else {
+                val cutout = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) insets.displayCutout else null
+                left = cutout?.safeInsetLeft ?: 0
+                right = cutout?.safeInsetRight ?: 0
+                bottom = cutout?.safeInsetBottom ?: 0
+                top = maxOf(insets.stableInsetTop, cutout?.safeInsetTop ?: 0)
+            }
+            // Never change padding just because transient system bars appear.
+            // The hidden status bar has the same reserved height as when shown.
+            if (view.paddingLeft != left || view.paddingTop != top ||
+                view.paddingRight != right || view.paddingBottom != bottom) {
+                view.setPadding(left, top, right, bottom)
+            }
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                // Zero only the inset types already handled natively; leave
+                // IME and navigation insets flowing to WebView, avoiding
+                // double-padding and keyboard resize regressions.
+                val handled = WindowInsets.Type.displayCutout() or WindowInsets.Type.statusBars()
+                WindowInsets.Builder(insets)
+                    .setDisplayCutout(null)
+                    .setInsets(handled, Insets.NONE)
+                    .setInsetsIgnoringVisibility(handled, Insets.NONE)
+                    .build()
+            } else {
+                val remaining = insets.replaceSystemWindowInsets(
+                    maxOf(0, insets.systemWindowInsetLeft - left),
+                    maxOf(0, insets.systemWindowInsetTop - top),
+                    maxOf(0, insets.systemWindowInsetRight - right),
+                    maxOf(0, insets.systemWindowInsetBottom - bottom)
+                )
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) remaining.consumeDisplayCutout() else remaining
+            }
+        }
     }
 
     private fun setupStartupPanel() {

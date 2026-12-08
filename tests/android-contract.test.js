@@ -67,3 +67,15 @@ test('native startup uses the canonical stable URL, not the retired v1.2 entry',
   assert.match(activity, /beginStartup\(retry = true\)/);
   assert.match(activity, /startupPanel\.visibility = View\.GONE/);
 });
+
+test('immersive WebView reserves the device cutout and stable top inset natively', () => {
+  const activity = read('app/src/main/java/io/github/c666249/studyhub/MainActivity.kt');
+  assert.match(activity, /getInsetsIgnoringVisibility\(WindowInsets\.Type\.displayCutout\(\)\)/);
+  assert.match(activity, /getInsetsIgnoringVisibility\(WindowInsets\.Type\.statusBars\(\)\)/);
+  assert.match(activity, /top = maxOf\(cutout\.top, status\.top\)/);
+  assert.match(activity, /view\.setPadding\(left, top, right, bottom\)/);
+  assert.match(activity, /setInsets\(handled, Insets\.NONE\)/);
+  assert.match(activity, /setInsetsIgnoringVisibility\(handled, Insets\.NONE\)/);
+  assert.match(activity, /safeContent\.requestApplyInsets\(\)/);
+  assert.doesNotMatch(activity, /WindowInsets\.CONSUMED/);
+});
