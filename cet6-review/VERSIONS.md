@@ -19,3 +19,4 @@ Published versions are immutable. Never overwrite or redirect a version-specific
 | V2.2 | Data-driven translation chapter labels; second translation lesson | v2.2/ |
 
 | V2.3 | Unified global word favorites | v2.3/ |
+| V2.4 | Reading review, contextual polysemy and evidence-based question analysis | v2.4/ |
