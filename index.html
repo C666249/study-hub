@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Study Hub">
 <script src="/study-hub/pwa/install.js"></script>
 <script src="/study-hub/src/native-chrome.js?v=126"></script>
-<link rel="stylesheet" href="/study-hub/src/theme-palettes.css?v=126">
+<link rel="stylesheet" href="/study-hub/src/theme-palettes.css?v=127">
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <style>
@@ -1066,12 +1066,13 @@ const hubThemeDrawerRuns=new WeakMap();
 function hubThemePickerHtml(){
  const active=hubThemePalettes.find(p=>p.id===currentTheme)||hubThemePalettes[0];
  const tick='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
- return '<div class="hub-theme-picker"><button type="button" class="hub-theme-trigger" aria-expanded="false" aria-controls="hub-theme-drawer" onclick="toggleHubThemeDrawer(this)"><span>切换主题</span><span class="hub-theme-current">'+active.name+'<i class="hub-theme-chevron" aria-hidden="true"></i></span></button><div id="hub-theme-drawer" class="hub-theme-drawer" inert aria-hidden="true"><div class="hub-theme-list" role="group" aria-label="主题配色">'+hubThemePalettes.map(p=>'<button type="button" class="hub-theme-option" data-palette="'+p.id+'" aria-pressed="'+(p.id===currentTheme)+'" onclick="chooseHubTheme(this,event)"><span class="hub-theme-swatch"><i></i><i></i><i></i></span><span class="hub-theme-copy"><strong>'+p.name+'</strong><small>'+p.desc+'</small></span><span class="hub-theme-check">'+tick+'</span></button>').join('')+'</div></div></div>';
+ return '<div class="hub-theme-picker"><button type="button" class="hub-theme-trigger" aria-expanded="false" aria-controls="hub-theme-drawer" onclick="toggleHubThemeDrawer(this)"><span>切换主题</span><span class="hub-theme-current">'+active.name+'<i class="hub-theme-chevron" aria-hidden="true"></i></span></button><div id="hub-theme-drawer" class="hub-theme-drawer" inert aria-hidden="true"><div class="hub-theme-list" role="group" aria-label="主题配色">'+hubThemePalettes.map(p=>'<button type="button" class="hub-theme-option" data-palette="'+p.id+'" aria-pressed="'+(p.id===currentTheme)+'"'+(hubThemeClosingAfterChoice&&p.id===currentTheme?' data-ink-pending="true"':'')+' onclick="chooseHubTheme(this,event)"><span class="hub-theme-swatch"><i></i><i></i><i></i></span><span class="hub-theme-copy"><strong>'+p.name+'</strong><small>'+p.desc+'</small></span><span class="hub-theme-check">'+tick+'</span></button>').join('')+'</div></div></div>';
 }
 // FMV measured disclosure: current presentation state is always the next start.
 function toggleHubThemeDrawer(trigger,force,after){
  const shell=document.getElementById(trigger.getAttribute('aria-controls'));if(!shell)return;
  const open=typeof force==='boolean'?force:trigger.getAttribute('aria-expanded')!=='true';
+ if(typeof force!=='boolean')++hubThemeInkGeneration;
  const inner=shell.firstElementChild,rows=[...inner.children],height=shell.getBoundingClientRect().height;
  const prior=hubThemeDrawerRuns.get(shell),states=rows.map(r=>{const s=getComputedStyle(r);return {opacity:s.opacity,transform:s.transform};});
  prior?.animations.forEach(a=>a.cancel());
@@ -1097,27 +1098,69 @@ function toggleHubThemeDrawer(trigger,force,after){
    if(shell.isConnected)after?.();
  });
 }
+let hubThemeClosingAfterChoice=false;
+let hubThemeInkGeneration=0;
+// FMV: the tick is one continuous path, not an animated ring or card.
+function drawHubThemeCheck(button,valid){
+ const path=button?.querySelector('.hub-theme-check path');
+ if(!path){button?.removeAttribute('data-ink-pending');return Promise.resolve();}
+ if(hubMotionReduced.matches||typeof path.getTotalLength!=='function'){
+   button.removeAttribute('data-ink-pending');return Promise.resolve();
+ }
+ const length=path.getTotalLength();
+ if(!Number.isFinite(length)||length<=0){button.removeAttribute('data-ink-pending');return Promise.resolve();}
+ const paint=p=>{
+   path.style.strokeDasharray=length+' '+(length+6);
+   path.style.strokeDashoffset=String(length*(1-p));
+   path.style.opacity=p<=.001?'0':'1';
+ };
+ const clear=()=>{
+   path.style.removeProperty('stroke-dasharray');
+   path.style.removeProperty('stroke-dashoffset');
+   path.style.removeProperty('opacity');
+ };
+ paint(0);
+ button.removeAttribute('data-ink-pending');
+ return new Promise(resolve=>{
+   let start=null;
+   function frame(now){
+     if(!path.isConnected||!valid()){clear();resolve();return;}
+     if(start===null)start=now;
+     const t=Math.min(1,(now-start)/280),p=t*t*(3-2*t);
+     paint(p);
+     if(t<1)requestAnimationFrame(frame);
+     else{clear();resolve();}
+   }
+   requestAnimationFrame(frame);
+ });
+}
 function chooseHubTheme(button,event){
  const theme=button.dataset.palette,point=hubPoint(event,button),trigger=button.closest('.hub-theme-picker')?.querySelector('.hub-theme-trigger');
  if(!trigger||!hubThemePalettes.some(p=>p.id===theme))return;
+ ++hubThemeInkGeneration;
  if(theme!==currentTheme){
-   // Commit the palette immediately via the existing touch-origin ripple.
-   // Reopen the measured drawer in the new DOM, then reverse-retract it.
    hubThemeClosingAfterChoice=true;
    applyHubTheme(theme,point);
  }else toggleHubThemeDrawer(trigger,false);
 }
-let hubThemeClosingAfterChoice=false;
 function finishThemeChoiceDrawer(){
- if(!hubThemeClosingAfterChoice||currentView!=='mine')return;
+ if(!hubThemeClosingAfterChoice)return;
  hubThemeClosingAfterChoice=false;
- const trigger=document.querySelector('.hub-theme-trigger'),shell=document.getElementById('hub-theme-drawer');
- if(!trigger||!shell)return;
+ if(currentView!=='mine')return;
+ const trigger=document.querySelector('.hub-theme-trigger'),shell=document.getElementById('hub-theme-drawer'),button=shell?.querySelector('[aria-pressed="true"]');
+ if(!trigger||!shell||!button)return;
+ const token=hubThemeInkGeneration;
  trigger.setAttribute('aria-expanded','true');shell.inert=false;shell.setAttribute('aria-hidden','false');shell.style.height='auto';
- // Let the theme snapshot capture the same open geometry, avoiding a flash.
- const close=()=>{if(shell.isConnected&&trigger.getAttribute('aria-expanded')==='true')toggleHubThemeDrawer(trigger,false);};
- if(hubThemeTransition)hubThemeTransition.finished.catch(()=>{}).then(close);
- else requestAnimationFrame(close);
+ const valid=()=>token===hubThemeInkGeneration&&shell.isConnected&&trigger.getAttribute('aria-expanded')==='true'&&!shell.inert&&button.getAttribute('aria-pressed')==='true';
+ const run=async()=>{
+   if(!valid()){button.removeAttribute('data-ink-pending');return;}
+   await drawHubThemeCheck(button,valid);
+   if(valid())toggleHubThemeDrawer(trigger,false);
+ };
+ // ViewTransition is a snapshot; draw only after it releases the live DOM.
+ // Fallback animation is created after render(), so read it next frame.
+ if(hubThemeTransition)hubThemeTransition.finished.catch(()=>{}).then(run);
+ else requestAnimationFrame(()=>{const wave=hubPageAnimation;if(wave)wave.finished.catch(()=>{}).then(run);else run();});
 }
 
 // 科目题库映射（Trae 的 JSON 加载后会填充这里）

@@ -61,3 +61,7 @@ body[data-hub-theme="ice"] .hub-theme-option[aria-pressed=true] .hub-theme-check
 .hub-dark .hub-mine .hub-theme-option[aria-pressed=true]{background:#573443;border-color:#987384}
 .hub-dark .hub-theme-option[aria-pressed=true] .hub-theme-check{color:#ffd0d7}
 @media(prefers-reduced-motion:reduce){.hub-theme-chevron{transition:none}}
+
+/* FMV ink feedback: only the newly selected check is initially hidden; existing selections are static. */
+.hub-theme-option[data-ink-pending=true] .hub-theme-check path{opacity:0}
+@media(prefers-reduced-motion:reduce){.hub-theme-option[data-ink-pending=true] .hub-theme-check path{opacity:1}}
