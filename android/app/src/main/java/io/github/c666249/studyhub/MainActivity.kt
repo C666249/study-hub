@@ -193,7 +193,12 @@ class MainActivity : Activity() {
         fun setDark(dark: Boolean) = setPage(dark, false)
 
         @JavascriptInterface
-        fun setPage(dark: Boolean, quiz: Boolean) {
+        fun setPage(dark: Boolean, quiz: Boolean) = setPalette(if (dark) 2 else 0, quiz)
+
+        @JavascriptInterface
+        fun setPalette(palette: Int, quiz: Boolean) {
+            if (palette !in 0..2) return
+            val dark = palette == 2
             runOnUiThread {
                 if (isDestroyed || !::safeContent.isInitialized ||
                     webView.url?.let { isStudyHubUrl(Uri.parse(it)) } != true) return@runOnUiThread
@@ -201,7 +206,7 @@ class MainActivity : Activity() {
                 chromeDark = dark
                 chromeQuiz = quiz
                 if (pageChanged) safeContent.requestApplyInsets()
-                val target = if (dark) Color.rgb(8, 12, 20) else if (quiz) Color.WHITE else Color.rgb(254, 242, 242)
+                val target = if (dark) Color.rgb(8, 12, 20) else if (quiz) Color.WHITE else if (palette == 1) Color.rgb(237, 248, 252) else Color.rgb(254, 242, 242)
                 if (target == chromeTarget) return@runOnUiThread
                 chromeTarget = target
                 chromeAnimation?.cancel()

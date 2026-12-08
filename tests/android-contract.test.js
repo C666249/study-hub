@@ -91,11 +91,21 @@ test('compact native top remains camera-bound and the appearance bridge only acc
 
 test('home and quiz native appearance remain independent', () => {
   const activity=read('app/src/main/java/io/github/c666249/studyhub/MainActivity.kt');
-  assert.match(activity,/if \(quiz\) Color\.WHITE else Color\.rgb\(254, 242, 242\)/);
+  assert.match(activity,/if \(quiz\) Color\.WHITE else if \(palette == 1\) Color\.rgb\(237, 248, 252\) else Color\.rgb\(254, 242, 242\)/);
   assert.match(activity,/fun setPage\(dark: Boolean, quiz: Boolean\)/);
   assert.match(activity,/if \(pageChanged\) safeContent\.requestApplyInsets\(\)/);
   const html=fs.readFileSync(path.join(projectRoot,'index.html'),'utf8');
   assert.doesNotMatch(html,/StudyTabMaterial|subject-material\.js/);
   assert.match(html,/syncStudyNativeChrome\(currentTheme,currentView\)/);
   assert.match(html,/radial-gradient\(ellipse 420px 350px/);
+});
+
+test('native chrome accepts only the three theme palettes', () => {
+ const source=read('app/src/main/java/io/github/c666249/studyhub/MainActivity.kt');
+ assert.match(source,/fun setPalette\(palette: Int, quiz: Boolean\)/);
+ assert.match(source,/if \(palette !in 0\.\.2\) return/);
+ const html=fs.readFileSync(path.join(projectRoot,'index.html'),'utf8');
+ assert.match(html,/hubThemePickerHtml\(\)/);
+ assert.match(html,/rows\.slice\(\)\.reverse\(\)/);
+ assert.match(html,/document\.body\.dataset\.hubTheme=currentTheme/);
 });

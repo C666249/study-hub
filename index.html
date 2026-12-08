@@ -13,7 +13,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Study Hub">
 <script src="/study-hub/pwa/install.js"></script>
-<script src="/study-hub/src/native-chrome.js"></script>
+<script src="/study-hub/src/native-chrome.js?v=126"></script>
+<link rel="stylesheet" href="/study-hub/src/theme-palettes.css?v=126">
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <style>
@@ -895,7 +896,8 @@ let currentMultipleSelections = {};
 let currentSubject = '马原';
 let collapsedSections = new Set();  // 折叠的节
 let savedScrollY = 0;              // 离开首页时的滚动位置
-let currentTheme = localStorage.getItem('studyhub_theme') || 'light';  // 首页主题
+let currentTheme = localStorage.getItem('studyhub_theme') || 'light';
+if(!['light','ice','dark'].includes(currentTheme))currentTheme='light';
 
 // FMV radial reveal + Lily portfolio independent viewport entrances.
 const hubMotionReduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -1040,9 +1042,9 @@ window.visualViewport?.addEventListener('scroll',scheduleHubReveals,{passive:tru
 document.addEventListener('focusin',event=>{const el=event.target.closest?.('[data-hub-reveal]');if(el)revealHubItem(el);});
 document.addEventListener('click',()=>scheduleHubReveals(),{passive:true});
 hubMotionReduced.addEventListener?.('change',()=>{clearHubReveals();if(!hubMotionReduced.matches)setupHubReveals();});
-function toggleTheme(event) {
-    const point=hubPoint(event,event?.currentTarget);
-    const apply=()=>{currentTheme=currentTheme==='dark'?'light':'dark';localStorage.setItem('studyhub_theme',currentTheme);render();};
+function applyHubTheme(theme,point) {
+    if(!['light','ice','dark'].includes(theme)||theme===currentTheme)return;
+    const apply=()=>{currentTheme=theme;localStorage.setItem('studyhub_theme',currentTheme);render();};
     if(hubMotionReduced.matches){apply();return;}
     if(typeof document.startViewTransition==='function'&&!hubThemeTransition){
         const html=document.documentElement;
@@ -1052,6 +1054,70 @@ function toggleTheme(event) {
     }else{
         hubThemeTransition?.skipTransition?.();apply();revealHubThemeFallback(point);
     }
+}
+
+
+const hubThemePalettes=[
+ {id:'light',name:'暖阳',desc:'珊瑚红 · 暖杏黄'},
+ {id:'ice',name:'冰川翡翠',desc:'冰蓝 · 青蓝 · 翡翠绿'},
+ {id:'dark',name:'深夜',desc:'深蓝黑 · 低亮度'}
+];
+const hubThemeDrawerRuns=new WeakMap();
+function hubThemePickerHtml(){
+ const active=hubThemePalettes.find(p=>p.id===currentTheme)||hubThemePalettes[0];
+ const tick='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+ return '<div class="hub-theme-picker"><button type="button" class="hub-theme-trigger" aria-expanded="false" aria-controls="hub-theme-drawer" onclick="toggleHubThemeDrawer(this)"><span>切换主题</span><span class="hub-theme-current">'+active.name+'<i class="hub-theme-chevron" aria-hidden="true"></i></span></button><div id="hub-theme-drawer" class="hub-theme-drawer" inert aria-hidden="true"><div class="hub-theme-list" role="group" aria-label="主题配色">'+hubThemePalettes.map(p=>'<button type="button" class="hub-theme-option" data-palette="'+p.id+'" aria-pressed="'+(p.id===currentTheme)+'" onclick="chooseHubTheme(this,event)"><span class="hub-theme-swatch"><i></i><i></i><i></i></span><span class="hub-theme-copy"><strong>'+p.name+'</strong><small>'+p.desc+'</small></span><span class="hub-theme-check">'+tick+'</span></button>').join('')+'</div></div></div>';
+}
+// FMV measured disclosure: current presentation state is always the next start.
+function toggleHubThemeDrawer(trigger,force,after){
+ const shell=document.getElementById(trigger.getAttribute('aria-controls'));if(!shell)return;
+ const open=typeof force==='boolean'?force:trigger.getAttribute('aria-expanded')!=='true';
+ const inner=shell.firstElementChild,rows=[...inner.children],height=shell.getBoundingClientRect().height;
+ const prior=hubThemeDrawerRuns.get(shell),states=rows.map(r=>{const s=getComputedStyle(r);return {opacity:s.opacity,transform:s.transform};});
+ prior?.animations.forEach(a=>a.cancel());
+ trigger.setAttribute('aria-expanded',String(open));shell.inert=!open;shell.setAttribute('aria-hidden',String(!open));
+ shell.style.height=height+'px';
+ const target=open?inner.getBoundingClientRect().height:0;
+ if(hubMotionReduced.matches||typeof shell.animate!=='function'){
+   shell.style.height=open?'auto':'0px';hubThemeDrawerRuns.delete(shell);after?.();return;
+ }
+ const delay=open?40:0,step=open?42:38,rowMs=open?245:175;
+ const release=(rows.length-1)*step+rowMs,ms=open?422:release+160;
+ const frames=open?[{height:height+'px'},{height:target+'px'}]:[{height:height+'px',offset:0},{height:height+'px',offset:release/ms,easing:'cubic-bezier(.28,.62,.30,1)'},{height:'0px',offset:1}];
+ const animations=[shell.animate(frames,{duration:ms,easing:open?'cubic-bezier(.18,.82,.22,1)':'linear',fill:'both'})];
+ (open?rows:rows.slice().reverse()).forEach((row,i)=>{
+   const from=open&&height<1?{opacity:0,transform:'translateY(-9px) scaleY(.82)'}:states[rows.indexOf(row)];
+   const to=open?{opacity:1,transform:'translateY(0) scaleY(1)'}:{opacity:0,transform:'translateY(-9px) scaleY(.84)'};
+   animations.push(row.animate([from,to],{duration:rowMs,delay:delay+i*step,easing:open?'cubic-bezier(.18,.86,.25,1)':'cubic-bezier(.36,0,.70,.34)',fill:'both'}));
+ });
+ const run={animations};hubThemeDrawerRuns.set(shell,run);
+ Promise.allSettled(animations.map(a=>a.finished)).then(()=>{
+   if(hubThemeDrawerRuns.get(shell)!==run)return;
+   shell.style.height=open?'auto':'0px';animations.forEach(a=>a.cancel());hubThemeDrawerRuns.delete(shell);
+   if(shell.isConnected)after?.();
+ });
+}
+function chooseHubTheme(button,event){
+ const theme=button.dataset.palette,point=hubPoint(event,button),trigger=button.closest('.hub-theme-picker')?.querySelector('.hub-theme-trigger');
+ if(!trigger||!hubThemePalettes.some(p=>p.id===theme))return;
+ if(theme!==currentTheme){
+   // Commit the palette immediately via the existing touch-origin ripple.
+   // Reopen the measured drawer in the new DOM, then reverse-retract it.
+   hubThemeClosingAfterChoice=true;
+   applyHubTheme(theme,point);
+ }else toggleHubThemeDrawer(trigger,false);
+}
+let hubThemeClosingAfterChoice=false;
+function finishThemeChoiceDrawer(){
+ if(!hubThemeClosingAfterChoice||currentView!=='mine')return;
+ hubThemeClosingAfterChoice=false;
+ const trigger=document.querySelector('.hub-theme-trigger'),shell=document.getElementById('hub-theme-drawer');
+ if(!trigger||!shell)return;
+ trigger.setAttribute('aria-expanded','true');shell.inert=false;shell.setAttribute('aria-hidden','false');shell.style.height='auto';
+ // Let the theme snapshot capture the same open geometry, avoiding a flash.
+ const close=()=>{if(shell.isConnected&&trigger.getAttribute('aria-expanded')==='true')toggleHubThemeDrawer(trigger,false);};
+ if(hubThemeTransition)hubThemeTransition.finished.catch(()=>{}).then(close);
+ else requestAnimationFrame(close);
 }
 
 // 科目题库映射（Trae 的 JSON 加载后会填充这里）
@@ -1498,7 +1564,7 @@ function knowledgeHref(s,c,link=null,embed=false){
     const url=new URL('../mindmap/'+c.href,document.baseURI);
     if(url.origin!==location.origin||!url.pathname.startsWith(new URL('../mindmap/chapters/',document.baseURI).pathname))return '';
     if(link?.node){url.searchParams.set('node',link.node);url.searchParams.set('title',link.title);}
-    if(embed){url.searchParams.set('hub','1');url.searchParams.set('theme',currentTheme);}
+    if(embed){url.searchParams.set('hub','1');url.searchParams.set('theme',currentTheme==='dark'?'dark':'light');}
     return url.href;
 }
 function knowledgeCards(){
@@ -1527,7 +1593,7 @@ function openKnowledgeMap(entry,link=null,origin=null){
     if(!entry||knowledgeOverlay||history.state?.modal)return;
     const url=knowledgeHref(entry.s,entry.c,link,true);if(!url)return;
     cancelAnswerScroll();
-    const shell=document.createElement('section');shell.id='knowledge-overlay';shell.dataset.theme=currentTheme;
+    const shell=document.createElement('section');shell.id='knowledge-overlay';shell.dataset.theme=currentTheme==='dark'?'dark':'light';
     shell.setAttribute('role','dialog');shell.setAttribute('aria-modal','true');shell.setAttribute('aria-label',entry.c.title);
     const loading=document.createElement('div');loading.className='knowledge-loading';
     loading.innerHTML='<button type="button" data-back>← 返回</button><strong>'+escapeContentHtml(entry.c.title)+'</strong><small role="status">正在打开导图…</small><a hidden data-fallback href="'+escapeContentHtml(knowledgeHref(entry.s,entry.c,link))+'" target="_blank" rel="noopener">在独立网页打开</a>';
@@ -1589,7 +1655,7 @@ function renderMine() {
         </section>
         <section aria-labelledby="mine-app"><h2 id="mine-app">应用</h2>
             <button type="button" onclick="installStudyHub()">安装 Study Hub 到桌面</button>
-            <button type="button" onclick="toggleTheme(event)">${currentTheme === 'dark' ? '切换浅色模式' : '切换深色模式'}</button>
+            ${hubThemePickerHtml()}
             ${/\bStudyHubAndroid\//.test(navigator.userAgent) ? '<a href="?studyhub-action=check-update">检查更新</a>' : '<a href="https://github.com/C666249/study-hub/releases/tag/study-hub-v1.2.0">检查更新 · Android 下载</a>'}
         </section>
     </main>`;
@@ -2944,6 +3010,7 @@ function render(options={}) {
     document.body.classList.toggle('hub-knowledge-screen',currentView==='knowledge');
     document.body.classList.toggle('hub-tab-screen', atTabs);
     document.body.classList.toggle('hub-dark', currentTheme === 'dark');
+    document.body.dataset.hubTheme=currentTheme;
     syncStudyNativeChrome(currentTheme,currentView);
     document.getElementById('hub-tabs').hidden = !atTabs;
     app.setAttribute('role', atTabs ? 'tabpanel' : 'main');
@@ -2977,6 +3044,7 @@ function render(options={}) {
     else if (currentView === 'mine') app.innerHTML = renderMine();
     else if (currentView === 'quiz') {app.innerHTML = renderQuiz();scheduleStudyMedia(questionList,currentQuestionIndex);}
     else if (currentView === 'result') app.innerHTML = renderResult();
+    finishThemeChoiceDrawer();
     setupHubReveals(pageTurning);
     if(pageTurning)revealHubDiagonal();
 }
