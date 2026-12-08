@@ -398,5 +398,628 @@ window.StudyHubKnowledgeLinks={
     "node": "root-3-0-1",
     "title": "四大特征",
     "pages": "66"
+  },
+  "mgmt2026-ch1-single-1": {
+    "subject": "management",
+    "chapter": "chapter-01",
+    "node": "root-0-0",
+    "title": "管理活动的产生",
+    "pages": "5–7"
+  },
+  "mgmt2026-ch1-single-2": {
+    "subject": "management",
+    "chapter": "chapter-02",
+    "node": "root-0-0-0",
+    "title": "科学管理原理",
+    "pages": "5"
+  },
+  "mgmt2026-ch1-single-3": {
+    "subject": "management",
+    "chapter": "chapter-01",
+    "node": "root-0-2-2-2",
+    "title": "企业是代表性组织",
+    "pages": "14"
+  },
+  "mgmt2026-ch1-single-4": {
+    "subject": "management",
+    "chapter": "chapter-01",
+    "node": "root-0-2-2-2",
+    "title": "企业是代表性组织",
+    "pages": "14"
+  },
+  "mgmt2026-ch1-single-5": {
+    "subject": "management",
+    "chapter": "chapter-01",
+    "node": "root-0-3-2-0",
+    "title": "效率与成效",
+    "pages": "17"
+  },
+  "mgmt2026-ch1-single-6": {
+    "subject": "management",
+    "chapter": "chapter-01",
+    "node": "root-1-0-1-0",
+    "title": "组织管理系统",
+    "pages": "30"
+  },
+  "mgmt2026-ch1-single-7": {
+    "subject": "management",
+    "chapter": "chapter-01",
+    "node": "root-1-0-0",
+    "title": "人本原理",
+    "pages": "29"
+  },
+  "mgmt2026-ch1-single-8": {
+    "subject": "management",
+    "chapter": "chapter-01",
+    "node": "root-4-0-0",
+    "title": "一般管理学的特征",
+    "pages": "70"
+  },
+  "mgmt2026-ch1-single-9": {
+    "subject": "management",
+    "chapter": "chapter-01",
+    "node": "root-0-3-4-0",
+    "title": "自然属性与社会属性",
+    "pages": "21"
+  },
+  "mgmt2026-ch1-single-10": {
+    "subject": "management",
+    "chapter": "chapter-01",
+    "node": "root-0-3-2-0",
+    "title": "效率与成效",
+    "pages": "17"
+  },
+  "mgmt2026-ch1-single-11": {
+    "subject": "management",
+    "chapter": "chapter-01",
+    "node": "root-3-1-0-0",
+    "title": "高层管理者",
+    "pages": "53"
+  },
+  "mgmt2026-ch1-single-12": {
+    "subject": "management",
+    "chapter": "chapter-01",
+    "node": "root-3-0-3",
+    "title": "权责界限",
+    "pages": "52"
+  },
+  "mgmt2026-ch1-single-13": {
+    "subject": "management",
+    "chapter": "chapter-01",
+    "node": "root-3-0-0",
+    "title": "管理者",
+    "pages": "49"
+  },
+  "mgmt2026-ch1-single-14": {
+    "subject": "management",
+    "chapter": "chapter-01",
+    "node": "root-3-0-3",
+    "title": "权责界限",
+    "pages": "52"
+  },
+  "mgmt2026-ch1-single-15": {
+    "subject": "management",
+    "chapter": "chapter-01",
+    "node": "root-0-3-2-0",
+    "title": "效率与成效",
+    "pages": "17"
+  },
+  "mgmt2026-ch1-single-16": {
+    "subject": "management",
+    "chapter": "chapter-01",
+    "node": "root-3-2-1",
+    "title": "管理者技能",
+    "pages": "61"
+  },
+  "mgmt2026-ch1-single-17": {
+    "subject": "management",
+    "chapter": "chapter-01",
+    "node": "root-3-2-1-0",
+    "title": "技术技能",
+    "pages": "61"
+  },
+  "mgmt2026-ch1-single-18": {
+    "subject": "management",
+    "chapter": "chapter-01",
+    "node": "root-3-2-1-3",
+    "title": "不同层次的技能侧重",
+    "pages": "62"
+  },
+  "mgmt2026-ch1-single-19": {
+    "subject": "management",
+    "chapter": "chapter-01",
+    "node": "root-3-2-1-3",
+    "title": "不同层次的技能侧重",
+    "pages": "62"
+  },
+  "mgmt2026-ch1-single-20": {
+    "subject": "management",
+    "chapter": "chapter-01",
+    "node": "root-3-2-1-3",
+    "title": "不同层次的技能侧重",
+    "pages": "62"
+  },
+  "mgmt2026-ch1-multiple-1": {
+    "subject": "management",
+    "chapter": "chapter-01",
+    "node": "root-0-0-0",
+    "title": "管理产生的原因",
+    "pages": "7"
+  },
+  "mgmt2026-ch1-multiple-2": {
+    "subject": "management",
+    "chapter": "chapter-01",
+    "node": "root-0-1",
+    "title": "管理的必要性",
+    "pages": "8"
+  },
+  "mgmt2026-ch1-multiple-3": {
+    "subject": "management",
+    "chapter": "chapter-01",
+    "node": "root-0-3-2",
+    "title": "管理概念五项内涵",
+    "pages": "16–18"
+  },
+  "mgmt2026-ch1-multiple-4": {
+    "subject": "management",
+    "chapter": "chapter-01",
+    "node": "root-1-2",
+    "title": "管理的基本工具",
+    "pages": "37–41"
+  },
+  "mgmt2026-ch1-multiple-5": {
+    "subject": "management",
+    "chapter": "chapter-01",
+    "node": "root-1-2-0-0",
+    "title": "权力资源",
+    "pages": "38"
+  },
+  "mgmt2026-ch1-multiple-6": {
+    "subject": "management",
+    "chapter": "chapter-01",
+    "node": "root-0-2-2-0",
+    "title": "企业的经济活动",
+    "pages": "12"
+  },
+  "mgmt2026-ch1-multiple-7": {
+    "subject": "management",
+    "chapter": "chapter-01",
+    "node": "root-0-3-3",
+    "title": "管理的基本要素",
+    "pages": "19"
+  },
+  "mgmt2026-ch1-multiple-8": {
+    "subject": "management",
+    "chapter": "chapter-01",
+    "node": "root-2",
+    "title": "管理的时代背景",
+    "pages": "42–47"
+  },
+  "mgmt2026-ch1-multiple-9": {
+    "subject": "management",
+    "chapter": "chapter-01",
+    "node": "root-3-2-1",
+    "title": "管理者技能",
+    "pages": "61"
+  },
+  "mgmt2026-ch1-multiple-10": {
+    "subject": "management",
+    "chapter": "chapter-01",
+    "node": "root-0-3-5",
+    "title": "管理职能",
+    "pages": "22–23"
+  },
+  "mgmt2026-ch2-single-1": {
+    "subject": "management",
+    "chapter": "chapter-02",
+    "node": "root-0-0-0",
+    "title": "科学管理原理",
+    "pages": "5"
+  },
+  "mgmt2026-ch2-single-2": {
+    "subject": "management",
+    "chapter": "chapter-02",
+    "node": "root-0-0-0",
+    "title": "科学管理原理",
+    "pages": "5"
+  },
+  "mgmt2026-ch2-single-3": {
+    "subject": "management",
+    "chapter": "chapter-02",
+    "node": "root-0-0",
+    "title": "科学管理理论（泰勒）",
+    "pages": "5–7"
+  },
+  "mgmt2026-ch2-single-4": {
+    "subject": "management",
+    "chapter": "chapter-02",
+    "node": "root-0-1",
+    "title": "一般管理理论（法约尔）",
+    "pages": "8–12"
+  },
+  "mgmt2026-ch2-single-5": {
+    "subject": "management",
+    "chapter": "chapter-02",
+    "node": "root-0-1-1",
+    "title": "管理五职能",
+    "pages": "10"
+  },
+  "mgmt2026-ch2-single-6": {
+    "subject": "management",
+    "chapter": "chapter-02",
+    "node": "root-0-1-1",
+    "title": "管理五职能",
+    "pages": "10"
+  },
+  "mgmt2026-ch2-single-7": {
+    "subject": "management",
+    "chapter": "chapter-02",
+    "node": "root-0-1",
+    "title": "一般管理理论（法约尔）",
+    "pages": "8–12"
+  },
+  "mgmt2026-ch2-single-8": {
+    "subject": "management",
+    "chapter": "chapter-02",
+    "node": "root-0-1-0",
+    "title": "管理与经营活动的区分",
+    "pages": "9"
+  },
+  "mgmt2026-ch2-single-9": {
+    "subject": "management",
+    "chapter": "chapter-02",
+    "node": "root-0-2",
+    "title": "科层制理论与权力来源（韦伯）",
+    "pages": "13–16"
+  },
+  "mgmt2026-ch2-single-10": {
+    "subject": "management",
+    "chapter": "chapter-02",
+    "node": "root-0-2-2-2",
+    "title": "法理型权力",
+    "pages": "15–16"
+  },
+  "mgmt2026-ch2-single-11": {
+    "subject": "management",
+    "chapter": "chapter-02",
+    "node": "root-0-2-2-3",
+    "title": "法理型权力的优势",
+    "pages": "16"
+  },
+  "mgmt2026-ch2-single-16": {
+    "subject": "management",
+    "chapter": "chapter-02",
+    "node": "root-1-1",
+    "title": "社会系统学派（巴纳德）",
+    "pages": "19–22"
+  },
+  "mgmt2026-ch2-single-17": {
+    "subject": "management",
+    "chapter": "chapter-02",
+    "node": "root-1-1-0",
+    "title": "组织协作系统",
+    "pages": "20"
+  },
+  "mgmt2026-ch2-single-18": {
+    "subject": "management",
+    "chapter": "chapter-02",
+    "node": "root-1-2",
+    "title": "权变理论",
+    "pages": "23"
+  },
+  "mgmt2026-ch2-single-19": {
+    "subject": "management",
+    "chapter": "chapter-02",
+    "node": "root-1-3",
+    "title": "决策理论（西蒙）",
+    "pages": "24–26"
+  },
+  "mgmt2026-ch2-single-20": {
+    "subject": "management",
+    "chapter": "chapter-02",
+    "node": "root-1-5",
+    "title": "管理科学学派（数量学派）",
+    "pages": "32–35"
+  },
+  "mgmt2026-ch2-multiple-1": {
+    "subject": "management",
+    "chapter": "chapter-02",
+    "node": "root-0",
+    "title": "古典管理理论",
+    "pages": "3–16"
+  },
+  "mgmt2026-ch2-multiple-2": {
+    "subject": "management",
+    "chapter": "chapter-02",
+    "node": "root-0",
+    "title": "古典管理理论",
+    "pages": "3–16"
+  },
+  "mgmt2026-ch2-multiple-3": {
+    "subject": "management",
+    "chapter": "chapter-02",
+    "node": "root-0-0-2",
+    "title": "泰勒制主要观点",
+    "pages": "6"
+  },
+  "mgmt2026-ch2-multiple-4": {
+    "subject": "management",
+    "chapter": "chapter-02",
+    "node": "root-0-0-3",
+    "title": "科学管理同期贡献者",
+    "pages": "7"
+  },
+  "mgmt2026-ch2-multiple-5": {
+    "subject": "management",
+    "chapter": "chapter-02",
+    "node": "root-0-1",
+    "title": "一般管理理论（法约尔）",
+    "pages": "8–12"
+  },
+  "mgmt2026-ch2-multiple-6": {
+    "subject": "management",
+    "chapter": "chapter-02",
+    "node": "root-0-1",
+    "title": "一般管理理论（法约尔）",
+    "pages": "8–12"
+  },
+  "mgmt2026-ch2-multiple-7": {
+    "subject": "management",
+    "chapter": "chapter-02",
+    "node": "root-0-2-2",
+    "title": "权力来源类型",
+    "pages": "15"
+  },
+  "mgmt2026-ch2-multiple-8": {
+    "subject": "management",
+    "chapter": "chapter-02",
+    "node": "root-0-2-0",
+    "title": "科层制组织六特征",
+    "pages": "13"
+  },
+  "mgmt2026-ch2-multiple-11": {
+    "subject": "management",
+    "chapter": "chapter-02",
+    "node": "root-1-1-1",
+    "title": "协作系统三个要素",
+    "pages": "20"
+  },
+  "mgmt2026-ch2-multiple-12": {
+    "subject": "management",
+    "chapter": "chapter-02",
+    "node": "root-1-1-2",
+    "title": "经理人员的职能",
+    "pages": "21"
+  },
+  "mgmt2026-ch2-multiple-13": {
+    "subject": "management",
+    "chapter": "chapter-02",
+    "node": "root-1-5",
+    "title": "管理科学学派（数量学派）",
+    "pages": "32–35"
+  },
+  "mgmt2026-ch2-multiple-14": {
+    "subject": "management",
+    "chapter": "chapter-02",
+    "node": "root-2-0-0",
+    "title": "代表人物与贡献",
+    "pages": "38–43"
+  },
+  "mgmt2026-ch2-multiple-15": {
+    "subject": "management",
+    "chapter": "chapter-02",
+    "node": "root-2-1-0",
+    "title": "流程再造代表人物",
+    "pages": "50–52"
+  },
+  "mgmt2026-ch4-single-1": {
+    "subject": "management",
+    "chapter": "chapter-04",
+    "node": "root-0-0-4",
+    "title": "环境各层次间的关系",
+    "pages": "12–13"
+  },
+  "mgmt2026-ch4-single-2": {
+    "subject": "management",
+    "chapter": "chapter-04",
+    "node": "root-0-0",
+    "title": "环境分类",
+    "pages": "5–12"
+  },
+  "mgmt2026-ch4-single-3": {
+    "subject": "management",
+    "chapter": "chapter-04",
+    "node": "root-0-0-0",
+    "title": "一般环境",
+    "pages": "6"
+  },
+  "mgmt2026-ch4-single-4": {
+    "subject": "management",
+    "chapter": "chapter-04",
+    "node": "root-0-0-3",
+    "title": "组织内部环境",
+    "pages": "11"
+  },
+  "mgmt2026-ch4-single-5": {
+    "subject": "management",
+    "chapter": "chapter-04",
+    "node": "root-0-0-2",
+    "title": "具体环境",
+    "pages": "10"
+  },
+  "mgmt2026-ch4-single-6": {
+    "subject": "management",
+    "chapter": "chapter-04",
+    "node": "root-1-0",
+    "title": "PEST分析",
+    "pages": "14–16"
+  },
+  "mgmt2026-ch4-single-7": {
+    "subject": "management",
+    "chapter": "chapter-04",
+    "node": "root-1-0",
+    "title": "PEST分析",
+    "pages": "14–16"
+  },
+  "mgmt2026-ch4-single-8": {
+    "subject": "management",
+    "chapter": "chapter-04",
+    "node": "root-0-0-3",
+    "title": "组织内部环境",
+    "pages": "11"
+  },
+  "mgmt2026-ch4-single-9": {
+    "subject": "management",
+    "chapter": "chapter-04",
+    "node": "root-1-0-4",
+    "title": "PEST应用",
+    "pages": "16"
+  },
+  "mgmt2026-ch4-single-10": {
+    "subject": "management",
+    "chapter": "chapter-04",
+    "node": "root-1-1",
+    "title": "波特五力模型",
+    "pages": "17–20"
+  },
+  "mgmt2026-ch4-single-11": {
+    "subject": "management",
+    "chapter": "chapter-04",
+    "node": "root-1-1",
+    "title": "波特五力模型",
+    "pages": "17–20"
+  },
+  "mgmt2026-ch4-single-12": {
+    "subject": "management",
+    "chapter": "chapter-04",
+    "node": "root-1-1",
+    "title": "波特五力模型",
+    "pages": "17–20"
+  },
+  "mgmt2026-ch4-single-13": {
+    "subject": "management",
+    "chapter": "chapter-04",
+    "node": "root-1-1",
+    "title": "波特五力模型",
+    "pages": "17–20"
+  },
+  "mgmt2026-ch4-single-14": {
+    "subject": "management",
+    "chapter": "chapter-04",
+    "node": "root-1-1-4",
+    "title": "替代产品",
+    "pages": "19"
+  },
+  "mgmt2026-ch4-single-15": {
+    "subject": "management",
+    "chapter": "chapter-04",
+    "node": "root-1-2",
+    "title": "SWOT分析",
+    "pages": "21–23"
+  },
+  "mgmt2026-ch4-single-16": {
+    "subject": "management",
+    "chapter": "chapter-04",
+    "node": "root-1-3",
+    "title": "情景分析法",
+    "pages": "24"
+  },
+  "mgmt2026-ch4-single-17": {
+    "subject": "management",
+    "chapter": "chapter-04",
+    "node": "root-1-4",
+    "title": "邓肯环境不确定性矩阵",
+    "pages": "25–27"
+  },
+  "mgmt2026-ch4-single-18": {
+    "subject": "management",
+    "chapter": "chapter-04",
+    "node": "root-1-4-0",
+    "title": "低不确定性",
+    "pages": "26"
+  },
+  "mgmt2026-ch4-single-19": {
+    "subject": "management",
+    "chapter": "chapter-04",
+    "node": "root-1-4-1",
+    "title": "低中程度不确定性",
+    "pages": "26"
+  },
+  "mgmt2026-ch4-single-20": {
+    "subject": "management",
+    "chapter": "chapter-04",
+    "node": "root-1-4-2",
+    "title": "中高程度不确定性",
+    "pages": "26"
+  },
+  "mgmt2026-ch4-multiple-1": {
+    "subject": "management",
+    "chapter": "chapter-04",
+    "node": "root-0-0",
+    "title": "环境分类",
+    "pages": "5–12"
+  },
+  "mgmt2026-ch4-multiple-2": {
+    "subject": "management",
+    "chapter": "chapter-04",
+    "node": "root-0-0-0",
+    "title": "一般环境",
+    "pages": "6"
+  },
+  "mgmt2026-ch4-multiple-3": {
+    "subject": "management",
+    "chapter": "chapter-04",
+    "node": "root-0-0-2",
+    "title": "具体环境",
+    "pages": "10"
+  },
+  "mgmt2026-ch4-multiple-4": {
+    "subject": "management",
+    "chapter": "chapter-04",
+    "node": "root-0-0-3-0",
+    "title": "文化因素",
+    "pages": "11"
+  },
+  "mgmt2026-ch4-multiple-5": {
+    "subject": "management",
+    "chapter": "chapter-04",
+    "node": "root-1-1",
+    "title": "波特五力模型",
+    "pages": "17–20"
+  },
+  "mgmt2026-ch4-multiple-6": {
+    "subject": "management",
+    "chapter": "chapter-04",
+    "node": "root-1-1",
+    "title": "波特五力模型",
+    "pages": "17–20"
+  },
+  "mgmt2026-ch4-multiple-7": {
+    "subject": "management",
+    "chapter": "chapter-04",
+    "node": "root-1-2-0",
+    "title": "内部因素 S与W",
+    "pages": "21–22"
+  },
+  "mgmt2026-ch4-multiple-8": {
+    "subject": "management",
+    "chapter": "chapter-04",
+    "node": "root-3-1",
+    "title": "定性问题群体决策",
+    "pages": "45–51"
+  },
+  "mgmt2026-ch4-multiple-9": {
+    "subject": "management",
+    "chapter": "chapter-04",
+    "node": "root-4-0-0",
+    "title": "确定型决策方法",
+    "pages": "56"
+  },
+  "mgmt2026-ch4-multiple-10": {
+    "subject": "management",
+    "chapter": "chapter-04",
+    "node": "root-4",
+    "title": "定量决策方法",
+    "pages": "55–78"
   }
 };

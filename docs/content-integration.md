@@ -16,7 +16,7 @@
 
 1. 阅读全部实际幻灯片、图表、图像及文字，按原课件层级归纳，不编造知识点；保留原页码、概念表述、易混辨析和重点词。
 2. 先打开现有 catalog.js 和 chapter-03、chapter-05 的 chapter.js 及对应 HTML，按其真实结构生成新章节。当前数据结构 window.KnowledgeChapter={schema:1,id:'subject/chapter',subject:'中文科目',chapter:'第X章',title,source,release,studyTerms,titleTerms,data:{t,p,d,c,tag}}；以实际参考章节字段为准。节点 t=标题、p=课件页码、d=正文、c=子节点数组；节点地址由树路径 root-0-1 生成，不能随意改变已有树顺序。
-3. 复用当前已注册章节的 HTML 壳和相匹配的 engine 版本，更新标题、章号、节点数、提示；保留 hub-bridge.js 与原版脚注式层级、生长曲线、连线同步、关键词高亮、搜索定位、展开/收起、横屏拖拽缩放。不得仅生成一张静态导图或新网页孤岛。FMV 参考仓库：https://github.com/C666249/FMV 。新 AI 应先读 FMV 的 README、组件目录及对应 motion 规范，理解并迁移，不机械抄动画。
+3. 复用当前已注册章节的 HTML 壳和相匹配的 engine 版本，更新标题、章号、节点数、提示；保留 hub-bridge.js 与原版脚注式层级、生长曲线、连线同步、关键词高亮、搜索定位、展开/收起、横屏拖拽缩放。不得仅生成一张静态导图或新网页孤岛。FMV 参考仓库：https://github.com/C666249/FMV/tree/pro （当前试用 Pro，先读 pro/README.md 和 pro/constitution/README.md；保留已确认设计）。新 AI 应先读 FMV 的 README、组件目录及对应 motion 规范，理解并迁移，不机械抄动画。
 4. 在 mindmap/catalog.js 的对应学科 chapters 追加真实 id、number、label、title、pages、nodes、href、sourceVersion；新学科注册 subject id/name/color。已有章节不重复注册。
 5. 如有题库，读取根 index.html 的 SUBJECT_BANKS 定位正确文件，追加或更新该章节题目，保留旧题 ID、题库及其他科目；每道客观题提供真实答案、逐项 optionAnalysis（逐项理由）、explanation、detail（详细原理/易混辨析）。图题按现有 questionContent、optionContent、detailContent 的图片块格式，资源放 v1.2/data/media/ 对应独立目录，来源许可合规。个人题源只允许个人导入的，不公开转载。
 6. 将真正关联的题目写入 mindmap/question-links.js；必须使用实际存在的题目 ID、目录 subject/chapter ID、树节点地址和完全一致的节点标题。例：读取现存 mgmt2026-ch3-single-1 对应链接作为结构示例。题目与节点语义不对应时不要硬链。其他科目也允许联动，只要 catalog 的中文 name 与刷题科目一致。更新树结构时重新核验已有链接，不可仅凭章节标题猜测。
@@ -28,3 +28,11 @@
 
 “读取 C666249/study-hub 仓库根目录 AGENTS.md 和 docs/content-integration.md，按正式线接入我上传的 PPTX：生成知图章节、注册同一目录、匹配现有刷题题目并补充精确节点链接；必要时增加题库但保留其他科目，执行验证并推送 master，确认 Pages 部署。保持唯一正式网址，不新建版本 URL，不改 Lab 或 Android 壳。”
 
+
+## 2026-12-08 接入记录：管理学第1、2、4章
+
+- 第1章 管理导论：76页课件、86节点、30条题目联动。
+- 第2章 管理理论的历史演变：59页课件、82节点、29条题目联动。
+- 第4章 环境分析与决策：79页课件、71节点、30条题目联动。
+
+第二章原题中管理理论丛林提出者、霍桑实验与行为科学相关题在本批课件未充分覆盖，暂不硬链接；题目解析原样保留。第一章第2道单选链接第二章《科学管理原理》节点（1911年）。仅新增知图及准确链接，未改题库、Android、Lab、已有第三五章。第四章例题数字按课件记载，提示与题设可能有差异。
