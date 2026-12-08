@@ -1,5 +1,5 @@
 /* Three named palettes. Semantic answer colors and quiz navigation stay intact. */
-body[data-hub-theme="ice"]{
+body[data-hub-theme="ice"]:not(.hub-dark){
  --ice-edge:#edf8fc;--ice-accent:#2686a6;--ice-ink:#226b85;--ice-soft:#dceff3;
  background:radial-gradient(ellipse 420px 360px at 105% 260px,rgba(157,218,232,.30),transparent 76%),
  radial-gradient(ellipse 370px 350px at -12% 500px,rgba(152,220,203,.26),transparent 78%),
