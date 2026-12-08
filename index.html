@@ -1089,6 +1089,12 @@ function startPractice(opts = {}) {
     if (opts.hw && opts.hw !== 'all') pool = pool.filter(q => String(q.homework) === String(opts.hw));
     if (opts.type && opts.type !== 'all') pool = pool.filter(q => q.type === opts.type);
     if (opts.tag) pool = getQuestionsByTag(opts.tag, pool);
+    // Illustrated figure practice comes first in its mixed knowledge-point pool.
+    // Keep the original text-only questions, IDs and saved progress intact.
+    if(currentSubject==='行测'&&opts.tag==='图形推理'&&!opts.shuffle){
+        const illustrated=q=>q.homework==='图形推理·图片专项';
+        pool=[...pool.filter(illustrated),...pool.filter(q=>!illustrated(q))];
+    }
     if (opts.wrongOnly) { const ids = getWrongQuestions(); pool = pool.filter(q => ids.includes(q.id)); }
     if (opts.favOnly) { const ids = getFavorites(); pool = pool.filter(q => ids.includes(q.id)); }
     // 搜索/精准跳转: 按指定 ID 列表过滤
@@ -1874,6 +1880,10 @@ function renderHome() {
 
     // 动态作业列表
     const hwGroups = getHwGroups([...new Set(ALL_QUESTIONS.map(q => q.homework))]);
+    if(currentSubject==='行测'){
+        const imageGroup=hwGroups.findIndex(g=>g.items.includes('图形推理·图片专项'));
+        if(imageGroup>=0){const [g]=hwGroups.splice(imageGroup,1);g.items=['图形推理·图片专项',...g.items.filter(hw=>hw!=='图形推理·图片专项')];hwGroups.unshift(g);}
+    }
     const hwStats = Object.create(null);
     const meta = SUBJECT_META[currentSubject] || {};
     const hwLabels = meta.homeworkLabels || {};
