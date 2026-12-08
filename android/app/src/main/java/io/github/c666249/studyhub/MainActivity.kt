@@ -32,11 +32,14 @@ import android.animation.ValueAnimator
 import android.animation.ArgbEvaluator
 
 class MainActivity : Activity() {
-    private val update by lazy { StudyHubUpdate(this) }
+    private val update by lazy { StudyHubUpdate(this) { chromeDark } }
     private var documentCallback: ValueCallback<Array<Uri>>? = null
     private lateinit var webView: WebView
     private lateinit var safeContent: View
-    private var chromeColor = Color.WHITE
+    private var chromeDark = false
+    private var chromeQuiz = false
+    private var chromeColor = Color.rgb(254, 242, 242)
+    private var chromeTarget = chromeColor
     private var chromeAnimation: ValueAnimator? = null
     private var showingOfflinePage = false
     private lateinit var startupPanel: LinearLayout
@@ -146,11 +149,11 @@ class MainActivity : Activity() {
             if (resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT &&
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && top > 0) {
                 val displayWidth = view.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
-                val requested = (displayWidth * 50f / 702f).toInt()
+                val requested = (displayWidth * (if (chromeQuiz) 60f else 50f) / 702f).toInt()
                 val physicalCutoutBottom = insets.displayCutout?.boundingRects
                     ?.filter { it.top <= top && it.bottom > 0 }
                     ?.maxOfOrNull { it.bottom } ?: top
-                val internalTopSpace = (12f * resources.displayMetrics.density).toInt()
+                val internalTopSpace = ((if (chromeQuiz) 17f else 12f) * resources.displayMetrics.density).toInt()
                 val minTop = maxOf(0, physicalCutoutBottom - internalTopSpace)
                 top = maxOf(minTop, top - requested).coerceAtMost(top)
             }
@@ -187,12 +190,20 @@ class MainActivity : Activity() {
     // file, arbitrary script or privileged operation.
     private inner class ChromeAppearance {
         @JavascriptInterface
-        fun setDark(dark: Boolean) {
+        fun setDark(dark: Boolean) = setPage(dark, false)
+
+        @JavascriptInterface
+        fun setPage(dark: Boolean, quiz: Boolean) {
             runOnUiThread {
                 if (isDestroyed || !::safeContent.isInitialized ||
                     webView.url?.let { isStudyHubUrl(Uri.parse(it)) } != true) return@runOnUiThread
-                val target = if (dark) Color.rgb(8, 12, 20) else Color.WHITE
-                if (target == chromeColor && chromeAnimation == null) return@runOnUiThread
+                val pageChanged = chromeQuiz != quiz
+                chromeDark = dark
+                chromeQuiz = quiz
+                if (pageChanged) safeContent.requestApplyInsets()
+                val target = if (dark) Color.rgb(8, 12, 20) else if (quiz) Color.WHITE else Color.rgb(254, 242, 242)
+                if (target == chromeTarget) return@runOnUiThread
+                chromeTarget = target
                 chromeAnimation?.cancel()
                 chromeAnimation = ValueAnimator.ofObject(ArgbEvaluator(), chromeColor, target).apply {
                     duration = 160L
@@ -302,6 +313,7 @@ class MainActivity : Activity() {
         startupPending = false
         startupGeneration++
         chromeAnimation?.cancel()
+        update.dispose()
         webView.removeJavascriptInterface("StudyHubChrome")
         documentCallback?.onReceiveValue(null)
         documentCallback = null

@@ -1,7 +1,6 @@
 package io.github.c666249.studyhub
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -20,7 +19,9 @@ import java.security.MessageDigest
 import java.util.Locale
 import javax.net.ssl.HttpsURLConnection
 
-internal class StudyHubUpdate(private val activity: Activity) {
+internal class StudyHubUpdate(private val activity: Activity, dark: () -> Boolean) {
+    private val glass = StudyUpdateGlass(activity, dark)
+    fun dispose() { glass.dismiss() }
     private var busy = false
     private val directory = File(activity.cacheDir, "studyhub-update")
 
@@ -32,7 +33,8 @@ internal class StudyHubUpdate(private val activity: Activity) {
     fun check() {
         if (busy) return
         cleanInterruptedDownload()
-        runTask("正在检查更新…") {
+        glass.state("检查更新", "当前版本 " + BuildConfig.VERSION_NAME + " · 正在连接更新服务器…", cancel = false, checking = true)
+        runTask {
             val manifest = connect(MANIFEST_URL) { connection ->
                 JSONObject(connection.inputStream.use { stream ->
                     val output = ByteArrayOutputStream()
@@ -65,25 +67,23 @@ internal class StudyHubUpdate(private val activity: Activity) {
             activity.runOnUiThread {
                 busy = false
                 if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
-                AlertDialog.Builder(activity).setTitle("Study Hub $version")
-                    .setMessage("下载更新并覆盖安装，保留学习记录和本地题库。")
-                    .setNegativeButton("取消", null)
-                    .setPositiveButton("下载并安装") { _, _ ->
-                        if (activity.packageManager.canRequestPackageInstalls()) {
-                            downloadAndInstall(url, expectedSize, expectedHash, certificate, versionCode)
-                        } else {
-                            activity.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${activity.packageName}")))
-                            Toast.makeText(activity, "授权后请再次点击检查更新", Toast.LENGTH_LONG).show()
-                        }
-                    }.show()
+                val size = String.format(Locale.ROOT, "%.2f MB", expectedSize / 1048576.0)
+                glass.state("发现新版本", "Study Hub $version · $size\n覆盖安装，保留学习记录和本地题库。", "下载并安装", onAction = {
+                    if (activity.packageManager.canRequestPackageInstalls()) {
+                        downloadAndInstall(url, expectedSize, expectedHash, certificate, versionCode)
+                    } else {
+                        glass.dismiss()
+                        activity.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${activity.packageName}")))
+                        Toast.makeText(activity, "授权后请再次点击检查更新", Toast.LENGTH_LONG).show()
+                    }
+                })
             }
         }
     }
 
     private fun downloadAndInstall(url: String, expectedSize: Long, expectedHash: String, certificate: String, versionCode: Long) {
-        val progress = AlertDialog.Builder(activity).setTitle("下载 Study Hub 更新").setMessage("0.0%")
-            .setCancelable(false).show()
-        runTask(null, onDone = { progress.dismiss() }) {
+        glass.state("正在下载", "0.0% · 请保持网络连接", cancel = false, fraction = 0)
+        runTask {
             directory.mkdirs()
             val apk = File.createTempFile("studyhub-", ".apk", directory)
             activeDownload = apk
@@ -106,14 +106,14 @@ internal class StudyHubUpdate(private val activity: Activity) {
                                 if (now - lastShown >= 150 || bytes == expectedSize) {
                                     lastShown = now
                                     val percent = String.format(Locale.ROOT, "%.1f%%", bytes * 100.0 / expectedSize)
-                                    activity.runOnUiThread { progress.setMessage(percent) }
+                                    activity.runOnUiThread { glass.downloadProgress(percent + " · 正在下载", (bytes * 1000 / expectedSize).toInt()) }
                                 }
                             }
                         }
                     }
                 }
                 require(bytes == expectedSize && digest.digest().hex() == expectedHash) { "安装包下载不完整或校验失败" }
-                activity.runOnUiThread { progress.setMessage("100.0% · 校验安装包…") }
+                activity.runOnUiThread { glass.downloadProgress("100.0% · 正在校验安装包…", 1000) }
                 @Suppress("DEPRECATION")
                 val info = activity.packageManager.getPackageArchiveInfo(apk.path, signatureFlags())
                 require(info != null && info.packageName == activity.packageName && packageVersion(info) == versionCode
@@ -123,7 +123,6 @@ internal class StudyHubUpdate(private val activity: Activity) {
             } finally {
                 apk.delete()
                 activeDownload = null
-                activity.runOnUiThread { progress.dismiss() }
             }
         }
     }
@@ -165,20 +164,25 @@ internal class StudyHubUpdate(private val activity: Activity) {
         }
     }
 
-    private fun runTask(status: String?, onDone: () -> Unit = {}, work: () -> Unit) {
+    private fun runTask(work: () -> Unit) {
         busy = true
-        if (status != null) Toast.makeText(activity, status, Toast.LENGTH_SHORT).show()
         Thread {
             try { work() } catch (error: Exception) {
-                finish(error.message ?: "更新暂不可用，请重试")
-                activity.runOnUiThread(onDone)
+                activity.runOnUiThread {
+                    busy = false
+                    if (!activity.isDestroyed && !activity.isFinishing) {
+                        glass.state("更新暂不可用", error.message ?: "网络连接异常，请重试", "重新检查", onAction = { check() })
+                    }
+                }
             }
         }.start()
     }
 
     private fun finish(message: String?) = activity.runOnUiThread {
         busy = false
-        if (message != null && !activity.isDestroyed) Toast.makeText(activity, message, Toast.LENGTH_LONG).show()
+        if (activity.isDestroyed || activity.isFinishing) return@runOnUiThread
+        if (message == null) glass.dismiss()
+        else glass.state("已是最新版本", "Study Hub " + BuildConfig.VERSION_NAME + "\n" + message)
     }
 
     @Suppress("DEPRECATION")

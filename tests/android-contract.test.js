@@ -82,9 +82,20 @@ test('immersive WebView reserves the device cutout and stable top inset natively
 
 test('compact native top remains camera-bound and the appearance bridge only accepts theme', () => {
   const activity = read('app/src/main/java/io/github/c666249/studyhub/MainActivity.kt');
-  assert.match(activity, /displayWidth \* 50f \/ 702f/);
+  assert.match(activity, /displayWidth \* \(if \(chromeQuiz\) 60f else 50f\) \/ 702f/);
   assert.match(activity, /maxOf\(minTop, top - requested\)/);
   assert.match(activity, /physicalCutoutBottom - internalTopSpace/);
   assert.match(activity, /fun setDark\(dark: Boolean\)/);
   assert.match(activity, /safeContent\.setBackgroundColor\(chromeColor\)/);
+});
+
+test('home and quiz native appearance remain independent', () => {
+  const activity=read('app/src/main/java/io/github/c666249/studyhub/MainActivity.kt');
+  assert.match(activity,/if \(quiz\) Color\.WHITE else Color\.rgb\(254, 242, 242\)/);
+  assert.match(activity,/fun setPage\(dark: Boolean, quiz: Boolean\)/);
+  assert.match(activity,/if \(pageChanged\) safeContent\.requestApplyInsets\(\)/);
+  const html=fs.readFileSync(path.join(projectRoot,'index.html'),'utf8');
+  assert.doesNotMatch(html,/StudyTabMaterial|subject-material\.js/);
+  assert.match(html,/syncStudyNativeChrome\(currentTheme,currentView\)/);
+  assert.match(html,/radial-gradient\(ellipse 420px 350px/);
 });

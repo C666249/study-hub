@@ -34,3 +34,14 @@ test('initial fullscreen setup runs after the window has its WebView content', (
     assert.match(creation, /setContentView\(webView\)[\s\S]*hideSystemBars\(\)/);
     assert.doesNotMatch(creation.split('setContentView(webView)')[0], /hideSystemBars\(\)/);
 });
+
+test('custom update UI replaces default alert dialog but retains installer handoff', () => {
+    const source=read(app+'/StudyHubUpdate.kt');
+    const glass=read(app+'/StudyUpdateGlass.kt');
+    assert.doesNotMatch(source,/AlertDialog/);
+    assert.match(source,/glass\.downloadProgress/);
+    assert.match(source,/glass\.state\("发现新版本"/);
+    assert.match(glass,/FLAG_BLUR_BEHIND/);
+    assert.match(glass,/cornerRadius/);
+    assert.match(source,/session\.commit\(pending\.intentSender\)/);
+});

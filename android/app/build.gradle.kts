@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.c666249.studyhub"
         minSdk = 26
         targetSdk = 35
-        versionCode = 9
-        versionName = "1.2.4"
+        versionCode = 10
+        versionName = "1.2.5"
     }
 
     buildTypes {
