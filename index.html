@@ -6,6 +6,13 @@
 <title>学习系统</title>
 <!-- Canonical Stable entry: /study-hub/; keep using existing v1.2 assets. -->
 <base href="./v1.2/">
+<link rel="manifest" href="/study-hub/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="/study-hub/pwa/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/study-hub/pwa/icon-180.png">
+<meta name="theme-color" content="#f15b51">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Study Hub">
+<script src="/study-hub/pwa/install.js"></script>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <style>
@@ -1568,6 +1575,7 @@ function renderMine() {
             <input type="file" id="import-file" accept=".json,application/json" onchange="importData(this)" hidden>
         </section>
         <section aria-labelledby="mine-app"><h2 id="mine-app">应用</h2>
+            <button type="button" onclick="installStudyHub()">安装 Study Hub 到桌面</button>
             <button type="button" onclick="toggleTheme(event)">${currentTheme === 'dark' ? '切换浅色模式' : '切换深色模式'}</button>
             ${/\bStudyHubAndroid\//.test(navigator.userAgent) ? '<a href="?studyhub-action=check-update">检查更新</a>' : '<a href="https://github.com/C666249/study-hub/releases/tag/study-hub-v1.2.0">检查更新 · Android 下载</a>'}
         </section>
