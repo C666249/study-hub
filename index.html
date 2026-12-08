@@ -80,9 +80,17 @@ body:has(#quiz-screen){overscroll-behavior-x:contain}
 .pf-year h3 span{font-size:10px;font-weight:400;color:#94a0b0}
 .pf-paper{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:10px 13px;min-height:55px;border:1px solid transparent;border-radius:13px;background:#fff;color:#334155;margin-bottom:5px;animation:pfPaperIn 175ms cubic-bezier(.22,.72,.26,1) both;animation-delay:calc(var(--pf-i)*13ms);-webkit-tap-highlight-color:transparent}
 .pf-paper.pf-all{background:linear-gradient(120deg,#e8f0ff,#f1f5fc);min-height:61px;color:#285da7}
-.pf-paper[aria-pressed=true]{background:#edf4ff;border-color:#99bdf5;color:#205ab0}
-.pf-check{display:grid;place-items:center;width:23px;height:23px;border:1.5px solid #dbe2eb;border-radius:50%;color:transparent;flex-shrink:0}
-.pf-paper[aria-pressed=true] .pf-check{background:#3b82f6;border-color:#3b82f6;color:#fff}
+.pf-paper[aria-checked="true"]{background:#edf4ff;border-color:#99bdf5;color:#205ab0}
+/* Independent ink track; the circle stays a real, stable control. */
+.pf-check{display:grid;place-items:center;width:26px;height:26px;border:1.5px solid #d4dce8;border-radius:50%;color:#3278dd;flex-shrink:0;background:transparent}
+.pf-check svg{grid-area:1/1;overflow:visible}
+.pf-check path{opacity:0;fill:none}
+.pf-paper[aria-checked="true"] .pf-check{background:#e0edff;border-color:#82afea}
+.pf-paper[aria-checked="true"] .pf-check path{opacity:1}
+.pf-paper[aria-checked="mixed"] .pf-check{border-color:#82afea;background:#e0edff}
+.pf-paper[aria-checked="mixed"] .pf-check:after{content:"";grid-area:1/1;width:10px;height:2.5px;border-radius:3px;background:currentColor}
+.pf-paper[aria-checked="mixed"] .pf-check:has(path[style*="opacity: 1"]):after{visibility:hidden}
+.hub-dark .pf-paper[aria-checked="true"] .pf-check,.hub-dark .pf-paper[aria-checked="mixed"] .pf-check{color:#a9cbff;background:#30496b;border-color:#759cce}
 .pf-paper:focus-visible,.pf-trigger:focus-visible,.pf-close:focus-visible{outline:2px solid #6097f0;outline-offset:2px}
 .pf-foot{font-size:10px;text-align:center;padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px));color:#94a0b0;flex-shrink:0;background:#f8f9fc}
 @keyframes pfSheetIn{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
@@ -93,13 +101,48 @@ body:has(#quiz-screen){overscroll-behavior-x:contain}
 .hub-dark .pf-trigger{background:linear-gradient(135deg,#202a39,#273445);color:#d9e4f3}
 .hub-dark .pf-paper{background:#202a39;color:#d9e4f3}
 .hub-dark .pf-paper.pf-all{background:#243750;color:#a8cbff}
-.hub-dark .pf-paper[aria-pressed=true]{background:#263e60;border-color:#547cb2;color:#c7ddff}
+.hub-dark .pf-paper[aria-checked="true"]{background:#263e60;border-color:#547cb2;color:#c7ddff}
 .hub-dark .pf-close{background:#263141;color:#c0ccdd}
 .hub-dark .pf-handle{background:#4d5b70}
 .hub-dark .pf-year h3{color:#a9b6c9}
 .hub-dark .pf-check{border-color:#455369}
 @media(prefers-reduced-motion:reduce){.pf-sheet[open],.pf-paper,.pf-sheet::backdrop,.pf-sheet[data-closing]::backdrop{animation:none}}
 
+
+/* Library card: split storage, attribution and selection into concise visual levels. */
+.pf-import-card{padding:16px;border-radius:23px;box-shadow:0 7px 24px rgba(44,63,91,.07);background:linear-gradient(145deg,#fff 48%,#f7f9fe 100%);color:#24334a}
+.pf-card-head{display:flex;align-items:center;gap:11px}
+.pf-library-icon{display:grid;place-items:center;width:43px;height:43px;flex:0 0 43px;border-radius:14px;color:#3977cd;background:linear-gradient(145deg,#eef5ff,#dae8ff)}
+.pf-card-title{flex:1;min-width:0}
+.pf-card-title h3{margin:0;font-size:16px;font-weight:750;line-height:1.4;letter-spacing:.02em}
+.pf-card-title p{margin:2px 0 0;font-size:11px;color:#8793a5}
+.pf-selected-summary{font-size:11px;white-space:nowrap;color:#4977b1;background:#eaf1fc;border-radius:20px;padding:5px 9px;font-weight:600}
+.pf-local-stat{display:flex;align-items:baseline;gap:6px;margin-top:15px;padding:0 1px;color:#7d8ba0;font-size:12px}
+.pf-local-stat strong{font-size:26px;font-weight:730;line-height:1;color:#344c6d;font-variant-numeric:tabular-nums}
+.pf-local-label{margin-left:auto;font-size:10px;color:#95a1b2}
+.pf-trigger-row{margin-top:12px;gap:9px}
+.pf-trigger,.pf-download{min-height:57px;border-radius:15px}
+.pf-trigger{background:linear-gradient(135deg,#f2f5fa,#e9eff8);box-shadow:0 3px 9px #43516b12}
+.pf-download{display:flex;align-items:center;justify-content:center;gap:5px;background:#397fe7;box-shadow:0 4px 10px #397fe725;white-space:nowrap}
+.pf-download svg{flex-shrink:0}
+.pf-download:disabled{box-shadow:none}
+.pf-source{font-size:10px;line-height:1.5;color:#909caf;margin-top:11px;padding:0 1px;overflow-wrap:anywhere}
+.pf-source a{color:#7289a8;text-decoration:underline;text-underline-offset:2px}
+.pf-import-status{font-size:11px;line-height:1.5;color:#64748b;margin-top:9px;overflow-wrap:anywhere}
+.pf-import-status:empty{display:none}
+.pf-head{padding-bottom:9px}
+.pf-subtitle{font-size:11px;color:#8793a5;margin:4px 0 0;line-height:1.5}
+.pf-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 16px 10px;padding:7px 4px;color:#63758d;flex-shrink:0;font-size:12px}
+.pf-draft-count{font-variant-numeric:tabular-nums;font-weight:650}
+.pf-tools{display:flex;gap:7px}
+.pf-tools button{padding:5px 9px;border-radius:8px;background:#eaf0f8;color:#536f98;font-size:11px}
+.pf-foot{display:flex;flex-direction:column;gap:8px;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 16px #273d5b08}
+.pf-confirm{min-height:44px;border-radius:13px;background:#397fe7;color:white;font-weight:650;font-size:14px}
+.hub-dark .pf-import-card{background:linear-gradient(145deg,#1c2534,#202b3d);color:#e1e9f5}
+.hub-dark .pf-library-icon,.hub-dark .pf-selected-summary{background:#2a3d58;color:#a8c8f5}
+.hub-dark .pf-local-stat strong{color:#cfdef4}
+.hub-dark .pf-tools button{background:#29374a;color:#afc4e0}
+@media(max-width:350px){.pf-import-card{padding:13px}.pf-download{padding:0 9px}.pf-download svg{display:none}.pf-local-label{font-size:9px}}
 #ai-chat-panel {
     bottom:var(--ai-panel-bottom,64px);
     max-height:var(--ai-panel-height,55vh);
