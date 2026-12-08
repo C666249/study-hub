@@ -15,6 +15,7 @@ try{
  const bg=getComputedStyle(tile).backgroundColor;
  for(const el of tile.querySelectorAll('.title-key,.title-ink,.node-meta,.priority-star')){
  const fg=getComputedStyle(el).color,r=ratio(fg,bg);
+ if(tile.classList.contains('main')&&!tile.classList.contains('search-hit')&&rgb(fg).some(v=>v<.999))throw Error('Main card must have white text: '+fg);
  if(r<4.5)throw Error([dark?'dark':'light',tile.className,tile.style.getPropertyValue('--branch'),el.className,fg,bg,r.toFixed(2)].join(' '));
  min=Math.min(min,r);n++;
  }}
@@ -24,9 +25,9 @@ try{
 `;
 try{
  for(const engine of ['v2','v3']){
- const tiles=['root','main','main selected','group','concept'].flatMap(role=>palette.flatMap(c=>['',' search-hit'].map(state=>'<button class="tile '+role+state+'" data-priority="重点" style="--branch:'+c+'"><span class="copy"><strong class="node-title"><span class="priority-star">★</span><span class="title-ink">标题<span class="title-key">关键词</span></span></strong><small class="node-meta">P1–5</small></span></button>'))).join('');
+ const tiles=['root','main','main selected','group','concept'].flatMap(role=>palette.flatMap((c,i)=>['',' search-hit'].map(state=>'<button class="tile '+role+state+'" data-priority="重点" data-id="root-'+i+'" style="--branch:'+c+'"><span class="copy"><strong class="node-title"><span class="priority-star">★</span><span class="title-ink">标题<span class="title-key">关键词</span></span></strong><small class="node-meta">P1–5</small></span></button>'))).join('');
  const p=path.join(tmp,engine+'.html');
- fs.writeFileSync(p,'<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="'+url('mindmap/engine/'+engine+'/map.css')+'"><link rel="stylesheet" href="'+url('mindmap/engine/stable-palette.css')+'"><body>'+tiles+'<script>'+bodyTest+'</script>');
+ fs.writeFileSync(p,'<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="'+url('mindmap/engine/'+engine+'/map.css')+'"><link rel="stylesheet" href="'+url('mindmap/engine/stable-palette.css')+'"><style>*,*::before,*::after{transition:none!important;animation:none!important}</style><body>'+tiles+'<script>'+bodyTest+'</script>');
  const dom=execFileSync(process.env.CHROME_BIN||'google-chrome',['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--allow-file-access-from-files','--dump-dom',pathToFileURL(p).href],{encoding:'utf8',timeout:45000,stdio:['ignore','pipe','pipe']});
  if(!dom.includes('data-result="pass"'))throw Error(engine+' contrast: '+(dom.match(/data-error="[^"]*"/)||[])[0]);
  console.log(engine+' '+(dom.match(/data-min="[^"]*"/)||[])[0]+' '+(dom.match(/data-cases="[^"]*"/)||[])[0]);

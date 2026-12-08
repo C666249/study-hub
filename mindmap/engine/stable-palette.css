@@ -3,26 +3,24 @@
    Keep measured geometry, path growth, focus/search and existing history intact. */
 :root{
  --map-root-bg:#344b62;--map-root-ink:#fff;--map-root-meta:#e2e9f1;
- --map-main-ink:#233647;--map-main-meta:#3c4e60;--map-main-star:#65410f;
- --map-main-fill:24%;--map-main-selected-fill:31%;
+ --map-main-ink:#fff;--map-main-meta:#fff;--map-main-star:#fff;
  --map-title-key-mix:28%;--map-node-meta:#526477;
  --map-input-start:#fdfcfb;--map-input-end:#e8edf1;
  --map-input-shadow:0 4px 12px rgba(48,69,90,.08),0 1px 3px rgba(48,69,90,.04);
 }
 body.dark{
  --map-root-bg:#344b62;--map-root-ink:#fff;--map-root-meta:#e2e9f1;
- --map-main-ink:#f5f7fb;--map-main-meta:#dbe4ee;--map-main-star:#ffe2a1;
- --map-main-fill:28%;--map-main-selected-fill:36%;
+ --map-main-ink:#fff;--map-main-meta:#fff;--map-main-star:#fff;
  --map-title-key-mix:20%;--map-node-meta:#c3cfde;
  --map-input-start:#222d3b;--map-input-end:#293748;
  --map-input-shadow:0 4px 12px rgba(0,0,0,.24),0 1px 3px rgba(0,0,0,.14);
 }
 .tile.root:not(.search-hit){background:var(--map-root-bg);color:var(--map-root-ink);box-shadow:0 6px 14px #172c431b,0 1px 3px #172c4310}
 .tile.main:not(.search-hit),.tile.main[data-priority]:not(.search-hit){
- background:color-mix(in srgb,var(--branch) var(--map-main-fill),var(--surface));
+ background:var(--map-main-bg,#4b75b2);
  color:var(--map-main-ink);border-radius:16px;box-shadow:0 4px 11px #26384e14,0 1px 3px #26384e0b;filter:none
 }
-.tile.main.selected:not(.search-hit){background:color-mix(in srgb,var(--branch) var(--map-main-selected-fill),var(--surface))}
+.tile.main.selected:not(.search-hit){background:color-mix(in srgb,var(--map-main-bg,#4b75b2) 92%,#000)}
 .tile:is(.root,.main):not(.search-hit) .node-title,
 .tile:is(.root,.main):not(.search-hit) .title-ink,
 .tile:is(.root,.main):not(.search-hit) .title-key{color:inherit}
@@ -51,3 +49,11 @@ body.dark{
 :root{--star-ink:#65410f}
 body.dark{--star-ink:#ffe2a1}
 body.dark .tile.search-hit .title-key{color:var(--hit-ink)}
+
+/* User-approved white type + clearer, chromatic solid first-level fills. Only main cards change. */
+.tile.main[data-id="root-0"]{--map-main-bg:#4b75b2}
+.tile.main[data-id="root-1"]{--map-main-bg:#387e69}
+.tile.main[data-id="root-2"]{--map-main-bg:#9c653d}
+.tile.main[data-id="root-3"]{--map-main-bg:#855da3}
+.tile.main[data-id="root-4"]{--map-main-bg:#337989}
+.tile.main[data-id="root-5"]{--map-main-bg:#70783e}
