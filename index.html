@@ -52,21 +52,32 @@ body:has(#quiz-screen){overscroll-behavior-x:contain}
 @media(prefers-reduced-motion:reduce){#quiz-question-area .option-btn,#quiz-favorite-button{transition:none}}
 
 /* AI 聊天面板 */
-#ai-chat-panel { transition: transform 0.3s ease, opacity 0.3s ease; }
-#ai-chat-panel.hidden-panel { transform: translateY(20px); opacity: 0; pointer-events: none; }
+/* Keep the floating surface on a stable compositor layer. Keyboard geometry
+   is updated directly, never interpolated by the panel's entrance transition. */
+#ai-chat-panel {
+    bottom:var(--ai-panel-bottom,64px);
+    max-height:var(--ai-panel-height,55vh);
+    transform:translate3d(0,0,0);
+    transition:transform .3s ease,opacity .3s ease;
+    overflow-anchor:none;
+}
+#ai-chat-panel:not(.hidden-panel){will-change:transform,opacity}
+#ai-chat-panel.hidden-panel { transform:translate3d(0,20px,0); opacity:0; pointer-events:none; }
+#ai-chat-panel > :first-child {flex-shrink:0}
+@media(prefers-reduced-motion:reduce){#ai-chat-panel{transition:none}}
 /* Stable AI history: persistent search field and independently scrolling results. */
 #ai-history-view:not(.hidden){display:flex;flex:1 1 auto;flex-direction:column;min-height:0;overflow:hidden}
 #ai-history-view.hidden{display:none}
 .ai-history-search-wrap{flex:0 0 auto;padding:12px 12px 10px}
-.ai-history-search-field{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 12px;border-radius:15px;background:linear-gradient(130deg,#fafaff 0%,#eeedf8 100%);color:#8b82b3;box-shadow:0 4px 11px rgba(65,46,124,.12),0 1px 3px rgba(65,46,124,.06);transition:background 180ms ease,box-shadow 180ms ease}
-.ai-history-search-field:focus-within{background:linear-gradient(130deg,#fff,#f2f0fc);box-shadow:0 4px 12px rgba(84,55,148,.16),0 1px 3px rgba(65,46,124,.07)}
+.ai-history-search-field{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 12px;border-radius:15px;background:linear-gradient(130deg,#fafaff 0%,#eeedf8 100%);color:#8b82b3;box-shadow:0 4px 11px rgba(65,46,124,.12),0 1px 3px rgba(65,46,124,.06);transition:none}
+/* The IME can blur/refocus during close; keep the gradient and shadow identical. */
 .ai-history-search-field svg{flex:0 0 17px}
 #ai-history-search{display:block;flex:1;min-width:0;min-height:44px;font-size:16px;line-height:1.2;color:#40394f;border:0;background:transparent;outline:none;box-shadow:none;appearance:none;-webkit-appearance:none}
 #ai-history-search::placeholder{color:#9993ac;opacity:1;font-size:13px}
 #ai-history-search::-webkit-search-cancel-button{display:none}
 #ai-history-clear{width:25px;height:25px;flex:0 0 25px;border-radius:50%;color:#887fa7;background:#e2dff0;font-size:20px;line-height:22px;display:grid;place-items:center}
 #ai-history-clear[hidden]{display:none}
-#ai-history-list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;padding:2px 12px 10px;scrollbar-width:thin;touch-action:pan-y}
+#ai-history-list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;overflow-anchor:none;padding:2px 12px 10px;scrollbar-width:thin;touch-action:pan-y}
 .ai-history-row{display:flex;align-items:center;gap:6px;border-radius:12px;background:#f7f8fa;margin-bottom:5px}
 .ai-history-open{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0;text-align:left;padding:10px 0 10px 10px;cursor:pointer}
 .ai-history-preview{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;line-height:1.35;color:#374151}
@@ -2296,7 +2307,7 @@ function renderQuiz() {
         </div>
 
         <!-- AI 聊天面板 -->
-        <div id="ai-chat-panel" class="hidden-panel fixed bottom-16 right-2 z-40 w-[calc(100vw-1rem)] max-w-sm bg-white rounded-2xl shadow-2xl border border-gray-200 flex flex-col overflow-hidden" style="max-height:55vh">
+        <div id="ai-chat-panel" class="hidden-panel fixed bottom-16 right-2 z-40 w-[calc(100vw-1rem)] max-w-sm bg-white rounded-2xl shadow-2xl border border-gray-200 flex flex-col overflow-hidden" >
             <div class="flex items-center justify-between px-4 py-2 bg-gradient-to-r from-indigo-500 to-purple-600 text-white"><span class="text-sm font-bold">AI 答疑</span><div class="flex items-center gap-1"><button id="tk-400" onclick="setAiTokens(400);refreshTokenBtns()" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white/20 hover:bg-white/30 transition-all text-white/80" title="快速">⚡</button><button id="tk-600" onclick="setAiTokens(600);refreshTokenBtns()" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white/30 text-white transition-all" title="普通">📖</button><button id="tk-1000" onclick="setAiTokens(1000);refreshTokenBtns()" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white/20 hover:bg-white/30 transition-all text-white/80" title="深度">🔬</button><button id="ai-hist-btn" onclick="toggleAiHistory()" class="text-white/80 hover:text-white text-sm leading-none mx-0.5" title="对话历史">📜</button><button id="ai-provider-btn" onclick="switchAiProvider()" class="text-[11px] px-1.5 py-0.5 rounded-full bg-white/20 hover:bg-white/30 transition-all text-white/90">Agnes AI</button><button onclick="toggleAiChat()" class="text-white/80 hover:text-white text-lg leading-none">&times;</button></div></div>
 	            <div id="ai-toast" class="toast-box"></div>
 	            <div id="ai-history-view" class="hidden">
@@ -2448,11 +2459,50 @@ function refreshTokenBtns(){var tk=getAiTokens();['tk-400','tk-600','tk-1000'].f
 let aiChatOpen = false;
 let aiLoading = false;
 
+// Layout viewport and visual viewport are different on mobile IME resize.
+// The closed-keyboard reference is captured on panel open; keep it during
+// focus/blur so the panel does not jump to a different vh-based size.
+let aiViewportFrame=0,aiViewportBaseline=0,aiViewportWidth=0,aiViewportPanel=null;
+function aiPanelGeometry(layoutHeight,visibleHeight,offsetTop,baseline){
+    const visible=Math.max(1,visibleHeight);
+    const obscured=Math.max(0,layoutHeight-visible-Math.max(0,offsetTop));
+    const shrink=Math.max(0,baseline-visible);
+    // Move from the normal navigation clearance to a small keyboard gap
+    // continuously, rather than switching between two discrete anchors.
+    const keyboardFraction=Math.min(1,shrink/140);
+    const gap=64-56*keyboardFraction;
+    return {bottom:Math.round(obscured+gap),height:Math.max(1,Math.floor(Math.min(baseline*.55,visible-gap-12)))};
+}
+function updateAiPanelViewport(reset=false){
+    const panel=document.getElementById('ai-chat-panel');
+    if(!panel||panel.classList.contains('hidden-panel')){aiViewportPanel=null;return;}
+    const vv=window.visualViewport;
+    if(vv&&Math.abs(vv.scale-1)>.025)return;
+    const layout=document.documentElement.clientHeight||innerHeight;
+    const height=vv?.height||innerHeight,top=vv?.offsetTop||0,width=innerWidth;
+    if(reset||panel!==aiViewportPanel||!aiViewportBaseline||Math.abs(width-aiViewportWidth)>40){
+        aiViewportBaseline=Math.max(layout,height+top);aiViewportWidth=width;aiViewportPanel=panel;
+    }else aiViewportBaseline=Math.max(aiViewportBaseline,height);
+    const geometry=aiPanelGeometry(layout,height,top,aiViewportBaseline);
+    for(const [key,val] of [['--ai-panel-bottom',geometry.bottom],['--ai-panel-height',geometry.height]]){
+        const value=val+'px';
+        if(panel.style.getPropertyValue(key)!==value)panel.style.setProperty(key,value);
+    }
+}
+function scheduleAiPanelViewport(){
+    if(!aiViewportFrame)aiViewportFrame=requestAnimationFrame(()=>{aiViewportFrame=0;updateAiPanelViewport();});
+}
+window.addEventListener('resize',scheduleAiPanelViewport,{passive:true});
+window.visualViewport?.addEventListener('resize',scheduleAiPanelViewport,{passive:true});
+window.visualViewport?.addEventListener('scroll',scheduleAiPanelViewport,{passive:true});
+document.addEventListener('focusin',e=>{if(e.target.closest?.('#ai-chat-panel'))scheduleAiPanelViewport();});
+document.addEventListener('focusout',e=>{if(e.target.closest?.('#ai-chat-panel'))scheduleAiPanelViewport();});
+
 function toggleAiChat() {
     aiChatOpen = !aiChatOpen;
     const panel = document.getElementById('ai-chat-panel');
     if (!panel) return;
-    if (aiChatOpen) { panel.classList.remove('hidden-panel'); refreshAiProviderBtn();refreshTokenBtns(); openRouteOverlay('ai'); }
+    if (aiChatOpen) { panel.classList.remove('hidden-panel'); updateAiPanelViewport(true); refreshAiProviderBtn();refreshTokenBtns(); openRouteOverlay('ai'); }
     else { panel.classList.add('hidden-panel'); closeRouteOverlay('ai'); }
 }
 
