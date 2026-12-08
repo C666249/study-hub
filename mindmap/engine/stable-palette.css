@@ -3,7 +3,7 @@
    Keep measured geometry, path growth, focus/search and existing history intact. */
 :root{
  --map-root-bg:#344b62;--map-root-ink:#fff;--map-root-meta:#e2e9f1;
- --map-main-ink:#233647;--map-main-meta:#47596b;--map-main-star:#80561b;
+ --map-main-ink:#233647;--map-main-meta:#3c4e60;--map-main-star:#65410f;
  --map-main-fill:24%;--map-main-selected-fill:31%;
  --map-title-key-mix:28%;--map-node-meta:#526477;
  --map-input-start:#fdfcfb;--map-input-end:#e8edf1;
@@ -48,6 +48,6 @@ body.dark{
 .searchbar .search input::placeholder{color:var(--sub);opacity:1}
 
 /* Preserve contrast for importance stars on all semantic card surfaces. */
-:root{--star-ink:#80561b}
+:root{--star-ink:#65410f}
 body.dark{--star-ink:#ffe2a1}
 body.dark .tile.search-hit .title-key{color:var(--hit-ink)}
