@@ -443,6 +443,7 @@ body.hub-dark.hub-knowledge-screen{background:#080c14!important}
 .study-wrong .study-key {color:#be4050}
 </style>
 <script src="/study-hub/src/ai-history-stable-v2.js"></script>
+<script src="/study-hub/src/personal-figure-import.js"></script>
 <script src="src/question-bank.js"></script>
 <script src="src/question-bank-ui.js"></script>
 <script src="src/elastic-tabs.js"></script>
@@ -538,6 +539,7 @@ function escapeContentHtml(value) {
 function sanitizeMediaSrc(value) {
     if (typeof value !== 'string') return '';
     if (Object.hasOwn(activeBankMedia, value)) return activeBankMedia[value];
+    if(personalFigureMedia.has(value))return personalFigureMedia.get(value);
     const src = value.trim().replace(/\\/g, '/');
     if (!src.startsWith('data/media/')) return '';
     if (src.includes('..') || src.includes('?') || src.includes('#')) return '';
@@ -593,7 +595,7 @@ function settleStudyMedia(img){
 function studyQuestionMedia(q,details=false){
     if(!q)return [];
     const blocks=details?[...(q.explanationContent||[]),...(q.detailContent||[])]:[...(q.questionContent||[]),...Object.values(q.optionContent||{}).flat()];
-    return blocks.filter(b=>b?.type==='image').map(b=>sanitizeMediaSrc(b.src)).filter(s=>s.startsWith('data/media/'));
+    return blocks.filter(b=>b?.type==='image').map(b=>sanitizeMediaSrc(b.src)).filter(s=>s.startsWith('data/media/')||s.startsWith('blob:'));
 }
 function drainStudyMedia(){
     while(studyMediaActive<2&&studyMediaQueue.length){
@@ -1096,8 +1098,10 @@ async function switchSubject(subject,origin=null) {
             SUBJECT_DATA[subject] = await response.json();
         }
         if (request !== subjectRequest) return;
+        if(subject==='行测'){try{await loadPersonalFigureBank();}catch(e){console.warn('个人图推读取失败',e);}}
+        if(request!==subjectRequest)return;
         activeBankMedia = emptyMedia;
-        showSubject(subject, SUBJECT_DATA[subject]);
+        showSubject(subject, subject==='行测'?mergePersonalFigureBank(SUBJECT_DATA[subject]):SUBJECT_DATA[subject]);
     } catch (error) {
         if (request === subjectRequest) { requestedSubject=null; hubSubjectOrigin=null; syncSubjectRail(); status.textContent='题库加载失败，点击科目可重试：'+error.message; }
     }
@@ -2014,6 +2018,7 @@ function renderHome() {
         </div>
 
         <div id="hub-home-normal" class="space-y-4" ${searchQuery.trim()?'hidden':''}>
+        ${currentSubject==='行测'?personalFigureImportHtml():''}
         <!-- Homework (most important, first) -->
         <div>
             <div class="section-title flex items-center gap-1 cursor-pointer select-none" onclick="toggleSection('hw-section')">
@@ -2887,7 +2892,8 @@ function render(options={}) {
             if (resp.ok) {
                 const data = await resp.json();
                 SUBJECT_DATA[subj] = data;
-                if (subjectRequest === 0) showSubject(subj, data);
+                if(subj==='行测'){try{await loadPersonalFigureBank();}catch(e){console.warn('个人图推读取失败',e);}}
+                if (subjectRequest === 0) showSubject(subj, subj==='行测'?mergePersonalFigureBank(data):data);
                 return;
             }
         } catch(e) { /* 继续尝试下一个科目 */ }
