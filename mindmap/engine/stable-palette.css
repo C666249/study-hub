@@ -51,9 +51,9 @@ body.dark{--star-ink:#ffe2a1}
 body.dark .tile.search-hit .title-key{color:var(--hit-ink)}
 
 /* User-approved white type + clearer, chromatic solid first-level fills. Only main cards change. */
-.tile.main[data-id="root-0"]{--map-main-bg:#4b75b2}
-.tile.main[data-id="root-1"]{--map-main-bg:#387e69}
-.tile.main[data-id="root-2"]{--map-main-bg:#9c653d}
-.tile.main[data-id="root-3"]{--map-main-bg:#855da3}
-.tile.main[data-id="root-4"]{--map-main-bg:#337989}
-.tile.main[data-id="root-5"]{--map-main-bg:#70783e}
+.tile.main[data-id="root-0"]{--map-main-bg:#b45055}
+.tile.main[data-id="root-1"]{--map-main-bg:#4b75b2}
+.tile.main[data-id="root-2"]{--map-main-bg:#966b13}
+.tile.main[data-id="root-3"]{--map-main-bg:#387e69}
+.tile.main[data-id="root-4"]{--map-main-bg:#855da3}
+.tile.main[data-id="root-5"]{--map-main-bg:#337989}
