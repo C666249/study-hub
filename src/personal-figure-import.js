@@ -95,8 +95,7 @@ async function importPersonalFigurePaper(paper,status){
 }
 async function importPersonalFigures(){
     if(personalFigureBusy)return;
-    const id=personalFigureSelected;
-    const papers=id==='all'?personalFigureSources:personalFigureSources.filter(p=>p.id===id);
+    const papers=personalFigureSources.filter(p=>personalFigureSelected.has(p.id));
     if(!papers.length)return;
     personalFigureBusy=true;
     const status=s=>{const el=document.getElementById('personal-figure-status');if(el)el.textContent=s;};
@@ -110,50 +109,112 @@ async function importPersonalFigures(){
         }
         status('本次完整下载 '+count+' 题；本机共 '+personalFigureQuestions.length+' 道真题'+(skipped?'；跳过缺图 '+skipped+' 题':'')+(errors.length?'；失败 '+errors.join('；'):''));
     }catch(e){status('导入失败：'+e.message);}
-    finally{personalFigureBusy=false;const b=document.getElementById('personal-figure-import');if(b)b.disabled=false;const picker=document.getElementById('personal-figure-select');if(picker)picker.disabled=false;}
+    finally{personalFigureBusy=false;const b=document.getElementById('personal-figure-import');if(b)b.disabled=false;const picker=document.getElementById('personal-figure-select');if(picker)picker.disabled=false;syncFigurePicker();}
 }
-// Custom sheet: presentation separate from the actual import selection.
-let personalFigureSelected=personalFigureSources[0].id,personalFigureSheet=null;
-const figurePickerCheck='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M5 12l5 5L19 7" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-function figurePickerLabel(id){
-    if(id==='all')return {name:'全部试卷',meta:'8套 · 74题（去重前）'};
-    const p=personalFigureSources.find(x=>x.id===id)||personalFigureSources[0];
-    return {name:p.label,meta:p.count+'道图推 · 回忆版'};
+// FMV transfer: selection commits separately from display; strokes share one RAF clock.
+const figurePaperIds=personalFigureSources.map(p=>p.id);
+let personalFigureSelected=new Set(figurePaperIds),personalFigureDraft=null,personalFigureSheet=null;
+const figurePickerCheck='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" aria-hidden="true"><path d="M4.2 12.5 Q6.7 14.6 9.1 18.1 Q13.8 11.2 20.5 5.2" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const figureLibraryIcon='<svg width="23" height="23" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="13" height="16" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M7 8h5m-5 4h5m-5 4h3M19 6v12m2-10v8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+const figureDownloadIcon='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 17v3h14v-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function figureSelectionSummary(ids){
+    const papers=personalFigureSources.filter(p=>ids.has(p.id)),n=papers.length,total=papers.reduce((a,p)=>a+p.count,0);
+    return {n,total,name:n===0?'请选择试卷':n===figurePaperIds.length?'全部试卷':n===1?papers[0].label:'已选 '+n+' 套试卷',meta:n?n+'套 · '+total+'题（去重前）':'可自由多选'};
+}
+function figureNextSelection(ids,action){
+    if(action==='all')return ids.size===figurePaperIds.length?new Set():new Set(figurePaperIds);
+    if(action==='clear')return new Set();
+    if(action==='invert')return new Set(figurePaperIds.filter(id=>!ids.has(id)));
+    const next=new Set(ids);if(figurePaperIds.includes(action)){if(next.has(action))next.delete(action);else next.add(action);}return next;
+}
+function figureRowState(id,ids){return id==='all'?(ids.size===figurePaperIds.length?'true':ids.size?'mixed':'false'):String(ids.has(id));}
+// Measure actual SVG stroke length, then sample a common monotonic clock.
+// The circle and row are not animated; only the check path is drawn or erased.
+const figureCheckRuns=new Map();
+let figureCheckFrame=0;
+function clearFigureStroke(path){
+    for(const key of ['stroke-dasharray','stroke-dashoffset','opacity'])path.style.removeProperty(key);
+}
+function stopFigureChecks(){
+    if(figureCheckFrame)cancelAnimationFrame(figureCheckFrame);figureCheckFrame=0;
+    for(const path of figureCheckRuns.keys())clearFigureStroke(path);figureCheckRuns.clear();
+}
+function paintFigureStroke(path,run,p){
+    run.progress=p;path.style.strokeDasharray=run.length+' '+(run.length+6);
+    path.style.strokeDashoffset=String(run.length*(1-p));path.style.opacity=p>.001?'1':'0';
+}
+function tickFigureChecks(now){
+    figureCheckFrame=0;
+    for(const [path,run] of figureCheckRuns){
+        if(!path.isConnected){figureCheckRuns.delete(path);continue;}
+        if(run.start===null)run.start=now;
+        const t=Math.min(1,Math.max(0,(now-run.start)/run.duration)),s=t*t*(3-2*t);
+        paintFigureStroke(path,run,run.from+(run.to-run.from)*s);
+        if(t===1){figureCheckRuns.delete(path);clearFigureStroke(path);}
+    }
+    if(figureCheckRuns.size)figureCheckFrame=requestAnimationFrame(tickFigureChecks);
+}
+function animateFigureRow(row,state){
+    const before=row.getAttribute('aria-checked'),path=row.querySelector('.pf-check path');
+    if(before===state)return;
+    const prior=path&&figureCheckRuns.get(path),from=prior?prior.progress:before==='true'?1:0,to=state==='true'?1:0;
+    row.setAttribute('aria-checked',state);
+    if(!path)return;
+    figureCheckRuns.delete(path);
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches||typeof path.getTotalLength!=='function'||Math.abs(to-from)<.001){clearFigureStroke(path);return;}
+    const length=path.getTotalLength();
+    if(!Number.isFinite(length)||length<=0){clearFigureStroke(path);return;}
+    const run={length,from,to,progress:from,start:null,duration:Math.max(80,(to?360:200)*Math.abs(to-from))};
+    figureCheckRuns.set(path,run);paintFigureStroke(path,run,from);
+    if(!figureCheckFrame)figureCheckFrame=requestAnimationFrame(tickFigureChecks);
 }
 function syncFigurePicker(){
-    const b=document.getElementById('personal-figure-select'),label=figurePickerLabel(personalFigureSelected);
+    const b=document.getElementById('personal-figure-select'),label=figureSelectionSummary(personalFigureSelected);
     if(b){b.querySelector('.pf-trigger-name').textContent=label.name;b.querySelector('.pf-trigger-meta').textContent=label.meta;b.setAttribute('aria-expanded',String(!!personalFigureSheet));}
-    if(personalFigureSheet)for(const row of personalFigureSheet.querySelectorAll('[data-paper]'))row.setAttribute('aria-pressed',String(row.dataset.paper===personalFigureSelected));
+    const badge=document.getElementById('pf-selected-summary');if(badge)badge.textContent='已选 '+label.n+' 套';
+    const download=document.getElementById('personal-figure-import');if(download)download.disabled=personalFigureBusy||!label.n;
 }
-function personalFigurePickerRow(id,index){
-    const label=figurePickerLabel(id),all=id==='all';
-    return '<button type="button" data-paper="'+id+'" aria-pressed="'+(personalFigureSelected===id)+'" class="pf-paper'+(all?' pf-all':'')+'" style="--pf-i:'+index+'"><span class="pf-paper-copy"><span class="pf-paper-name">'+(all?'全部8套试卷':label.name.replace(/^20\\d{2}/,''))+'</span><span class="pf-paper-meta">'+label.meta+'</span></span><span class="pf-check">'+figurePickerCheck+'</span></button>';
+function syncFigureDraft(){
+    if(!personalFigureSheet||!personalFigureDraft)return;
+    for(const row of personalFigureSheet.querySelectorAll('[data-paper]'))animateFigureRow(row,figureRowState(row.dataset.paper,personalFigureDraft));
+    const s=figureSelectionSummary(personalFigureDraft);
+    personalFigureSheet.querySelector('.pf-draft-count').textContent='已选 '+s.n+' 套 · '+s.total+' 题';
+    personalFigureSheet.querySelector('[data-pf-confirm]').textContent=s.n?'确认选择（'+s.n+'套）':'确认选择';
+}
+function personalFigurePickerRow(id,index,ids){
+    const all=id==='all',p=personalFigureSources.find(x=>x.id===id);
+    const name=all?'全部试卷':p.label.replace(/^20\d{2}/,'');
+    const meta=all?figurePaperIds.length+'套 · '+personalFigureSources.reduce((n,p)=>n+p.count,0)+'题（去重前）':p.count+'道图推 · 回忆版';
+    return '<button type="button" role="checkbox" data-paper="'+id+'" aria-checked="'+figureRowState(id,ids)+'" class="pf-paper'+(all?' pf-all':'')+'" style="--pf-i:'+index+'"><span class="pf-paper-copy"><span class="pf-paper-name">'+name+'</span><span class="pf-paper-meta">'+meta+'</span></span><span class="pf-check">'+figurePickerCheck+'</span></button>';
 }
 function openPersonalFigurePicker(){
     if(personalFigureSheet||personalFigureBusy)return;
+    personalFigureDraft=new Set(personalFigureSelected);
     const d=document.createElement('dialog');d.className='pf-sheet';d.id='personal-figure-sheet';d.setAttribute('aria-labelledby','pf-sheet-title');
-    let index=0;
-    d.innerHTML='<div class="pf-handle" aria-hidden="true"></div><header class="pf-head"><div><div class="pf-kicker">图形推理 · 真题库</div><h2 id="pf-sheet-title">选择试卷</h2></div><button type="button" class="pf-close" aria-label="关闭" data-pf-close>×</button></header><div class="pf-scroll">'+personalFigurePickerRow('all',index++)+[2026,2025].map(year=>'<section class="pf-year"><h3>'+year+' 年度 <span>国考 / 省考</span></h3>'+personalFigureSources.filter(p=>p.id.startsWith(year+'-')).map(p=>personalFigurePickerRow(p.id,index++)).join('')+'</section>').join('')+'</div><footer class="pf-foot">回忆版 · 下载后仅保存在本机</footer>';
+    let index=0;const summary=figureSelectionSummary(personalFigureDraft);
+    d.innerHTML='<div class="pf-handle" aria-hidden="true"></div><header class="pf-head"><div><div class="pf-kicker">图形推理 · 真题库</div><h2 id="pf-sheet-title">选择试卷</h2><p class="pf-subtitle">支持多选，下载后合并至本机题库</p></div><button type="button" class="pf-close" aria-label="关闭" data-pf-close>×</button></header><div class="pf-toolbar"><span class="pf-draft-count" role="status">已选 '+summary.n+' 套 · '+summary.total+' 题</span><div class="pf-tools"><button type="button" data-pf-action="invert">反选</button><button type="button" data-pf-action="clear">清空</button></div></div><div class="pf-scroll">'+personalFigurePickerRow('all',index++,personalFigureDraft)+[2026,2025].map(year=>'<section class="pf-year"><h3>'+year+' 年度 <span>国考 / 省考</span></h3>'+personalFigureSources.filter(p=>p.id.startsWith(year+'-')).map(p=>personalFigurePickerRow(p.id,index++,personalFigureDraft)).join('')+'</section>').join('')+'</div><footer class="pf-foot"><button type="button" class="pf-confirm" data-pf-confirm>确认选择'+(summary.n?'（'+summary.n+'套）':'')+'</button><span>回忆版 · 下载后仅保存在本机</span></footer>';
     document.body.append(d);personalFigureSheet=d;
-    try{d.showModal();}catch(e){d.remove();personalFigureSheet=null;return;}
-    openRouteOverlay('personal-figure');
-    syncFigurePicker();
+    try{d.showModal();}catch(e){d.remove();personalFigureSheet=null;personalFigureDraft=null;return;}
+    openRouteOverlay('personal-figure');syncFigurePicker();
     d.addEventListener('click',e=>{
-        const row=e.target.closest('[data-paper]');
-        if(row){personalFigureSelected=row.dataset.paper;syncFigurePicker();requestPersonalFigureClose();return;}
+        if(d.dataset.closing||d.dataset.requestedClose)return;
+        const row=e.target.closest('[data-paper]'),action=e.target.closest('[data-pf-action]');
+        if(row||action){personalFigureDraft=figureNextSelection(personalFigureDraft,row?row.dataset.paper:action.dataset.pfAction);syncFigureDraft();return;}
+        if(e.target.closest('[data-pf-confirm]')){personalFigureSelected=new Set(personalFigureDraft);syncFigurePicker();requestPersonalFigureClose();return;}
         if(e.target===d||e.target.closest('[data-pf-close]'))requestPersonalFigureClose();
     });
     d.addEventListener('cancel',e=>{e.preventDefault();requestPersonalFigureClose();});
-    d.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+    d.querySelector('[data-pf-close]')?.focus({preventScroll:true});
 }
 function requestPersonalFigureClose(){
-    const d=personalFigureSheet;if(!d||d.dataset.closing)return;
+    const d=personalFigureSheet;if(!d||d.dataset.closing||d.dataset.requestedClose)return;
+    d.dataset.requestedClose='true';
     if(history.state?.modal==='personal-figure')closeRouteOverlay('personal-figure');else dismissPersonalFigurePicker();
 }
 function dismissPersonalFigurePicker(instant=false){
     const d=personalFigureSheet;if(!d)return;
     if(d.dataset.closing&&!instant)return;
-    const finish=()=>{if(personalFigureSheet!==d)return;personalFigureSheet=null;d.close();d.remove();syncFigurePicker();document.getElementById('personal-figure-select')?.focus({preventScroll:true});};
+    const finish=()=>{if(personalFigureSheet!==d)return;stopFigureChecks();personalFigureDraft=null;personalFigureSheet=null;d.close();d.remove();syncFigurePicker();document.getElementById('personal-figure-select')?.focus({preventScroll:true});};
     if(instant||matchMedia('(prefers-reduced-motion: reduce)').matches||!d.animate){finish();return;}
     d.dataset.closing='true';d.inert=true;
     const rows=[...d.querySelectorAll('.pf-paper')].filter(el=>{const r=el.getBoundingClientRect(),s=d.querySelector('.pf-scroll').getBoundingClientRect();return r.bottom>s.top&&r.top<s.bottom;}).reverse();
@@ -165,6 +226,6 @@ function dismissPersonalFigurePicker(instant=false){
     Promise.allSettled(animations.map(a=>a.finished)).then(finish);
 }
 function personalFigureImportHtml(){
-    const label=figurePickerLabel(personalFigureSelected);
-    return '<div class="glass-card p-4 pf-import-card"><div class="font-bold text-sm text-gray-800">图推真题 · 个人题库</div><div class="text-xs text-gray-500 mt-1">已在本机保存 '+personalFigureQuestions.length+' 题。回忆版，原图和参考解析来自 <a class="underline" href="https://github.com/ERRRC/xingcezhenti" target="_blank" rel="noopener">ERRRC/xingcezhenti</a>，仅个人学习。</div><div class="pf-trigger-row"><button type="button" id="personal-figure-select" class="pf-trigger" aria-haspopup="dialog" aria-expanded="false" onclick="openPersonalFigurePicker()" '+(personalFigureBusy?'disabled':'')+'><span class="pf-paper-copy"><span class="pf-trigger-name">'+label.name+'</span><span class="pf-trigger-meta">'+label.meta+'</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="personal-figure-import" onclick="importPersonalFigures()" class="pf-download" '+(personalFigureBusy?'disabled':'')+'>下载到本机</button></div><div id="personal-figure-status" role="status" class="text-xs text-gray-500 mt-2"></div></div>';
+    const label=figureSelectionSummary(personalFigureSelected);
+    return '<div class="glass-card pf-import-card"><div class="pf-card-head"><span class="pf-library-icon">'+figureLibraryIcon+'</span><div class="pf-card-title"><h3>图推真题</h3><p>个人题库 · 近两年考试</p></div><span class="pf-selected-summary" id="pf-selected-summary">已选 '+label.n+' 套</span></div><div class="pf-local-stat"><strong>'+personalFigureQuestions.length+'</strong><span>道已保存至本机</span><span class="pf-local-label">仅个人学习</span></div><div class="pf-trigger-row"><button type="button" id="personal-figure-select" class="pf-trigger" aria-haspopup="dialog" aria-expanded="false" onclick="openPersonalFigurePicker()" '+(personalFigureBusy?'disabled':'')+'><span class="pf-paper-copy"><span class="pf-trigger-name">'+label.name+'</span><span class="pf-trigger-meta">'+label.meta+'</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="personal-figure-import" onclick="importPersonalFigures()" class="pf-download" '+(personalFigureBusy||!label.n?'disabled':'')+'>'+figureDownloadIcon+'<span>下载到本机</span></button></div><div id="personal-figure-status" role="status" class="pf-import-status"></div><div class="pf-source">回忆版 · 题源 <a href="https://github.com/ERRRC/xingcezhenti" target="_blank" rel="noopener">ERRRC/xingcezhenti</a></div></div>';
 }
