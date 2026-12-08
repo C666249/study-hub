@@ -224,6 +224,11 @@ body:has(#quiz-screen){overscroll-behavior-x:contain}
 .content-image-open { display: block; width: 100%; padding: 0; border: 0; border-radius: 12px; background: #fff; cursor: zoom-in; overflow: hidden; }
 .content-image img { display: block; width: auto; max-width: 100%; max-height: 480px; margin: 0 auto; object-fit: contain; border-radius: 12px; background: #fff; }
 .content-blocks-compact .content-image img { max-height: 220px; }
+/* Exact intrinsic ratios reserve the final space even before the network responds. */
+.content-image img.study-media-sized{width:min(100%,var(--study-media-width));height:auto}
+.content-blocks-compact .content-image img.study-media-sized{width:min(100%,var(--study-media-compact-width))}
+.content-image img.study-media-pending{opacity:0}
+@media(prefers-reduced-motion:reduce){.content-image img.study-media-pending{opacity:1}}
 .content-image figcaption { color: #9ca3af; font-size: 12px; line-height: 1.5; text-align: center; }
 .content-image-error { width: 100%; padding: 12px; border: 1px dashed #fca5a5; border-radius: 10px; color: #b91c1c; background: #fef2f2; font-size: 12px; text-align: center; }
 .option-image-zoom { position: absolute; right: 8px; bottom: 8px; z-index: 2; width: 32px; height: 32px; border: 1px solid rgba(148,163,184,.35); border-radius: 999px; color: #475569; background: rgba(255,255,255,.92); box-shadow: 0 2px 8px rgba(15,23,42,.12); }
@@ -559,6 +564,70 @@ function getQuestionSearchText(item) {
         ...(item.tags || [])
     ].join(' ');
 }
+// FMV transfer: real geometry first, independent image readiness, no artificial delay.
+const studyMediaDimensions=Object.freeze({"data/media/figure-qa-20261208/q01-stem.svg":[368,80],"data/media/figure-qa-20261208/q01-a.svg":[80,80],"data/media/figure-qa-20261208/q01-b.svg":[80,80],"data/media/figure-qa-20261208/q01-c.svg":[80,80],"data/media/figure-qa-20261208/q01-d.svg":[80,80],"data/media/figure-qa-20261208/q01-detail.svg":[368,90],"data/media/figure-qa-20261208/q02.svg":[368,188],"data/media/figure-qa-20261208/q03.svg":[368,188],"data/media/figure-qa-20261208/q04.svg":[368,188],"data/media/figure-qa-20261208/q05.svg":[368,256]});
+const studyMediaReady=new Map(),studyMediaInFlight=new Set();
+let studyMediaQueue=[],studyMediaWarmFrame=0,studyMediaActive=0;
+function studyMediaSize(block,src){
+    const known=studyMediaDimensions[src]||studyMediaReady.get(src)?.size;
+    const w=Number(block.width||known?.[0]),h=Number(block.height||known?.[1]);
+    return Number.isFinite(w)&&Number.isFinite(h)&&w>0&&h>0&&w<=50000&&h<=50000?[w,h]:null;
+}
+function rememberStudyMedia(src,img,keep=false){
+    if(!src||!(img.naturalWidth>0&&img.naturalHeight>0))return;
+    const prior=studyMediaReady.get(src);
+    studyMediaReady.delete(src);
+    studyMediaReady.set(src,{size:[img.naturalWidth,img.naturalHeight],image:keep?img:prior?.image});
+    while(studyMediaReady.size>24)studyMediaReady.delete(studyMediaReady.keys().next().value);
+}
+function settleStudyMedia(img){
+    const cold=img.classList.contains('study-media-pending');
+    rememberStudyMedia(img.getAttribute('src'),img);
+    img.classList.remove('study-media-pending');
+    // The row's existing cascade already provides the reveal when it is active.
+    // Only genuinely late assets need their own short fade; no blur or movement.
+    if(cold&&!img.closest('.quiz-turn-part')&&!hubMotionReduced.matches&&typeof img.animate==='function'){
+        img.animate([{opacity:0},{opacity:1}],{duration:120,easing:'cubic-bezier(.18,.65,.25,1)'});
+    }
+}
+function studyQuestionMedia(q,details=false){
+    if(!q)return [];
+    const blocks=details?[...(q.explanationContent||[]),...(q.detailContent||[])]:[...(q.questionContent||[]),...Object.values(q.optionContent||{}).flat()];
+    return blocks.filter(b=>b?.type==='image').map(b=>sanitizeMediaSrc(b.src)).filter(s=>s.startsWith('data/media/'));
+}
+function drainStudyMedia(){
+    while(studyMediaActive<2&&studyMediaQueue.length){
+        const src=studyMediaQueue.shift();
+        if(studyMediaReady.has(src)||studyMediaInFlight.has(src))continue;
+        studyMediaInFlight.add(src);studyMediaActive++;
+        const img=new Image();img.decoding='async';img.fetchPriority='low';
+        let done=false;
+        const finish=ok=>{
+            if(done)return;done=true;img.onload=img.onerror=null;
+            if(ok)rememberStudyMedia(src,img,true);
+            studyMediaInFlight.delete(src);studyMediaActive--;drainStudyMedia();
+        };
+        img.onload=()=>{if(typeof img.decode==='function')img.decode().then(()=>finish(true),()=>finish(true));else finish(true);};
+        img.onerror=()=>finish(false);
+        img.src=src;
+    }
+}
+function scheduleStudyMedia(questions,index,home=false){
+    if(studyMediaWarmFrame)cancelAnimationFrame(studyMediaWarmFrame);
+    studyMediaWarmFrame=0;studyMediaQueue=[];
+    const conn=navigator.connection;
+    if(conn?.saveData||/^(?:slow-)?2g$/.test(conn?.effectiveType||''))return;
+    const current=questions[index];
+    const sources=home?[...studyQuestionMedia(current),...studyQuestionMedia(questions[index+1])]:[...studyQuestionMedia(questions[index+1]),...studyQuestionMedia(questions[index-1]),...studyQuestionMedia(current,true)];
+    studyMediaQueue=[...new Set(sources)].filter(s=>!studyMediaReady.has(s)&&!studyMediaInFlight.has(s)).slice(0,10);
+    if(studyMediaQueue.length)studyMediaWarmFrame=requestAnimationFrame(()=>{studyMediaWarmFrame=0;drainStudyMedia();});
+}
+function warmStudyHome(questions){
+    const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');
+    const i=questions.findIndex(q=>!saved[q.id]);
+    scheduleStudyMedia(questions,Math.max(0,i),true);
+}
+
 function renderContentBlocks(blocks, fallbackText = '', options = {}) {
     const content = Array.isArray(blocks) && blocks.length ? blocks : [{type:'text', text:fallbackText}];
     const interactiveImages = options.interactiveImages !== false;
@@ -571,7 +640,10 @@ function renderContentBlocks(blocks, fallbackText = '', options = {}) {
         if (!src) return '<div class="content-image-error" role="status">⚠ 图片路径无效</div>';
         const alt = escapeContentHtml(block.alt || '题目图片');
         const caption = block.caption ? `<figcaption>${escapeContentHtml(block.caption)}</figcaption>` : '';
-        const image = `<img src="${escapeContentHtml(src)}" alt="${alt}" loading="lazy" decoding="async" onerror="handleMediaError(this)">`;
+        const size=studyMediaSize(block,src);
+        const dimensions=size?' width="'+Math.round(size[0])+'" height="'+Math.round(size[1])+'" style="--study-media-width:'+Math.min(size[0],480*size[0]/size[1])+'px;--study-media-compact-width:'+Math.min(size[0],220*size[0]/size[1])+'px;aspect-ratio:'+size[0]+'/'+size[1]+'"':'';
+        const classes=(size?'study-media-sized ':'')+(studyMediaReady.has(src)?'':'study-media-pending');
+        const image = `<img src="${escapeContentHtml(src)}" alt="${alt}" class="${classes}"${dimensions} loading="${options.eager?'eager':'lazy'}" fetchpriority="${options.priority?'high':'auto'}" decoding="async" onload="settleStudyMedia(this)" onerror="handleMediaError(this)">`;
         const body = interactiveImages
             ? `<button type="button" class="content-image-open" onclick="openImageViewer(this.querySelector('img'))" aria-label="放大查看${alt}">${image}</button>`
             : image;
@@ -999,6 +1071,7 @@ function showSubject(subject, questions) {
     if (currentView === 'home') {
         const origin=hubSubjectOrigin;hubSubjectOrigin=null;
         searchQuery = ''; savedScrollY = 0; window.scrollTo(0,0);render({tabTurn:!!origin});
+        warmStudyHome(questions);
     } else render();
 }
 
@@ -1468,6 +1541,7 @@ function turnQuizQuestion(index){
     if(!hubMotionReduced.matches)prepareQuizReadingCascade(fresh);
     old.replaceChildren(...fresh.childNodes);
     window.scrollTo({top:0,behavior:'instant'});
+    scheduleStudyMedia(questionList,currentQuestionIndex);
 }
 function prevQuestion(){turnQuizQuestion(currentQuestionIndex-1);}
 function nextQuestion(){turnQuizQuestion(currentQuestionIndex+1);}
@@ -2191,7 +2265,7 @@ function renderQuiz() {
     const typeLabels = {judge:'判断',single:'单选',multiple:'多选',short:'简答'};
     const typeColors = {judge:{bg:'bg-purple-50',text:'text-purple-600'},single:{bg:'bg-blue-50',text:'text-blue-600'},multiple:{bg:'bg-green-50',text:'text-green-600'},short:{bg:'bg-orange-50',text:'text-orange-600'}};
     const tc = typeColors[q.type] || typeColors.single;
-    const questionBody = renderContentBlocks(q.questionContent, q.question || '');
+    const questionBody = renderContentBlocks(q.questionContent, q.question || '', {eager:true,priority:true});
     const hasExplanation = !!q.explanation || (Array.isArray(q.explanationContent) && q.explanationContent.length > 0);
     const hasDetail = !!q.detail || (Array.isArray(q.detailContent) && q.detailContent.length > 0);
     const explanationBody = Array.isArray(q.explanationContent) && q.explanationContent.length > 0
@@ -2201,7 +2275,7 @@ function renderQuiz() {
     const optionBody = (key, legacyText) => renderContentBlocks(
         q.optionContent && q.optionContent[key],
         typeof legacyText === 'string' ? legacyText : '',
-        { interactiveImages: false, compact: true }
+        { interactiveImages: false, compact: true, eager: true }
     );
     const optionHasImage = key => Array.isArray(q.optionContent && q.optionContent[key]) &&
         q.optionContent[key].some(block => block && block.type === 'image' && sanitizeMediaSrc(block.src));
@@ -2783,7 +2857,7 @@ function render(options={}) {
     }
     else if (currentView === 'knowledge') app.innerHTML = renderKnowledge();
     else if (currentView === 'mine') app.innerHTML = renderMine();
-    else if (currentView === 'quiz') app.innerHTML = renderQuiz();
+    else if (currentView === 'quiz') {app.innerHTML = renderQuiz();scheduleStudyMedia(questionList,currentQuestionIndex);}
     else if (currentView === 'result') app.innerHTML = renderResult();
     setupHubReveals(pageTurning);
     if(pageTurning)revealHubDiagonal();
