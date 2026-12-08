@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "channel": "stable",
   "packageName": "io.github.c666249.studyhub",
-  "versionName": "1.2.0",
-  "versionCode": 5,
+  "versionName": "1.2.1",
+  "versionCode": 6,
   "certificateSha256": "d83ff64a5aa1f31a88ad91ded15a058027bc6c726ea3652647b5b8c73c29db5e",
-  "sha256": "7e454169c61a66c1aa50bec3e1ccb44d287d96e25bb8c09607fa24f6d3077779",
-  "bytes": 640473,
-  "commit": "2e0d7d0777697855fe0cc05b6a9773e138c4e1bf",
-  "apkUrl": "https://github.com/C666249/study-hub/releases/download/study-hub-v1.2.0/StudyHub-1.2.0.apk"
+  "sha256": "f42dc4eaaba58d6329dbe34b7154449d51241afd1259efd967c509b02491f24b",
+  "bytes": 644626,
+  "commit": "f27c20537914e212ba35ee870efc252c757e40a1",
+  "apkUrl": "https://github.com/C666249/study-hub/releases/download/study-hub-v1.2.1/StudyHub-1.2.1.apk"
 }
