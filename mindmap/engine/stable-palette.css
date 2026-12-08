@@ -1,0 +1,48 @@
+/* Stable Knowledge Map: semantic contrast layer shared by active v2/v3 renderers.
+   Hue denotes affiliation, not text color on a colored surface.
+   Keep measured geometry, path growth, focus/search and existing history intact. */
+:root{
+ --map-root-bg:#344b62;--map-root-ink:#fff;--map-root-meta:#e2e9f1;
+ --map-main-ink:#233647;--map-main-meta:#47596b;--map-main-star:#80561b;
+ --map-main-fill:24%;--map-main-selected-fill:31%;
+ --map-title-key-mix:28%;--map-node-meta:#526477;
+ --map-input-start:#fdfcfb;--map-input-end:#e8edf1;
+ --map-input-shadow:0 4px 12px rgba(48,69,90,.08),0 1px 3px rgba(48,69,90,.04);
+}
+body.dark{
+ --map-root-bg:#344b62;--map-root-ink:#fff;--map-root-meta:#e2e9f1;
+ --map-main-ink:#f5f7fb;--map-main-meta:#dbe4ee;--map-main-star:#ffe2a1;
+ --map-main-fill:28%;--map-main-selected-fill:36%;
+ --map-title-key-mix:20%;--map-node-meta:#c3cfde;
+ --map-input-start:#222d3b;--map-input-end:#293748;
+ --map-input-shadow:0 4px 12px rgba(0,0,0,.24),0 1px 3px rgba(0,0,0,.14);
+}
+.tile.root:not(.search-hit){background:var(--map-root-bg);color:var(--map-root-ink);box-shadow:0 6px 14px #172c431b,0 1px 3px #172c4310}
+.tile.main:not(.search-hit),.tile.main[data-priority]:not(.search-hit){
+ background:color-mix(in srgb,var(--branch) var(--map-main-fill),var(--surface));
+ color:var(--map-main-ink);border-radius:16px;box-shadow:0 4px 11px #26384e14,0 1px 3px #26384e0b;filter:none
+}
+.tile.main.selected:not(.search-hit){background:color-mix(in srgb,var(--branch) var(--map-main-selected-fill),var(--surface))}
+.tile:is(.root,.main):not(.search-hit) .node-title,
+.tile:is(.root,.main):not(.search-hit) .title-ink,
+.tile:is(.root,.main):not(.search-hit) .title-key{color:inherit}
+.tile:is(.root,.main):not(.search-hit) .title-ink{font-weight:740}
+.tile:is(.root,.main):not(.search-hit) .title-key{font-weight:780}
+.tile.root:not(.search-hit) .node-meta{color:var(--map-root-meta);opacity:1}
+.tile.main:not(.search-hit) .node-meta{color:var(--map-main-meta);opacity:1}
+.tile.main:not(.search-hit) .priority-star{color:var(--map-main-star)}
+.tile.root:not(.search-hit) .priority-star{color:#ffe2a1}
+.tile:is(.group,.concept):not(.search-hit) .title-key{color:color-mix(in srgb,var(--branch) var(--map-title-key-mix),var(--title-base));font-weight:780}
+.tile:is(.group,.concept):not(.search-hit) .node-meta{color:var(--map-node-meta);opacity:1}
+.tile.main strong{font-size:19px;line-height:1.36}
+.tile.group strong{font-size:16px;line-height:1.38}
+.tile.concept strong{font-size:15px;line-height:1.4}
+.tile:not(.root) .node-meta{font-size:11px}
+.tile.root .node-meta{font-size:11px}
+.tile.search-hit .node-title,.tile.search-hit .title-ink,.tile.search-hit .title-key,.tile.search-hit .node-meta,.tile.search-hit .priority-star{color:var(--hit-ink);opacity:1}
+/* Search already highlights the whole node; avoid a second light patch under dark-mode text. */
+.tile.search-hit .title-key{background:none!important;padding:0}
+.tile.text-node.overview .text-body{font-size:12px;line-height:1.65}
+.searchline{background:linear-gradient(120deg,var(--map-input-start),var(--map-input-end));border:0;border-radius:17px;box-shadow:var(--map-input-shadow)}
+.searchline:focus-within{outline:1px solid color-mix(in srgb,var(--primary) 35%,transparent)}
+.searchbar .search input::placeholder{color:var(--sub);opacity:1}

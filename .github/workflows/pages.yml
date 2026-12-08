@@ -114,6 +114,8 @@ jobs:
               esac
             done
           fi
+      - name: Validate active map text contrast in Chromium
+        run: node tools/validate-map-contrast.js
       - name: Validate canonical Study Hub and stamp current release
         run: node tools/validate-stable-pages.js --prepare "$GITHUB_SHA"
       - uses: actions/upload-pages-artifact@v3
