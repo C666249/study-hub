@@ -59,3 +59,11 @@ test('Android app hides system bars with transient swipe reveal', () => {
   assert.match(activity, /WindowInsets\.Type\.systemBars\(\)/);
   assert.match(styles, /android:windowFullscreen">true/);
 });
+
+test('native startup uses the canonical stable URL, not the retired v1.2 entry', () => {
+  const activity = read('app/src/main/java/io/github/c666249/studyhub/MainActivity.kt');
+  assert.match(activity, /STUDY_HUB_URL = "https:\/\/c666249\.github\.io\/study-hub\/"/);
+  assert.doesNotMatch(activity, /webView\.restoreState\(/);
+  assert.match(activity, /beginStartup\(retry = true\)/);
+  assert.match(activity, /startupPanel\.visibility = View\.GONE/);
+});

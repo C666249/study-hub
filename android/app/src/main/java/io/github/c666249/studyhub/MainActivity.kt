@@ -4,6 +4,13 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.Color
+import android.view.Gravity
+import android.widget.Button
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.ProgressBar
+import android.widget.TextView
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -24,6 +31,13 @@ class MainActivity : Activity() {
     private var documentCallback: ValueCallback<Array<Uri>>? = null
     private lateinit var webView: WebView
     private var showingOfflinePage = false
+    private lateinit var startupPanel: LinearLayout
+    private lateinit var startupText: TextView
+    private lateinit var startupProgress: ProgressBar
+    private lateinit var startupRetry: Button
+    private var startupPending = false
+    private var startupGeneration = 0
+    private var startupDeadline = 0L
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -69,12 +83,80 @@ class MainActivity : Activity() {
 
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
         setContentView(webView)
+        // Add a native startup overlay without changing the WebView data directory.
+        setupStartupPanel()
         hideSystemBars()
 
-        if (savedInstanceState == null) {
-            webView.loadUrl(STUDY_HUB_URL)
-        } else {
-            webView.restoreState(savedInstanceState)
+        // Always start at the current Stable root, never restore the obsolete
+        // /v1.2/ history entry after upgrading the APK.
+        beginStartup()
+    }
+
+    private fun setupStartupPanel() {
+        val dp = resources.displayMetrics.density
+        startupPanel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding((24 * dp).toInt(), 0, (24 * dp).toInt(), 0)
+            setBackgroundColor(Color.rgb(255, 248, 245))
+        }
+        val title = TextView(this).apply {
+            text = "Study Hub"
+            textSize = 25f
+            setTextColor(Color.rgb(52, 41, 43))
+            gravity = Gravity.CENTER
+        }
+        startupText = TextView(this).apply {
+            textSize = 15f
+            gravity = Gravity.CENTER
+            setTextColor(Color.rgb(105, 91, 93))
+            setPadding(0, (14 * dp).toInt(), 0, (14 * dp).toInt())
+        }
+        startupProgress = ProgressBar(this).apply { isIndeterminate = true }
+        startupRetry = Button(this).apply {
+            text = "重新加载"
+            setOnClickListener { beginStartup(retry = true) }
+        }
+        startupPanel.addView(title)
+        startupPanel.addView(startupText)
+        startupPanel.addView(startupProgress)
+        startupPanel.addView(startupRetry)
+        addContentView(startupPanel, FrameLayout.LayoutParams(-1, -1))
+    }
+
+    private fun beginStartup(retry: Boolean = false) {
+        startupGeneration++
+        startupPending = true
+        startupDeadline = android.os.SystemClock.uptimeMillis() + 18000L
+        showingOfflinePage = false
+        startupPanel.visibility = View.VISIBLE
+        startupText.text = "正在加载学习系统…"
+        startupProgress.visibility = View.VISIBLE
+        startupRetry.visibility = View.GONE
+        webView.stopLoading()
+        // Revalidate the page on retry. No cookie, localStorage or IndexedDB deletion.
+        webView.settings.cacheMode = if (retry) WebSettings.LOAD_NO_CACHE else WebSettings.LOAD_DEFAULT
+        webView.loadUrl(STUDY_HUB_URL)
+        checkStartup(startupGeneration)
+    }
+
+    private fun checkStartup(generation: Int) {
+        if (!startupPending || generation != startupGeneration || isFinishing || isDestroyed) return
+        webView.evaluateJavascript("(function(){var a=document.getElementById(\"app\");return !!(a && a.children.length && location.origin===\"https://c666249.github.io\" && location.pathname===\"/study-hub/\");})()") { result ->
+            if (!startupPending || generation != startupGeneration || isFinishing || isDestroyed) return@evaluateJavascript
+            if (result == "true") {
+                startupPending = false
+                webView.settings.cacheMode = WebSettings.LOAD_DEFAULT
+                startupPanel.visibility = View.GONE
+            } else if (android.os.SystemClock.uptimeMillis() >= startupDeadline) {
+                startupText.text = "网页尚未完成加载，请检查网络后重试。"
+                startupProgress.visibility = View.GONE
+                startupRetry.visibility = View.VISIBLE
+                // Keep probing so a slow connection can still complete naturally.
+                webView.postDelayed({ checkStartup(generation) }, 1200L)
+            } else {
+                webView.postDelayed({ checkStartup(generation) }, 250L)
+            }
         }
     }
 
@@ -103,6 +185,8 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        startupPending = false
+        startupGeneration++
         documentCallback?.onReceiveValue(null)
         documentCallback = null
         webView.stopLoading()
@@ -155,6 +239,12 @@ class MainActivity : Activity() {
     }
 
     private fun showOfflinePage() {
+        if (startupPending) {
+            startupText.text = "无法连接学习系统，请检查网络后重试。"
+            startupProgress.visibility = View.GONE
+            startupRetry.visibility = View.VISIBLE
+            return
+        }
         if (showingOfflinePage) return
         showingOfflinePage = true
         val html = assets.open("offline.html").bufferedReader().use { it.readText() }
@@ -222,6 +312,6 @@ class MainActivity : Activity() {
         private const val JSON_DOCUMENT_REQUEST = 302
         private const val STUDY_HUB_HOST = "c666249.github.io"
         private const val STUDY_HUB_PATH = "/study-hub/"
-        private const val STUDY_HUB_URL = "https://c666249.github.io/study-hub/v1.2/"
+        private const val STUDY_HUB_URL = "https://c666249.github.io/study-hub/"
     }
 }
