@@ -65,7 +65,12 @@ function toggleAiHistory(){
   renderAiHistory();
 }
 function updateAiHistorySearch(value){
-  aiHistoryQuery=String(value||'');aiHistoryVisibleCount=30;renderAiHistory();
+  // Some mobile keyboards emit a final duplicate input event when dismissed.
+  // Do not rebuild the existing rows or reset scroll for an unchanged query.
+  var next=String(value||'');
+  if(next===aiHistoryQuery)return;
+  aiHistoryQuery=next;aiHistoryVisibleCount=30;renderAiHistory();
+  var list=document.getElementById('ai-history-list');if(list)list.scrollTop=0;
 }
 function clearAiHistorySearch(){
   var input=document.getElementById('ai-history-search');
