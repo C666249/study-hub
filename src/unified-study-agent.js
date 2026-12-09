@@ -84,11 +84,13 @@ function afterClose(action){
 function openReference(ref){
  if(!ref?.context||typeof ref.id!=='string'||typeof ref.title!=='string')return false;
  if(ref.id.startsWith('question:')){
-  const id=ref.id.slice(9),idx=questionList.findIndex(q=>q.id===id);
-  // Keep the active practice session and all answers intact. Do not create a new session to navigate.
-  if(currentView!=='quiz'||idx<0||ref.context.subject!==currentSubject)return false;
-  if(knowledgeOverlay){afterClose(()=>{if(history.state?.modal==='knowledge'){window.addEventListener('popstate',()=>turnQuizQuestion(idx),{once:true});closeRouteOverlay('knowledge')}});return true}
-  return afterClose(()=>turnQuizQuestion(idx));
+  const id=ref.id.slice(9);
+  if(ref.context.subject!==currentSubject||!ALL_QUESTIONS.some(q=>q.id===id))return false;
+  // Reuse the current practice session when possible; otherwise use the existing
+  // precise question-ID entry (which snapshots the originating route).
+  const jump=()=>{const idx=questionList.findIndex(q=>q.id===id);if(currentView==='quiz'&&idx>=0){turnQuizQuestion(idx);return}startPractice({searchIds:id,startId:id})};
+  if(knowledgeOverlay){afterClose(()=>{if(history.state?.modal==='knowledge'){window.addEventListener('popstate',jump,{once:true});closeRouteOverlay('knowledge')}});return true}
+  return afterClose(jump);
  }
  const chapterId=ref.context.chapterId;if(!chapterId||!/^root(?:-\d+)*$/.test(ref.id))return false;
  const [s,c]=chapterId.split('/'),entry=knowledgeChapter(s,c);if(!entry)return false;
