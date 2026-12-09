@@ -173,3 +173,14 @@ body.dark .map-agent-host{--agent-surface:#20283a;--agent-ink:#f1f4fc;--agent-su
 .fmv-output-actions button{border:0;background:var(--agent-surface);color:var(--agent-accent);padding:8px 11px;border-radius:12px;font:inherit;font-size:11px;min-height:35px}
 .fmv-output-note{display:block;font-size:10px;color:var(--agent-sub);line-height:1.5;margin-top:7px}
 @media(prefers-reduced-motion:reduce){.fmv-agent-output{animation:none!important}}
+
+/* One modal owner: the underlying quiz and map retain state but cannot receive
+   accidental touches while the agent is open. */
+.agent-workspace-shade{position:absolute;inset:0;background:#20203314;opacity:0;pointer-events:none;transition:opacity 260ms ease}
+.map-agent-host.is-open .agent-workspace-shade{opacity:1;pointer-events:auto}
+.map-agent-host .map-agent-panel.is-full{width:100%;max-width:none;right:0;bottom:var(--agent-keyboard);height:var(--agent-height);max-height:calc(100% - var(--agent-keyboard));border-radius:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.map-agent-host .map-agent-msg.is-ai{width:100%;max-width:100%;background:transparent;padding:5px 1px 9px}
+.map-agent-host .map-agent-log{mask-image:linear-gradient(to bottom,transparent,black 16px,black calc(100% - 16px),transparent);-webkit-mask-image:linear-gradient(to bottom,transparent,black 16px,black calc(100% - 16px),transparent);padding-top:18px;padding-bottom:18px}
+.map-agent-host .map-agent-log:focus-within{mask-image:none;-webkit-mask-image:none}
+.map-agent-host .map-agent-panel.is-full .agent-panel-grab{height:24px}
+@media(prefers-reduced-motion:reduce){.agent-workspace-shade{transition:none}}
