@@ -11,6 +11,7 @@ android {
         applicationId = "io.github.c666249.studyhub"
         minSdk = 26
         targetSdk = 35
+        // Chapter-only orientation release; build from the synchronized web contract.
         versionCode = 13
         versionName = "1.2.8"
     }
