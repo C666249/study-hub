@@ -110,3 +110,24 @@ body.dark .map-agent-host{--agent-surface:#20283a;--agent-ink:#f1f4fc;--agent-su
 .agent-artifact-download:active{transform:scale(.96)}
 .agent-artifact .agent-rich-note[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.agent-artifact-download{transition:none}}
+
+/* FMV A07 · session drawer, independently scrollable and isolated from the chat log. */
+.map-agent-history-button{display:grid;place-items:center;width:30px;height:32px;flex:none;padding:5px;border-radius:9px;background:transparent;color:var(--agent-sub)}
+.map-agent-head{gap:6px}
+.map-agent-head strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.map-agent-history{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;gap:9px;padding:13px;background:var(--agent-surface);color:var(--agent-ink);overflow:hidden;min-width:0}
+.agent-session-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}
+.agent-session-head button,.agent-session-options button{padding:8px 10px;border-radius:9px;background:var(--agent-tint);color:var(--agent-ink);font-size:12px}
+.agent-session-new{min-height:40px;flex:none;border-radius:12px;background:var(--agent-accent);color:var(--agent-surface);font-weight:600}
+.agent-session-search{width:100%;min-width:0;min-height:38px;flex:none;border:0;border-radius:12px;padding:9px 12px;background:linear-gradient(120deg,var(--agent-surface),var(--agent-tint));box-shadow:0 2px 8px #27395615;color:var(--agent-ink);font-size:13px}
+.agent-session-status{font-size:11px;color:var(--agent-sub);margin:0}
+.agent-session-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+.agent-session-row{display:flex;align-items:center;flex-wrap:wrap;gap:4px;border-bottom:1px solid #8694ae20;padding:4px 0}
+.agent-session-open{flex:1;min-width:0;display:block;text-align:left;background:transparent;color:var(--agent-ink);padding:10px;border-radius:10px}
+.agent-session-open[aria-current=true]{background:var(--agent-tint)}
+.agent-session-open strong,.agent-session-open small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agent-session-open strong{font-size:13px}
+.agent-session-open small{font-size:10px;color:var(--agent-sub);margin-top:3px}
+.agent-session-more{display:grid;place-items:center;width:36px;height:36px;background:transparent;color:var(--agent-sub);border-radius:9px;flex:none}
+.agent-session-options{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;padding:5px 8px 7px;font-size:12px}
+.agent-session-options[hidden]{display:none}
