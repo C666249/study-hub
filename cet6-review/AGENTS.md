@@ -138,3 +138,6 @@
 
 ## V3.1 助手输入焦点、侧栏与弹层连续性
 沿用 V3.0 已确认的渐变输入框与柔影，只覆盖聊天 textarea 从全局 :focus-visible 继承的硬绿框，不改变其他键盘焦点样式。FMV-DEFAULT-UI-001 / FMV-WEB-FOCUS-001。历史对话使用独立左侧滑入侧栏（480ms 单调减速，列表错峰渐显，关闭 320ms），保留聊天 DOM 和滚动状态，遮罩点击或关闭按钮收起；设置仍是独立层。助手开启前准备内容，先建立屏外起点再启动 520ms 缓出 transform；禁止自动聚焦输入触发键盘、开场重绘、退出中途清空。视口更新合帧，关闭 350ms 后再隐藏。减少动效偏好即时响应。旧 V3.0 冻结；真机流畅度需实际验证。
+
+## V3.2 PWA 与单动画所有者
+Six 独立 manifest ID /study-hub/cet6-review/six-app，scope /study-hub/cet6-review/，长期 library/ 为启动页，绿底 S 独立图标，在线优先，不新增缓存。Study Hub 根 scope 仍包含 Six：不要误称完全隔离，旧 Android PWA 链接接管需关闭或后续迁移刷题入口；不擅自改刷题正式入口及数据。Agent 参考 Nexa Stable75 的 onOpen/onClose 与 Stable65 CSS：持久自有遮罩层，底部固定几何，clip-path 480ms 单调缓出 + 12px 位移，开场锁定视口、取消 native dialog 自动布局，退出后再隐藏，键盘仅在稳定阶段按实际需要适配。保留原会话、历史侧栏、长按、拖曳与全屏。历史版本冻结。

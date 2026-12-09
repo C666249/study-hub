@@ -1,0 +1,26 @@
+{
+  "id": "/study-hub/cet6-review/six-app",
+  "name": "Six / 六级复盘",
+  "short_name": "Six",
+  "description": "英语六级复盘、词汇与 AI 学习助手",
+  "lang": "zh-CN",
+  "start_url": "/study-hub/cet6-review/library/",
+  "scope": "/study-hub/cet6-review/",
+  "display": "standalone",
+  "background_color": "#f4f5ef",
+  "theme_color": "#386d59",
+  "icons": [
+    {
+      "src": "pwa/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "pwa/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

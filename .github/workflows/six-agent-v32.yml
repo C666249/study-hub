@@ -1,0 +1,30 @@
+name: Six V3.2 UI and PWA Smoke
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'cet6-review/v3.2/**'
+      - 'cet6-review/pwa/**'
+      - 'cet6-review/manifest.webmanifest'
+      - 'cet6-review/tests/agent-v32*'
+      - '.github/workflows/six-agent-v32.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 >/tmp/six-http.log 2>&1 &
+          sleep 1
+          node cet6-review/tests/agent-v32-browser.mjs
+          node cet6-review/tests/agent-v32-motion.mjs
