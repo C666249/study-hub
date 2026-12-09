@@ -554,6 +554,8 @@ body.hub-dark.hub-knowledge-screen{background:#080c14!important}
 </style>
 <script src="/study-hub/src/ai-history-stable-v2.js"></script>
 <script src="/study-hub/src/ai-client-stable.js"></script>
+<script src="/study-hub/src/chat-message-actions.js"></script>
+<link rel="stylesheet" href="/study-hub/src/chat-message-actions.css">
 <script src="/study-hub/src/ai-controls-stable.js"></script>
 <link rel="stylesheet" href="/study-hub/src/ai-settings-stable.css">
 <script src="/study-hub/src/personal-figure-import.js"></script>
@@ -2952,13 +2954,21 @@ window.visualViewport?.addEventListener('scroll',scheduleAiPanelViewport,{passiv
 document.addEventListener('focusin',e=>{if(e.target.closest?.('#ai-chat-panel'))scheduleAiPanelViewport();});
 document.addEventListener('focusout',e=>{if(e.target.closest?.('#ai-chat-panel'))scheduleAiPanelViewport();});
 
+function bindQuizMessageActions(){
+ const msgs=document.getElementById('ai-chat-msgs');
+ window.StudyHubChatActions?.bind(msgs,{selector:'.ai-msg',resolve:b=>{
+   const user=b.classList.contains('text-right'),copy=b.querySelector(user?'span':'.ai-reply');
+   if(!copy||copy.querySelector('.ai-typing'))return null;
+   return {role:user?'user':'assistant',text:copy.dataset.rawMessage||copy.innerText};
+ },onEdit:text=>{const field=document.getElementById('ai-chat-input');if(field){field.value=text;field.focus();field.setSelectionRange(text.length,text.length)}}});
+}
 function toggleAiChat() {
     if(document.getElementById('ai-settings-sheet')){closeAiSettings();return;}
     aiChatOpen = !aiChatOpen;
     const panel = document.getElementById('ai-chat-panel');
     if (!panel) return;
-    if (aiChatOpen) { panel.classList.remove('hidden-panel'); updateAiPanelViewport(true); refreshAiProviderBtn();refreshTokenBtns(); openRouteOverlay('ai'); }
-    else { closeAiSettings(true,true); panel.classList.add('hidden-panel'); closeRouteOverlay('ai'); }
+    if (aiChatOpen) { bindQuizMessageActions(); panel.classList.remove('hidden-panel'); updateAiPanelViewport(true); refreshAiProviderBtn();refreshTokenBtns(); openRouteOverlay('ai'); }
+    else { window.StudyHubChatActions?.close(); closeAiSettings(true,true); panel.classList.add('hidden-panel'); closeRouteOverlay('ai'); }
 }
 
 // LaTeX $...$ → Unicode 数学符号转换
@@ -3040,6 +3050,7 @@ async function sendAiMsg() {
     input.value = '';
     aiLoading = true;
 
+    bindQuizMessageActions();
     // 显示用户消息
     msgs.innerHTML += '<div class=\"ai-msg text-right\"><span class=\"inline-block bg-purple-100 text-purple-800 rounded-xl px-3 py-1.5 text-xs max-w-[85%] text-left\">'+escHtml(text)+'</span></div>';
     // 显示加载中
@@ -3085,6 +3096,7 @@ async function sendAiMsg() {
         const completed=[...sentHistory,{role:'assistant',content:result.text}];
         if(aiChatQuestionId===sentQuestion&&aiChatHistory[aiChatHistory.length-1]===sentHistory[sentHistory.length-1])aiChatHistory=completed;
         const box=inner();if(box){
+          box.dataset.rawMessage=result.text;
           // Treat remote model output as untrusted; preserve text/Markdown without executable HTML.
           box.textContent=fixLatex(result.text);
           if(typeof marked!=='undefined'&&typeof DOMPurify!=='undefined'){box.innerHTML=DOMPurify.sanitize(marked.parse(fixLatex(result.text)));renderMermaid(box)}

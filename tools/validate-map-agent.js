@@ -16,8 +16,9 @@ const load=(p,k)=>{const w={};new Function('window',fs.readFileSync(path.join(ro
   assert.ok(tools.focus(result.focus));assert.deepEqual(focused,[node.id]);
   const html=fs.readFileSync(path.join(root,p),'utf8');assert.ok(html.includes('engine/agent-ui.js'));assert.ok(html.includes('engine/agent-core.js'));n+=c.nodes;
  }
- assert.throws(()=>agent.parse('not json'));assert.throws(()=>agent.parse('{"tool_calls":[1,2,3,4,5]}'));
+ assert.equal(agent.parse('泰勒、法约尔、韦伯分别代表科学管理、一般管理和科层制理论。').answer,'泰勒、法约尔、韦伯分别代表科学管理、一般管理和科层制理论。');assert.throws(()=>agent.parse('{bad json'));assert.throws(()=>agent.parse('{"tool_calls":[1,2,3,4,5]}'));
  const chapter={title:'test',data:{t:'root',p:'1',d:'content',c:[]}};
+ const ordinary=await agent.run({tools:agent.createTools(chapter,()=>{}),question:'泰勒 法约尔 韦伯的贡献地位对比',ask:async(msgs)=>{assert.ok(msgs[0].content.includes('通识知识'));return '泰勒：科学管理；法约尔：一般管理；韦伯：科层制理论。'}});assert.ok(ordinary.answer.includes('韦伯'));assert.equal(ordinary.focus,null);
  await assert.rejects(agent.run({tools:agent.createTools(chapter,()=>{}),question:'loop',ask:async()=>JSON.stringify({tool_calls:[{name:'chapter_outline',arguments:{}}]})}),/上限/);
  console.log('All registered chapters, full context, search/read/compare, validated focus and bounded tool loop passed; '+n+' nodes');
 })().catch(e=>{console.error(e);process.exitCode=1});

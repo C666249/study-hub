@@ -122,6 +122,7 @@ function restoreAiHistory(id) {
   if (inputRow) inputRow.classList.remove('hidden');
   if (btn) btn.style.color = '';
 
+  if(typeof bindQuizMessageActions==='function')bindQuizMessageActions();
   // Render conversation
   if (!msgs) return;
   msgs.innerHTML = '<div class="text-gray-400 text-xs text-center py-2">已恢复对话 — 继续提问</div>';
@@ -129,7 +130,7 @@ function restoreAiHistory(id) {
     if (m.role === 'user') {
       msgs.innerHTML += '<div class="ai-msg text-right"><span class="inline-block bg-purple-100 text-purple-800 rounded-xl px-3 py-1.5 text-xs max-w-[85%] text-left">' + escHtml(m.content) + '</span></div>';
     } else if (m.role === 'assistant') {
-      var html = (typeof marked !== 'undefined') ? marked.parse(m.content) : escHtml(m.content);
+      var html = (typeof marked !== 'undefined' && typeof DOMPurify !== 'undefined') ? DOMPurify.sanitize(marked.parse(m.content)) : escHtml(m.content);
       msgs.innerHTML += '<div class="ai-msg"><div class="inline-block bg-gray-100 text-gray-700 rounded-xl px-3 py-1.5 text-xs max-w-[85%] ai-reply">' + html + '</div></div>';
     }
   });

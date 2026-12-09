@@ -1,0 +1,42 @@
+/* Reusable message actions. Pointer hold, no system context menu, no automatic resend. */
+(function(root){
+'use strict';
+let activeMenu=null;
+const escape=e=>e?.closest?.('button,a,input,textarea,select,[contenteditable=true]');
+function close(){if(!activeMenu)return;const m=activeMenu;activeMenu=null;m.layer.classList.remove('shown');m.layer.inert=true;setTimeout(()=>m.layer.remove(),260)}
+function svg(path){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');const p=document.createElementNS(s.namespaceURI,'path');p.setAttribute('d',path);s.append(p);return s}
+function notice(text){const e=document.createElement('div');e.className='chat-action-notice';e.textContent=text;document.body.append(e);setTimeout(()=>e.remove(),1600)}
+async function copy(text){
+ try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);return true}}catch(_){}
+ const area=document.createElement('textarea');area.value=text;area.style.cssText='position:fixed;left:0;top:0;opacity:0;pointer-events:none';area.readOnly=true;document.body.append(area);area.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}area.remove();return ok
+}
+function open(bubble,opts){
+ close();const text=String(opts.text||'');if(!text.trim())return;
+ const layer=document.createElement('div');layer.className='chat-action-layer';const box=document.createElement('div');box.className='chat-action-menu';box.setAttribute('role','group');box.setAttribute('aria-label','消息操作');layer.append(box);
+ const make=(label,path,fn)=>{const b=document.createElement('button');b.type='button';b.append(svg(path),document.createTextNode(label));b.onclick=()=>{close();fn()};box.append(b)};
+ make('复制','M8 8h12v12H8z M16 8V4H4v12h4',async()=>notice(await copy(text)?'已复制':'复制失败，请检查浏览器权限'));
+ if(opts.edit)make('编辑','M4 20h4L20 8l-4-4L4 16z M14 6l4 4',()=>opts.edit(text));
+ document.body.append(layer);
+ const rect=bubble.getBoundingClientRect(),b=box.getBoundingClientRect(),vv=root.visualViewport,left=vv?.offsetLeft||0,top=vv?.offsetTop||0,width=vv?.width||innerWidth,height=vv?.height||innerHeight;
+ const above=rect.top-top>b.height+12;
+ box.style.left=Math.max(left+8,Math.min(left+width-b.width-8,rect.left+(rect.width-b.width)/2))+'px';
+ box.style.top=Math.max(top+8,Math.min(top+height-b.height-8,above?rect.top-b.height-8:rect.bottom+8))+'px';
+ box.style.transformOrigin=above?'bottom center':'top center';
+ layer.onclick=e=>{if(e.target===layer)close()};activeMenu={layer};
+ requestAnimationFrame(()=>{if(activeMenu?.layer===layer)layer.classList.add('shown')});
+}
+function bind(container,{selector,resolve,onEdit}){
+ if(!container||container.dataset.chatActionsBound)return;container.dataset.chatActionsBound='1';let hold=null,timer=0,fired=false;
+ const stop=()=>{clearTimeout(timer);timer=0;hold=null};
+ const find=e=>{const b=e.target.closest?.(selector);return b&&container.contains(b)&&!escape(e.target)?b:null};
+ function invoke(b){const v=resolve(b);if(!v||!v.text)return;open(b,{text:v.text,edit:v.role==='user'&&onEdit?text=>onEdit(text,b):null});fired=true}
+ container.addEventListener('pointerdown',e=>{if(e.button!==0||!e.isPrimary){stop();return}stop();fired=false;const b=find(e);if(!b)return;hold={id:e.pointerId,x:e.clientX,y:e.clientY,b};timer=setTimeout(()=>{if(hold&&hold.b.isConnected){invoke(hold.b);stop()}},500)});
+ container.addEventListener('pointermove',e=>{if(hold&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>8)stop()});
+ for(const type of ['pointerup','pointercancel','pointerleave','scroll'])container.addEventListener(type,stop,{passive:true});
+ container.addEventListener('contextmenu',e=>{const b=find(e);if(!b)return;e.preventDefault();if(!fired){stop();invoke(b)}});
+ container.addEventListener('click',e=>{if(fired){e.preventDefault();e.stopImmediatePropagation();fired=false}},true);
+ container.addEventListener('keydown',e=>{if(e.key==='Escape'){close();return}if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10')){const b=find(e);if(b){e.preventDefault();invoke(b)}}});
+}
+root.StudyHubChatActions=Object.freeze({bind,close});
+root.addEventListener('resize',close,{passive:true});root.visualViewport?.addEventListener('resize',close,{passive:true});
+})(globalThis);

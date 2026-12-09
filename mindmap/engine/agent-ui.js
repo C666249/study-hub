@@ -25,7 +25,7 @@ function config(){
 function refresh(){provider.textContent=config().provider==='agnes'?'Agnes AI':'DeepSeek';provider.title='单击切换 · 长按设置'}
 function viewport(){const vv=window.visualViewport,visible=vv?.height||innerHeight,offset=vv?.offsetTop||0;const bottom=Math.max(0,(document.documentElement.clientHeight||innerHeight)-visible-offset);host.style.setProperty('--agent-keyboard',bottom+'px');host.style.setProperty('--agent-height',Math.max(100,Math.min(visible*.58,visible-30,560))+'px')}
 function show(){opened=true;panel.inert=false;host.classList.add('is-open');launch.setAttribute('aria-expanded','true');viewport();refresh();scroll()}
-function hide(){opened=false;dismissSettings();input.blur();panel.inert=true;host.classList.remove('is-open');launch.setAttribute('aria-expanded','false')}
+function hide(){window.StudyHubChatActions?.close();opened=false;dismissSettings();input.blur();panel.inert=true;host.classList.remove('is-open');launch.setAttribute('aria-expanded','false')}
 function locate(id){if(!tools.get(id))return false;hide();return tools.focus(id)}
 function scroll(){log.scrollTop=log.scrollHeight}
 function appendMessage(text,user){const b=el('div','map-agent-msg '+(user?'is-user':'is-ai'));b.append(el('div','map-agent-copy',text));log.append(b);scroll();return b}
@@ -55,7 +55,7 @@ async function submit(question){
  const names={search_nodes:'检索知识点',read_nodes:'读取节点正文',compare_nodes:'比较分支',chapter_outline:'读取章节结构',focus_node:'准备定位'};
  try{
   const out=await api.run({tools,question,history,active:()=>seq===generation,
-   ask:async messages=>(await client.request(cfg,{messages,maxTokens:2400,probe:true,timeout:25000,idle:90000,onRoute:(_,backup)=>{if(backup&&seq===generation)copy.textContent='正在尝试备用线路…'}})).text,
+   ask:async messages=>(await client.request(cfg,{messages,maxTokens:cfg.model==='deepseek-reasoner'?8000:3200,timeout:25000,idle:90000,onRoute:(_,backup)=>{if(backup&&seq===generation)copy.textContent='正在尝试备用线路…'}})).text,
    onTool:(name)=>{copy.textContent='正在'+(names[name]||'分析')+'…';scroll()}
   });
   if(seq!==generation)return;
@@ -66,6 +66,7 @@ async function submit(question){
 }
 for(const [label,q] of [['总结本章','总结本章核心知识和复习重点，给出相关节点。'],['关联对比','找出本章不同主分支中有联系或容易混淆的知识点，比较异同并列出节点。']]){const b=el('button','',label);b.type='button';b.onclick=()=>submit(q);shortcuts.append(b)}
 form.onsubmit=e=>{e.preventDefault();submit(input.value)};input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit(input.value)}};
+window.StudyHubChatActions?.bind(log,{selector:'.map-agent-msg',resolve:b=>({text:b.querySelector('.map-agent-copy')?.textContent||'',role:b.classList.contains('is-user')?'user':'assistant'}),onEdit:text=>{input.value=text;input.focus();input.setSelectionRange(text.length,text.length)}});
 launch.onclick=()=>opened?hide():show();close.onclick=hide;settings.onclick=showSettings;
 const switchProvider=()=>{if(busy)return;try{storageSet('studyhub_ai_provider',config().provider==='agnes'?'deepseek':'agnes');refresh()}catch(_){}};
 if(window.StudyHubAiControls)window.StudyHubAiControls.bindProvider(provider,{tap:switchProvider,hold:showSettings});else provider.onclick=switchProvider;
