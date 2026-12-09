@@ -5,6 +5,11 @@ const scripts=['src/ai-client-stable.js','mindmap/engine/agent-core.js','mindmap
 const setup=String.raw`
 window.KnowledgeChapter={title:'管理学测试',data:{t:'管理学',c:[{t:'泰勒',d:'科学管理',c:[]}]}};
 window.StudyHubMapNavigation={focus:()=>true};localStorage.setItem('studyhub_agnes_key','fixture-not-real-key');
+localStorage.removeItem('studyhub_agent_workspace_v1');
+const oldMapKey='studyhub_map_agent_sessions_v1:旧章节',oldQuizKey='studyhub_ai_history_stable_v2';
+const oldMap=JSON.stringify({version:1,active:'old',sessions:[{id:'old',title:'旧知图记录',updated:1,turns:[{question:'旧知图问题',answer:'旧知图答案',state:'done',references:[]}]}]});
+const oldQuiz=JSON.stringify([{id:2,subject:'管理学',preview:'旧刷题记录',messages:[{role:'user',content:'旧刷题问题'},{role:'assistant',content:'旧刷题答案'}]}]);
+localStorage.setItem(oldMapKey,oldMap);localStorage.setItem(oldQuizKey,oldQuiz);
 const delay=ms=>new Promise(r=>setTimeout(r,ms));let calls=0;
 const fence=String.fromCharCode(96).repeat(3);
 const rich='可以。\n<answer>\n**泰勒**\n\n| 人物 | 贡献 |\n|---|---|\n| 泰勒 | 科学管理 |\n\n'+fence+'composeview\n'+JSON.stringify({type:'cards',items:[{title:'法约尔',text:'一般管理'}]})+'\n'+fence+'\n'+fence+'composeview\n'+JSON.stringify({type:'bar',items:[{label:'真实测试值',value:2}]})+'\n'+fence+'\n</answer>';
@@ -50,7 +55,7 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
  await until(()=>!send.disabled,'document route never finished');
  check(calls===4&&document.querySelector('.map-agent-log .agent-artifact'),'explicit DOCX intent did not create real file card');
  const key='studyhub_agent_workspace_v1',stored=JSON.parse(localStorage.getItem(key));
- check(stored.sessions.length===1&&stored.sessions[0].turns.length===3&&stored.sessions[0].turns[2].state==='done','session not persisted');
+ check(stored.sessions.length===3&&stored.sessions[0].turns.length===3&&stored.sessions[0].turns[2].state==='done','session not persisted');check(stored.sessions.some(s=>s.title==='旧知图记录')&&stored.sessions.some(s=>s.title==='旧刷题记录'),'legacy import missing');check(localStorage.getItem(oldMapKey)===oldMap&&localStorage.getItem(oldQuizKey)===oldQuiz,'legacy histories overwritten');
  document.querySelector('.map-agent-history-button').click();
  check(document.querySelector('.agent-session-open'),'history drawer missing');
  document.querySelector('.agent-session-new').click();
@@ -62,7 +67,7 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
  check(document.querySelector('.map-agent-log .agent-artifact'),'restored document card missing');
  check(calls===4,'restoring history made a model request');
  const search=document.querySelector('.map-agent-history-button');search.click();const field=document.querySelector('.agent-session-search');field.value='不存在的内容';field.dispatchEvent(new Event('input'));check(!document.querySelector('.agent-session-open'),'history search did not filter');field.value='科学管理';field.dispatchEvent(new Event('input'));check(document.querySelector('.agent-session-open'),'history body search missing');document.querySelector('.agent-session-head button').click();await until(()=>!document.querySelector('.map-agent-history'),'search drawer never closed');
- const grab=document.querySelector('.agent-panel-grab'),panel=document.querySelector('.map-agent-panel'),h=panel.getBoundingClientRect().height;grab.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));await delay(350);check(panel.getBoundingClientRect().height>h,'full-height toggle missing');grab.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));await delay(350);
+ const grab=document.querySelector('.agent-panel-grab'),panel=document.querySelector('.map-agent-panel'),h=parseFloat(document.querySelector('.map-agent-host').style.getPropertyValue('--agent-height'));grab.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));await delay(350);check(panel.classList.contains('is-full')&&parseFloat(document.querySelector('.map-agent-host').style.getPropertyValue('--agent-height'))>h,'full-height toggle missing');grab.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));await delay(350);
  const card=document.querySelector('.map-agent-log .agent-artifact');[...card.querySelectorAll('button')].find(b=>b.textContent==='预览').click();check(document.querySelector('.agent-file-reader')?.textContent.includes('科学管理'),'file preview missing');document.querySelector('.agent-file-reader button').click();check(!document.querySelector('.agent-file-reader'),'reader did not close');
  const output=b=>StudyHubAgentRich.render(scratch,fence+'composeview\n'+JSON.stringify(b)+'\n'+fence,true);
  output({type:'chart',title:'真实测试',kind:'line',data:[{label:'A',value:1},{label:'B',value:3}]});check(scratch.querySelector('svg polyline'),'line chart missing');scratch.querySelector('.fmv-output-actions button').click();check(scratch.querySelector('svg circle[stroke-dasharray]'),'pie chart missing');scratch.querySelectorAll('.fmv-output-actions button')[1].click();check(scratch.querySelector('table'),'chart data table missing');
