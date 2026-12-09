@@ -27,3 +27,4 @@ jobs:
           sleep 1
           node cet6-review/tests/agent-v33-browser.mjs
           node cet6-review/tests/agent-v33-motion.mjs
+          node cet6-review/tests/agent-v33-features.mjs
