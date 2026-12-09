@@ -9,7 +9,7 @@ const delay=ms=>new Promise(r=>setTimeout(r,ms));let calls=0;
 const fence=String.fromCharCode(96).repeat(3);
 const rich='可以。\n<answer>\n**泰勒**\n\n| 人物 | 贡献 |\n|---|---|\n| 泰勒 | 科学管理 |\n\n'+fence+'composeview\n'+JSON.stringify({type:'cards',items:[{title:'法约尔',text:'一般管理'}]})+'\n'+fence+'\n'+fence+'composeview\n'+JSON.stringify({type:'bar',items:[{label:'真实测试值',value:2}]})+'\n'+fence+'\n</answer>';
 window.fetch=async(_,opts)=>{
- calls++;const parts=calls===1?['可以。\n<answer>\n**泰勒**\n',rich.slice('可以。\n<answer>\n**泰勒**\n'.length)]:calls===2?['{"tool_calls":[','{"name":"read_nodes","arguments":{"ids":["root-0"]}}]}']:['已读取泰勒。'];
+ calls++;const parts=calls===1?['可以。\n<answer>\n**泰勒**\n',rich.slice('可以。\n<answer>\n**泰勒**\n'.length)]:calls===2?['{"tool_calls":[','{"name":"read_nodes","arguments":{"ids":["root-0"]}}]}']:calls===3?['已读取泰勒。']:['# 管理学复习文档\n','泰勒提出科学管理。'];
  const enc=new TextEncoder();return new Response(new ReadableStream({async start(c){try{for(const p of parts){c.enqueue(enc.encode('data: '+JSON.stringify({choices:[{delta:{content:p}}]})+'\n\n'));await delay(220)}c.enqueue(enc.encode('data: [DONE]\n\n'));c.close()}catch(_){}}}),{headers:{'Content-Type':'text/event-stream'}});
 };
 `;
@@ -45,6 +45,22 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
  check(!StudyHubAgentRich.artifact({...doc,format:'exe'}),'unsupported file type accepted');
  StudyHubAgentRich.render(scratch,fence+'json\n'+JSON.stringify({type:'card',items:[{title:'泰勒',text:'科学管理'}]})+'\n'+fence,true);
  check(scratch.querySelector('.agent-rich-card')&&!scratch.querySelector('pre'),'singular card protocol not normalized');
+
+ submit('我说的是给我一个文件，docx文件吧');
+ await until(()=>!send.disabled,'document route never finished');
+ check(calls===4&&document.querySelector('.map-agent-log .agent-artifact'),'explicit DOCX intent did not create real file card');
+ const key='studyhub_map_agent_sessions_v1:管理学测试',stored=JSON.parse(localStorage.getItem(key));
+ check(stored.sessions.length===1&&stored.sessions[0].turns.length===3&&stored.sessions[0].turns[2].state==='done','session not persisted');
+ document.querySelector('.map-agent-history-button').click();
+ check(document.querySelector('.agent-session-open'),'history drawer missing');
+ document.querySelector('.agent-session-new').click();
+ await until(()=>!document.querySelector('.map-agent-history'),'history drawer failed to close');
+ check(!document.querySelector('.map-agent-log .map-agent-msg'),'new session retained old messages');
+ document.querySelector('.map-agent-history-button').click();
+ document.querySelector('.agent-session-open').click();
+ await until(()=>!document.querySelector('.map-agent-history'),'restored drawer failed to close');
+ check(document.querySelector('.map-agent-log .agent-artifact'),'restored document card missing');
+ check(calls===4,'restoring history made a model request');
  document.body.dataset.result='pass';
 }catch(e){document.body.dataset.result='fail';document.body.dataset.error=e.message}})();
 `;
