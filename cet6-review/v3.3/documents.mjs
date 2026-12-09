@@ -1,0 +1,31 @@
+/* Six document output: no network, no model-generated executable code. */
+const enc=new TextEncoder();
+const bytes=x=>typeof x==="string"?enc.encode(x):x;
+function join(a){const size=a.reduce((n,x)=>n+x.length,0),r=new Uint8Array(size);let i=0;for(const x of a){r.set(x,i);i+=x.length}return r}
+const le=(n,k)=>Uint8Array.from({length:k},(_,i)=>(n>>>(i*8))&255);
+function crc(a){let c=-1;for(const b of a){c^=b;for(let j=0;j<8;j++)c=(c>>>1)^((c&1)?0xedb88320:0)}return (c^-1)>>>0}
+export function zip(files){let offset=0;const local=[],central=[];for(const [name,raw] of Object.entries(files)){const n=bytes(name),d=bytes(raw),c=crc(d),h=join([le(0x04034b50,4),le(20,2),le(0x800,2),le(0,2),le(0,2),le(33,2),le(c,4),le(d.length,4),le(d.length,4),le(n.length,2),le(0,2),n]);local.push(h,d);central.push(join([le(0x02014b50,4),le(20,2),le(20,2),le(0x800,2),le(0,2),le(0,2),le(33,2),le(c,4),le(d.length,4),le(d.length,4),le(n.length,2),le(0,2),le(0,2),le(0,2),le(0,2),le(0,4),le(offset,4),n]));offset+=h.length+d.length}const cd=join(central);return join([...local,cd,join([le(0x06054b50,4),le(0,2),le(0,2),le(central.length,2),le(central.length,2),le(cd.length,4),le(offset,4),le(0,2)])])}
+const xml=t=>String(t).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"})[c]);
+const plain=t=>String(t).replace(/(\*\*|__|`)/g,"").replace(/^\s*[-*]\s+/,"• ");
+export function docx(title,text){
+ const lines=[{text:title,heading:1},...String(text).split("\n").map(t=>{const m=t.match(/^(#{1,6})\s+(.+)/);return {text:plain(m?m[2]:t),heading:m?Math.min(3,m[1].length+1):0}})];
+ const p=lines.map(x=>'<w:p><w:pPr><w:spacing w:after="120" w:line="340" w:lineRule="auto"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Microsoft YaHei"/>'+(x.heading?'<w:b/><w:color w:val="315D4B"/>':'')+'<w:sz w:val="'+(x.heading===1?40:x.heading?30:23)+'"/></w:rPr><w:t xml:space="preserve">'+xml(x.text)+'</w:t></w:r></w:p>').join("");
+ return new Blob([zip({"[Content_Types].xml":'<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',"_rels/.rels":'<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',"word/document.xml":'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+p+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1080" w:right="1080" w:bottom="1080" w:left="1080"/></w:sectPr></w:body></w:document>'})],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+}
+export function pdfBytes(images){const parts=[bytes("%PDF-1.4\n% Six\n")],offsets=[0];let length=parts[0].length;const add=(id,body)=>{const a=join([bytes(id+" 0 obj\n"),bytes(body),bytes("\nendobj\n")]);offsets[id]=length;parts.push(a);length+=a.length};
+ add(1,"<< /Type /Catalog /Pages 2 0 R >>");add(2,"<< /Type /Pages /Count "+images.length+" /Kids ["+images.map((_,i)=>(3+i*3)+" 0 R").join(" ")+"] >>");
+ for(const [i,img] of images.entries()){const n=3+i*3,cmd=bytes("q\n595 0 0 842 0 0 cm\n/Im0 Do\nQ\n");add(n,"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 "+(n+1)+" 0 R >> >> /Contents "+(n+2)+" 0 R >>");add(n+1,join([bytes("<< /Type /XObject /Subtype /Image /Width "+img.width+" /Height "+img.height+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+img.data.length+" >>\nstream\n"),img.data,bytes("\nendstream")]));add(n+2,join([bytes("<< /Length "+cmd.length+" >>\nstream\n"),cmd,bytes("endstream")]))}
+ const xref=length;parts.push(bytes("xref\n0 "+offsets.length+"\n0000000000 65535 f \n"+offsets.slice(1).map(n=>String(n).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<< /Size "+offsets.length+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF\n"));return join(parts)}
+export async function createDocument(block){
+ const {title,format,content}=block;if(format==="docx")return {blob:docx(title,content),pages:[]};if(format!=="pdf")return {blob:new Blob([content],{type:format==="json"?"application/json":"text/plain;charset=utf-8"}),pages:[]};
+ await document.fonts?.ready;
+ const images=[],pages=[];let c,ctx,y;
+ const start=()=>{c=document.createElement("canvas");c.width=1190;c.height=1684;ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle="#315d4b";ctx.font="600 23px system-ui, sans-serif";ctx.fillText("Six  /  英语学习资料",80,66);y=115};
+ const finish=()=>{ctx.fillStyle="#65786b";ctx.font="22px system-ui, sans-serif";ctx.textAlign="right";ctx.fillText(String(pages.length+1),1110,1620);ctx.textAlign="left";const url=c.toDataURL("image/jpeg",.91);pages.push(url);images.push({width:c.width,height:c.height,data:Uint8Array.from(atob(url.split(",")[1]),x=>x.charCodeAt(0))})};
+ start();for(const [i,line] of [title,...String(content).split("\n")].entries()){
+ const heading=i===0||/^#{1,6}\s/.test(line),t=plain(line.replace(/^#{1,6}\s+/,""));const size=i===0?48:heading?35:29,step=Math.round(size*1.55);
+ const font=(heading?"600 ":"400 ")+size+'px system-ui,"Noto Sans CJK SC","Microsoft YaHei",sans-serif';ctx.font=font;
+ let a="",rows=[];for(const w of t.match(/[A-Za-z0-9'’-]+|\s+|./gu)||[]){if(ctx.measureText(a+w).width>1030&&a){rows.push(a.trimEnd());a=w.trimStart()}else a+=w}rows.push(a);
+ for(const row of rows){if(y+step>1550){finish();start();if(pages.length>=30)throw Error("PDF 超过30页，请分段生成")}ctx.font=font;ctx.fillStyle=heading?"#315d4b":"#252d28";ctx.fillText(row,80,y+size);y+=step}y+=heading?15:8;
+ }finish();return {blob:new Blob([pdfBytes(images)],{type:"application/pdf"}),pages};
+}

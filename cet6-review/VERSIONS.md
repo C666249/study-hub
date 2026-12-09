@@ -27,3 +27,4 @@ Published versions are immutable. Never overwrite or redirect a version-specific
 | V3.0 | Learning Agent, Agnes streaming, rich output and local history | v3.0/ |
 | V3.1 | Remove input focus rectangle, left history drawer, stable sheet easing | v3.1/ |
 | V3.2 | Independent Six PWA and NEXA-style single-owner bottom sheet reveal | v3.2/ |
+| V3.3 | Selected study Agent upgrades, trace, gestures, syntax, local stats and document output | v3.3/ |
