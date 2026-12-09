@@ -49,7 +49,7 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
  submit('我说的是给我一个文件，docx文件吧');
  await until(()=>!send.disabled,'document route never finished');
  check(calls===4&&document.querySelector('.map-agent-log .agent-artifact'),'explicit DOCX intent did not create real file card');
- const key='studyhub_map_agent_sessions_v1:管理学测试',stored=JSON.parse(localStorage.getItem(key));
+ const key='studyhub_agent_workspace_v1',stored=JSON.parse(localStorage.getItem(key));
  check(stored.sessions.length===1&&stored.sessions[0].turns.length===3&&stored.sessions[0].turns[2].state==='done','session not persisted');
  document.querySelector('.map-agent-history-button').click();
  check(document.querySelector('.agent-session-open'),'history drawer missing');
@@ -61,6 +61,14 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
  await until(()=>!document.querySelector('.map-agent-history'),'restored drawer failed to close');
  check(document.querySelector('.map-agent-log .agent-artifact'),'restored document card missing');
  check(calls===4,'restoring history made a model request');
+ const search=document.querySelector('.map-agent-history-button');search.click();const field=document.querySelector('.agent-session-search');field.value='不存在的内容';field.dispatchEvent(new Event('input'));check(!document.querySelector('.agent-session-open'),'history search did not filter');field.value='科学管理';field.dispatchEvent(new Event('input'));check(document.querySelector('.agent-session-open'),'history body search missing');document.querySelector('.agent-session-head button').click();await until(()=>!document.querySelector('.map-agent-history'),'search drawer never closed');
+ const grab=document.querySelector('.agent-panel-grab'),panel=document.querySelector('.map-agent-panel'),h=panel.getBoundingClientRect().height;grab.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));await delay(350);check(panel.getBoundingClientRect().height>h,'full-height toggle missing');grab.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));await delay(350);
+ const card=document.querySelector('.map-agent-log .agent-artifact');[...card.querySelectorAll('button')].find(b=>b.textContent==='预览').click();check(document.querySelector('.agent-file-reader')?.textContent.includes('科学管理'),'file preview missing');document.querySelector('.agent-file-reader button').click();check(!document.querySelector('.agent-file-reader'),'reader did not close');
+ const output=b=>StudyHubAgentRich.render(scratch,fence+'composeview\n'+JSON.stringify(b)+'\n'+fence,true);
+ output({type:'chart',title:'真实测试',kind:'line',data:[{label:'A',value:1},{label:'B',value:3}]});check(scratch.querySelector('svg polyline'),'line chart missing');scratch.querySelector('.fmv-output-actions button').click();check(scratch.querySelector('svg circle[stroke-dasharray]'),'pie chart missing');scratch.querySelectorAll('.fmv-output-actions button')[1].click();check(scratch.querySelector('table'),'chart data table missing');
+ output({type:'mindmap',title:'学习树',root:{label:'中心',children:[{label:'分支',children:[{label:'子节点'}]}]}});check(scratch.querySelectorAll('svg g').length===3,'mindmap missing');scratch.querySelector('svg g[role=button]').dispatchEvent(new MouseEvent('click',{bubbles:true}));check(scratch.querySelectorAll('svg g').length===1,'mindmap branch collapse missing');
+ const abortFetch=window.fetch;window.fetch=(_,o)=>new Promise((resolve,reject)=>o.signal.addEventListener('abort',()=>reject(new DOMException('Aborted','AbortError')),{once:true}));submit('停止测试');await until(()=>!document.querySelector('.agent-stop').hidden,'stop unavailable');document.querySelector('.agent-stop').click();await until(()=>!send.disabled,'cancel never settled');check(document.querySelector('.map-agent-log').textContent.includes('已停止生成'),'cancel status missing');window.fetch=abortFetch;
+
  document.body.dataset.result='pass';
 }catch(e){document.body.dataset.result='fail';document.body.dataset.error=e.message}})();
 `;
