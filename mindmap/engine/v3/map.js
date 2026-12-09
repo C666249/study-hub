@@ -5,7 +5,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Tab'||e.key.startsWith('Arro
 document.addEventListener('click',e=>{if(e.detail===0||document.documentElement.dataset.inputMode==='keyboard')return;const control=e.target.closest('button,a[href]');if(control&&document.activeElement===control)control.blur()},true);
 
 const data=structuredClone(window.KnowledgeChapter.data);
-const $=id=>document.getElementById(id),stage=$('stage'),world=$('world'),nodes=$('nodes'),edges=$('edges'),NS='http://www.w3.org/2000/svg',palette=['#526F94','#527C6C','#906F4D','#796985','#4E7480','#68735F'];const index=new Map(),open=new Set(['root']),els=new Map(),lines=new Map();let searchTarget=null,searchAncestors=new Set(),searchHits=new Set(),cameraFrame=0,searchSeq=0,rootText=false,current=new Map(),selected=null,pan={x:0,y:0,z:1},raf=0,animation=0,pointers=new Map(),gesture=null,swallow=false;
+const $=id=>document.getElementById(id),stage=$('stage'),world=$('world'),nodes=$('nodes'),edges=$('edges'),NS='http://www.w3.org/2000/svg',palette=['#526F94','#527C6C','#906F4D','#796985','#4E7480','#68735F'].map((fallback,i)=>getComputedStyle(document.documentElement).getPropertyValue('--map-branch-'+i).trim()||fallback);const index=new Map(),open=new Set(['root']),els=new Map(),lines=new Map();let searchTarget=null,searchAncestors=new Set(),searchHits=new Set(),cameraFrame=0,searchSeq=0,rootText=false,current=new Map(),selected=null,pan={x:0,y:0,z:1},raf=0,animation=0,pointers=new Map(),gesture=null,swallow=false;
 const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function assign(d,id='root',parent=null,depth=0,side=0,color='#192c51'){
 Object.assign(d,{id,parent,depth,side,color});index.set(id,d);
@@ -44,8 +44,8 @@ function annotation(d){if(d.isText||!d.detail||role(d.detail)!=='overview')retur
 function kids(d){if(d.isText)return [];if(!d.depth)return d.c;return open.has(d.id)?[...d.c,...(d.detail&&role(d.detail)!=='overview'?[d.detail]:[])]:[]}
 function hasNext(d){return !d.isText&&(d.c.length>0||!!d.detail)}
 function size(d){if(d._size)return d._size;let box,w;
-if(d.isText){const note=role(d)==='overview';w=note?Math.max(100,size(d.parent).w-16):d.t.length<=33?Math.max(166,Math.min(420,d.t.length*15+38)):d.t.length<=100?400:520;box=el('div','tile text-node '+role(d));box.style.cssText='position:fixed;visibility:hidden;left:-9999px;top:0;width:'+w+'px;height:auto;';box.style.setProperty('--branch',d.color);box.dataset.side=d.side;populateText(box,d);}
-else{w=!d.depth?224:d.depth===1?215:Math.min(300,Math.max(144,d.t.length*15+60));box=el('div','tile '+role(d));box.style.cssText='position:fixed;visibility:hidden;left:-9999px;top:0;width:'+w+'px;height:auto;min-height:0;';box.style.setProperty('--branch',d.color);box.dataset.side=d.side;const tag=importance(d);if(tag)box.dataset.priority=tag;const c=el('span','copy');fillTitle(c,d);box.append(c);if(hasNext(d)&&d.depth)box.append(el('span','chev'));}
+if(d.isText){const note=role(d)==='overview';w=note?Math.max(100,size(d.parent).w-16):d.t.length<=33?Math.max(166,Math.min(420,d.t.length*15+38)):d.t.length<=100?400:520;box=el('div','tile text-node '+role(d));box.style.cssText='position:fixed;visibility:hidden;left:-9999px;top:0;width:'+w+'px;height:auto;';box.style.setProperty('--branch',d.color);box.dataset.side=d.side;box.dataset.depth=d.depth;populateText(box,d);}
+else{w=!d.depth?224:d.depth===1?215:Math.min(300,Math.max(144,d.t.length*15+60));box=el('div','tile '+role(d));box.style.cssText='position:fixed;visibility:hidden;left:-9999px;top:0;width:'+w+'px;height:auto;min-height:0;';box.style.setProperty('--branch',d.color);box.dataset.side=d.side;box.dataset.depth=d.depth;const tag=importance(d);if(tag)box.dataset.priority=tag;const c=el('span','copy');fillTitle(c,d);box.append(c);if(hasNext(d)&&d.depth)box.append(el('span','chev'));}
 document.body.append(box);const h=Math.max(d.isText?role(d)==='overview'?30:48:!d.depth?86:d.depth===1?60:46,Math.ceil(box.getBoundingClientRect().height)+3);box.remove();return d._size={w,h}}
 const gapY=24,gapX=70,noteGap=8;
 function block(d){const s=size(d),note=annotation(d);if(!note)return s;const n=size(note);return {w:Math.max(s.w,n.w),h:s.h+noteGap+n.h}}
@@ -58,7 +58,7 @@ for(const side of [-1,1]){const arr=kids(data).filter(c=>c.side===side),total=ar
 
 function el(tag,cl,t){const e=document.createElement(tag);if(cl)e.className=cl;if(t!=null)e.textContent=t;return e}
 function make(d){
-const b=el(d.isText?'div':'button','tile '+(d.isText?'text-node ':'fmv-clean-focus ')+role(d));b.dataset.id=d.id;b.dataset.side=d.side;b.style.setProperty('--branch',d.color);
+const b=el(d.isText?'div':'button','tile '+(d.isText?'text-node ':'fmv-clean-focus ')+role(d));b.dataset.id=d.id;b.dataset.side=d.side;b.dataset.depth=d.depth;b.style.setProperty('--branch',d.color);
 if(d.isText){populateText(b,d);nodes.append(b);els.set(d.id,b);return b}
 const c=el('span','copy');fillTitle(c,d);b.append(c);const tag=importance(d);if(tag)b.dataset.priority=tag;
 if(d.detail)b.dataset.hasText='true';

@@ -1,7 +1,9 @@
 // Render actual CSS in Chromium, exercising the nested title-key that caused the regression.
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),{pathToFileURL}=require('node:url'),{execFileSync}=require('node:child_process');
 const root=path.resolve(__dirname,'..'),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'map-contrast-'));
-const palette=['#526F94','#527C6C','#906F4D','#796985','#4E7480','#68735F'];
+const css=fs.readFileSync(path.join(root,'mindmap/engine/stable-palette.css'),'utf8');
+const palette=[...css.matchAll(/--map-branch-\d+:(#[a-f0-9]{6})/g)].map(m=>m[1]);
+if(palette.length!==6)throw Error('Expected six stable branch colors');
 const url=p=>pathToFileURL(path.join(root,p)).href;
 const bodyTest=String.raw`
 function rgb(s){let m=s.match(/^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/[^)]*)?\)$/);if(m)return m.slice(1,4).map(Number);m=s.match(/^rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/);if(m)return m.slice(1,4).map(x=>Number(x)/255);throw Error('unsupported color '+s)}
@@ -13,6 +15,12 @@ try{
  document.body.classList.toggle('dark',dark);
  for(const tile of document.querySelectorAll('.tile')){
  const bg=getComputedStyle(tile).backgroundColor;
+ if(!tile.classList.contains('search-hit')&&(tile.classList.contains('group')||tile.classList.contains('concept'))){
+ const level=Number(tile.dataset.depth),base=rgb(getComputedStyle(document.body).getPropertyValue('--surface').trim().startsWith('#')?'rgb('+getComputedStyle(document.body).getPropertyValue('--surface').trim().slice(1).match(/../g).map(x=>parseInt(x,16)).join(',')+')':getComputedStyle(document.body).getPropertyValue('--surface').trim());
+ const actual=rgb(bg),branch=tile.style.getPropertyValue('--branch').trim().slice(1).match(/../g).map(x=>parseInt(x,16)/255);
+ const amount=(dark?(level===2?.27:level===3?.17:.10):(level===2?.27:level===3?.12:.07))+(tile.classList.contains('selected')?.06:0);
+ if(actual.some((v,i)=>Math.abs(v-(base[i]*(1-amount)+branch[i]*amount))>.006))throw Error('Branch tint mismatch '+[tile.className,level,bg].join(' '));
+ }
  for(const el of tile.querySelectorAll('.title-key,.title-ink,.node-meta,.priority-star')){
  const fg=getComputedStyle(el).color,r=ratio(fg,bg);
  if(tile.classList.contains('main')&&!tile.classList.contains('search-hit')&&rgb(fg).some(v=>v<.999))throw Error('Main card must have white text: '+fg);
@@ -25,7 +33,7 @@ try{
 `;
 try{
  for(const engine of ['v2','v3']){
- const tiles=['root','main','main selected','group','concept'].flatMap(role=>palette.flatMap((c,i)=>['',' search-hit'].map(state=>'<button class="tile '+role+state+'" data-priority="重点" data-id="root-'+i+'" style="--branch:'+c+'"><span class="copy"><strong class="node-title"><span class="priority-star">★</span><span class="title-ink">标题<span class="title-key">关键词</span></span></strong><small class="node-meta">P1–5</small></span></button>'))).join('');
+ const tiles=['root','main','main selected','group','group selected','concept','concept selected'].flatMap(role=>[2,3,4].flatMap(depth=>palette.flatMap((c,i)=>['',' search-hit'].map(state=>'<button class="tile '+role+state+'" data-priority="重点" data-id="root-'+i+'" data-depth="'+depth+'" style="--branch:'+c+'"><span class="copy"><strong class="node-title"><span class="priority-star">★</span><span class="title-ink">标题<span class="title-key">关键词</span></span></strong><small class="node-meta">P1–5</small></span></button>')))).join('');
  const p=path.join(tmp,engine+'.html');
  fs.writeFileSync(p,'<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="'+url('mindmap/engine/'+engine+'/map.css')+'"><link rel="stylesheet" href="'+url('mindmap/engine/stable-palette.css')+'"><style>*,*::before,*::after{transition:none!important;animation:none!important}</style><body>'+tiles+'<script>'+bodyTest+'</script>');
  const dom=execFileSync(process.env.CHROME_BIN||'google-chrome',['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--allow-file-access-from-files','--dump-dom',pathToFileURL(p).href],{encoding:'utf8',timeout:45000,stdio:['ignore','pipe','pipe']});
