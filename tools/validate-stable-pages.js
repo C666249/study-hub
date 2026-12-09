@@ -29,6 +29,7 @@ for(const s of catalog.subjects){
   assert.ok(/^chapters\/[a-z0-9_-]+\/[a-z0-9_-]+\/[a-z0-9_.-]+\/index\.html$/i.test(c.href),'Invalid chapter entry '+c.href);
   const p='mindmap/'+c.href;pages.add(p);checkPageAssets(p);
   assert.match(read(p),/engine\/hub-bridge\.js/,'Missing integration bridge '+p);
+  assert.match(read(p),/engine\/agent-ui\.js/,'Missing knowledge agent '+p);
   const chapter=load(path.posix.join(path.posix.dirname(p),'../chapter.js'),'KnowledgeChapter');
   assert.equal(chapter.id,key,'Chapter ID mismatch');assert.equal(chapter.title,c.title,'Chapter title mismatch');
   const nodes=new Map();

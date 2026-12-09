@@ -4,7 +4,13 @@
  const id=p.get('node'),expected=p.get('title');
  if(p.get('theme')==='dark')document.body.classList.add('dark');
  else if(p.get('theme')==='light')document.body.classList.remove('dark');
+ // View-only adapter: validate the actual engine node ID, then use original search navigation.
+ window.StudyHubMapNavigation=Object.freeze({focus(nodeId){
+   if(typeof nodeId!=='string'||!index.has(nodeId))return false;
+   choose(index.get(nodeId));return true;
+ }});
  const link=document.querySelector('.home-link');
+ if(link)link.addEventListener('click',e=>{if(window.StudyHubMapAgentUI?.close()){e.preventDefault();e.stopImmediatePropagation()}},true);
  if(embedded&&link){
    link.setAttribute('aria-label','返回学习系统');
    link.addEventListener('click',e=>{e.preventDefault();window.parent.postMessage({type:'studyhub-map-back'},location.origin)});

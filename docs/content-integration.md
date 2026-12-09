@@ -52,3 +52,7 @@
 ### AI 设置容器动效
 
 长按或缺少 Key 时复用原答疑容器，实测起始高度，底部锚定并连续生长至可视区上限（正常屏幕约55%）；420ms 几何过渡、设置项逐级显现、关闭逆序退出后恢复原聊天实测高度。顶部标题与底部保存/测试固定，中部设置独立滚动。键盘出现时按 visualViewport 收敛高度；系统返回先关闭设置再退出答疑。页面切换即时清理，减少动态效果时直接切换。只改显示层，不修改 AI 凭据、模型或历史记录。
+
+## 知图 Agent（正式线）
+
+所有注册章节在原引擎与 hub-bridge 之后加载共享 AI client/controls、agent-core.js、agent-ui.js 和独立 agent.css。Agent 读取当前 KnowledgeChapter 全树（包括折叠节点），与刷题共享同源本地 AI 配置。模型通过 JSON 指令调用 search_nodes、read_nodes、compare_nodes、chapter_outline、focus_node；不执行模型代码，校验 ID、限制调用次数、只开放只读数据与视图定位。focus 复用实际 choose(index.get(id))，关闭助手后原有搜索定位动画移动画布；回答引用按钮可逐个跳转。跨分支语义联系由模型推断，树距离由工具计算，不写回课件或添加虚构连线。添加章节必须沿用同一 Agent 资源。CI 使用模拟模型验证全部注册章节和工具；真实模型、Android WebView 手势仍需真机验收。
