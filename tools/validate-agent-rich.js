@@ -1,0 +1,43 @@
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),{pathToFileURL}=require('node:url'),{execFileSync}=require('node:child_process');
+const root=path.resolve(__dirname,'..'),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'map-agent-rich-'));
+const src=p=>fs.readFileSync(path.join(root,p),'utf8');
+const scripts=['src/ai-client-stable.js','mindmap/engine/agent-core.js','mindmap/engine/agent-presentation.js','mindmap/engine/agent-rich.js','mindmap/engine/agent-trace.js','mindmap/engine/agent-ui.js'];
+const setup=String.raw`
+window.KnowledgeChapter={title:'管理学测试',data:{t:'管理学',c:[{t:'泰勒',d:'科学管理',c:[]}]}};
+window.StudyHubMapNavigation={focus:()=>true};localStorage.setItem('studyhub_agnes_key','fixture-not-real-key');
+const delay=ms=>new Promise(r=>setTimeout(r,ms));let calls=0;
+const fence=String.fromCharCode(96).repeat(3);
+const rich='可以。\n<answer>\n**泰勒**\n\n| 人物 | 贡献 |\n|---|---|\n| 泰勒 | 科学管理 |\n\n'+fence+'composeview\n'+JSON.stringify({type:'cards',items:[{title:'法约尔',text:'一般管理'}]})+'\n'+fence+'\n'+fence+'composeview\n'+JSON.stringify({type:'bar',items:[{label:'真实测试值',value:2}]})+'\n'+fence+'\n</answer>';
+window.fetch=async(_,opts)=>{
+ calls++;const parts=calls===1?['可以。\n<answer>\n**泰勒**\n',rich.slice('可以。\n<answer>\n**泰勒**\n'.length)]:calls===2?['{"tool_calls":[','{"name":"read_nodes","arguments":{"ids":["root-0"]}}]}']:['已读取泰勒。'];
+ const enc=new TextEncoder();return new Response(new ReadableStream({async start(c){try{for(const p of parts){c.enqueue(enc.encode('data: '+JSON.stringify({choices:[{delta:{content:p}}]})+'\n\n'));await delay(220)}c.enqueue(enc.encode('data: [DONE]\n\n'));c.close()}catch(_){}}}),{headers:{'Content-Type':'text/event-stream'}});
+};
+`;
+const verify=String.raw`
+const check=(v,m)=>{if(!v)throw Error(m)};
+async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}throw Error(m)}
+(async()=>{try{
+ document.querySelector('.map-agent-launch').click();const input=document.querySelector('.map-agent-input'),form=document.querySelector('.map-agent-form'),send=document.querySelector('.map-agent-send');
+ function submit(t){input.value=t;form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))}
+ submit('比较人物');
+ await until(()=>document.querySelector('.map-agent-copy strong'),'no live rich content');
+ check(send.disabled,'answer not rendered before SSE end');check(document.querySelectorAll('.agent-lattice i').length===9,'missing lattice');
+ await until(()=>!send.disabled,'stream never finished');
+ const copy=document.querySelector('.map-agent-msg.is-ai .map-agent-copy');
+ check(copy.querySelector('table th')&&copy.querySelector('table td'),'table missing');check(copy.querySelector('.agent-rich-card'),'card missing');check(copy.querySelector('.agent-rich-fill'),'chart missing');check(!copy.textContent.includes('<answer>')&&!copy.textContent.includes('composeview'),'protocol leakage');check(!copy.querySelector('script'),'unsafe node');
+ submit('读取泰勒');await until(()=>calls===2,'tool call not started');await delay(80);
+ check(!document.querySelector('.map-agent-log').textContent.includes('tool_calls'),'raw tool JSON exposed');
+ await until(()=>!send.disabled,'tool cycle never finished');
+ const traces=document.querySelectorAll('.agent-trace');const t=traces[traces.length-1];check(calls===3&&t.querySelector('.agent-tool-row[data-state=done]'),'real tool event missing');
+ t.querySelector('button').click();check(t.querySelector('button').getAttribute('aria-expanded')==='true','trace not open');t.querySelector('button').click();check(t.querySelector('button').getAttribute('aria-expanded')==='false','trace not closed');
+ const scratch=document.createElement('div');StudyHubAgentRich.render(scratch,'<img src=x onerror=alert(1)>',true);check(!scratch.querySelector('img'),'unsafe HTML executed');
+ StudyHubAgentRich.render(scratch,fence+'composeview\n{"type":"unknown","script":"alert(1)"}\n'+fence,true);check(scratch.querySelector('.agent-rich-note')&&!scratch.textContent.includes('alert(1)'),'invalid visualization not contained');
+ document.body.dataset.result='pass';
+}catch(e){document.body.dataset.result='fail';document.body.dataset.error=e.message}})();
+`;
+try{
+ const file=path.join(tmp,'fixture.html');fs.writeFileSync(file,'<!doctype html><meta charset="utf-8"><style>'+src('mindmap/engine/agent.css')+'</style><body><script>'+setup+'</script>'+scripts.map(p=>'<script>'+src(p)+'</script>').join('')+'<script>'+verify+'</script>');
+ const dom=execFileSync(process.env.CHROME_BIN||'google-chrome',['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--window-size=390,844','--virtual-time-budget=9000','--dump-dom',pathToFileURL(file).href],{encoding:'utf8',timeout:45000,stdio:['ignore','pipe','pipe']});
+ if(!dom.includes('data-result="pass"'))throw Error('Agent rich/stream check '+(dom.match(/data-error="[^"]*"/)||[])[0]);
+ console.log('Real SSE deltas via mocked fetch, rich Markdown/table/cards/chart, tool buffering, trace disclosure and safe DOM passed');
+}finally{fs.rmSync(tmp,{recursive:true,force:true})}

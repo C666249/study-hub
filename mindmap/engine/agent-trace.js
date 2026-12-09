@@ -44,7 +44,7 @@ function createTrace(id,notify){
  function dispatch(event){
   const old=state;state=P.applyEvent(state,{...event,turnId:id,at:performance.now()});if(old===state)return;
   if(event.type==='start'){raf=requestAnimationFrame(frame)}
-  if(event.type.startsWith('tool.'))state.tools.forEach(row);
+  if(event.type.startsWith('tool.')||old.phase!==state.phase)state.tools.forEach(row);
   const count=state.tools.length;
   head.disabled=!count;host.classList.toggle('has-tools',!!count);
   host.dataset.phase=state.phase;

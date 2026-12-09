@@ -52,7 +52,7 @@ function streamPreview(raw){
  return s;
 }
 function parse(raw){
- let s=cleanAnswer(raw,true).trim();const fenced=s.match(/^\x60{3}(?:json)?\s*([\s\S]*?)\s*\x60{3}$/i);if(fenced)s=fenced[1];
+ let s=cleanAnswer(raw,true).trim();const fenced=s.match(/^\x60{3}(?:json)?[ \t]*\r?\n\s*([{\[][\s\S]*?)\s*\x60{3}$/i);if(fenced)s=fenced[1];
  let v;try{v=JSON.parse(s)}catch(_){if(!s||/^[\[{]/.test(s))throw Error('模型返回了不完整的结构化指令，请重试');return {answer:s,references:[]}}
  if(!v||typeof v!=='object'||Array.isArray(v))throw Error('Agent 响应格式错误');
  if(Array.isArray(v.tool_calls)&&v.tool_calls.length){if(v.tool_calls.length>4)throw Error('单轮工具数量超限');return {calls:v.tool_calls}}

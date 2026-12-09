@@ -32,8 +32,8 @@ function blocks(raw,final){
  while(i<lines.length){
  let l=lines[i];if(!l.trim()){i++;continue}
  const f=l.match(/^\s*\x60{3,}\s*([\w-]*)\s*$/);
- if(f){let j=i+1;while(j<lines.length&&!/^\s*\x60{3,}\s*$/.test(lines[j]))j++;const closed=j<lines.length,lang=f[1].toLowerCase(),body=lines.slice(i+1,j).join('\n');if(['composeview','json','tool_calls'].includes(lang)){
- if(closed||final){const view=lang==='composeview'?compose(body):null;out.push({key:lang+body,node:view||el('div','agent-rich-note','结构化内容暂不支持显示，请让助手改用文字或表格。')})}
+ if(f){let j=i+1;while(j<lines.length&&!/^\s*\x60{3,}\s*$/.test(lines[j]))j++;const closed=j<lines.length,lang=f[1].toLowerCase(),body=lines.slice(i+1,j).join('\n');if(!final&&i===lines.length-1&&!source.endsWith('\n'))break;if(['composeview','json','tool_calls'].includes(lang)){
+ if(closed||final){let view=lang==='composeview'?compose(body):null;if(lang==='json'){try{const obj=JSON.parse(body);if(!obj?.tool_calls&&!obj?.answer)view=el('pre','agent-rich-code',body)}catch(_){}}out.push({key:lang+body,node:view||el('div','agent-rich-note','结构化内容暂不支持显示，请让助手改用文字或表格。')})}
  }else{if(closed||final)out.push({key:'code'+body,node:el('pre','agent-rich-code',body)});else out.push({key:'code'+body,node:el('pre','agent-rich-code',body)})}i=closed?j+1:j;continue}
  // Withhold half-written protocol fences and raw composition commands.
  if(/^\s*(?:\x60{1,3}(?:composeview|json)?|<\/?(?:composeview|answer|think|tool_calls)[^>]*)\s*$/i.test(l)){i++;continue}
