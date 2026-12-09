@@ -68,3 +68,7 @@
 ## Android 1.2.7：知图详情独立 Edge-to-Edge
 
 只在打开具体章节的 overlay 时通过 `StudyHubChrome.setMapEdgeToEdge(true)` 取消原生 content padding，画布实际获得整个 WebView 窗口。退出、主文档重载、启动及离线恢复关闭该模式并恢复原首页/答题安全区算法。原生回传物理 cutout/可见系统栏及底部手势避让范围（CSS px），只影响知图工具、搜索、助手和加载返回键，不约束画布。旧 APK 无此接口时保留原布局；需覆盖安装 1.2.7 后才有真实原生边到边效果。知图 HUD 和 AI 入口统一高度与底边，竖屏 48px、横屏 38px，图标相应缩小。保留原引擎、题库、数据、包名、签名、发布渠道。浏览器检测含模拟安全区，Android 实际 cutout 仍需设备验收。
+
+## Android 1.2.8：知图底部紧凑工具与独立横竖屏
+
+知图底部工具栏与 AI 按钮以小尺寸统一：竖屏40 CSS px、横屏34 CSS px，底部4px加真实 cutout/当前可见系统栏避让，隐藏导航栏时不重复保留 mandatory gesture inset。原生普通页面固定竖屏；仅活动知图章节可通过当前 iframe 的方向按钮调用受限 setMapLandscape 布尔接口，不改系统自动旋转设置。退出、重载与离线恢复走 setMapMode(false) 并恢复竖屏。Activity 已处理 orientation/screenSize 配置变化，不主动重建 WebView。浏览器使用可用的 Screen Orientation API，必要时进入浏览器全屏，不支持时提示手动旋转，退出主动释放锁；旧 APK 明确提示升级。节点数据、主题、学习记录和签名保持不变。实际设备旋转/导航条与手势仍须真机验收。

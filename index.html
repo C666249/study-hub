@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Study Hub">
 <script src="/study-hub/pwa/install.js"></script>
-<script src="/study-hub/src/native-chrome.js?v=127"></script>
+<script src="/study-hub/src/native-chrome.js?v=128"></script>
 <link rel="stylesheet" href="/study-hub/src/theme-palettes.css?v=127">
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
@@ -1662,7 +1662,7 @@ function openKnowledgeMap(entry,link=null,origin=null){
     shell.setAttribute('role','dialog');shell.setAttribute('aria-modal','true');shell.setAttribute('aria-label',entry.c.title);
     const loading=document.createElement('div');loading.className='knowledge-loading';
     loading.innerHTML='<button type="button" data-back>← 返回</button><strong>'+escapeContentHtml(entry.c.title)+'</strong><small role="status">正在打开导图…</small><a hidden data-fallback href="'+escapeContentHtml(knowledgeHref(entry.s,entry.c,link))+'" target="_blank" rel="noopener">在独立网页打开</a>';
-    const frame=document.createElement('iframe');frame.title=entry.c.title;frame.src=url;
+    const frame=document.createElement('iframe');frame.title=entry.c.title;frame.allowFullscreen=true;frame.src=url;
     shell.append(loading,frame);
     const record={shell,frame,loading,origin,scroll:window.scrollY,ready:false,closing:false,animation:null,timer:0};
     knowledgeOverlay=record;
@@ -1680,6 +1680,7 @@ function openKnowledgeMap(entry,link=null,origin=null){
 function dismissKnowledgeMap(instant=false){
     const record=knowledgeOverlay;if(!record)return;
     knowledgeOverlay=null;record.closing=true;clearTimeout(record.timer);record.animation?.cancel();
+    try{record.frame.contentWindow?.StudyHubMapChrome?.releaseOrientation?.()}catch(_){}
     syncStudyNativeChrome(currentTheme,currentView);
     record.background.forEach(([el,value])=>el.inert=value);
     record.shell.style.pointerEvents='none';record.shell.inert=true;record.shell.removeAttribute('aria-modal');

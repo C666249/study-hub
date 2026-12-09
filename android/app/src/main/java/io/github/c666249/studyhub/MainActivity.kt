@@ -3,6 +3,8 @@ package io.github.c666249.studyhub
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Insets
@@ -153,11 +155,10 @@ class MainActivity : Activity() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 val cutout = insets.getInsetsIgnoringVisibility(WindowInsets.Type.displayCutout())
                 val visibleBars = insets.getInsets(WindowInsets.Type.systemBars())
-                val gestures = insets.getInsets(WindowInsets.Type.mandatorySystemGestures())
                 mapLeft = maxOf(cutout.left, visibleBars.left)
                 mapTop = maxOf(cutout.top, visibleBars.top)
                 mapRight = maxOf(cutout.right, visibleBars.right)
-                mapBottom = maxOf(cutout.bottom, visibleBars.bottom, gestures.bottom)
+                mapBottom = maxOf(cutout.bottom, visibleBars.bottom)
             } else {
                 val cutout = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) insets.displayCutout else null
                 mapLeft = cutout?.safeInsetLeft ?: 0
@@ -220,6 +221,7 @@ class MainActivity : Activity() {
         lastMapInsets = null
         // Reapply the real window insets on entry/exit, not a background-only change.
         if (enabled) safeContent.setPadding(0, 0, 0, 0)
+        else requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         safeContent.requestApplyInsets()
     }
 
@@ -233,6 +235,16 @@ class MainActivity : Activity() {
 
     // Only bounded appearance and layout hints, never a URL, file or script.
     private inner class ChromeAppearance {
+        @JavascriptInterface
+        fun setMapLandscape(landscape: Boolean) {
+            runOnUiThread {
+                if (isDestroyed || !mapEdgeToEdge || !::safeContent.isInitialized) return@runOnUiThread
+                val uri = webView.url?.let { Uri.parse(it) } ?: return@runOnUiThread
+                if (!isStudyHubUrl(uri) || uri.path != STUDY_HUB_PATH) return@runOnUiThread
+                requestedOrientation = if (landscape) ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            }
+        }
+
         @JavascriptInterface
         fun setMapEdgeToEdge(enabled: Boolean) {
             runOnUiThread {
@@ -348,6 +360,15 @@ class MainActivity : Activity() {
     override fun onSaveInstanceState(outState: Bundle) {
         webView.saveState(outState)
         super.onSaveInstanceState(outState)
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        hideSystemBars()
+        if (::safeContent.isInitialized) {
+            lastMapInsets = null
+            safeContent.post { if (!isDestroyed) safeContent.requestApplyInsets() }
+        }
     }
 
     override fun onResume() {

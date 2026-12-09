@@ -16,9 +16,15 @@ async function run(){
    const launch=d.querySelector('.map-agent-launch');
    function checkDock(){const a=hud.getBoundingClientRect(),b=launch.getBoundingClientRect();check(Math.abs(a.height-b.height)<1,'dock height mismatch');check(Math.abs(a.bottom-b.bottom)<1,'dock bottom mismatch');check(a.left>=7&&b.right<=w.innerWidth-7,'dock outside viewport');}
    checkDock();
+   check(Math.abs(hud.getBoundingClientRect().height-(land?34:40))<1,'dock must stay compact');
+   check(Math.abs(w.innerHeight-hud.getBoundingClientRect().bottom-4)<1,'dock must sit close to bottom');
+   const rotate=d.getElementById('map-rotate-toggle');check(rotate&&hud.contains(rotate),'missing orientation toggle');
+   check(rotate.getAttribute('aria-label')===(land?'切换竖屏':'切换横屏'),'incorrect orientation label');
+   const nativeCalls=[];window.studyHubRequestMapOrientation=(source,value)=>{nativeCalls.push([source===w,value]);return true};rotate.click();check(nativeCalls.length===1&&nativeCalls[0][0]&&nativeCalls[0][1]===!land,'rotation bridge target');delete window.studyHubRequestMapOrientation;
    d.documentElement.dataset.mapNativeEdge='true';
    for(const [key,v] of Object.entries({left:land?40:0,top:land?0:32,right:land?24:0,bottom:12}))d.documentElement.style.setProperty('--map-safe-'+key,v+'px');
    checkDock();
+   check(Math.abs(w.innerHeight-hud.getBoundingClientRect().bottom-16)<1,'dock must only respect real bottom clearance');
    check(hud.getBoundingClientRect().left>=(land?40:0)+7,'HUD fails cutout clearance');
    check(launch.getBoundingClientRect().right<=w.innerWidth-(land?24:0)-7,'agent fails cutout clearance');
    if(land){const canvas=stage.getBoundingClientRect();check(canvas.left===0&&Math.abs(canvas.width-w.innerWidth)<2&&Math.abs(canvas.height-w.innerHeight)<2,'safe bounds must not shrink canvas')}

@@ -24,3 +24,11 @@ function syncStudyNativeChrome(theme,page,map=false){
    else window.StudyHubChrome?.setDark(dark);
  }catch(e){console.warn('Native appearance unavailable',e);}
 }
+
+// Called synchronously by the current same-origin chapter iframe on a real button tap.
+window.studyHubRequestMapOrientation=function(source,landscape){
+ if(typeof landscape!=='boolean'||!studyNative||typeof window.StudyHubChrome?.setMapLandscape!=='function')return false;
+ const shell=document.getElementById('knowledge-overlay');
+ if(!shell||shell.inert||shell.querySelector('iframe')?.contentWindow!==source)return false;
+ try{window.StudyHubChrome.setMapLandscape(landscape);return true}catch(_){return false}
+};

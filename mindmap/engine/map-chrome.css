@@ -44,9 +44,9 @@ body.map-immersive .map-agent-host:not(.is-open) .map-agent-launch{opacity:0;poi
  --map-safe-right:env(safe-area-inset-right,0px);
  --map-safe-top:env(safe-area-inset-top,0px);
  --map-safe-bottom:env(safe-area-inset-bottom,0px);
- --map-dock-height:48px;
- --map-dock-gap:10px;
- --map-dock-side:12px;
+ --map-dock-height:40px;
+ --map-dock-gap:4px;
+ --map-dock-side:8px;
 }
 .stage .hud,.map-agent-host .map-agent-launch{box-sizing:border-box;height:var(--map-dock-height);border-radius:14px;bottom:calc(var(--map-safe-bottom) + var(--map-dock-gap))}
 .stage .hud{left:calc(var(--map-safe-left) + var(--map-dock-side))}
@@ -58,9 +58,21 @@ body.map-immersive .map-agent-host:not(.is-open) .map-agent-launch{opacity:0;poi
  html[data-map-native-edge] .map-chrome .searchbar{padding-left:calc(12px + var(--map-safe-left));padding-right:calc(12px + var(--map-safe-right))}
 }
 @media(orientation:landscape){
- :root{--map-dock-height:38px;--map-dock-gap:7px;--map-dock-side:7px}
+ :root{--map-dock-height:34px;--map-dock-gap:4px;--map-dock-side:7px}
  .stage .hud,.map-agent-host .map-agent-launch{border-radius:12px}
  .map-agent-host .map-agent-launch svg{width:20px;height:24px}
  .map-chrome header{top:calc(7px + var(--map-safe-top));left:calc(7px + var(--map-safe-left));right:calc(7px + var(--map-safe-right))}
  .map-chrome .searchbar{top:calc(7px + var(--map-safe-top));right:calc(51px + var(--map-safe-right));width:min(420px,calc(100% - 105px - var(--map-safe-left) - var(--map-safe-right)))}
 }
+
+/* Keep the small zoom strip as the reference, never enlarge it to match the AI launcher. */
+.stage .hud{gap:3px;padding:2px 4px;border-radius:12px}
+.stage .hud button{width:32px;height:32px;flex:none;padding:0}
+.stage .hud button svg{width:16px;height:16px}
+.stage .hud output{min-width:32px;font-size:11px}
+.map-agent-host .map-agent-launch{border-radius:12px}
+.map-agent-host .map-agent-launch svg{width:21px;height:25px}
+.map-rotate-toggle svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.map-rotate-toggle[aria-busy=true]{opacity:.55}
+.map-orientation-notice{position:fixed;z-index:30;bottom:calc(var(--map-safe-bottom) + var(--map-dock-height) + 12px);left:50%;transform:translateX(-50%);max-width:calc(100% - 28px);padding:9px 12px;border-radius:12px;background:var(--surface);color:var(--text);box-shadow:0 3px 14px #24364d24;font-size:12px;text-align:center;pointer-events:none}
+@media(orientation:landscape){.stage .hud{gap:2px;padding:2px 3px;border-radius:10px}.stage .hud button{width:28px;height:28px}.stage .hud button svg{width:15px;height:15px}.map-agent-host .map-agent-launch{border-radius:10px}.map-agent-host .map-agent-launch svg{width:18px;height:22px}}

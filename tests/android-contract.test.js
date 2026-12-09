@@ -126,3 +126,18 @@ test('only the knowledge chapter overlay changes native viewport padding',()=>{
  assert.match(bridge,/setMapEdgeToEdge\?\.\(map===true\)/);
  assert.match(bridge,/frame\.contentDocument\?\.documentElement/);
 });
+
+test('manual orientation is confined to the chapter overlay and normal pages remain portrait',()=>{
+ const activity=read('app/src/main/java/io/github/c666249/studyhub/MainActivity.kt');
+ const manifest=read('app/src/main/AndroidManifest.xml');
+ assert.match(manifest,/android:screenOrientation="portrait"/);
+ assert.match(manifest,/android:configChanges="[^"]*orientation[^"]*screenSize/);
+ assert.match(activity,/fun setMapLandscape\(landscape: Boolean\)/);
+ assert.match(activity,/if \(isDestroyed \|\| !mapEdgeToEdge/);
+ assert.match(activity,/requestedOrientation = if \(landscape\) ActivityInfo\.SCREEN_ORIENTATION_LANDSCAPE else ActivityInfo\.SCREEN_ORIENTATION_PORTRAIT/);
+ assert.match(activity,/else requestedOrientation = ActivityInfo\.SCREEN_ORIENTATION_PORTRAIT/);
+ assert.match(activity,/mapBottom = maxOf\(cutout\.bottom, visibleBars\.bottom\)/);
+ const bridge=fs.readFileSync(path.join(projectRoot,'src/native-chrome.js'),'utf8');
+ assert.match(bridge,/shell\.querySelector\('iframe'\)\?\.contentWindow!==source/);
+ assert.match(bridge,/window\.StudyHubChrome\.setMapLandscape\(landscape\)/);
+});
