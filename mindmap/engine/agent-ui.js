@@ -62,7 +62,9 @@ function hideHistory(immediate=false){
  const done=()=>{if(historySheet!==sheet)return;sheet.remove();historySheet=null;historyClosing=false;log.inert=false;form.inert=false;shortcuts.inert=false};
  if(immediate||matchMedia('(prefers-reduced-motion:reduce)').matches||!sheet.animate){done();return}
  const rows=[...sheet.querySelectorAll('.agent-session-row')];rows.reverse().forEach((row,i)=>row.animate([{opacity:1,transform:'translateX(0)'},{opacity:0,transform:'translateX(-10px)'}],{duration:130,delay:Math.min(100,i*18),fill:'forwards',easing:'ease-in'}));
- const a=sheet.animate([{transform:'translateX(0)'},{transform:'translateX(-100%)'}],{duration:260,easing:'cubic-bezier(.4,0,.8,1)',fill:'forwards'});a.onfinish=done;
+ const a=sheet.animate([{transform:'translateX(0)'},{transform:'translateX(-100%)'}],{duration:260,easing:'cubic-bezier(.4,0,.8,1)',fill:'forwards'});
+ // WAAPI finish can be delayed in background tabs or throttled WebViews. The guarded fallback releases inert and scroll ownership.
+ const watchdog=setTimeout(done,340);a.onfinish=()=>{clearTimeout(watchdog);done()};a.oncancel=()=>{clearTimeout(watchdog);done()};
 }
 function showHistory(){
  if(busy||historySheet)return;dismissSettings();input.blur();
