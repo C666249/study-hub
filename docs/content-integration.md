@@ -72,3 +72,7 @@
 ## Android 1.2.8：知图底部紧凑工具与独立横竖屏
 
 知图底部工具栏与 AI 按钮以小尺寸统一：竖屏40 CSS px、横屏34 CSS px，底部4px加真实 cutout/当前可见系统栏避让，隐藏导航栏时不重复保留 mandatory gesture inset。原生普通页面固定竖屏；仅活动知图章节可通过当前 iframe 的方向按钮调用受限 setMapLandscape 布尔接口，不改系统自动旋转设置。退出、重载与离线恢复走 setMapMode(false) 并恢复竖屏。Activity 已处理 orientation/screenSize 配置变化，不主动重建 WebView。浏览器使用可用的 Screen Orientation API，必要时进入浏览器全屏，不支持时提示手动旋转，退出主动释放锁；旧 APK 明确提示升级。节点数据、主题、学习记录和签名保持不变。实际设备旋转/导航条与手势仍须真机验收。
+
+## 知图 Agent FMV 表现层
+
+复用 FMV-AGENT-UI-001 固定提交 d4527d76 的 presentation core（classic script adapter），真实 SSE delta 在正文逐批渲染，不做假流式；JSON 工具协议缓冲校验，answer/think 包装剥离，普通 Markdown 用安全 DOM renderer；composeview 仅白名单 table/cards/steps/bar 数据结构，不执行 HTML/代码，未知结构提供文字回退。轻量九格计时与实际工具事件绑定，测高逐联、逆序收纳、可点击节点引用、原消息长按保留。普通问答不强制工具。无改动原生 APK、画布或题库。实际第三方模型输出、长文本与 WebView 真机仍需验收。
