@@ -32,7 +32,7 @@ try{
  const saved=JSON.parse(storageGet(sessionKey)||'null');
  if(saved?.version===1&&Array.isArray(saved.sessions)){
   sessions=saved.sessions.filter(x=>x&&typeof x.id==='string'&&typeof x.title==='string'&&Array.isArray(x.turns)).map(x=>({...x,turns:x.turns.filter(t=>t&&typeof t.question==='string'&&typeof t.answer==='string')}));
-  sessionId=sessions.some(x=>x.id===saved.active)?saved.active:sessions[0]?.id||null;
+  sessionId=saved.active===null?null:sessions.some(x=>x.id===saved.active)?saved.active:sessions[0]?.id||null;
  }
 }catch(_){storageWarning=true}
 function saveSessions(){
