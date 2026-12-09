@@ -3,11 +3,22 @@
 'use strict';
 const el=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!==undefined)e.textContent=String(s);return e};
 const str=(x,n=3000)=>typeof x==='string'?x.slice(0,n):'';
-function inline(target,text){
- const re=/(\x60[^\x60\n]+\x60|\*\*[^*\n]+\*\*|__[^_\n]+__|\*[^*\n]+\*|\[[^\]\n]+\]\(https?:\/\/[^\s)]+\))/g;let last=0,m;
- while((m=re.exec(text))){target.append(document.createTextNode(text.slice(last,m.index)));const v=m[0];let n;
- if(v[0]==='\x60')n=el('code','',v.slice(1,-1));else if(v.startsWith('**')||v.startsWith('__'))n=el('strong','',v.slice(2,-2));else if(v[0]==='*')n=el('em','',v.slice(1,-1));else{const a=v.match(/^\[([^\]]+)\]\((https?:\/\/[^)]+)\)$/);n=el('a','',a[1]);n.href=a[2];n.target='_blank';n.rel='noopener noreferrer'}target.append(n);last=re.lastIndex;
- }target.append(document.createTextNode(text.slice(last)));return target;
+// Bounded Markdown inline grammar, built exclusively with inert DOM text nodes.
+function inline(target,text,depth=0){
+ text=String(text||'');if(depth>4){target.append(document.createTextNode(text));return target}
+ const re=/(\x60[^\x60\n]+\x60|\*\*\*[^*\n]+\*\*\*|___[^_\n]+___|\*\*[^*\n]+\*\*|__[^_\n]+__|==[^=\n]+==|~~[^~\n]+~~|\*[^*\n]+\*|(?<![\w])_[^_\n]+_(?![\w])|\[[^\]\n]+\]\(https?:\/\/[^\s)]+\))/g;let last=0,m;
+ while((m=re.exec(text))){
+  target.append(document.createTextNode(text.slice(last,m.index)));const v=m[0];let n;
+  if(v[0]==='\x60')n=el('code','',v.slice(1,-1));
+  else if(v.startsWith('***')||v.startsWith('___')){n=el('strong');n.append(inline(el('em'),v.slice(3,-3),depth+1))}
+  else if(v.startsWith('**')||v.startsWith('__'))n=inline(el('strong'),v.slice(2,-2),depth+1);
+  else if(v.startsWith('=='))n=inline(el('mark','agent-key-highlight'),v.slice(2,-2),depth+1);
+  else if(v.startsWith('~~'))n=inline(el('del'),v.slice(2,-2),depth+1);
+  else if(v[0]==='*'||v[0]==='_')n=inline(el('em'),v.slice(1,-1),depth+1);
+  else{const a=v.match(/^\[([^\]]+)\]\((https?:\/\/[^)]+)\)$/);n=el('a','',a[1]);n.href=a[2];n.target='_blank';n.rel='noopener noreferrer'}
+  target.append(n);last=re.lastIndex;
+ }
+ target.append(document.createTextNode(text.slice(last)));return target;
 }
 const cells=s=>s.trim().replace(/^\||\|$/g,'').split(/(?<!\\)\|/).map(x=>x.trim().replace(/\\\|/g,'|'));
 const divider=s=>/^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(s||'');
