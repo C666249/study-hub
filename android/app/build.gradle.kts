@@ -12,8 +12,8 @@ android {
         minSdk = 26
         targetSdk = 35
         // Agent document export; preserve the existing package and signing identity.
-        versionCode = 14
-        versionName = "1.2.9"
+        versionCode = 15
+        versionName = "1.2.10"
     }
 
     buildTypes {
