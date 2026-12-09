@@ -1,0 +1,11 @@
+.fmv-agent-choice{animation:fmvAgentChoiceGrow 320ms cubic-bezier(.18,.78,.24,1) both}
+.fmv-agent-choice-group{border:0;margin:12px 0;padding:0;min-width:0}
+.fmv-agent-choice-group legend{font-size:12px;color:#776b80;margin-bottom:6px}
+.fmv-agent-choice-option{width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;margin:5px 0;min-height:44px;border:0;border-radius:13px;background:#f2edf3;color:#514659;text-align:left;font:inherit;transition:background 180ms ease}
+.fmv-agent-choice-option>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.fmv-agent-choice-option small{display:block;font-size:11px;color:#817b83;margin-top:4px}
+.fmv-agent-choice-option[aria-pressed=true]{background:#e8dfee;color:#5d4677}
+.fmv-agent-choice-mark{flex:none;display:grid;place-items:center;width:19px;height:19px;border:1px solid #b6a8c0;border-radius:6px;transition:background 200ms ease,border-color 200ms ease}
+.fmv-agent-choice-mark svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 220ms ease}
+.fmv-agent-choice-option[aria-pressed=true] .fmv-agent-choice-mark{background:#89729f;border-color:#89729f}.fmv-agent-choice-option[aria-pressed=true] .fmv-agent-choice-mark svg{stroke-dashoffset:0}
+.fmv-agent-choice.choice-settled{opacity:.85}
+.fmv-agent-choice{background:#fffdfb;padding:14px;border-radius:16px;color:#514659}.fmv-agent-choice h3{font-size:14px;margin:0 0 8px}.fmv-agent-choice-controls{display:flex;gap:8px}.fmv-agent-choice-controls button{border:0;border-radius:12px;background:#e8dfee;color:#5d4677;padding:10px 14px;font:inherit}.fmv-agent-choice-controls button:disabled{opacity:.45}@keyframes fmvAgentChoiceGrow{from{opacity:0;clip-path:inset(0 0 100% 0 round 16px);transform:translateY(-5px)}to{opacity:1;clip-path:inset(0 0 0 0 round 16px);transform:none}}@media(prefers-reduced-motion:reduce){.fmv-agent-choice,.fmv-agent-choice-mark svg,.fmv-agent-choice-option{animation:none!important;transition:none!important}}

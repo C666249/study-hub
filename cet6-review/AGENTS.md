@@ -132,3 +132,6 @@
 
 ## V2.8 双语排印视觉层级
 阅读原文段内对译采用较高视觉权重：手机端中文 15px、桌面端 17px，系统中文无衬线字体，中等字重 500，深墨绿 #315d4b，行高 1.65。通过字号、字重、色彩对比建立双语层级，不增加背景卡片、边框或额外编号。仅调整中文对译排印，不改变英文、逐句换行、段末唯一开关、520ms 生长让位及收起动效、词汇和搜索逻辑。以后新增阅读沿用该规范，V2.7 历史快照不覆盖。
+
+## V3.0 Six 学习 Agent
+来源：Nexa Stable 75 f35f56ee5ad3d4fec889a5886dbf7f658fca582d 的 ui/nexa-agent-client.js、nexa-agent.js、nexa-agent-core.js、nexa-agent-rich.js；FMV 03c7158b2542bfbf077cbae57f1c4959403b138d 的 agent-output.mjs、agent-choice.mjs、agent-grid-status.css 和 transfer-workflow。复用真实 SSE/备用线路/响应错误处理、结构化输出校验与选择交互；适配 Six 绿系、段落学习上下文、只读本地检索和来源定位、纯 SVG 内凹菱形入口。聊天为单一 DOM 渲染面，使用 visualViewport 调整高度，发送不主动 blur；长按仅用户消息，复制编辑级联弹出、编辑作为新消息；本地对话可恢复、删除、新建，不执行历史工具。密钥只存当前浏览器 sessionStorage，不提交仓库，不从其他 App 提取。实际 API 需用户密钥、浏览器 CORS 允许；网络不可用时明确报错。真实等待显示九宫格，不伪造模型内部思考。普通 reply 增量展示，结构化块完整校验后绘制；表格/导图/图表/选择表单和 MD/TXT/JSON 下载、PNG/CSV 导出，暂不支持原生 DOCX/PDF 文件生成。查询仅允许 lookup/search/occurrences，禁止任意代码或未经用户确认的写操作；保留原学习记录、历史版本。测试需分清源码、协议、真实 API 与双端真机验收。

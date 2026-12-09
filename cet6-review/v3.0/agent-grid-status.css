@@ -1,0 +1,8 @@
+/* FMV Agent perimeter status variant, extracted from Nexa Stable 71. */
+.fmv-agent-grid{width:15px;height:15px;flex:0 0 15px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:1.5px}
+.fmv-agent-grid i{background:#9b87af;border-radius:1px;opacity:.25;animation:fmvAgentGridOrbit 1.12s linear infinite;animation-delay:calc(var(--step,0)*.14s - 1.12s)}
+.fmv-agent-grid i.center{animation:none;opacity:.16}
+@keyframes fmvAgentGridOrbit{0%{opacity:1;transform:scale(1.08)}25%{opacity:.55;transform:scale(1)}62%,100%{opacity:.19;transform:scale(.92)}}
+.nexa-agent-status.awaiting-choice .fmv-agent-grid i{animation:none;opacity:.4}
+
+@media(prefers-reduced-motion:reduce){.fmv-agent-grid i{animation:none!important;opacity:.65;transform:none!important}}
