@@ -74,6 +74,25 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
  output({type:'mindmap',title:'学习树',root:{label:'中心',children:[{label:'分支',children:[{label:'子节点'}]}]}});check(scratch.querySelectorAll('svg g').length===3,'mindmap missing');scratch.querySelector('svg g[role=button]').dispatchEvent(new MouseEvent('click',{bubbles:true}));check(scratch.querySelectorAll('svg g').length===1,'mindmap branch collapse missing');
  const abortFetch=window.fetch;window.fetch=(_,o)=>new Promise((resolve,reject)=>o.signal.addEventListener('abort',()=>reject(new DOMException('Aborted','AbortError')),{once:true}));submit('停止测试');await until(()=>!document.querySelector('.agent-stop').hidden,'stop unavailable');document.querySelector('.agent-stop').click();await until(()=>!send.disabled,'cancel never settled');check(document.querySelector('.map-agent-log').textContent.includes('已停止生成'),'cancel status missing');window.fetch=abortFetch;
 
+
+ const modes=[...document.querySelectorAll('.agent-mode-button')];check(modes.length===3&&modes[1].getAttribute('aria-pressed')==='true','default normal mode missing');
+ modes[0].click();check(localStorage.getItem('studyhub_ai_tokens')==='400','simple mode not persisted');
+ let requestBody;
+ window.fetch=async(_,opts)=>{requestBody=JSON.parse(opts.body);const enc=new TextEncoder();return new Response(new ReadableStream({async start(c){for(const part of ['{"answer":"## 结论\\n**紫色重点** 和 *斜体*、==高亮==','\\n\\n第二段。","references":[]}']){c.enqueue(enc.encode('data: '+JSON.stringify({choices:[{delta:{content:part}}]})+'\n\n'));await delay(220)}c.enqueue(enc.encode('data: [DONE]\n\n'));c.close()}}),{headers:{'Content-Type':'text/event-stream'}})};
+ submit('简单模式流式测试');
+ await until(()=>document.querySelector('.map-agent-log .map-agent-msg:last-child .agent-key-highlight'),'JSON answer did not stream before finish');
+ check(send.disabled,'JSON answer was buffered until finish');
+ check(requestBody.max_tokens===400&&requestBody.messages[0].content.includes('简单模式'),'simple budget/prompt missing');
+ const live=document.querySelector('.map-agent-log .map-agent-msg:last-child .map-agent-copy');
+ check(live.querySelector('h2')&&live.querySelector('strong')&&live.querySelector('em')&&live.querySelector('mark'),'rich inline emphasis missing');
+ check(getComputedStyle(live.querySelector('strong')).color==='rgb(67, 56, 202)','original purple emphasis missing');
+ check(!live.textContent.includes('{"answer"'),'raw JSON leaked');
+ await until(()=>!send.disabled,'JSON stream never finished');
+ check(live.textContent.includes('第二段。'),'final paragraph missing');
+ modes[2].click();check(localStorage.getItem('studyhub_ai_tokens')==='1000'&&modes[2].getAttribute('aria-pressed')==='true','deep mode selection missing');
+ check(StudyHubMapAgent.modeFor('deep').tokens===1000&&StudyHubMapAgent.modeFor('normal').tokens===600,'mode budgets incorrect');
+ check(StudyHubMapAgent.streamPreview('{"tool_calls":[{"name":"read_nodes"')==='','tool protocol leaked');
+ window.fetch=abortFetch;
  document.body.dataset.result='pass';
 }catch(e){document.body.dataset.result='fail';document.body.dataset.error=e.message}})();
 `;
