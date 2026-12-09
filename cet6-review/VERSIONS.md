@@ -20,3 +20,4 @@ Published versions are immutable. Never overwrite or redirect a version-specific
 
 | V2.3 | Unified global word favorites | v2.3/ |
 | V2.4 | Reading review, contextual polysemy and evidence-based question analysis | v2.4/ |
+| V2.5 | Compact mobile reading typography across all study tabs; desktop preserved | v2.5/ |

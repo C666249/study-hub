@@ -1,0 +1,72 @@
+/* Six V2.5 — compact, text-first phone reading. Shared desktop rules remain immutable.
+   Mobile type sizes are CSS pixels; system font stack provides a wider, denser reading measure.
+   Do not set a fixed line height on annotated syntax: the existing layout engine owns that space. */
+@media (max-width: 999px) {
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  .reviewpage {
+    --six-reading-font: system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    --six-reading-size: clamp(15px, 4.05vw, 16px);
+    --six-reading-leading: 1.55;
+  }
+  .app:has(.reviewpage) { padding-inline: clamp(10px, 3vw, 16px); }
+  .reviewpage .reader { padding-inline: clamp(10px, 3vw, 16px); min-width: 0; }
+  .reviewpage .paper,
+  .reviewpage .translation p,
+  .reviewpage .entry .usage,
+  .reviewpage .gwrong .gwrongtext,
+  .reviewpage .writing-prompt .paper,
+  .reviewpage .reading-paragraph .paper,
+  .reviewpage .reading-long .paper,
+  .reviewpage .reading-word .paper,
+  .reviewpage .refcore b {
+    font-family: var(--six-reading-font);
+    font-size: var(--six-reading-size);
+    line-height: var(--six-reading-leading);
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+  .reviewpage .english {
+    font-family: var(--six-reading-font);
+    font-size: var(--six-reading-size) !important;
+    line-height: var(--six-reading-leading) !important;
+  }
+  .reviewpage .refpassage.syntax-text,
+  .reviewpage .grammar-inline .gline {
+    font-family: var(--six-reading-font);
+    font-size: var(--six-reading-size);
+    letter-spacing: 0;
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+  .reviewpage .refpassage.syntax-text { line-height: var(--syntax-lh, 1.55em); }
+  .reviewpage .grammar-inline .gline { line-height: var(--grammar-lh, 3.05em); }
+  .reviewpage .entry .pattern { font-size: var(--six-reading-size); line-height: 1.5; }
+  .reviewpage .essay-text p { line-height: var(--six-reading-leading); margin-bottom: 11px; }
+  .reviewpage .translation { padding-block: 6px 9px; }
+  .reviewpage .translation.mine-text,
+  .reviewpage .translation.good-text,
+  .reviewpage .translation.ref-text { padding-left: 9px; }
+  .reviewpage .translation + .translation { margin-top: 6px; }
+  .reviewpage .sentenceunit, .reviewpage .grammarunit, .reviewpage .expressiongroup { padding-bottom: 19px; margin-bottom: 19px; }
+  .reviewpage .reading-section { padding-block: 12px 18px; }
+  .reviewpage .reading-paragraph, .reviewpage .reading-long { padding-block: 12px; }
+  .reviewpage .reading-paragraph .paper { font-weight: 400; margin: 9px 0 11px; }
+  .reviewpage .reading-mark { font-weight: 550; }
+  .reviewpage .reading-paragraph details p, .reviewpage .syntax-unit .syntax-cn {
+    font-size: 13.5px;
+    line-height: 1.6;
+    margin-block: 8px;
+  }
+  .reviewpage .reading-paragraph summary { font-size: 13px; min-height: 32px; padding-block: 4px; }
+  .reviewpage .reading-par-head { gap: 6px 10px; }
+  .reviewpage .reading-par-head small { font-size: 12px; }
+  .reviewpage .reading-word h3 { font-size: 19px; }
+  .reviewpage .reading-word p { font-size: 14px; line-height: 1.55; }
+  .reviewpage .reading-word .paper { font-size: var(--six-reading-size); }
+  .reviewpage .reading-options > div { padding: 9px 10px; gap: 8px; font-size: 14px; line-height: 1.5; }
+  .reviewpage .reading-section .unithead h2 { font-size: 16px; line-height: 1.5; }
+  .reviewpage .reading-evidence { padding-inline: 10px; }
+  .reviewpage .lookup { font: inherit; letter-spacing: inherit; }
+  .reviewpage .lookup.selected { background: #b7c8ee; color: #183963; }
+}
