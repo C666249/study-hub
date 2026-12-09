@@ -11,6 +11,7 @@
  }});
  const link=document.querySelector('.home-link');
  if(link)link.addEventListener('click',e=>{if(window.StudyHubMapAgentUI?.close()){e.preventDefault();e.stopImmediatePropagation()}},true);
+ if(embedded){new MutationObserver(()=>window.parent.postMessage({type:'studyhub-map-theme',theme:document.body.classList.contains('dark')?'dark':'light'},location.origin)).observe(document.body,{attributes:true,attributeFilter:['class']});}
  if(embedded&&link){
    link.setAttribute('aria-label','返回学习系统');
    link.addEventListener('click',e=>{e.preventDefault();window.parent.postMessage({type:'studyhub-map-back'},location.origin)});

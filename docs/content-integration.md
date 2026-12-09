@@ -56,3 +56,7 @@
 ## 知图 Agent（正式线）
 
 所有注册章节在原引擎与 hub-bridge 之后加载共享 AI client/controls、agent-core.js、agent-ui.js 和独立 agent.css。Agent 读取当前 KnowledgeChapter 全树（包括折叠节点），与刷题共享同源本地 AI 配置。模型通过 JSON 指令调用 search_nodes、read_nodes、compare_nodes、chapter_outline、focus_node；不执行模型代码，校验 ID、限制调用次数、只开放只读数据与视图定位。focus 复用实际 choose(index.get(id))，关闭助手后原有搜索定位动画移动画布；回答引用按钮可逐个跳转。跨分支语义联系由模型推断，树距离由工具计算，不写回课件或添加虚构连线。添加章节必须沿用同一 Agent 资源。CI 使用模拟模型验证全部注册章节和工具；真实模型、Android WebView 手势仍需真机验收。
+
+## 知图屏幕利用与沉浸模式
+
+正式章节复用 map-chrome.css/js：竖屏保留原工具区，横屏画布占满网页视口，标题隐藏，返回键与紧凑工具悬浮于两侧，右上放大镜向左展开原搜索。空白处单指短按切换沉浸，拖动、双指缩放、长按、节点和按钮不触发；沉浸收起工具、搜索、缩放 HUD、Agent 入口，恢复时连续渐显。保留原节点数据、渲染与定位。原生 WebView 现有 bridge 在打开知图时使用中性底色，退出恢复原主题；Android 容器预留的物理安全区无法由 Pages 改变，未更改 APK。CI 检查两代引擎的竖横屏布局与交互。

@@ -30,6 +30,7 @@ for(const s of catalog.subjects){
   const p='mindmap/'+c.href;pages.add(p);checkPageAssets(p);
   assert.match(read(p),/engine\/hub-bridge\.js/,'Missing integration bridge '+p);
   assert.match(read(p),/engine\/agent-ui\.js/,'Missing knowledge agent '+p);
+  assert.match(read(p),/engine\/map-chrome\.js/,'Missing map chrome '+p);
   const chapter=load(path.posix.join(path.posix.dirname(p),'../chapter.js'),'KnowledgeChapter');
   assert.equal(chapter.id,key,'Chapter ID mismatch');assert.equal(chapter.title,c.title,'Chapter title mismatch');
   const nodes=new Map();

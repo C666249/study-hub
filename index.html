@@ -1668,6 +1668,8 @@ function openKnowledgeMap(entry,link=null,origin=null){
     const app=document.getElementById('app'),nav=document.getElementById('hub-tabs'),subjects=document.getElementById('subject-shell');
     record.background=[app,nav,subjects].map(el=>[el,el.inert]);record.background.forEach(([el])=>el.inert=true);
     document.body.append(shell);
+    // Existing Android bridge: use neutral chrome while reading a map, not the subject accent.
+    syncStudyNativeChrome(currentTheme==='dark'?'dark':'ice','quiz');
     loading.querySelector('[data-back]').onclick=()=>closeRouteOverlay('knowledge');
     record.timer=setTimeout(()=>{if(knowledgeOverlay!==record||record.ready)return;loading.querySelector('small').textContent='导图尚未完成加载';loading.querySelector('[data-fallback]').hidden=false;},8000);
     if(!hubMotionReduced.matches&&shell.animate)record.animation=shell.animate([{opacity:.3,transform:'translate3d(0,9px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],{duration:240,easing:'cubic-bezier(.18,.78,.23,1)'});
@@ -1675,6 +1677,7 @@ function openKnowledgeMap(entry,link=null,origin=null){
 function dismissKnowledgeMap(instant=false){
     const record=knowledgeOverlay;if(!record)return;
     knowledgeOverlay=null;record.closing=true;clearTimeout(record.timer);record.animation?.cancel();
+    syncStudyNativeChrome(currentTheme,currentView);
     record.background.forEach(([el,value])=>el.inert=value);
     record.shell.style.pointerEvents='none';record.shell.inert=true;record.shell.removeAttribute('aria-modal');
     const remove=()=>{record.shell.remove();};
@@ -1687,6 +1690,7 @@ window.addEventListener('message',event=>{
     const record=knowledgeOverlay;
     if(!record||event.origin!==location.origin||event.source!==record.frame.contentWindow||record.closing)return;
     if(event.data?.type==='studyhub-map-back'){closeRouteOverlay('knowledge');return;}
+    if(event.data?.type==='studyhub-map-theme'){if(event.data.theme==='dark'||event.data.theme==='light'){record.shell.dataset.theme=event.data.theme;syncStudyNativeChrome(event.data.theme==='dark'?'dark':'ice','quiz');}return;}
     if(event.data?.type!=='studyhub-map-ready'||record.ready)return;
     record.ready=true;clearTimeout(record.timer);
     record.loading.hidden=true;record.frame.classList.add('is-ready');
