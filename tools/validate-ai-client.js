@@ -1,5 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const client=require('../src/ai-client-stable.js');
+const ui=require('../src/ai-controls-stable.js');
 const cfg={provider:'agnes',region:'international',route:'auto',model:'agnes-3.0-flash',apiKey:'test-fixture-not-a-secret'};
 const msgs=[{role:'user',content:'test'}];
 const ok=()=>new Response(JSON.stringify({choices:[{message:{content:'OK'}}]}),{headers:{'Content-Type':'application/json'}});
@@ -14,5 +15,7 @@ const ok=()=>new Response(JSON.stringify({choices:[{message:{content:'OK'}}]}),{
  urls=[];await assert.rejects(client.request(cfg,{messages:msgs,fetcher:async u=>{urls.push(u);return new Response('data: {"choices":[{"delta":{"content":"partial"}}]}\n\n',{headers:{'Content-Type':'text/event-stream'}})}}),e=>e.kind==='stream');assert.equal(urls.length,1);
  assert.equal(client.modelFor('agnes','invalid'),'agnes-3.0-flash');
  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');assert.ok(!/apiKey\s*:\s*['"]sk-/.test(html));assert.ok(html.includes('ai-client-stable.js'));assert.ok(html.includes('openAiSettings()'));
+ const invite=ui.makeInvite(cfg,'https://c666249.github.io');assert.ok(invite.startsWith('https://c666249.github.io/study-hub/#agnes-setup='));assert.equal(ui.readInvite(new URL(invite).hash).apiKey,cfg.apiKey);assert.equal(ui.readInvite('#agnes-setup=bad'),null);
+ const settings=html.slice(html.indexOf('function openAiSettings()'),html.indexOf('function importAiInvite()'));assert.ok(!/<select\b|\bprompt\(/.test(settings));assert.ok(html.includes('StudyHubAiControls.bindProvider(btn,{tap:switchAiProvider,hold:openAiSettings})'));assert.ok(html.includes('importAiInvite();'));
  console.log('AI routing, HTTP classification, split SSE chunks, no replay after stream interruption, local-key integration passed');
 })().catch(e=>{console.error(e);process.exitCode=1});

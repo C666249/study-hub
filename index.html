@@ -554,6 +554,7 @@ body.hub-dark.hub-knowledge-screen{background:#080c14!important}
 </style>
 <script src="/study-hub/src/ai-history-stable-v2.js"></script>
 <script src="/study-hub/src/ai-client-stable.js"></script>
+<script src="/study-hub/src/ai-controls-stable.js"></script>
 <link rel="stylesheet" href="/study-hub/src/ai-settings-stable.css">
 <script src="/study-hub/src/personal-figure-import.js"></script>
 <script src="src/question-bank.js"></script>
@@ -2637,7 +2638,7 @@ function renderQuiz() {
 
         <!-- AI 聊天面板 -->
         <div id="ai-chat-panel" class="hidden-panel fixed bottom-16 right-2 z-40 w-[calc(100vw-1rem)] max-w-sm bg-white rounded-2xl shadow-2xl border border-gray-200 flex flex-col overflow-hidden" >
-            <div class="flex items-center justify-between px-4 py-2 bg-gradient-to-r from-indigo-500 to-purple-600 text-white"><span class="text-sm font-bold">AI 答疑</span><div class="flex items-center gap-1"><button id="tk-400" onclick="setAiTokens(400);refreshTokenBtns()" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white/20 hover:bg-white/30 transition-all text-white/80" title="快速">⚡</button><button id="tk-600" onclick="setAiTokens(600);refreshTokenBtns()" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white/30 text-white transition-all" title="普通">📖</button><button id="tk-1000" onclick="setAiTokens(1000);refreshTokenBtns()" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white/20 hover:bg-white/30 transition-all text-white/80" title="深度">🔬</button><button id="ai-hist-btn" onclick="toggleAiHistory()" class="text-white/80 hover:text-white text-sm leading-none mx-0.5" title="对话历史">📜</button><button id="ai-provider-btn" onclick="switchAiProvider()" class="text-[11px] px-1.5 py-0.5 rounded-full bg-white/20 hover:bg-white/30 transition-all text-white/90">Agnes AI</button><button onclick="toggleAiChat()" class="text-white/80 hover:text-white text-lg leading-none">&times;</button></div></div>
+            <div class="flex items-center justify-between px-4 py-2 bg-gradient-to-r from-indigo-500 to-purple-600 text-white"><span class="text-sm font-bold">AI 答疑</span><div class="flex items-center gap-1"><button id="tk-400" onclick="setAiTokens(400);refreshTokenBtns()" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white/20 hover:bg-white/30 transition-all text-white/80" title="快速">⚡</button><button id="tk-600" onclick="setAiTokens(600);refreshTokenBtns()" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white/30 text-white transition-all" title="普通">📖</button><button id="tk-1000" onclick="setAiTokens(1000);refreshTokenBtns()" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white/20 hover:bg-white/30 transition-all text-white/80" title="深度">🔬</button><button id="ai-hist-btn" onclick="toggleAiHistory()" class="text-white/80 hover:text-white text-sm leading-none mx-0.5" title="对话历史">📜</button><button id="ai-provider-btn" type="button" aria-label="单击切换 AI 服务，长按打开设置" class="text-[11px] px-1.5 py-0.5 rounded-full bg-white/20 hover:bg-white/30 transition-all text-white/90">Agnes AI</button><button onclick="toggleAiChat()" class="text-white/80 hover:text-white text-lg leading-none">&times;</button></div></div>
 	            <div id="ai-toast" class="toast-box"></div>
 	            <div id="ai-history-view" class="hidden">
                 <div class="ai-history-search-wrap">
@@ -2781,44 +2782,69 @@ function getAiTokens() { var v=parseInt(localStorage.getItem('studyhub_ai_tokens
 function setAiTokens(v) { localStorage.setItem('studyhub_ai_tokens',v+''); var labels={400:'⚡ 快速模式',600:'📖 普通模式',1000:'🔬 深度模式'}; showToast('已切换至 '+labels[v],'info'); }
 let toastTimer=null;
 function showToast(msg, type) { type=type||'info'; const t=document.getElementById('ai-toast'); if(!t)return; t.textContent=msg; t.className='toast-box toast-'+type+' show'; clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove('show')},2000); }
-function switchAiProvider(){openAiSettings()}
-function refreshAiProviderBtn(){const btn=document.getElementById('ai-provider-btn');if(!btn)return;btn.textContent=AI_PROVIDERS[getAiProvider()].label;btn.title='AI 服务、模型、线路与密钥设置';}
+function switchAiProvider(){
+ if(aiLoading){showToast('请等待当前回答结束','warn');return}
+ const next=getAiProvider()==='agnes'?'deepseek':'agnes';setAiProvider(next);refreshAiProviderBtn();showToast('已切换至 '+AI_PROVIDERS[next].label,'info');
+}
+function refreshAiProviderBtn(){
+ const btn=document.getElementById('ai-provider-btn');if(!btn)return;
+ btn.textContent=AI_PROVIDERS[getAiProvider()].label;btn.title='单击切换 · 长按连接设置';
+ btn.setAttribute('aria-label',btn.textContent+'，单击切换，长按设置；键盘 Alt+Enter 打开设置');
+ StudyHubAiControls.bindProvider(btn,{tap:switchAiProvider,hold:openAiSettings});
+}
 function closeAiSettings(){document.getElementById('ai-settings-sheet')?.remove()}
 function openAiSettings(){
  const panel=document.getElementById('ai-chat-panel');if(!panel)return;
  if(aiLoading){showToast('请等待当前回答结束','warn');return}
- closeAiSettings();
- const cfg=getAiConfig(),sheet=document.createElement('section');sheet.id='ai-settings-sheet';sheet.className='ai-settings-sheet';
- sheet.setAttribute('role','dialog');sheet.setAttribute('aria-label','AI 连接设置');
+ closeAiSettings();const cfg=getAiConfig(),sheet=document.createElement('section');
+ sheet.id='ai-settings-sheet';sheet.className='ai-settings-sheet';sheet.setAttribute('role','dialog');sheet.setAttribute('aria-label','AI 连接设置');
  sheet.innerHTML='<div class="ai-settings-top"><strong>AI 连接设置</strong><button type="button" data-close aria-label="关闭">×</button></div>'+
- '<label>服务商<select data-provider><option value="agnes">Agnes AI</option><option value="deepseek">DeepSeek</option></select></label>'+
- '<label data-region-row>账户地区<select data-region><option value="international">国际站</option><option value="china">中国站（独立账户）</option></select></label>'+
- '<label data-route-row>访问线路<select data-route><option value="auto">自动 · 主线失败切备用</option><option value="primary">仅国际主线</option><option value="alternate">备用优先</option></select></label>'+
- '<label>模型<select data-model></select></label>'+
+ '<div class="ai-setting-row"><div class="ai-setting-label">服务商</div><div data-provider data-label="服务商"></div></div>'+
+ '<div class="ai-setting-row" data-region-row><div class="ai-setting-label">账户地区</div><div data-region data-label="账户地区"></div></div>'+
+ '<div class="ai-setting-row" data-route-row><div class="ai-setting-label">访问线路</div><div data-route data-label="访问线路"></div></div>'+
+ '<div class="ai-setting-row"><div class="ai-setting-label">模型</div><div data-model data-label="模型"></div></div>'+
  '<label>API Key<input data-key type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="输入自己的 API Key"></label>'+
- '<p class="ai-settings-note">Key 仅保存于当前浏览器或 App 网页存储，不上传仓库；同源脚本仍可读取。建议使用限额专用 Key。旧公开 Key 请在服务商后台撤销。</p>'+
+ '<p class="ai-settings-note">Agnes 默认使用国际站、自动线路。Key 保存于当前设备。可为同学生成一次性配置入口链接（链接包含 Key，请私下分享；并非限制使用次数的凭证）。</p>'+
  '<p data-status role="status" aria-live="polite" class="ai-settings-status"></p>'+
  '<div class="ai-settings-actions"><button type="button" data-test>测试连接</button><button type="button" data-save>保存设置</button></div>'+
+ '<button class="ai-share-config" type="button" data-share>复制 Agnes 配置链接</button>'+
+ '<input data-share-fallback readonly hidden aria-label="私密配置链接">'+
  '<a data-platform target="_blank" rel="noopener noreferrer">获取 API Key ↗</a>';
  panel.append(sheet);
- const $=s=>sheet.querySelector(s),p=$('[data-provider]'),reg=$('[data-region]'),route=$('[data-route]'),model=$('[data-model]'),key=$('[data-key]'),status=$('[data-status]'),test=$('[data-test]'),save=$('[data-save]');
- p.value=cfg.provider;reg.value=cfg.region;route.value=cfg.route;
+ const $=s=>sheet.querySelector(s),key=$('[data-key]'),status=$('[data-status]'),test=$('[data-test]'),save=$('[data-save]'),share=$('[data-share]');
+ const controls=[],drafts=new Map();
+ const closeOthers=active=>controls.forEach(c=>{if(c!==active)c.close()});
+ function choice(sel,options,value,change){const c=StudyHubAiControls.createChoice($(sel),options,value,change,closeOthers);controls.push(c);return c}
+ const p=choice('[data-provider]',[['agnes','Agnes AI'],['deepseek','DeepSeek']],cfg.provider,()=>populate());
+ const reg=choice('[data-region]',[['international','国际站'],['china','中国站（独立账户）']],cfg.region,()=>populate());
+ const route=choice('[data-route]',[['auto','自动 · 主线失败切备用'],['primary','仅国际主线'],['alternate','备用优先']],cfg.route);
+ const model=choice('[data-model]',[],cfg.model);
+ let lastScope='';
  function populate(){
-  const ag=p.value==='agnes',cn=reg.value==='china';
-  $('[data-region-row]').hidden=!ag;$('[data-route-row]').hidden=!ag||cn;
-  model.replaceChildren();
+  const ag=p.value==='agnes',cn=reg.value==='china',scope=ag?'agnes:'+reg.value:'deepseek';
+  if(lastScope)drafts.set(lastScope,{key:key.value,model:model.value});
+  lastScope=scope;const draft=drafts.get(scope);
+  $('[data-region-row]').hidden=!ag;$('[data-route-row]').hidden=!ag||cn;share.hidden=!ag;
   const models=ag?[['agnes-3.0-flash','Agnes 3.0 Flash（推荐）'],['agnes-2.0-flash','Agnes 2.0 Flash（旧模型）'],['agnes-2.5-flash','Agnes 2.5 Flash（旧模型）']]:[['deepseek-chat','DeepSeek Chat'],['deepseek-reasoner','DeepSeek Reasoner']];
-  for(const [v,label] of models){const o=document.createElement('option');o.value=v;o.textContent=label;model.append(o)}
-  model.value=StudyHubAiClient.modelFor(p.value,localStorage.getItem(ag?'studyhub_agnes_model':'studyhub_deepseek_model'));
-  key.value=ag?getAgnesKey(reg.value):getDeepseekKey();
+  model.setOptions(models,draft?.model||StudyHubAiClient.modelFor(p.value,localStorage.getItem(ag?'studyhub_agnes_model':'studyhub_deepseek_model')));
+  key.value=draft?.key??(ag?getAgnesKey(reg.value):getDeepseekKey());
   $('[data-platform]').href=ag?(cn?'https://platform.agnes-ai.cn/':'https://platform.agnes-ai.com/'):'https://platform.deepseek.com/';
-  status.textContent='';
+  $('[data-share-fallback]').hidden=true;$('[data-share-fallback]').value='';status.textContent='';
  }
- p.onchange=populate;reg.onchange=populate;populate();
+ populate();
  const values=()=>({provider:p.value,region:reg.value,route:route.value,model:model.value,apiKey:key.value.trim()});
  $('[data-close]').onclick=closeAiSettings;
  save.onclick=()=>{const v=values();try{if(v.provider==='agnes'){setAgnesKey(v.region,v.apiKey);localStorage.setItem('studyhub_agnes_region',v.region);localStorage.setItem('studyhub_agnes_route',v.route);localStorage.setItem('studyhub_agnes_model',v.model)}else{setDeepseekKey(v.apiKey);localStorage.setItem('studyhub_deepseek_model',v.model)}setAiProvider(v.provider);closeAiSettings();refreshAiProviderBtn();showToast(v.apiKey?'AI 设置已保存':'Key 已清除','info')}catch(_){status.textContent='本地存储失败，请检查浏览器权限'}};
- test.onclick=async()=>{const v=values();if(!v.apiKey){status.textContent='请先输入 API Key';return;}const controls=[p,reg,route,model,key,test,save];controls.forEach(e=>e.disabled=true);try{const out=await StudyHubAiClient.request(v,{probe:true,maxTokens:16,messages:[{role:'user',content:'请只回复 OK'}],onRoute:(url,backup)=>{status.textContent=(backup?'正在测试备用线路：':'正在测试：')+new URL(url).hostname}});status.textContent='连接成功 · '+new URL(out.route).hostname+' · '+out.model}catch(e){status.textContent=(e.status?'HTTP '+e.status+' · ':'')+e.message}finally{controls.forEach(e=>e.disabled=false)}};
+ test.onclick=async()=>{const v=values();if(!v.apiKey){status.textContent='请先输入 API Key';return;}const locked=[...controls,key,test,save,share];locked.forEach(e=>e.disabled=true);try{const out=await StudyHubAiClient.request(v,{probe:true,maxTokens:16,messages:[{role:'user',content:'请只回复 OK'}],onRoute:(url,backup)=>{status.textContent=(backup?'正在测试备用线路：':'正在测试：')+new URL(url).hostname}});status.textContent='连接成功 · '+new URL(out.route).hostname+' · '+out.model}catch(e){status.textContent=(e.status?'HTTP '+e.status+' · ':'')+e.message}finally{locked.forEach(e=>e.disabled=false)}};
+ share.onclick=async()=>{try{const link=StudyHubAiControls.makeInvite(values(),location.origin);try{await navigator.clipboard.writeText(link);status.textContent='已复制，请仅私下发送给同学'}catch(_){const field=$('[data-share-fallback]');field.hidden=false;field.value=link;field.focus();field.select();status.textContent='请手动复制选中的私密链接'}}catch(e){status.textContent=e.message}};
+}
+function importAiInvite(){
+ const invite=StudyHubAiControls.readInvite(location.hash);if(!invite)return;
+ try{
+  // Never silently overwrite the receiver's existing credential.
+  if(!getAgnesKey(invite.region)){setAgnesKey(invite.region,invite.apiKey);localStorage.setItem('studyhub_agnes_model',invite.model);localStorage.setItem('studyhub_agnes_route',invite.route);}
+  localStorage.setItem('studyhub_agnes_region',invite.region);setAiProvider('agnes');
+ }catch(_){/* keep the current configuration on storage failure */}
 }
 function refreshTokenBtns(){var tk=getAiTokens();['tk-400','tk-600','tk-1000'].forEach(function(id){var b=document.getElementById(id);if(!b)return;if(parseInt(id.slice(3))===tk){b.className='text-[10px] px-1.5 py-0.5 rounded-full bg-white/30 text-white transition-all';}else{b.className='text-[10px] px-1.5 py-0.5 rounded-full bg-white/20 hover:bg-white/30 text-white/80 transition-all';}});}
 let aiChatOpen = false;
@@ -3129,6 +3155,7 @@ function render(options={}) {
 }
 
 (async function init() {
+    importAiInvite();
     const initialTab=location.hash==='#mine'?'mine':location.hash==='#knowledge'?'knowledge':null;
     history.replaceState(routeState(),'',location.pathname+location.search+'#practice');
     if(initialTab)enterRoute(initialTab);
