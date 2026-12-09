@@ -34,11 +34,12 @@ async function loadChapter(link){
 }
 function routeClosed(){modal=null;aiChatOpen=false;ui()?.hide()}
 function onClose(){
- const kind=modal;modal=null;aiChatOpen=false;
- if(kind&&history.state?.modal===kind)history.back();
+ const kind=modal;aiChatOpen=false;
+ // Keep the nested-map marker until popstate consumes the agent route.
+ if(kind&&history.state?.modal===kind)history.back();else modal=null;
 }
 function openScene(scene,chapter,q){
- if(!ui()||ui().isBusy())return false;
+ if(!ui()||ui().isBusy()||modal)return false;
  if(!ui().setContext(scene,makeTools(chapter,scene,q)))return false;
  if(scene.kind==='map'){
   if(history.state?.modal!=='knowledge')return false;
@@ -54,7 +55,7 @@ function openScene(scene,chapter,q){
 }
 async function toggleQuiz(){
  if(ui()?.isOpen()){ui().close();return}
- if(opening||ui()?.isBusy())return;
+ if(opening||modal||ui()?.isBusy())return;
  const q=question();if(!q)return;const qid=q.id,subject=currentSubject;opening=true;
  try{
   const link=links()[qid];let chapter=null;
@@ -69,7 +70,7 @@ function openMap(source){
  if(!knowledgeOverlay||knowledgeOverlay.frame.contentWindow!==source||!ui())return false;
  try{
   if(ui().isOpen()){ui().close();return true}
-  if(ui().isBusy())return true;
+  if(ui().isBusy()||modal)return true;
   const chapter=source.KnowledgeChapter;if(!chapter?.id||!chapter.data)return false;
   const [subject,id]=chapter.id.split('/'),entry=knowledgeChapter(subject,id);
   if(!entry||entry.c.title!==chapter.title)return false;
