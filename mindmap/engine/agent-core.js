@@ -46,11 +46,34 @@ function cleanAnswer(raw,final=false){
  if(!final)s=s.replace(/<\/?(?:a(?:n(?:s(?:w(?:e(?:r)?)?)?)?)?|t(?:h(?:i(?:n(?:k)?)?)?)?|r(?:e(?:a(?:s(?:o(?:n(?:i(?:n(?:g)?)?)?)?)?)?)?)?|analysis)?$/i,'');
  return s;
 }
+// Stream only the public answer field. Never reveal tool arguments or private reasoning.
 function streamPreview(raw){
  const s=cleanAnswer(raw).trimStart();
- if(!s||/^[{\[]/.test(s)||/^\x60{1,3}(?:j(?:s(?:o(?:n)?)?)?)?$/i.test(s.trim())||/^\x60{3}\s*json\b/i.test(s)||/^<tool/i.test(s))return '';
+ if(!s)return '';
+ const json=s.replace(/^\x60{3}(?:json)?[ \t]*\r?\n/i,'');
+ if(/^[{\[]/.test(json)){
+  const m=json.match(/^\{\s*"answer"\s*:\s*"/);if(!m)return '';
+  let text='',i=m[0].length;
+  while(i<json.length){
+   const c=json[i++];if(c==='"')break;
+   if(c!=='\\'){if(c.charCodeAt(0)<32)break;text+=c;continue}
+   if(i>=json.length)break;
+   const e=json[i++];if(e==='u'){
+    const hex=json.slice(i,i+4);if(!/^[0-9a-f]{4}$/i.test(hex))break;
+    text+=String.fromCharCode(parseInt(hex,16));i+=4;
+   }else{const map={'"':'"','\\':'\\','/':'/','b':'\b','f':'\f','n':'\n','r':'\r','t':'\t'};if(!Object.prototype.hasOwnProperty.call(map,e))break;text+=map[e]}
+  }
+  return cleanAnswer(text.replace(/[\uD800-\uDBFF]$/,''),false).trimStart();
+ }
+ if(/^\x60{1,3}(?:j(?:s(?:o(?:n)?)?)?)?$/i.test(s.trim())||/^\x60{3}\s*json\b/i.test(s)||/^<tool/i.test(s))return '';
  return s;
 }
+const responseModes=Object.freeze({
+ simple:{label:'简单',tokens:400,reasonerTokens:4000,instruction:'简单模式：直接给结论与关键理由，通常3句话内。不主动展开全章，不必要不调用工具。'},
+ normal:{label:'普通',tokens:600,reasonerTokens:6000,instruction:'普通模式：先结论后依据，按需逐项解释选项，适度分段与重点高亮。'},
+ deep:{label:'深度',tokens:1000,reasonerTokens:8000,instruction:'深度模式：系统分析概念、各选项依据、易错点和相关知识；必要时调用真实知识工具。仅展示可核实的解释，不展示内部思考。'}
+});
+function modeFor(value){return Object.prototype.hasOwnProperty.call(responseModes,value)?responseModes[value]:responseModes.normal}
 function parse(raw){
  let s=cleanAnswer(raw,true).trim();const fenced=s.match(/^\x60{3}(?:json)?[ \t]*\r?\n\s*([{\[][\s\S]*?)\s*\x60{3}$/i);if(fenced)s=fenced[1];
  let v;try{v=JSON.parse(s)}catch(_){if(!s||/^[\[{]/.test(s))throw Error('模型返回了不完整的结构化指令，请重试');return {answer:s,references:[]}}
@@ -113,9 +136,9 @@ async function exportDocument({tools,ask,question,history,active,onEvent,format}
  }catch(e){onEvent({type:'tool.finish',callId,ok:false,resultPreview:e.message});throw e}
 }
 
-async function run({tools,ask,question,history=[],active=()=>true,onTool=()=>{},onEvent=()=>{}}){
+async function run({tools,ask,question,history=[],mode='normal',active=()=>true,onTool=()=>{},onEvent=()=>{}}){
  const format=fileIntent(question);if(format)return exportDocument({tools,ask,question,history,active,onEvent,format});
- const messages=[{role:'system',content:protocol+'\n【当前章节完整资料，仅供参考】\n'+tools.context}];
+ const messages=[{role:'system',content:protocol+'\n【回答等级】'+modeFor(mode).instruction+'\n【排版】优先直接流式 Markdown 正文：使用清晰段落、适量 ## 标题、**重点概念**、*斜体*、==重点高亮==、列表或表格；不要把整篇正文包进 JSON。必须提供可定位引用时才使用 answer JSON，并将 answer 字段置于首位，references 在后。避免无意义地把每句话都加粗。\n【当前章节完整资料，仅供参考】\n'+tools.context}];
  for(const m of history.slice(-8))if(['user','assistant'].includes(m.role)&&typeof m.content==='string')messages.push({role:m.role,content:m.content});
  messages.push({role:'user',content:question});let pending=null,total=0;
  for(let step=0;step<5;step++){
@@ -129,9 +152,9 @@ async function run({tools,ask,question,history=[],active=()=>true,onTool=()=>{},
     onTool(name,result);onEvent({type:'tool.finish',callId,ok:true,resultPreview:name==='focus_node'?'已验证定位目标，等待画布跳转':JSON.stringify(result).slice(0,650)});results.push({name,result});
    }catch(e){onEvent({type:'tool.finish',callId,ok:false,resultPreview:e.message});results.push({name:typeof name==='string'?name:'unknown',error:e.message});}
   }
-  messages.push({role:'assistant',content:JSON.stringify({tool_calls:v.calls})},{role:'user',content:'【工具返回】'+JSON.stringify(results)+'\n请根据结果继续，完成后直接输出 Markdown 回答，或带真实引用的 answer JSON。'});
+  messages.push({role:'assistant',content:JSON.stringify({tool_calls:v.calls})},{role:'user',content:'【工具返回】'+JSON.stringify(results)+'\n请根据结果继续，完成后直接输出 Markdown 回答，或将 answer 字段放在首位、references 放在其后的 JSON。'});
  }
  throw Error('Agent 工具循环达到上限，请缩小问题范围后重试');
 }
-const api={createTools,parse,run,streamPreview,cleanAnswer,fileIntent,documentPayload,toolNames:names};if(typeof module==='object'&&module.exports)module.exports=api;else root.StudyHubMapAgent=api;
+const api={createTools,parse,run,streamPreview,cleanAnswer,fileIntent,documentPayload,modeFor,toolNames:names};if(typeof module==='object'&&module.exports)module.exports=api;else root.StudyHubMapAgent=api;
 })(globalThis);
