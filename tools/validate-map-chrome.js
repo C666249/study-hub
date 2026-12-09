@@ -13,6 +13,15 @@ async function run(){
    check(stage&&chrome&&toggle&&w.StudyHubMapChrome&&d.querySelector('[data-agent-ready=true]'),'missing live UI');
    const style=d.createElement('style');style.textContent='*,*::before,*::after{transition:none!important;animation:none!important}';d.head.append(style);
    const r=stage.getBoundingClientRect();
+   const launch=d.querySelector('.map-agent-launch');
+   function checkDock(){const a=hud.getBoundingClientRect(),b=launch.getBoundingClientRect();check(Math.abs(a.height-b.height)<1,'dock height mismatch');check(Math.abs(a.bottom-b.bottom)<1,'dock bottom mismatch');check(a.left>=7&&b.right<=w.innerWidth-7,'dock outside viewport');}
+   checkDock();
+   d.documentElement.dataset.mapNativeEdge='true';
+   for(const [key,v] of Object.entries({left:land?40:0,top:land?0:32,right:land?24:0,bottom:12}))d.documentElement.style.setProperty('--map-safe-'+key,v+'px');
+   checkDock();
+   check(hud.getBoundingClientRect().left>=(land?40:0)+7,'HUD fails cutout clearance');
+   check(launch.getBoundingClientRect().right<=w.innerWidth-(land?24:0)-7,'agent fails cutout clearance');
+   if(land){const canvas=stage.getBoundingClientRect();check(canvas.left===0&&Math.abs(canvas.width-w.innerWidth)<2&&Math.abs(canvas.height-w.innerHeight)<2,'safe bounds must not shrink canvas')}
    check(Math.abs(r.width-w.innerWidth)<2,'stage width');
    if(land){check(Math.abs(r.height-w.innerHeight)<2&&Math.abs(r.top)<2,'landscape not full canvas');check(drawer.inert,'closed drawer interactive');toggle.click();check(!drawer.inert&&d.body.classList.contains('map-search-open'),'drawer not open');toggle.click();check(drawer.inert,'drawer not closed');}
    else{check(r.top>0&&r.height<w.innerHeight,'portrait chrome missing')}

@@ -38,6 +38,8 @@ class MainActivity : Activity() {
     private lateinit var safeContent: View
     private var chromeDark = false
     private var chromeQuiz = false
+    private var mapEdgeToEdge = false
+    private var lastMapInsets: String? = null
     private var chromeColor = Color.rgb(254, 242, 242)
     private var chromeTarget = chromeColor
     private var chromeAnimation: ValueAnimator? = null
@@ -142,6 +144,27 @@ class MainActivity : Activity() {
                 bottom = cutout?.safeInsetBottom ?: 0
                 top = maxOf(insets.stableInsetTop, cutout?.safeInsetTop ?: 0)
             }
+            // The map canvas uses the entire window. Only its controls need the
+            // physical cutout and currently visible system-bar bounds.
+            val mapLeft: Int
+            val mapTop: Int
+            val mapRight: Int
+            val mapBottom: Int
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                val cutout = insets.getInsetsIgnoringVisibility(WindowInsets.Type.displayCutout())
+                val visibleBars = insets.getInsets(WindowInsets.Type.systemBars())
+                val gestures = insets.getInsets(WindowInsets.Type.mandatorySystemGestures())
+                mapLeft = maxOf(cutout.left, visibleBars.left)
+                mapTop = maxOf(cutout.top, visibleBars.top)
+                mapRight = maxOf(cutout.right, visibleBars.right)
+                mapBottom = maxOf(cutout.bottom, visibleBars.bottom, gestures.bottom)
+            } else {
+                val cutout = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) insets.displayCutout else null
+                mapLeft = cutout?.safeInsetLeft ?: 0
+                mapTop = cutout?.safeInsetTop ?: 0
+                mapRight = cutout?.safeInsetRight ?: 0
+                mapBottom = cutout?.safeInsetBottom ?: 0
+            }
             // Portrait compact mode: user requests 50px reduction on a 702px
             // reference screenshot. Convert using current window width, not DPR.
             // The earliest control starts at 12dp inside the WebView; never
@@ -157,7 +180,11 @@ class MainActivity : Activity() {
                 val minTop = maxOf(0, physicalCutoutBottom - internalTopSpace)
                 top = maxOf(minTop, top - requested).coerceAtMost(top)
             }
-            // Never change padding just because transient system bars appear.
+            if (mapEdgeToEdge) {
+                left = 0; top = 0; right = 0; bottom = 0
+                publishMapInsets(mapLeft, mapTop, mapRight, mapBottom)
+            }
+            // Never change normal-page padding just because transient system bars appear.
             // The hidden status bar has the same reserved height as when shown.
             if (view.paddingLeft != left || view.paddingTop != top ||
                 view.paddingRight != right || view.paddingBottom != bottom) {
@@ -175,20 +202,47 @@ class MainActivity : Activity() {
                     .setInsetsIgnoringVisibility(handled, Insets.NONE)
                     .build()
             } else {
+                val consumedTop = if (mapEdgeToEdge) maxOf(insets.stableInsetTop, mapTop) else top
                 val remaining = insets.replaceSystemWindowInsets(
-                    maxOf(0, insets.systemWindowInsetLeft - left),
-                    maxOf(0, insets.systemWindowInsetTop - top),
-                    maxOf(0, insets.systemWindowInsetRight - right),
-                    maxOf(0, insets.systemWindowInsetBottom - bottom)
+                    maxOf(0, insets.systemWindowInsetLeft - if (mapEdgeToEdge) mapLeft else left),
+                    maxOf(0, insets.systemWindowInsetTop - consumedTop),
+                    maxOf(0, insets.systemWindowInsetRight - if (mapEdgeToEdge) mapRight else right),
+                    maxOf(0, insets.systemWindowInsetBottom - if (mapEdgeToEdge) mapBottom else bottom)
                 )
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) remaining.consumeDisplayCutout() else remaining
             }
         }
     }
 
-    // This bridge accepts only a boolean appearance hint, never a URL,
-    // file, arbitrary script or privileged operation.
+    private fun setMapMode(enabled: Boolean) {
+        if (!::safeContent.isInitialized || mapEdgeToEdge == enabled) return
+        mapEdgeToEdge = enabled
+        lastMapInsets = null
+        // Reapply the real window insets on entry/exit, not a background-only change.
+        if (enabled) safeContent.setPadding(0, 0, 0, 0)
+        safeContent.requestApplyInsets()
+    }
+
+    private fun publishMapInsets(left: Int, top: Int, right: Int, bottom: Int) {
+        val density = resources.displayMetrics.density.coerceAtLeast(1f)
+        val value = listOf(left, top, right, bottom).joinToString(",") { (it / density).toString() }
+        if (lastMapInsets == value) return
+        lastMapInsets = value
+        webView.evaluateJavascript("if(typeof window.studyHubApplyMapInsets==='function')window.studyHubApplyMapInsets($value)", null)
+    }
+
+    // Only bounded appearance and layout hints, never a URL, file or script.
     private inner class ChromeAppearance {
+        @JavascriptInterface
+        fun setMapEdgeToEdge(enabled: Boolean) {
+            runOnUiThread {
+                if (isDestroyed || !::safeContent.isInitialized) return@runOnUiThread
+                val uri = webView.url?.let { Uri.parse(it) } ?: return@runOnUiThread
+                if (!isStudyHubUrl(uri) || uri.path != STUDY_HUB_PATH) return@runOnUiThread
+                setMapMode(enabled)
+            }
+        }
+
         @JavascriptInterface
         fun setDark(dark: Boolean) = setPage(dark, false)
 
@@ -255,6 +309,7 @@ class MainActivity : Activity() {
     }
 
     private fun beginStartup(retry: Boolean = false) {
+        setMapMode(false)
         startupGeneration++
         startupPending = true
         startupDeadline = android.os.SystemClock.uptimeMillis() + 18000L
@@ -372,6 +427,7 @@ class MainActivity : Activity() {
     }
 
     private fun showOfflinePage() {
+        setMapMode(false)
         if (startupPending) {
             startupText.text = "无法连接学习系统，请检查网络后重试。"
             startupProgress.visibility = View.GONE
@@ -407,6 +463,7 @@ class MainActivity : Activity() {
         }
 
         override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
+            setMapMode(false)
             if (url?.startsWith(STUDY_HUB_URL) == true) {
                 showingOfflinePage = false
             }

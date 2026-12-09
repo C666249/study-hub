@@ -109,3 +109,20 @@ test('native chrome accepts only the three theme palettes', () => {
  assert.match(html,/rows\.slice\(\)\.reverse\(\)/);
  assert.match(html,/document\.body\.dataset\.hubTheme=currentTheme/);
 });
+
+test('only the knowledge chapter overlay changes native viewport padding',()=>{
+ const activity=read('app/src/main/java/io/github/c666249/studyhub/MainActivity.kt');
+ assert.match(activity,/private var mapEdgeToEdge = false/);
+ assert.match(activity,/if \(mapEdgeToEdge\) \{\s*left = 0; top = 0; right = 0; bottom = 0/);
+ assert.match(activity,/fun setMapEdgeToEdge\(enabled: Boolean\)/);
+ assert.match(activity,/uri\.path != STUDY_HUB_PATH/);
+ assert.match(activity,/override fun onPageStarted[^\n]+\{\s*setMapMode\(false\)/);
+ assert.match(activity,/private fun showOfflinePage\(\) \{\s*setMapMode\(false\)/);
+ const html=fs.readFileSync(path.join(projectRoot,'index.html'),'utf8');
+ assert.match(html,/syncStudyNativeChrome\(currentTheme==='dark'\?'dark':'ice','quiz',true\)/);
+ assert.match(html,/knowledgeOverlay=null;[^\n]+\n\s*syncStudyNativeChrome\(currentTheme,currentView\)/);
+ assert.match(html,/if\(!knowledgeOverlay\)syncStudyNativeChrome\(currentTheme,currentView\)/);
+ const bridge=fs.readFileSync(path.join(projectRoot,'src/native-chrome.js'),'utf8');
+ assert.match(bridge,/setMapEdgeToEdge\?\.\(map===true\)/);
+ assert.match(bridge,/frame\.contentDocument\?\.documentElement/);
+});

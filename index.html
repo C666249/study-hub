@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Study Hub">
 <script src="/study-hub/pwa/install.js"></script>
-<script src="/study-hub/src/native-chrome.js?v=126"></script>
+<script src="/study-hub/src/native-chrome.js?v=127"></script>
 <link rel="stylesheet" href="/study-hub/src/theme-palettes.css?v=127">
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
@@ -544,7 +544,7 @@ body.hub-dark.hub-knowledge-screen{background:#080c14!important}
 .knowledge-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:25px;text-align:center;color:inherit}
 .knowledge-loading[hidden],.knowledge-loading [hidden]{display:none!important}
 .knowledge-loading button,.knowledge-loading a{font-size:13px;padding:12px;color:inherit;text-decoration:underline}
-.knowledge-loading [data-back]{position:absolute;top:max(12px,env(safe-area-inset-top));left:12px}
+.knowledge-loading [data-back]{position:absolute;top:calc(12px + var(--map-safe-top,0px));left:calc(12px + var(--map-safe-left,0px))}
 .knowledge-loading small{opacity:.65}
 @media(prefers-reduced-motion:reduce){.knowledge-chapter:active{transform:none}}
 
@@ -1670,8 +1670,9 @@ function openKnowledgeMap(entry,link=null,origin=null){
     const app=document.getElementById('app'),nav=document.getElementById('hub-tabs'),subjects=document.getElementById('subject-shell');
     record.background=[app,nav,subjects].map(el=>[el,el.inert]);record.background.forEach(([el])=>el.inert=true);
     document.body.append(shell);
-    // Existing Android bridge: use neutral chrome while reading a map, not the subject accent.
-    syncStudyNativeChrome(currentTheme==='dark'?'dark':'ice','quiz');
+    // Only the chapter overlay requests edge-to-edge; normal pages remain inset.
+    frame.addEventListener('load',()=>{if(knowledgeOverlay===record)applyStudyMapInsets(frame)});
+    syncStudyNativeChrome(currentTheme==='dark'?'dark':'ice','quiz',true);
     loading.querySelector('[data-back]').onclick=()=>closeRouteOverlay('knowledge');
     record.timer=setTimeout(()=>{if(knowledgeOverlay!==record||record.ready)return;loading.querySelector('small').textContent='导图尚未完成加载';loading.querySelector('[data-fallback]').hidden=false;},8000);
     if(!hubMotionReduced.matches&&shell.animate)record.animation=shell.animate([{opacity:.3,transform:'translate3d(0,9px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],{duration:240,easing:'cubic-bezier(.18,.78,.23,1)'});
@@ -1692,9 +1693,10 @@ window.addEventListener('message',event=>{
     const record=knowledgeOverlay;
     if(!record||event.origin!==location.origin||event.source!==record.frame.contentWindow||record.closing)return;
     if(event.data?.type==='studyhub-map-back'){closeRouteOverlay('knowledge');return;}
-    if(event.data?.type==='studyhub-map-theme'){if(event.data.theme==='dark'||event.data.theme==='light'){record.shell.dataset.theme=event.data.theme;syncStudyNativeChrome(event.data.theme==='dark'?'dark':'ice','quiz');}return;}
+    if(event.data?.type==='studyhub-map-theme'){if(event.data.theme==='dark'||event.data.theme==='light'){record.shell.dataset.theme=event.data.theme;syncStudyNativeChrome(event.data.theme==='dark'?'dark':'ice','quiz',true);}return;}
     if(event.data?.type!=='studyhub-map-ready'||record.ready)return;
     record.ready=true;clearTimeout(record.timer);
+    applyStudyMapInsets(record.frame);
     record.loading.hidden=true;record.frame.classList.add('is-ready');
     if(!hubMotionReduced.matches&&record.frame.animate)record.frame.animate([{opacity:.55},{opacity:1}],{duration:180,easing:'ease-out'});
 });
@@ -1711,6 +1713,8 @@ document.addEventListener('click',event=>{
     event.preventDefault();openKnowledgeMap(entry,link,anchor);
 });
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&knowledgeOverlay)closeRouteOverlay('knowledge');});
+window.addEventListener('pagehide',()=>{if(knowledgeOverlay)syncStudyNativeChrome(currentTheme,currentView)});
+window.addEventListener('pageshow',()=>{if(knowledgeOverlay)syncStudyNativeChrome(knowledgeOverlay.shell.dataset.theme==='dark'?'dark':'ice','quiz',true)});
 
 function renderMine() {
     return `<main class="hub-mine">
@@ -3192,7 +3196,7 @@ function render(options={}) {
     document.body.classList.toggle('hub-tab-screen', atTabs);
     document.body.classList.toggle('hub-dark', currentTheme === 'dark');
     document.body.dataset.hubTheme=currentTheme;
-    syncStudyNativeChrome(currentTheme,currentView);
+    if(!knowledgeOverlay)syncStudyNativeChrome(currentTheme,currentView);
     document.getElementById('hub-tabs').hidden = !atTabs;
     app.setAttribute('role', atTabs ? 'tabpanel' : 'main');
     if (atTabs) {
