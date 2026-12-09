@@ -17,13 +17,15 @@ function open(bubble,opts){
  make('复制','M8 8h12v12H8z M16 8V4H4v12h4',async()=>notice(await copy(text)?'已复制':'复制失败，请检查浏览器权限'));
  if(opts.edit)make('编辑','M4 20h4L20 8l-4-4L4 16z M14 6l4 4',()=>opts.edit(text));
  document.body.append(layer);
- const rect=bubble.getBoundingClientRect(),b=box.getBoundingClientRect(),vv=root.visualViewport,left=vv?.offsetLeft||0,top=vv?.offsetTop||0,width=vv?.width||innerWidth,height=vv?.height||innerHeight;
+ const rect=bubble.getBoundingClientRect(),b={width:box.offsetWidth,height:box.offsetHeight},vv=root.visualViewport,left=vv?.offsetLeft||0,top=vv?.offsetTop||0,width=vv?.width||innerWidth,height=vv?.height||innerHeight;
  const above=rect.top-top>b.height+12;
  box.style.left=Math.max(left+8,Math.min(left+width-b.width-8,rect.left+(rect.width-b.width)/2))+'px';
  box.style.top=Math.max(top+8,Math.min(top+height-b.height-8,above?rect.top-b.height-8:rect.bottom+8))+'px';
  box.style.transformOrigin=above?'bottom center':'top center';
  layer.onclick=e=>{if(e.target===layer)close()};activeMenu={layer};
- requestAnimationFrame(()=>{if(activeMenu?.layer===layer)layer.classList.add('shown')});
+ // Commit the collapsed style first, then start the transition in the same task.
+ // Avoid relying on a second animation frame (which a background WebView may throttle).
+ void box.offsetWidth;layer.classList.add('shown');
 }
 function bind(container,{selector,resolve,onEdit}){
  if(!container||container.dataset.chatActionsBound)return;container.dataset.chatActionsBound='1';let hold=null,timer=0,fired=false;
@@ -39,5 +41,7 @@ function bind(container,{selector,resolve,onEdit}){
 }
 root.StudyHubChatActions=Object.freeze({bind,close});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&activeMenu){e.preventDefault();e.stopImmediatePropagation();close()}},true);
-root.addEventListener('resize',close,{passive:true});root.visualViewport?.addEventListener('resize',close,{passive:true});
+let viewport=[root.innerWidth,root.innerHeight,root.visualViewport?.width,root.visualViewport?.height];
+function viewportChanged(){const next=[root.innerWidth,root.innerHeight,root.visualViewport?.width,root.visualViewport?.height];if(next.some((v,i)=>v!==viewport[i])){viewport=next;close()}}
+root.addEventListener('resize',viewportChanged,{passive:true});root.visualViewport?.addEventListener('resize',viewportChanged,{passive:true});
 })(globalThis);
