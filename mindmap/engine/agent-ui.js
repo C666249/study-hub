@@ -16,7 +16,7 @@ const subtitle=el('div','map-agent-subtitle',tools?'当前章节 · '+tools.rows
 const log=el('div','map-agent-log');log.setAttribute('role','log');log.setAttribute('aria-live','polite');log.append(el('p','map-agent-welcome','可问整章知识点、比较不同分支，或让我定位到具体知识点。'));
 const shortcuts=el('div','map-agent-shortcuts'),form=el('form','map-agent-form'),input=el('textarea','map-agent-input');input.rows=1;input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(80,input.scrollHeight)+'px'});input.placeholder='问知识点，或让我定位…';input.setAttribute('aria-label','向知图助手提问');
 const send=el('button','map-agent-send');send.type='submit';send.setAttribute('aria-label','发送');send.innerHTML='<svg viewBox="0 0 24 24"><path d="m4 4 16 8-16 8 3-8zM7 12h13"/></svg>';form.append(input,send);
-panel.append(head,subtitle,log,shortcuts,form);host.append(launch,panel);document.body.append(host);if(adapter){host.classList.add('is-hub-workspace');launch.hidden=true;}
+panel.append(head,subtitle,log,shortcuts,form);const shade=el('div','agent-workspace-shade');shade.setAttribute('aria-hidden','true');host.append(launch,shade,panel);document.body.append(host);if(adapter){host.classList.add('is-hub-workspace');launch.hidden=true;}
 let opened=false,busy=false,generation=0,history=[],settingsSheet=null,followLatest=true,activeTrace=null;
 const rich=window.StudyHubAgentRich,traceUI=window.StudyHubAgentTrace;
 if(!rich||!traceUI)return;
@@ -26,7 +26,7 @@ log.addEventListener('scroll',()=>{followLatest=distance()<22;jump.hidden=follow
 jump.onclick=()=>{followLatest=true;log.scrollTo({top:log.scrollHeight,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 function storageGet(k){try{return localStorage.getItem(k)||''}catch(_){return ''}}
 function storageSet(k,v){if(v)localStorage.setItem(k,v);else localStorage.removeItem(k)}
-// Session state is chapter scoped; credentials and map state are never persisted here.
+// Unified session records keep source identity per turn; credentials and page state stay separate.
 const sessionKey='studyhub_agent_workspace_v1';
 let importedLegacy=false;
 const legacyMapPrefix='studyhub_map_agent_sessions_v1:';
@@ -97,7 +97,7 @@ function showHistory(){
  const list=el('div','agent-session-list');sheet.append(bar,create,search,status,list);const shade=el('button','agent-session-shade');shade.type='button';shade.setAttribute('aria-label','关闭历史会话');shade.onclick=()=>hideHistory();panel.append(shade,sheet);sheet._shade=shade;
  log.inert=true;form.inert=true;shortcuts.inert=true;
  function paint(){
-  list.replaceChildren();const q=search.value.normalize('NFKC').trim().toLowerCase();const shown=sessions.slice().sort((a,b)=>b.updated-a.updated).filter(x=>!q||x.title.toLowerCase().includes(q)||x.turns.some(t=>(t.question+' '+t.answer+' '+(t.context?.label||'')).normalize('NFKC').toLowerCase().includes(q)));
+  list.replaceChildren();const terms=search.value.normalize('NFKC').trim().toLowerCase().split(/\s+/).filter(Boolean);const shown=sessions.slice().sort((a,b)=>b.updated-a.updated).filter(x=>{const hay=[x.title,...x.turns.map(t=>t.question+' '+t.answer+' '+(t.context?.label||''))].join('\n').normalize('NFKC').toLowerCase();return terms.every(q=>hay.includes(q))});const q=terms.join(' ');
   if(!shown.length){list.append(el('p','agent-session-status',q?'没有匹配的对话':'暂无历史对话'));return}
   for(const session of shown){
    const row=el('div','agent-session-row'),main=el('button','agent-session-open');main.type='button';main.setAttribute('aria-current',String(session.id===sessionId));main.append(el('strong','',session.title),el('small','',new Date(session.updated).toLocaleString()+' · '+session.turns.length+' 轮'));
@@ -120,7 +120,7 @@ function config(){
  return {provider,region,route:storageGet('studyhub_agnes_route')||'auto',model:client.modelFor(provider,storageGet(provider==='agnes'?'studyhub_agnes_model':'studyhub_deepseek_model')),apiKey:storageGet(provider==='deepseek'?'studyhub_deepseek_key':region==='china'?'studyhub_agnes_key_cn':'studyhub_agnes_key')};
 }
 function refresh(){provider.textContent=config().provider==='agnes'?'Agnes AI':'DeepSeek';provider.title='单击切换 · 长按设置'}
-function viewport(){const vv=window.visualViewport,visible=vv?.height||innerHeight,offset=vv?.offsetTop||0;const bottom=Math.max(0,(document.documentElement.clientHeight||innerHeight)-visible-offset);host.style.setProperty('--agent-keyboard',bottom+'px');host.style.setProperty('--agent-height',Math.max(100,Math.min(visible*heightRatio,visible-24))+'px')}
+function viewport(){const vv=window.visualViewport,visible=vv?.height||innerHeight,offset=vv?.offsetTop||0;const bottom=Math.max(0,(document.documentElement.clientHeight||innerHeight)-visible-offset);const full=heightRatio>=.93;panel.classList.toggle('is-full',full);host.style.setProperty('--agent-keyboard',bottom+'px');host.style.setProperty('--agent-height',Math.max(100,Math.min(visible*heightRatio,visible-(full?0:24)))+'px')}
 let heightRatio=.65,lastHeight=.65,drag=null,controller=null,readerSheet=null;
 const grab=el('button','agent-panel-grab');grab.type='button';grab.setAttribute('aria-label','双击全屏或恢复，拖动调整高度');grab.append(el('span'));panel.prepend(grab);
 function toggleFull(){if(heightRatio>.93)heightRatio=lastHeight;else{lastHeight=heightRatio;heightRatio=.98}viewport()}
@@ -130,14 +130,14 @@ grab.onpointermove=e=>{if(!drag||drag.id!==e.pointerId)return;heightRatio=Math.m
 function endDrag(){if(!drag)return;drag=null;panel.classList.remove('is-resizing');viewport()}grab.onpointerup=endDrag;grab.onpointercancel=endDrag;
 const stop=el('button','map-agent-send agent-stop');stop.type='button';stop.setAttribute('aria-label','停止生成');stop.innerHTML='<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';stop.hidden=true;stop.onclick=()=>controller?.abort();form.append(stop);
 function show(){opened=true;panel.inert=false;host.classList.add('is-open');launch.setAttribute('aria-expanded','true');viewport();refresh();scroll()}
-function hide(fromRoute=false){window.StudyHubChatActions?.close();closeReader();opened=false;hideHistory(true);dismissSettings();input.blur();panel.inert=true;host.classList.remove('is-open');launch.setAttribute('aria-expanded','false');if(!fromRoute)adapter?.onClose?.()}
+function hide(fromRoute=false){if(!opened)return;window.StudyHubChatActions?.close();closeReader();opened=false;hideHistory(true);dismissSettings();input.blur();panel.inert=true;host.classList.remove('is-open');launch.setAttribute('aria-expanded','false');if(!fromRoute)adapter?.onClose?.()}
 function locate(id){if(!tools?.get(id))return false;const ref=makeRef(id);return openRef(ref)}
 function scroll(){if(followLatest){log.scrollTop=log.scrollHeight;jump.hidden=true}else jump.hidden=distance()<22}
 function appendMessage(text,user){const b=el('div','map-agent-msg '+(user?'is-user':'is-ai'));b.append(el('div','map-agent-copy',text));log.append(b);scroll();return b}
 function sceneMeta(){return scene?{kind:scene.kind,id:scene.id,label:scene.label,chapterId:scene.chapterId||scene.chapter?.id,questionId:scene.questionId,subject:scene.subject}:null}
 function makeRef(id){const n=tools?.get(id);return n?{id,title:n.title,pages:n.pages||'',context:sceneMeta()}:null}
 function openRef(ref){if(!ref)return false;if(adapter){const ok=adapter.openReference?.(ref);if(ok){hide();return true}return false}if(ref.context?.id!==scene?.id&&ref.context?.chapterId!==scene?.id)return false;if(!tools?.get(ref.id)||tools.get(ref.id).title!==ref.title)return false;hide();return tools.focus(ref.id)}
-function references(b,ids,ctx,legacy=false){if(!ids.length)return;const wrap=el('div','map-agent-refs');for(const v of ids){let ref=typeof v==='object'?v:null;if(!ref&&(!ctx||ctx.id===scene?.id))ref=makeRef(v);if(!ref)continue;const button=el('button','map-agent-ref');button.type='button';button.append(el('span','',ref.title),el('small','',(ref.pages?'P'+ref.pages+' · ':'')+'定位'));button.onclick=()=>{if(!openRef(ref))button.title='来源不在当前可用场景'};wrap.append(button)}if(wrap.children.length)b.append(wrap)}
+function references(b,ids,ctx,legacy=false){if(!ids.length)return;const wrap=el('div','map-agent-refs');for(const v of ids){let ref=typeof v==='object'?v:null;if(!ref&&(!ctx||ctx.id===scene?.id))ref=makeRef(v);if(!ref)continue;const button=el('button','map-agent-ref');button.type='button';button.append(el('span','',ref.title),el('small','',(ref.pages?'P'+ref.pages+' · ':'')+'定位'));button.onclick=()=>{if(!openRef(ref)){button.title='来源不在当前可用场景';button.querySelector('small').textContent='暂不可定位'}};wrap.append(button)}if(wrap.children.length)b.append(wrap)}
 function closeReader(){if(!readerSheet)return;readerSheet.remove();readerSheet=null;log.inert=false;form.inert=false;shortcuts.inert=false}
 function openReader(file,body){closeReader();const sheet=el('section','agent-file-reader');readerSheet=sheet;const h=el('div','agent-session-head'),label=el('strong','',file.filename),back=el('button','','返回');back.type='button';back.onclick=closeReader;h.append(label,back);const note=el('p','agent-session-status','正文预览 · 非 Word 精确版式');const content=el('div','agent-file-body');rich.render(content,body,true);sheet.append(h,note,content);panel.append(sheet);log.inert=true;form.inert=true;shortcuts.inert=true}
 window.StudyHubArtifactPreview=openReader;
@@ -192,7 +192,7 @@ function setContext(next,nextTools){if(busy)return false;scene=next;tools=nextTo
 
 form.onsubmit=e=>{e.preventDefault();submit(input.value)};input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit(input.value)}};
 window.StudyHubChatActions?.bind(log,{selector:'.map-agent-msg',resolve:b=>busy&&b===log.lastElementChild&&!b.classList.contains('is-user')?null:({text:b.querySelector('.map-agent-copy')?.dataset.rawMessage||b.querySelector('.map-agent-copy')?.textContent||'',role:b.classList.contains('is-user')?'user':'assistant'}),onEdit:text=>{input.value=text;input.focus();input.setSelectionRange(text.length,text.length)}});
-launch.onclick=()=>{try{if(window.parent!==window&&window.parent.StudyHubUnifiedAgent?.openMap(window))return}catch(_){}if(opened)hide();else show()};close.onclick=()=>closeLayer();settings.onclick=showSettings;
+launch.onclick=()=>{try{if(window.parent!==window&&window.parent.StudyHubUnifiedAgent){window.parent.StudyHubUnifiedAgent.openMap(window);return}}catch(_){}if(opened)hide();else show()};close.onclick=()=>closeLayer();shade.onclick=()=>closeLayer();settings.onclick=showSettings;
 const switchProvider=()=>{if(busy)return;try{storageSet('studyhub_ai_provider',config().provider==='agnes'?'deepseek':'agnes');refresh()}catch(_){}};
 if(window.StudyHubAiControls)window.StudyHubAiControls.bindProvider(provider,{tap:switchProvider,hold:showSettings});else provider.onclick=switchProvider;
 function closeLayer(fromRoute=false){if(!opened)return false;if(readerSheet)closeReader();else if(historySheet)hideHistory(fromRoute);else if(settingsSheet)dismissSettings();else hide(fromRoute);return true}
