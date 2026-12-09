@@ -1,0 +1,15 @@
+/* V2.8: one paragraph-level translation control. No numbered rail, no sentence cards. */
+.reading-sentences { min-width:0; margin:9px 0 11px; }
+.reading-sentences .reading-line { padding:0; min-width:0; }
+.reading-sentences .reading-line + .reading-line { margin-top:0; }
+.reviewpage .reading-sentences .reading-line > .paper { margin:0 !important; max-width:105ch; }
+.reading-sentences .reading-cn-reveal { margin-left:0; grid-template-rows:0fr; opacity:0; transition:grid-template-rows 520ms cubic-bezier(.16,1,.3,1), opacity 260ms ease; }
+.reading-sentences .reading-cn-reveal > div { min-height:0; overflow:hidden; }
+.reading-sentences .reading-cn-reveal p { margin:4px 0 9px; color:#315d4b; font-size:15px; font-weight:500; line-height:1.65; font-family:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif; }
+.reading-paragraph.paragraph-translated .reading-cn-reveal { grid-template-rows:1fr; opacity:1; transition:grid-template-rows 520ms cubic-bezier(.16,1,.3,1),opacity 320ms 65ms ease; }
+.reading-paragraph-toggle { display:inline-flex; align-items:center; gap:5px; padding:6px 0; min-height:32px; border:0; background:transparent; color:#386d59; font-size:13px; font-weight:550; text-align:left; }
+.reading-paragraph-toggle svg { width:13px; height:13px; flex:none; transform:rotate(90deg); transition:transform 420ms cubic-bezier(.22,1,.36,1); }
+.reading-paragraph-toggle[aria-expanded=true] svg { transform:rotate(-90deg); }
+.reading-paragraph-toggle:focus-visible { outline:2px solid #729680; outline-offset:3px; border-radius:4px; }
+@media(min-width:1000px){.reading-sentences .reading-cn-reveal p{font-size:17px;max-width:100ch}}
+@media(prefers-reduced-motion:reduce){.reading-sentences .reading-cn-reveal,.reading-paragraph.paragraph-translated .reading-cn-reveal,.reading-paragraph-toggle svg{transition:none}}

@@ -23,3 +23,4 @@ Published versions are immutable. Never overwrite or redirect a version-specific
 | V2.5 | Compact mobile reading typography across all study tabs; desktop preserved | v2.5/ |
 | V2.6 | Sentence-aligned reading translations, precise dictionary locations, curated word details | v2.6/ |
 | V2.7 | One translation toggle per paragraph, sentence-aligned inline reveal | v2.7/ |
+| V2.8 | Stronger Chinese translation typographic hierarchy; unchanged paragraph motion | v2.8/ |
