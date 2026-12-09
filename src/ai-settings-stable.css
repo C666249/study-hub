@@ -1,5 +1,5 @@
 /* Scoped to the existing AI panel; no global UI/layout changes. */
-.ai-settings-sheet{position:absolute;inset:0;z-index:8;background:#fff;color:#283346;padding:14px;overflow:auto;overscroll-behavior:contain;font-size:12px;line-height:1.5;animation:aiSettingsIn 220ms cubic-bezier(.22,1,.36,1)}
+.ai-settings-sheet{position:absolute;inset:0;z-index:8;background:#fff;color:#283346;padding:0;display:flex;flex-direction:column;overflow:hidden;font-size:12px;line-height:1.5;opacity:0;pointer-events:none;transition:opacity 180ms ease}
 .ai-settings-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:15px}
 .ai-settings-top button{font-size:22px;line-height:1;padding:4px 8px;color:inherit}
 .ai-settings-sheet label{display:block;margin:9px 0;font-weight:600}
@@ -48,3 +48,17 @@
 .hub-dark .ai-choice-option.is-selected,.hub-dark .ai-share-config{background:#40365f;color:#e8daff}
 .hub-dark .ai-settings-status{color:#c8b5f2}
 @media(prefers-reduced-motion:reduce){.ai-choice-options,.ai-choice-arrow,.ai-choice-option,.ai-choice-option path,#ai-provider-btn{transition:none}#ai-provider-btn.ai-provider-holding{transform:none}}
+
+/* FMV Pro: measured parent growth, staggered child reveal and inverse close.
+   The panel remains bottom-anchored. Only explicit settings mode changes height. */
+#ai-chat-panel.ai-settings-active{transition:height 420ms cubic-bezier(.22,.7,.26,1),transform .3s ease,opacity .3s ease}
+#ai-chat-panel.ai-settings-active > :not(.ai-settings-sheet){transition:opacity 180ms ease}
+#ai-chat-panel.ai-settings-open > :not(.ai-settings-sheet){opacity:0;pointer-events:none}
+#ai-chat-panel .ai-settings-sheet.is-revealed{opacity:1;pointer-events:auto}
+.ai-settings-sheet .ai-settings-top{flex:0 0 auto;margin:0;padding:10px 14px 7px;border-bottom:1px solid #8c91a018}
+.ai-settings-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 14px 10px;scrollbar-width:thin;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.ai-settings-sheet .ai-settings-actions{flex:0 0 auto;margin:0;padding:9px 14px 12px;border-top:1px solid #8c91a018;background:inherit}
+.ai-settings-sheet .ai-settings-scroll > :not([hidden]),.ai-settings-sheet .ai-settings-top,.ai-settings-sheet .ai-settings-actions{opacity:0;transform:translateY(7px);transition:opacity 160ms ease,transform 200ms cubic-bezier(.22,1,.36,1);transition-delay:var(--ai-exit-delay,0ms)}
+.ai-settings-sheet.is-revealed .ai-settings-scroll > :not([hidden]),.ai-settings-sheet.is-revealed .ai-settings-top,.ai-settings-sheet.is-revealed .ai-settings-actions{opacity:1;transform:translateY(0);transition-delay:var(--ai-enter-delay,0ms)}
+#ai-chat-panel.ai-settings-closing .ai-settings-sheet{pointer-events:none;transition-delay:100ms}
+@media(prefers-reduced-motion:reduce){#ai-chat-panel.ai-settings-active,#ai-chat-panel.ai-settings-active > :not(.ai-settings-sheet),.ai-settings-sheet,.ai-settings-sheet .ai-settings-scroll > :not([hidden]),.ai-settings-sheet .ai-settings-top,.ai-settings-sheet .ai-settings-actions{transition:none!important;transform:none!important}}

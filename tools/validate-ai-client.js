@@ -17,5 +17,12 @@ const ok=()=>new Response(JSON.stringify({choices:[{message:{content:'OK'}}]}),{
  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');assert.ok(!/apiKey\s*:\s*['"]sk-/.test(html));assert.ok(html.includes('ai-client-stable.js'));assert.ok(html.includes('openAiSettings()'));
  const invite=ui.makeInvite(cfg,'https://c666249.github.io');assert.ok(invite.startsWith('https://c666249.github.io/study-hub/#agnes-setup='));assert.equal(ui.readInvite(new URL(invite).hash).apiKey,cfg.apiKey);assert.equal(ui.readInvite('#agnes-setup=bad'),null);
  const settings=html.slice(html.indexOf('function openAiSettings()'),html.indexOf('function importAiInvite()'));assert.ok(!/<select\b|\bprompt\(/.test(settings));assert.ok(html.includes('StudyHubAiControls.bindProvider(btn,{tap:switchAiProvider,hold:openAiSettings})'));assert.ok(html.includes('importAiInvite();'));
+ const viewportStart=html.indexOf('function aiPanelGeometry('),viewportEnd=html.indexOf('function updateAiPanelViewport(',viewportStart);
+ const geometry=new Function(html.slice(viewportStart,viewportEnd)+';return aiPanelGeometry')();
+ assert.equal(geometry(844,844,0,844).height,464);
+ assert.ok(geometry(844,360,0,844).height<=340);
+ assert.ok(html.includes('const start=panel.offsetHeight')&&html.includes("panel.style.height='auto'"));
+ assert.ok(html.includes("history.pushState(routeState('ai-settings'),'')")&&html.includes("s.modal==='ai'&&document.getElementById('ai-settings-sheet')"));
+ const styles=fs.readFileSync(path.join(__dirname,'../src/ai-settings-stable.css'),'utf8');assert.ok(styles.includes('height 420ms')&&styles.includes('ai-settings-scroll{flex:1 1 auto;min-height:0;overflow-y:auto')&&styles.includes('prefers-reduced-motion'));
  console.log('AI routing, HTTP classification, split SSE chunks, no replay after stream interruption, local-key integration passed');
 })().catch(e=>{console.error(e);process.exitCode=1});

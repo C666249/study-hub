@@ -1544,6 +1544,7 @@ function enterRoute(view, remember=true){
 function restoreRoute(s){
     if(!s||s.studyHub!==routeToken)return;
     const oldId=routeId;
+    if(oldId===s.id&&s.modal==='ai'&&document.getElementById('ai-settings-sheet')){closeAiSettings(false,true);return;}
     if(hubSearch)collapseHubSearch(oldId!==s.id);
     clearRouteOverlays(oldId!==s.id);
     if(oldId!==s.id){
@@ -1573,7 +1574,7 @@ function clearRouteOverlays(instant=false){
     document.getElementById('qnav-overlay')?.remove();
     dismissNavPreview();
     const panel=document.getElementById('ai-chat-panel');
-    if(panel&&!panel.classList.contains('hidden-panel')){closeAiSettings();panel.classList.add('hidden-panel');aiChatOpen=false;}
+    if(panel&&!panel.classList.contains('hidden-panel')){closeAiSettings(true,true);panel.classList.add('hidden-panel');aiChatOpen=false;}
 }
 function openRouteOverlay(kind){
     if(history.state?.studyHub!==routeToken||history.state?.modal)return;
@@ -2792,13 +2793,64 @@ function refreshAiProviderBtn(){
  btn.setAttribute('aria-label',btn.textContent+'，单击切换，长按设置；键盘 Alt+Enter 打开设置');
  StudyHubAiControls.bindProvider(btn,{tap:switchAiProvider,hold:openAiSettings});
 }
-function closeAiSettings(){document.getElementById('ai-settings-sheet')?.remove()}
+// The outer chat panel owns height; the inner sheet owns content reveal.
+// Sample the real current height when reversing, never jump to a preset start.
+const aiSettingsMotion=new WeakMap();
+function finishAiSettings(panel,record){
+ if(aiSettingsMotion.get(panel)!==record)return;
+ clearTimeout(record.timer);clearTimeout(record.shrinkTimer);
+ if(record.onEnd)panel.removeEventListener('transitionend',record.onEnd);
+ record.sheet.remove();panel.style.removeProperty('height');
+ panel.classList.remove('ai-settings-active','ai-settings-open','ai-settings-closing');
+ for(const node of record.chatChildren)node.inert=false;
+ aiSettingsMotion.delete(panel);
+}
+function beginAiSettings(panel,sheet){
+ const start=panel.offsetHeight,chatChildren=[...panel.children].filter(x=>x!==sheet);
+ const record={sheet,chatChildren,closing:false,timer:0,shrinkTimer:0,onEnd:null};
+ aiSettingsMotion.set(panel,record);
+ panel.style.height=start+'px';panel.classList.add('ai-settings-active');
+ for(const node of chatChildren)node.inert=true;
+ // One layout read establishes the starting height before the target is applied.
+ void panel.offsetHeight;
+ panel.classList.add('ai-settings-open');updateAiPanelViewport();
+}
+function closeAiSettings(instant=false,fromRoute=false){
+ const panel=document.getElementById('ai-chat-panel'),record=panel&&aiSettingsMotion.get(panel);
+ if(!record){document.getElementById('ai-settings-sheet')?.remove();return}
+ if(instant===true){finishAiSettings(panel,record);return}
+ if(!fromRoute&&history.state?.studyHub===routeToken&&history.state.modal==='ai-settings'){history.back();return}
+ if(record.closing)return;
+ record.closing=true;
+ // Blur the keyboard first, and keep the original chat mounted for a continuous return.
+ if(record.sheet.contains(document.activeElement))document.activeElement.blur();
+ record.sheet.inert=true;
+ record.sheet.classList.remove('is-revealed');
+ panel.classList.add('ai-settings-closing');
+ const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ if(reduced){finishAiSettings(panel,record);return}
+ record.shrinkTimer=setTimeout(()=>{
+  if(aiSettingsMotion.get(panel)!==record||!panel.isConnected){finishAiSettings(panel,record);return}
+  const start=panel.offsetHeight;
+  // Measure the live chat (including any current scrollable history) without painting.
+  panel.style.height='auto';const target=panel.offsetHeight;panel.style.height=start+'px';
+  void panel.offsetHeight;
+  panel.classList.remove('ai-settings-open');
+  for(const node of record.chatChildren)node.inert=false;
+  if(Math.abs(start-target)<1){finishAiSettings(panel,record);return}
+  record.onEnd=e=>{if(e.target===panel&&e.propertyName==='height')finishAiSettings(panel,record)};
+  panel.addEventListener('transitionend',record.onEnd);
+  panel.style.height=target+'px';
+  record.timer=setTimeout(()=>finishAiSettings(panel,record),560);
+ },140);
+}
 function openAiSettings(){
  const panel=document.getElementById('ai-chat-panel');if(!panel)return;
  if(aiLoading){showToast('请等待当前回答结束','warn');return}
- closeAiSettings();const cfg=getAiConfig(),sheet=document.createElement('section');
+ if(aiSettingsMotion.has(panel))return;
+ const cfg=getAiConfig(),sheet=document.createElement('section');
  sheet.id='ai-settings-sheet';sheet.className='ai-settings-sheet';sheet.setAttribute('role','dialog');sheet.setAttribute('aria-label','AI 连接设置');
- sheet.innerHTML='<div class="ai-settings-top"><strong>AI 连接设置</strong><button type="button" data-close aria-label="关闭">×</button></div>'+
+ sheet.innerHTML='<div class="ai-settings-top"><strong>AI 连接设置</strong><button type="button" data-close aria-label="关闭">×</button></div><div class="ai-settings-scroll">'+
  '<div class="ai-setting-row"><div class="ai-setting-label">服务商</div><div data-provider data-label="服务商"></div></div>'+
  '<div class="ai-setting-row" data-region-row><div class="ai-setting-label">账户地区</div><div data-region data-label="账户地区"></div></div>'+
  '<div class="ai-setting-row" data-route-row><div class="ai-setting-label">访问线路</div><div data-route data-label="访问线路"></div></div>'+
@@ -2806,10 +2858,10 @@ function openAiSettings(){
  '<label>API Key<input data-key type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="输入自己的 API Key"></label>'+
  '<p class="ai-settings-note">Agnes 默认使用国际站、自动线路。Key 保存于当前设备。可为同学生成一次性配置入口链接（链接包含 Key，请私下分享；并非限制使用次数的凭证）。</p>'+
  '<p data-status role="status" aria-live="polite" class="ai-settings-status"></p>'+
- '<div class="ai-settings-actions"><button type="button" data-test>测试连接</button><button type="button" data-save>保存设置</button></div>'+
  '<button class="ai-share-config" type="button" data-share>复制 Agnes 配置链接</button>'+
  '<input data-share-fallback readonly hidden aria-label="私密配置链接">'+
- '<a data-platform target="_blank" rel="noopener noreferrer">获取 API Key ↗</a>';
+ '<a data-platform target="_blank" rel="noopener noreferrer">获取 API Key ↗</a></div>'+
+ '<div class="ai-settings-actions"><button type="button" data-test>测试连接</button><button type="button" data-save>保存设置</button></div>';
  panel.append(sheet);
  const $=s=>sheet.querySelector(s),key=$('[data-key]'),status=$('[data-status]'),test=$('[data-test]'),save=$('[data-save]'),share=$('[data-share]');
  const controls=[],drafts=new Map();
@@ -2832,8 +2884,13 @@ function openAiSettings(){
   $('[data-share-fallback]').hidden=true;$('[data-share-fallback]').value='';status.textContent='';
  }
  populate();
+ const reveal=[...sheet.querySelector('.ai-settings-scroll').children];
+ reveal.forEach((node,i)=>{node.style.setProperty('--ai-enter-delay',Math.min(i,5)*25+'ms');node.style.setProperty('--ai-exit-delay',Math.min(reveal.length-1-i,4)*15+'ms')});
+ beginAiSettings(panel,sheet);
+ if(history.state?.studyHub===routeToken&&history.state.modal==='ai')history.pushState(routeState('ai-settings'),'');
+ requestAnimationFrame(()=>{if(aiSettingsMotion.get(panel)?.sheet===sheet&&!aiSettingsMotion.get(panel).closing)sheet.classList.add('is-revealed')});
  const values=()=>({provider:p.value,region:reg.value,route:route.value,model:model.value,apiKey:key.value.trim()});
- $('[data-close]').onclick=closeAiSettings;
+ $('[data-close]').onclick=()=>closeAiSettings();
  save.onclick=()=>{const v=values();try{if(v.provider==='agnes'){setAgnesKey(v.region,v.apiKey);localStorage.setItem('studyhub_agnes_region',v.region);localStorage.setItem('studyhub_agnes_route',v.route);localStorage.setItem('studyhub_agnes_model',v.model)}else{setDeepseekKey(v.apiKey);localStorage.setItem('studyhub_deepseek_model',v.model)}setAiProvider(v.provider);closeAiSettings();refreshAiProviderBtn();showToast(v.apiKey?'AI 设置已保存':'Key 已清除','info')}catch(_){status.textContent='本地存储失败，请检查浏览器权限'}};
  test.onclick=async()=>{const v=values();if(!v.apiKey){status.textContent='请先输入 API Key';return;}const locked=[...controls,key,test,save,share];locked.forEach(e=>e.disabled=true);try{const out=await StudyHubAiClient.request(v,{probe:true,maxTokens:16,messages:[{role:'user',content:'请只回复 OK'}],onRoute:(url,backup)=>{status.textContent=(backup?'正在测试备用线路：':'正在测试：')+new URL(url).hostname}});status.textContent='连接成功 · '+new URL(out.route).hostname+' · '+out.model}catch(e){status.textContent=(e.status?'HTTP '+e.status+' · ':'')+e.message}finally{locked.forEach(e=>e.disabled=false)}};
  share.onclick=async()=>{try{const link=StudyHubAiControls.makeInvite(values(),location.origin);try{await navigator.clipboard.writeText(link);status.textContent='已复制，请仅私下发送给同学'}catch(_){const field=$('[data-share-fallback]');field.hidden=false;field.value=link;field.focus();field.select();status.textContent='请手动复制选中的私密链接'}}catch(e){status.textContent=e.message}};
@@ -2879,6 +2936,8 @@ function updateAiPanelViewport(reset=false){
         const value=val+'px';
         if(panel.style.getPropertyValue(key)!==value)panel.style.setProperty(key,value);
     }
+    const settings=aiSettingsMotion.get(panel);
+    if(settings&&!settings.closing){const target=geometry.height+'px';if(panel.style.height!==target)panel.style.height=target;}
 }
 function scheduleAiPanelViewport(){
     if(!aiViewportFrame)aiViewportFrame=requestAnimationFrame(()=>{aiViewportFrame=0;updateAiPanelViewport();});
@@ -2890,11 +2949,12 @@ document.addEventListener('focusin',e=>{if(e.target.closest?.('#ai-chat-panel'))
 document.addEventListener('focusout',e=>{if(e.target.closest?.('#ai-chat-panel'))scheduleAiPanelViewport();});
 
 function toggleAiChat() {
+    if(document.getElementById('ai-settings-sheet')){closeAiSettings();return;}
     aiChatOpen = !aiChatOpen;
     const panel = document.getElementById('ai-chat-panel');
     if (!panel) return;
     if (aiChatOpen) { panel.classList.remove('hidden-panel'); updateAiPanelViewport(true); refreshAiProviderBtn();refreshTokenBtns(); openRouteOverlay('ai'); }
-    else { closeAiSettings(); panel.classList.add('hidden-panel'); closeRouteOverlay('ai'); }
+    else { closeAiSettings(true,true); panel.classList.add('hidden-panel'); closeRouteOverlay('ai'); }
 }
 
 // LaTeX $...$ → Unicode 数学符号转换
