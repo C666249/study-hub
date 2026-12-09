@@ -554,6 +554,11 @@ body.hub-dark.hub-knowledge-screen{background:#080c14!important}
 </style>
 <script src="/study-hub/src/ai-history-stable-v2.js"></script>
 <script src="/study-hub/src/ai-client-stable.js"></script>
+<link rel="stylesheet" href="/study-hub/mindmap/engine/agent.css">
+<script src="/study-hub/mindmap/engine/agent-core.js"></script>
+<script src="/study-hub/mindmap/engine/agent-presentation.js"></script>
+<script src="/study-hub/mindmap/engine/agent-rich.js"></script>
+<script src="/study-hub/mindmap/engine/agent-trace.js"></script>
 <script src="/study-hub/src/chat-message-actions.js"></script>
 <link rel="stylesheet" href="/study-hub/src/chat-message-actions.css">
 <script src="/study-hub/src/ai-controls-stable.js"></script>
@@ -1558,6 +1563,7 @@ function enterRoute(view, remember=true){
 function restoreRoute(s){
     if(!s||s.studyHub!==routeToken)return;
     const oldId=routeId;
+    if(oldId===s.id&&s.modal==='knowledge'&&window.StudyHubUnifiedAgent?.isMapOpen()){window.StudyHubUnifiedAgent.routeClosed();return;}
     if(oldId===s.id&&s.modal==='ai'&&document.getElementById('ai-settings-sheet')){closeAiSettings(false,true);return;}
     if(hubSearch)collapseHubSearch(oldId!==s.id);
     clearRouteOverlays(oldId!==s.id);
@@ -1582,6 +1588,7 @@ function restoreRoute(s){
     if(s.modal)history.replaceState(routeState(),'');
 }
 function clearRouteOverlays(instant=false){
+    window.StudyHubUnifiedAgent?.routeClosed();
     dismissPersonalFigurePicker(instant);
     dismissKnowledgeMap(instant);
     document.getElementById('image-viewer')?.remove();
@@ -1725,7 +1732,7 @@ document.addEventListener('click',event=>{
     if(!entry)return;
     event.preventDefault();openKnowledgeMap(entry,link,anchor);
 });
-document.addEventListener('keydown',event=>{if(event.key==='Escape'&&knowledgeOverlay)closeRouteOverlay('knowledge');});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&knowledgeOverlay&&!event.defaultPrevented)closeRouteOverlay('knowledge');});
 window.addEventListener('pagehide',()=>{if(knowledgeOverlay)syncStudyNativeChrome(currentTheme,currentView)});
 window.addEventListener('pageshow',()=>{if(knowledgeOverlay)syncStudyNativeChrome(knowledgeOverlay.shell.dataset.theme==='dark'?'dark':'ice','quiz',true)});
 
@@ -2980,6 +2987,7 @@ function bindQuizMessageActions(){
  },onEdit:text=>{const field=document.getElementById('ai-chat-input');if(field){field.value=text;field.focus();field.setSelectionRange(text.length,text.length)}}});
 }
 function toggleAiChat() {
+    if(window.StudyHubUnifiedAgent&&window.StudyHubMapAgentUI){window.StudyHubUnifiedAgent.toggleQuiz();return;}
     if(document.getElementById('ai-settings-sheet')){closeAiSettings();return;}
     aiChatOpen = !aiChatOpen;
     const panel = document.getElementById('ai-chat-panel');
@@ -3282,5 +3290,7 @@ function render(options={}) {
     render();
 })();
 </script>
+<script src="/study-hub/src/unified-study-agent.js"></script>
+<script src="/study-hub/mindmap/engine/agent-ui.js"></script>
 </body>
 </html>
