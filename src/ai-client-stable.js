@@ -19,7 +19,9 @@ async function request(cfg,options){
  const fetcher=options.fetcher||root.fetch.bind(root),timeout=options.timeout||18000,idle=options.idle||45000;
  let last;
  for(let i=0;i<order.length;i++){
+  if(options.signal?.aborted)throw error('cancelled','已停止生成');
   const url=order[i],controller=new AbortController();let timer,phase='connect',reader,received=false;
+  const abort=()=>controller.abort();options.signal?.addEventListener('abort',abort,{once:true});if(options.signal?.aborted)abort();
   const arm=ms=>{clearTimeout(timer);timer=setTimeout(()=>controller.abort(),ms)};
   try{
    options.onRoute?.(url,i>0);
@@ -54,13 +56,15 @@ async function request(cfg,options){
     }
     if(!done&&result)throw error('stream','响应在结束标记前中断，已保留收到的内容');
    }
+   if(options.signal?.aborted)throw error('cancelled','已停止生成');
    if(!result.trim())throw error('protocol','服务商未返回正文，请检查模型是否可用');
    return {text:result,route:url,model:modelFor(cfg.provider,cfg.model)};
   }catch(e){
+   if(options.signal?.aborted)throw error('cancelled','已停止生成');
    const network=e?.name==='AbortError'||e?.name==='TypeError';
    last=e?.kind?e:network?error(phase==='connect'?'network':'stream',phase==='connect'?'网络连接失败或跨域请求被拦截（也可能是 DNS / TLS / 超时）':'读取响应时连接中断，请重试'):error('protocol','响应读取异常，请检查服务商状态');
    if(!(phase==='connect'&&network&&!received&&i+1<order.length))throw last;
-  }finally{clearTimeout(timer);if(reader){try{await reader.cancel()}catch(_){}}controller.abort();}
+  }finally{options.signal?.removeEventListener('abort',abort);clearTimeout(timer);if(reader){try{await reader.cancel()}catch(_){}}controller.abort();}
  }
  throw last||error('network','无法连接服务商');
 }
