@@ -38,6 +38,7 @@ class MainActivity : Activity() {
     private var documentCallback: ValueCallback<Array<Uri>>? = null
     private val artifactBusy = java.util.concurrent.atomic.AtomicBoolean(false)
     private var artifactBytes: ByteArray? = null
+    private var artifactShareMime: String? = null
     private lateinit var webView: WebView
     private lateinit var safeContent: View
     private var chromeDark = false
@@ -239,7 +240,14 @@ class MainActivity : Activity() {
     private inner class ChromeAppearance {
         // Export only bounded, inert document bytes through the user's system Save As picker.
         @JavascriptInterface
-        fun saveAgentArtifact(filename: String, mime: String, encoded: String): Boolean {
+        fun saveAgentArtifact(filename: String, mime: String, encoded: String): Boolean =
+            requestAgentArtifact(filename, mime, encoded, false)
+
+        @JavascriptInterface
+        fun shareAgentArtifact(filename: String, mime: String, encoded: String): Boolean =
+            requestAgentArtifact(filename, mime, encoded, true)
+
+        private fun requestAgentArtifact(filename: String, mime: String, encoded: String, share: Boolean): Boolean {
             val extension = filename.substringAfterLast('.', "").lowercase(java.util.Locale.ROOT)
             val allowed = mapOf(
                 "docx" to "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -259,11 +267,13 @@ class MainActivity : Activity() {
                     return@runOnUiThread
                 }
                 artifactBytes = bytes
+                artifactShareMime = if (share) mime else null
                 try {
                     startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
                         .setType(mime).putExtra(Intent.EXTRA_TITLE, filename), AGENT_ARTIFACT_REQUEST)
                 } catch (_: Exception) {
                     artifactBytes = null
+                    artifactShareMime = null
                     artifactBusy.set(false)
                     android.widget.Toast.makeText(this@MainActivity, "无法打开保存位置，请重试", android.widget.Toast.LENGTH_SHORT).show()
                 }
@@ -446,7 +456,9 @@ class MainActivity : Activity() {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == AGENT_ARTIFACT_REQUEST) {
             val bytes = artifactBytes
+            val shareMime = artifactShareMime
             artifactBytes = null
+            artifactShareMime = null
             artifactBusy.set(false)
             val uri = data?.data?.takeIf { resultCode == RESULT_OK && it.scheme == "content" }
             if (uri != null && bytes != null) {
@@ -455,6 +467,18 @@ class MainActivity : Activity() {
                     stream.use { it.write(bytes) }
                 }.isSuccess
                 android.widget.Toast.makeText(this, if (saved) "文件已保存" else "文件保存失败，请重试", android.widget.Toast.LENGTH_SHORT).show()
+                if (saved && shareMime != null) {
+                    // Share only the user-selected SAF content URI, never a raw path or arbitrary URL.
+                    runCatching {
+                        val send = Intent(Intent.ACTION_SEND).setType(shareMime)
+                            .putExtra(Intent.EXTRA_STREAM, uri)
+                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        send.clipData = android.content.ClipData.newUri(contentResolver, "Study Hub 文件", uri)
+                        startActivity(Intent.createChooser(send, "分享学习资料"))
+                    }.onFailure {
+                        android.widget.Toast.makeText(this, "分享未完成，文件已保存", android.widget.Toast.LENGTH_SHORT).show()
+                    }
+                }
             }
             return
         }
