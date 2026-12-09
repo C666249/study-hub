@@ -1680,8 +1680,8 @@ function openKnowledgeMap(entry,link=null,origin=null){
 function dismissKnowledgeMap(instant=false){
     const record=knowledgeOverlay;if(!record)return;
     knowledgeOverlay=null;record.closing=true;clearTimeout(record.timer);record.animation?.cancel();
-    try{record.frame.contentWindow?.StudyHubMapChrome?.releaseOrientation?.()}catch(_){}
     syncStudyNativeChrome(currentTheme,currentView);
+    try{record.frame.contentWindow?.StudyHubMapChrome?.releaseOrientation?.()}catch(_){}
     record.background.forEach(([el,value])=>el.inert=value);
     record.shell.style.pointerEvents='none';record.shell.inert=true;record.shell.removeAttribute('aria-modal');
     const remove=()=>{record.shell.remove();};
