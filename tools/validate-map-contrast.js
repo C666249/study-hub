@@ -18,7 +18,7 @@ try{
  if(!tile.classList.contains('search-hit')&&(tile.classList.contains('group')||tile.classList.contains('concept'))){
  const level=Number(tile.dataset.depth),base=rgb(getComputedStyle(document.body).getPropertyValue('--surface').trim().startsWith('#')?'rgb('+getComputedStyle(document.body).getPropertyValue('--surface').trim().slice(1).match(/../g).map(x=>parseInt(x,16)).join(',')+')':getComputedStyle(document.body).getPropertyValue('--surface').trim());
  const actual=rgb(bg),branch=tile.style.getPropertyValue('--branch').trim().slice(1).match(/../g).map(x=>parseInt(x,16)/255);
- const amount=(dark?(level===2?.27:level===3?.17:.10):(level===2?.27:level===3?.12:.07))+(tile.classList.contains('selected')?.06:0);
+ const amount=(dark?(level===2?.16:level===3?.10:.06):(level===2?.12:level===3?.07:.04))+(tile.classList.contains('selected')?.03:0);
  if(actual.some((v,i)=>Math.abs(v-(base[i]*(1-amount)+branch[i]*amount))>.006))throw Error('Branch tint mismatch '+[tile.className,level,bg].join(' '));
  }
  for(const el of tile.querySelectorAll('.title-key,.title-ink,.node-meta,.priority-star')){

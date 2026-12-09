@@ -58,13 +58,13 @@ body.dark .tile.search-hit .title-key{color:var(--hit-ink)}
  --map-branch-3:#387e69;
  --map-branch-4:#855da3;
  --map-branch-5:#337989;
- --map-level-2:27%;--map-level-3:12%;--map-level-deep:7%;--map-detail-fill:4%;
+ --map-level-2:12%;--map-level-3:7%;--map-level-deep:4%;--map-detail-fill:2%;
 }
-body.dark{--map-level-2:27%;--map-level-3:17%;--map-level-deep:10%;--map-detail-fill:6%;--map-node-meta:#d8e3ef}
+body.dark{--map-level-2:16%;--map-level-3:10%;--map-level-deep:6%;--map-detail-fill:3%;--map-node-meta:#d8e3ef}
 .tile:is(.group,.concept){--map-level-fill:var(--map-level-deep)}
 .tile:is(.group,.concept)[data-depth="2"]{--map-level-fill:var(--map-level-2)}
 .tile:is(.group,.concept)[data-depth="3"]{--map-level-fill:var(--map-level-3)}
 .tile:is(.group,.concept):not(.search-hit){background:color-mix(in srgb,var(--branch) var(--map-level-fill),var(--surface))}
 /* Override the legacy selected-card 17% tint without affecting search hits. */
-.tile:is(.group,.concept).selected:not(.main):not(.root):not(.search-hit){background:color-mix(in srgb,var(--branch) calc(var(--map-level-fill) + 6%),var(--surface))}
+.tile:is(.group,.concept).selected:not(.main):not(.root):not(.search-hit){background:color-mix(in srgb,var(--branch) calc(var(--map-level-fill) + 3%),var(--surface))}
 .tile.text-node.explain:not(.search-hit){background:color-mix(in srgb,var(--branch) var(--map-detail-fill),var(--surface))}
