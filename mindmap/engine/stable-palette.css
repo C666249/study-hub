@@ -65,5 +65,6 @@ body.dark{--map-level-2:27%;--map-level-3:17%;--map-level-deep:10%;--map-detail-
 .tile:is(.group,.concept)[data-depth="2"]{--map-level-fill:var(--map-level-2)}
 .tile:is(.group,.concept)[data-depth="3"]{--map-level-fill:var(--map-level-3)}
 .tile:is(.group,.concept):not(.search-hit){background:color-mix(in srgb,var(--branch) var(--map-level-fill),var(--surface))}
-.tile:is(.group,.concept).selected:not(.search-hit){background:color-mix(in srgb,var(--branch) calc(var(--map-level-fill) + 6%),var(--surface))}
+/* Override the legacy selected-card 17% tint without affecting search hits. */
+.tile:is(.group,.concept).selected:not(.main):not(.root):not(.search-hit){background:color-mix(in srgb,var(--branch) calc(var(--map-level-fill) + 6%),var(--surface))}
 .tile.text-node.explain:not(.search-hit){background:color-mix(in srgb,var(--branch) var(--map-detail-fill),var(--surface))}
