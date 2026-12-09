@@ -184,3 +184,30 @@ body.dark .map-agent-host{--agent-surface:#20283a;--agent-ink:#f1f4fc;--agent-su
 .map-agent-host .map-agent-log:focus-within{mask-image:none;-webkit-mask-image:none}
 .map-agent-host .map-agent-panel.is-full .agent-panel-grab{height:24px}
 @media(prefers-reduced-motion:reduce){.agent-workspace-shade{transition:none}}
+
+/* Preserve the original quiz AI's indigo emphasis and visible paragraph hierarchy. */
+.map-agent-host{--agent-emphasis:#4338ca;--agent-highlight:#eee9ff;--agent-highlight-ink:#4338ca}
+body.dark .map-agent-host,.map-agent-host.agent-dark{--agent-emphasis:#c4b5fd;--agent-highlight:#433b65;--agent-highlight-ink:#e4dcff}
+.map-agent-host .map-agent-msg.is-ai .map-agent-copy{font-size:14px;line-height:1.75;letter-spacing:.015em}
+.map-agent-host .map-agent-msg.is-ai .map-agent-copy p{margin:0 0 .72em}
+.map-agent-host .map-agent-msg.is-ai .map-agent-copy p:last-child{margin-bottom:0}
+.map-agent-host .map-agent-msg.is-ai .map-agent-copy strong{color:var(--agent-emphasis);font-weight:700}
+.map-agent-host .map-agent-msg.is-ai .map-agent-copy em{font-style:italic}
+.map-agent-host .map-agent-copy .agent-key-highlight,.agent-file-body .agent-key-highlight{color:var(--agent-highlight-ink);background:var(--agent-highlight);border-radius:4px;padding:1px 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.map-agent-host .map-agent-copy h1,.map-agent-host .map-agent-copy h2,.map-agent-host .map-agent-copy h3,.map-agent-host .map-agent-copy h4{font-weight:700;margin:1.1em 0 .5em;line-height:1.4;color:var(--agent-emphasis)}
+.map-agent-host .map-agent-copy h1{font-size:1.35em}.map-agent-host .map-agent-copy h2{font-size:1.19em}.map-agent-host .map-agent-copy h3{font-size:1.08em}
+.map-agent-host .map-agent-copy ul,.map-agent-host .map-agent-copy ol{margin:.45em 0 .85em;padding-left:1.5em}
+.map-agent-host .map-agent-copy li{margin:.25em 0}.map-agent-host .map-agent-copy li::marker{color:var(--agent-accent)}
+.map-agent-host .map-agent-copy blockquote{border-color:var(--agent-emphasis);padding:.35em .8em;margin:.7em 0;background:var(--agent-tint);border-radius:0 8px 8px 0}
+.map-agent-host .map-agent-copy hr{border:0;border-top:1px solid #8795ac38;margin:1em 0}
+.map-agent-host .map-agent-copy :not(pre)>code{color:var(--agent-emphasis);background:var(--agent-highlight)}
+.map-agent-host .map-agent-copy .agent-rich-table th{color:var(--agent-emphasis)}
+/* Stable compact segmented control: moving highlight rather than remounting buttons. */
+.agent-mode-row{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:5px 13px 3px;max-width:230px;flex:none;padding:3px;background:var(--agent-tint);border-radius:999px;isolation:isolate}
+.agent-mode-indicator{position:absolute;z-index:-1;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);background:var(--agent-surface);box-shadow:0 1px 5px #34286e12;border-radius:999px;transition:transform .28s cubic-bezier(.22,1,.36,1);pointer-events:none}
+.agent-mode-row[data-mode=normal] .agent-mode-indicator{transform:translateX(100%)}
+.agent-mode-row[data-mode=deep] .agent-mode-indicator{transform:translateX(200%)}
+.agent-mode-row .agent-mode-button{background:transparent;color:var(--agent-sub);font-size:11px!important;padding:5px 9px;min-height:28px;white-space:nowrap;border-radius:999px;transition:color .18s ease}
+.agent-mode-button[aria-pressed=true]{color:var(--agent-emphasis);font-weight:700}
+.agent-mode-button:disabled{opacity:.65;cursor:default}
+@media(prefers-reduced-motion:reduce){.agent-mode-indicator,.agent-mode-button{transition:none!important}}
