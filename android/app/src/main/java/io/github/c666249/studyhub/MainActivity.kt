@@ -36,6 +36,8 @@ import android.animation.ArgbEvaluator
 class MainActivity : Activity() {
     private val update by lazy { StudyHubUpdate(this) { chromeDark } }
     private var documentCallback: ValueCallback<Array<Uri>>? = null
+    private val artifactBusy = java.util.concurrent.atomic.AtomicBoolean(false)
+    private var artifactBytes: ByteArray? = null
     private lateinit var webView: WebView
     private lateinit var safeContent: View
     private var chromeDark = false
@@ -87,7 +89,7 @@ class MainActivity : Activity() {
                 override fun onShowFileChooser(
                     view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams
                 ): Boolean {
-                    if (view.url?.let { isStudyHubUrl(Uri.parse(it)) } != true ||
+                    if (artifactBusy.get() || view.url?.let { isStudyHubUrl(Uri.parse(it)) } != true ||
                         params.mode != FileChooserParams.MODE_OPEN || params.acceptTypes.none { it.contains("json", ignoreCase = true) }) {
                         callback.onReceiveValue(null)
                         return true
@@ -235,6 +237,41 @@ class MainActivity : Activity() {
 
     // Only bounded appearance and layout hints, never a URL, file or script.
     private inner class ChromeAppearance {
+        // Export only bounded, inert document bytes through the user's system Save As picker.
+        @JavascriptInterface
+        fun saveAgentArtifact(filename: String, mime: String, encoded: String): Boolean {
+            val extension = filename.substringAfterLast('.', "").lowercase(java.util.Locale.ROOT)
+            val allowed = mapOf(
+                "docx" to "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                "md" to "text/markdown", "txt" to "text/plain", "csv" to "text/csv"
+            )
+            if (allowed[extension] != mime || filename.isBlank() || filename.length > 100 ||
+                filename.startsWith('.') || filename.any { it in "\\/:*?\"<>|" || it.isISOControl() } ||
+                encoded.length > 1398104 || encoded.isEmpty()) return false
+            val bytes = try { android.util.Base64.decode(encoded, android.util.Base64.NO_WRAP) }
+                catch (_: IllegalArgumentException) { return false }
+            if (bytes.isEmpty() || bytes.size > 1048576 ||
+                (extension == "docx" && (bytes.size < 4 || bytes[0] != 80.toByte() || bytes[1] != 75.toByte()))) return false
+            if (!artifactBusy.compareAndSet(false, true)) return false
+            runOnUiThread {
+                if (isDestroyed || webView.url?.let { isStudyHubUrl(Uri.parse(it)) } != true || documentCallback != null) {
+                    artifactBusy.set(false)
+                    return@runOnUiThread
+                }
+                artifactBytes = bytes
+                try {
+                    startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                        .setType(mime).putExtra(Intent.EXTRA_TITLE, filename), AGENT_ARTIFACT_REQUEST)
+                } catch (_: Exception) {
+                    artifactBytes = null
+                    artifactBusy.set(false)
+                    android.widget.Toast.makeText(this@MainActivity, "无法打开保存位置，请重试", android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }
+            return true
+        }
+
+
         @JavascriptInterface
         fun setMapLandscape(landscape: Boolean) {
             runOnUiThread {
@@ -407,6 +444,20 @@ class MainActivity : Activity() {
     @Deprecated("Document picker callback for this Activity")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == AGENT_ARTIFACT_REQUEST) {
+            val bytes = artifactBytes
+            artifactBytes = null
+            artifactBusy.set(false)
+            val uri = data?.data?.takeIf { resultCode == RESULT_OK && it.scheme == "content" }
+            if (uri != null && bytes != null) {
+                val saved = runCatching {
+                    val stream = contentResolver.openOutputStream(uri, "w") ?: error("No output stream")
+                    stream.use { it.write(bytes) }
+                }.isSuccess
+                android.widget.Toast.makeText(this, if (saved) "文件已保存" else "文件保存失败，请重试", android.widget.Toast.LENGTH_SHORT).show()
+            }
+            return
+        }
         if (requestCode != JSON_DOCUMENT_REQUEST) return
         val callback = documentCallback
         documentCallback = null
@@ -522,6 +573,7 @@ class MainActivity : Activity() {
 
     companion object {
         private const val JSON_DOCUMENT_REQUEST = 302
+        private const val AGENT_ARTIFACT_REQUEST = 303
         private const val STUDY_HUB_HOST = "c666249.github.io"
         private const val STUDY_HUB_PATH = "/study-hub/"
         private const val STUDY_HUB_URL = "https://c666249.github.io/study-hub/"
