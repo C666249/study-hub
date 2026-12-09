@@ -21,5 +21,39 @@ const load=(p,k)=>{const w={};new Function('window',fs.readFileSync(path.join(ro
  const chapter={title:'test',data:{t:'root',p:'1',d:'content',c:[]}};
  const ordinary=await agent.run({tools:agent.createTools(chapter,()=>{}),question:'泰勒 法约尔 韦伯的贡献地位对比',ask:async(msgs)=>{assert.ok(msgs[0].content.includes('通识知识'));return '泰勒：科学管理；法约尔：一般管理；韦伯：科层制理论。'}});assert.ok(ordinary.answer.includes('韦伯'));assert.equal(ordinary.focus,null);
  await assert.rejects(agent.run({tools:agent.createTools(chapter,()=>{}),question:'loop',ask:async()=>JSON.stringify({tool_calls:[{name:'chapter_outline',arguments:{}}]})}),/上限/);
+
+ // Host adapter fixture uses actual chapter/catalog/link identities; no network or model.
+ const vm=require('node:vm');
+ const actual=load('mindmap/chapters/management/chapter-03/chapter.js','KnowledgeChapter');
+ const actualLinks=load('mindmap/question-links.js','StudyHubKnowledgeLinks');
+ const q={id:'mgmt2026-ch3-single-1',question:'测试题干',options:['甲','乙'],answer:'A',explanation:'测试解析'};
+ const entry={s:catalog.subjects.find(x=>x.id==='management'),c:catalog.subjects.find(x=>x.id==='management').chapters.find(x=>x.id==='chapter-03')};
+ const calls=[],listeners=[];
+ const ctx={console,currentView:'quiz',currentSubject:'管理学',currentTheme:'light',currentQuestionIndex:0,questionList:[q],ALL_QUESTIONS:[q],knowledgeOverlay:null,aiChatOpen:false,
+  StudyHubMapAgent:agent,StudyHubKnowledgeLinks:actualLinks,document:{querySelector:()=>({classList:{toggle(){}}})},
+  versionStudyUrl:x=>x,knowledgeChapter:(a,b)=>a==='management'&&b==='chapter-03'?entry:null,
+  fetch:async u=>({ok:true,text:async()=>fs.readFileSync(path.join(root,u.replace('/study-hub/','')),'utf8')}),
+  history:{state:{modal:null},pushState(s){this.state=s},back(){calls.push('back')}},
+  routeState:modal=>({modal}),openRouteOverlay(kind){ctx.history.state={modal:kind}},
+  turnQuizQuestion(i){calls.push(['quiz',i])},startPractice(opts){calls.push(['practice',opts.startId])},
+  openKnowledgeMap(e,l){calls.push(['map',l.node])},closeRouteOverlay(){calls.push('close-map')},
+  addEventListener(t,f){if(t==='popstate')listeners.push(f)}
+ };
+ let shown=false,activeScene,activeTools;
+ ctx.StudyHubMapAgentUI={isOpen:()=>shown,isBusy:()=>false,setContext(s,t){activeScene=s;activeTools=t;return true},show(){shown=true},hide(){shown=false},close(){shown=false;ctx.StudyHubAgentHost.onClose()}};
+ ctx.window=ctx;vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(root,'src/unified-study-agent.js'),'utf8'),ctx);
+ await ctx.StudyHubUnifiedAgent.toggleQuiz();
+ assert.ok(shown);assert.equal(activeScene.kind,'quiz');assert.equal(JSON.parse(activeTools.context).currentQuestion.id,q.id);assert.ok(activeTools.get('question:'+q.id));assert.ok(activeTools.get(actualLinks[q.id].node));
+ const realNode=activeTools.get(actualLinks[q.id].node);
+ assert.ok(ctx.StudyHubAgentHost.openReference({id:realNode.id,title:realNode.title,context:{chapterId:actual.id,subject:'管理学'}}));
+ ctx.StudyHubAgentHost.onClose();ctx.history.state={modal:null};ctx.StudyHubUnifiedAgent.routeClosed();listeners.splice(0).forEach(f=>f());assert.ok(calls.some(x=>Array.isArray(x)&&x[0]==='map'));
+ const frame={KnowledgeChapter:actual,StudyHubMapNavigation:{focus(id){calls.push(['focus',id]);return true}}};
+ ctx.knowledgeOverlay={frame:{contentWindow:frame},shell:{dataset:{theme:'light'}}};ctx.history.state={modal:'knowledge'};
+ assert.equal(ctx.StudyHubUnifiedAgent.openMap({}),false);
+ assert.equal(ctx.StudyHubUnifiedAgent.openMap(frame),true);assert.ok(shown);assert.equal(activeScene.kind,'map');assert.equal(JSON.parse(activeTools.context).currentQuestion,null);assert.ok(activeTools.get('question:'+q.id));
+ assert.ok(ctx.StudyHubAgentHost.openReference({id:realNode.id,title:realNode.title,context:{chapterId:actual.id,subject:'管理学'}}));assert.ok(calls.some(x=>Array.isArray(x)&&x[0]==='focus'));
+ ctx.StudyHubAgentHost.onClose();assert.equal(ctx.StudyHubUnifiedAgent.isMapOpen(),true,'nested map marker must survive until popstate');
+ ctx.history.state={modal:'knowledge'};ctx.StudyHubUnifiedAgent.routeClosed();assert.equal(shown,false);assert.equal(ctx.StudyHubUnifiedAgent.isMapOpen(),false);assert.ok(ctx.knowledgeOverlay);
+ console.log('Unified Agent host: quiz context, actual linked node, same shell, map context, validated frame, precise navigation and nested back route passed.');
  console.log('All registered chapters, full context, search/read/compare, validated focus and bounded tool loop passed; '+n+' nodes');
 })().catch(e=>{console.error(e);process.exitCode=1});
