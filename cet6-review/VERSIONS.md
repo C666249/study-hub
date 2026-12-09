@@ -25,3 +25,4 @@ Published versions are immutable. Never overwrite or redirect a version-specific
 | V2.7 | One translation toggle per paragraph, sentence-aligned inline reveal | v2.7/ |
 | V2.8 | Stronger Chinese translation typographic hierarchy; unchanged paragraph motion | v2.8/ |
 | V3.0 | Learning Agent, Agnes streaming, rich output and local history | v3.0/ |
+| V3.1 | Remove input focus rectangle, left history drawer, stable sheet easing | v3.1/ |
