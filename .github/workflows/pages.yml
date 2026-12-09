@@ -116,6 +116,8 @@ jobs:
           fi
       - name: Validate active map text contrast in Chromium
         run: node tools/validate-map-contrast.js
+      - name: Validate AI client routing and streaming
+        run: node tools/validate-ai-client.js
       - name: Validate canonical Study Hub and stamp current release
         run: node tools/validate-stable-pages.js --prepare "$GITHUB_SHA"
       - uses: actions/upload-pages-artifact@v3

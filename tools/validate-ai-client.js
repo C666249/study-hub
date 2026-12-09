@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const client=require('../src/ai-client-stable.js');
+const cfg={provider:'agnes',region:'international',route:'auto',model:'agnes-3.0-flash',apiKey:'test-fixture-not-a-secret'};
+const msgs=[{role:'user',content:'test'}];
+const ok=()=>new Response(JSON.stringify({choices:[{message:{content:'OK'}}]}),{headers:{'Content-Type':'application/json'}});
+(async()=>{
+ let urls=[];
+ let result=await client.request(cfg,{messages:msgs,probe:true,fetcher:async(u,o)=>{urls.push(u);assert.equal(o.redirect,'error');if(urls.length===1)throw new TypeError('network');return ok()}});
+ assert.equal(result.text,'OK');assert.deepEqual(urls,client.routes.agnes.map(x=>x+'/chat/completions'));
+ for(const status of [400,401,402,403,404,429,503]){urls=[];await assert.rejects(client.request(cfg,{messages:msgs,probe:true,fetcher:async u=>{urls.push(u);return new Response('',{status})}}),e=>e.status===status);assert.equal(urls.length,1)}
+ urls=[];await assert.rejects(client.request({...cfg,region:'china'},{messages:msgs,probe:true,fetcher:async u=>{urls.push(u);throw new TypeError('network')}}),e=>e.kind==='network');assert.deepEqual(urls,[client.routes.agnesChina[0]+'/chat/completions']);
+ const enc=new TextEncoder(),chunks=['data: {"choices":[{"delta":{"content":"你','好"}}]}\r\n','\r\ndata: [DONE]\n\n'];
+ result=await client.request(cfg,{messages:msgs,fetcher:async()=>new Response(new ReadableStream({start(c){for(const x of chunks)c.enqueue(enc.encode(x));c.close()}}),{headers:{'Content-Type':'text/event-stream'}})});assert.equal(result.text,'你好');
+ urls=[];await assert.rejects(client.request(cfg,{messages:msgs,fetcher:async u=>{urls.push(u);return new Response('data: {"choices":[{"delta":{"content":"partial"}}]}\n\n',{headers:{'Content-Type':'text/event-stream'}})}}),e=>e.kind==='stream');assert.equal(urls.length,1);
+ assert.equal(client.modelFor('agnes','invalid'),'agnes-3.0-flash');
+ const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');assert.ok(!/apiKey\s*:\s*['"]sk-/.test(html));assert.ok(html.includes('ai-client-stable.js'));assert.ok(html.includes('openAiSettings()'));
+ console.log('AI routing, HTTP classification, split SSE chunks, no replay after stream interruption, local-key integration passed');
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,0 +1,21 @@
+/* Scoped to the existing AI panel; no global UI/layout changes. */
+.ai-settings-sheet{position:absolute;inset:0;z-index:8;background:#fff;color:#283346;padding:14px;overflow:auto;overscroll-behavior:contain;font-size:12px;line-height:1.5;animation:aiSettingsIn 220ms cubic-bezier(.22,1,.36,1)}
+.ai-settings-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:15px}
+.ai-settings-top button{font-size:22px;line-height:1;padding:4px 8px;color:inherit}
+.ai-settings-sheet label{display:block;margin:9px 0;font-weight:600}
+.ai-settings-sheet label[hidden]{display:none}
+.ai-settings-sheet input,.ai-settings-sheet select{display:block;width:100%;margin-top:4px;border:0;outline:0;border-radius:13px;padding:10px 12px;color:inherit;background:linear-gradient(120deg,#faf8ff,#edeaf6);box-shadow:0 3px 9px #62508d16;font-size:13px}
+.ai-settings-note{color:#687386;font-size:11px;margin:10px 0}
+.ai-settings-status{min-height:18px;white-space:normal;overflow-wrap:anywhere;color:#7354b3;margin:7px 0}
+.ai-settings-actions{display:flex;gap:8px;margin:8px 0}
+.ai-settings-actions button,.ai-retry-action{border:0;border-radius:10px;padding:8px 10px;font-weight:600;color:#6742ad;background:#eee8fb}
+.ai-settings-actions button{flex:1}
+.ai-settings-actions button[data-save]{color:white;background:#7954c9}
+.ai-settings-actions button:disabled{opacity:.55}
+.ai-settings-sheet a{color:#7151b3;text-decoration:underline}
+.ai-retry-action{margin:7px 5px 0 0;font-size:11px}
+.dark .ai-settings-sheet,[data-theme="dark"] .ai-settings-sheet{background:#202838;color:#f0f3fc}
+.dark .ai-settings-sheet input,.dark .ai-settings-sheet select,[data-theme="dark"] .ai-settings-sheet input,[data-theme="dark"] .ai-settings-sheet select{background:linear-gradient(120deg,#273142,#30394d)}
+.dark .ai-settings-note,[data-theme="dark"] .ai-settings-note{color:#aeb9cb}
+@keyframes aiSettingsIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.ai-settings-sheet{animation:none}}

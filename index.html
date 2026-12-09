@@ -553,6 +553,8 @@ body.hub-dark.hub-knowledge-screen{background:#080c14!important}
 .study-wrong .study-key {color:#be4050}
 </style>
 <script src="/study-hub/src/ai-history-stable-v2.js"></script>
+<script src="/study-hub/src/ai-client-stable.js"></script>
+<link rel="stylesheet" href="/study-hub/src/ai-settings-stable.css">
 <script src="/study-hub/src/personal-figure-import.js"></script>
 <script src="src/question-bank.js"></script>
 <script src="src/question-bank-ui.js"></script>
@@ -1570,7 +1572,7 @@ function clearRouteOverlays(instant=false){
     document.getElementById('qnav-overlay')?.remove();
     dismissNavPreview();
     const panel=document.getElementById('ai-chat-panel');
-    if(panel&&!panel.classList.contains('hidden-panel')){panel.classList.add('hidden-panel');aiChatOpen=false;}
+    if(panel&&!panel.classList.contains('hidden-panel')){closeAiSettings();panel.classList.add('hidden-panel');aiChatOpen=false;}
 }
 function openRouteOverlay(kind){
     if(history.state?.studyHub!==routeToken||history.state?.modal)return;
@@ -2765,23 +2767,59 @@ function formatExplanation(expl) {
     }).join('');
 }
 // ── AI 答疑 ──
-const AI_PROVIDERS = {
-  agnes: { id:'agnes', label:'Agnes AI', endpoint:'https://apihub.agnes-ai.com/v1/chat/completions', model:'agnes-2.0-flash', apiKey:'sk-WES8VsOhWEkpWpWjK5dkn1nh4vi7Te9P5AduH456OAy5H7KI' },
-  deepseek: { id:'deepseek', label:'DeepSeek', endpoint:'https://api.deepseek.com/v1/chat/completions', model:'deepseek-chat', apiKey:'', needUserKey:true }
-};
-function getAiProvider() { const v=localStorage.getItem('studyhub_ai_provider'); return (v&&AI_PROVIDERS[v])?v:'agnes'; }
-function setAiProvider(p) { if(!AI_PROVIDERS[p])p='agnes'; localStorage.setItem('studyhub_ai_provider',p); }
-function getDeepseekKey() { return localStorage.getItem('studyhub_deepseek_key')||''; }
-function setDeepseekKey(k) { if(k) localStorage.setItem('studyhub_deepseek_key',k); else localStorage.removeItem('studyhub_deepseek_key'); }
+const AI_PROVIDERS = {agnes:{id:'agnes',label:'Agnes AI'},deepseek:{id:'deepseek',label:'DeepSeek'}};
+function getAiProvider(){const p=localStorage.getItem('studyhub_ai_provider');return p==='deepseek'?'deepseek':'agnes'}
+function setAiProvider(p){localStorage.setItem('studyhub_ai_provider',p==='deepseek'?'deepseek':'agnes')}
+function getDeepseekKey(){return localStorage.getItem('studyhub_deepseek_key')||''}
+function setDeepseekKey(k){if(k)localStorage.setItem('studyhub_deepseek_key',k);else localStorage.removeItem('studyhub_deepseek_key')}
+function getAgnesKey(region){return localStorage.getItem(region==='china'?'studyhub_agnes_key_cn':'studyhub_agnes_key')||''}
+function setAgnesKey(region,k){const name=region==='china'?'studyhub_agnes_key_cn':'studyhub_agnes_key';if(k)localStorage.setItem(name,k);else localStorage.removeItem(name)}
 function getAiSystemPrompt(){ var tk=getAiTokens(); var base='你是一个学习答疑助手。根据题目和知识点信息，用中文回答。\n\n使用 markdown 让输出清晰：\n- **重点概念**用粗体\n- 分点用 - 列表\n- 关键词用 `代码块` 突出\n- 引用原文用 > 引用块'; if(tk===400) return base+'\n\n**当前为快速模式：请简洁回答，控制在3句话以内，直击要点。**'; if(tk===1000) return base+'\n\n**当前为深度模式：可以展开详细分析，逐项推理，引用原文或法条。**'; return base+'\n\n简单问题简洁答，复杂问题结构化答。'; }
-function getAiConfig() { const p=getAiProvider(); const c=AI_PROVIDERS[p]; return { provider:p, endpoint:c.endpoint, model:c.model, apiKey:p==='deepseek'?getDeepseekKey():c.apiKey }; }
+function getAiConfig(){const provider=getAiProvider(),region=localStorage.getItem('studyhub_agnes_region')==='china'?'china':'international';return {provider,region,route:localStorage.getItem('studyhub_agnes_route')||'auto',model:StudyHubAiClient.modelFor(provider,localStorage.getItem(provider==='agnes'?'studyhub_agnes_model':'studyhub_deepseek_model')),apiKey:provider==='deepseek'?getDeepseekKey():getAgnesKey(region)}}
 const AI_TOKEN_LEVELS = [{v:400,label:'⚡ 快速'},{v:600,label:'📖 普通'},{v:1000,label:'🔬 深度'}];
 function getAiTokens() { var v=parseInt(localStorage.getItem('studyhub_ai_tokens')); return v===400||v===600||v===1000?v:600; }
 function setAiTokens(v) { localStorage.setItem('studyhub_ai_tokens',v+''); var labels={400:'⚡ 快速模式',600:'📖 普通模式',1000:'🔬 深度模式'}; showToast('已切换至 '+labels[v],'info'); }
 let toastTimer=null;
 function showToast(msg, type) { type=type||'info'; const t=document.getElementById('ai-toast'); if(!t)return; t.textContent=msg; t.className='toast-box toast-'+type+' show'; clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove('show')},2000); }
-function switchAiProvider(){const cur=getAiProvider();const next=cur==='agnes'?'deepseek':'agnes';if(next==='deepseek'&&!getDeepseekKey()){const k=prompt('请输入 DeepSeek API Key（在 platform.deepseek.com 获取）：');if(!k||!k.trim()){showToast('未输入 Key，已取消切换','warn');return;}setDeepseekKey(k.trim());showToast('DeepSeek Key 已保存','info');}setAiProvider(next);refreshAiProviderBtn();refreshTokenBtns();const name=AI_PROVIDERS[next].label;showToast('已切换至 '+name,'info');}
-function refreshAiProviderBtn(){const btn=document.getElementById('ai-provider-btn');if(!btn)return;const cur=getAiProvider();const cfg=AI_PROVIDERS[cur];btn.textContent=cfg.label;btn.title='点击切换模型（当前：'+cfg.label+'）';}
+function switchAiProvider(){openAiSettings()}
+function refreshAiProviderBtn(){const btn=document.getElementById('ai-provider-btn');if(!btn)return;btn.textContent=AI_PROVIDERS[getAiProvider()].label;btn.title='AI 服务、模型、线路与密钥设置';}
+function closeAiSettings(){document.getElementById('ai-settings-sheet')?.remove()}
+function openAiSettings(){
+ const panel=document.getElementById('ai-chat-panel');if(!panel)return;
+ if(aiLoading){showToast('请等待当前回答结束','warn');return}
+ closeAiSettings();
+ const cfg=getAiConfig(),sheet=document.createElement('section');sheet.id='ai-settings-sheet';sheet.className='ai-settings-sheet';
+ sheet.setAttribute('role','dialog');sheet.setAttribute('aria-label','AI 连接设置');
+ sheet.innerHTML='<div class="ai-settings-top"><strong>AI 连接设置</strong><button type="button" data-close aria-label="关闭">×</button></div>'+
+ '<label>服务商<select data-provider><option value="agnes">Agnes AI</option><option value="deepseek">DeepSeek</option></select></label>'+
+ '<label data-region-row>账户地区<select data-region><option value="international">国际站</option><option value="china">中国站（独立账户）</option></select></label>'+
+ '<label data-route-row>访问线路<select data-route><option value="auto">自动 · 主线失败切备用</option><option value="primary">仅国际主线</option><option value="alternate">备用优先</option></select></label>'+
+ '<label>模型<select data-model></select></label>'+
+ '<label>API Key<input data-key type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="输入自己的 API Key"></label>'+
+ '<p class="ai-settings-note">Key 仅保存于当前浏览器或 App 网页存储，不上传仓库；同源脚本仍可读取。建议使用限额专用 Key。旧公开 Key 请在服务商后台撤销。</p>'+
+ '<p data-status role="status" aria-live="polite" class="ai-settings-status"></p>'+
+ '<div class="ai-settings-actions"><button type="button" data-test>测试连接</button><button type="button" data-save>保存设置</button></div>'+
+ '<a data-platform target="_blank" rel="noopener noreferrer">获取 API Key ↗</a>';
+ panel.append(sheet);
+ const $=s=>sheet.querySelector(s),p=$('[data-provider]'),reg=$('[data-region]'),route=$('[data-route]'),model=$('[data-model]'),key=$('[data-key]'),status=$('[data-status]'),test=$('[data-test]'),save=$('[data-save]');
+ p.value=cfg.provider;reg.value=cfg.region;route.value=cfg.route;
+ function populate(){
+  const ag=p.value==='agnes',cn=reg.value==='china';
+  $('[data-region-row]').hidden=!ag;$('[data-route-row]').hidden=!ag||cn;
+  model.replaceChildren();
+  const models=ag?[['agnes-3.0-flash','Agnes 3.0 Flash（推荐）'],['agnes-2.0-flash','Agnes 2.0 Flash（旧模型）'],['agnes-2.5-flash','Agnes 2.5 Flash（旧模型）']]:[['deepseek-chat','DeepSeek Chat'],['deepseek-reasoner','DeepSeek Reasoner']];
+  for(const [v,label] of models){const o=document.createElement('option');o.value=v;o.textContent=label;model.append(o)}
+  model.value=StudyHubAiClient.modelFor(p.value,localStorage.getItem(ag?'studyhub_agnes_model':'studyhub_deepseek_model'));
+  key.value=ag?getAgnesKey(reg.value):getDeepseekKey();
+  $('[data-platform]').href=ag?(cn?'https://platform.agnes-ai.cn/':'https://platform.agnes-ai.com/'):'https://platform.deepseek.com/';
+  status.textContent='';
+ }
+ p.onchange=populate;reg.onchange=populate;populate();
+ const values=()=>({provider:p.value,region:reg.value,route:route.value,model:model.value,apiKey:key.value.trim()});
+ $('[data-close]').onclick=closeAiSettings;
+ save.onclick=()=>{const v=values();try{if(v.provider==='agnes'){setAgnesKey(v.region,v.apiKey);localStorage.setItem('studyhub_agnes_region',v.region);localStorage.setItem('studyhub_agnes_route',v.route);localStorage.setItem('studyhub_agnes_model',v.model)}else{setDeepseekKey(v.apiKey);localStorage.setItem('studyhub_deepseek_model',v.model)}setAiProvider(v.provider);closeAiSettings();refreshAiProviderBtn();showToast(v.apiKey?'AI 设置已保存':'Key 已清除','info')}catch(_){status.textContent='本地存储失败，请检查浏览器权限'}};
+ test.onclick=async()=>{const v=values();if(!v.apiKey){status.textContent='请先输入 API Key';return;}const controls=[p,reg,route,model,key,test,save];controls.forEach(e=>e.disabled=true);try{const out=await StudyHubAiClient.request(v,{probe:true,maxTokens:16,messages:[{role:'user',content:'请只回复 OK'}],onRoute:(url,backup)=>{status.textContent=(backup?'正在测试备用线路：':'正在测试：')+new URL(url).hostname}});status.textContent='连接成功 · '+new URL(out.route).hostname+' · '+out.model}catch(e){status.textContent=(e.status?'HTTP '+e.status+' · ':'')+e.message}finally{controls.forEach(e=>e.disabled=false)}};
+}
 function refreshTokenBtns(){var tk=getAiTokens();['tk-400','tk-600','tk-1000'].forEach(function(id){var b=document.getElementById(id);if(!b)return;if(parseInt(id.slice(3))===tk){b.className='text-[10px] px-1.5 py-0.5 rounded-full bg-white/30 text-white transition-all';}else{b.className='text-[10px] px-1.5 py-0.5 rounded-full bg-white/20 hover:bg-white/30 text-white/80 transition-all';}});}
 let aiChatOpen = false;
 let aiLoading = false;
@@ -2830,7 +2868,7 @@ function toggleAiChat() {
     const panel = document.getElementById('ai-chat-panel');
     if (!panel) return;
     if (aiChatOpen) { panel.classList.remove('hidden-panel'); updateAiPanelViewport(true); refreshAiProviderBtn();refreshTokenBtns(); openRouteOverlay('ai'); }
-    else { panel.classList.add('hidden-panel'); closeRouteOverlay('ai'); }
+    else { closeAiSettings(); panel.classList.add('hidden-panel'); closeRouteOverlay('ai'); }
 }
 
 // LaTeX $...$ → Unicode 数学符号转换
@@ -2900,12 +2938,15 @@ function renderMermaid(el) {
 }
 var aiChatHistory = [];
 var aiChatQuestionId = -1;
-function sendAiMsg() {
+async function sendAiMsg() {
     const input = document.getElementById('ai-chat-input');
     const msgs = document.getElementById('ai-chat-msgs');
     if (!input || !msgs || aiLoading) return;
     const text = input.value.trim();
     if (!text) return;
+    const aiCfg=getAiConfig();
+    if(!aiCfg.apiKey){openAiSettings();return;}
+    if(!questionList[currentQuestionIndex])return;
     input.value = '';
     aiLoading = true;
 
@@ -2943,56 +2984,33 @@ function sendAiMsg() {
     // 加入当前用户提问
     aiChatHistory.push({ role: 'user', content: text });
 
-    const aiCfg=getAiConfig(); if(!aiCfg.apiKey){ showToast("请先设置 DeepSeek API Key","warn"); aiLoading=false; const le=document.getElementById("ai-loading"); if(le)le.remove(); return; }fetch(aiCfg.endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer '+aiCfg.apiKey },
-        body: JSON.stringify({
-            model: aiCfg.model,
-            messages: aiChatHistory.slice(),
-            max_tokens: getAiTokens(),
-            temperature: 0.7,
-            stream: true
-        })
-    }).then(async r => {
-	        if (!r.ok) { aiLoading=false; var be=document.getElementById(replyId); if(be)be.querySelector('.ai-reply').innerHTML='<span class="text-red-400">HTTP '+r.status+'</span>'; return; }
-	        var reader = r.body.getReader();
-	        var decoder = new TextDecoder();
-	        var fullText = '';
-	        var bubble = document.getElementById(replyId);
-	        var inner = bubble ? bubble.querySelector('.ai-reply') : null;
-
-	        while (true) {
-	            var dv = await reader.read();
-	            if (dv.done) break;
-	            var chunk = decoder.decode(dv.value, {stream: true});
-	            var lines = chunk.split('\n');
-	            for (var i = 0; i < lines.length; i++) {
-	                var line = lines[i];
-	                if (line.indexOf('data: ') !== 0) continue;
-	                var data = line.slice(6);
-	                if (data === '[DONE]') continue;
-	                try {
-	                    var json = JSON.parse(data);
-	                    var delta = json.choices && json.choices[0] && json.choices[0].delta;
-	                    if (!delta) continue;
-	                    var token = delta.content || '';
-	                    if (!token) continue;
-	                    fullText += token;
-                    // 段落结束（空行）或满100字 → 渲染 markdown
-                    if (inner) inner.textContent += token;
-                    var atBottom = msgs.scrollTop + msgs.clientHeight >= msgs.scrollHeight - 30; if (atBottom) msgs.scrollTop = msgs.scrollHeight;
-
-	                } catch(e) {}
-	            }
-	        }
-
-	        if (inner && fullText) { var txt = fixLatex(fullText); inner.innerHTML = marked.parse(txt); renderMermaid(inner); aiChatHistory.push({ role: 'assistant', content: fullText }); saveAiHistory(currentSubject, text, aiChatHistory.slice(), aiCfg.provider); }
-	        aiLoading = false;
-	    }).catch(e => {
-	        aiLoading = false;
-	        var bubble2 = document.getElementById(replyId);
-	        if (bubble2) var cur2 = bubble2.querySelector('.ai-reply').innerHTML || ''; bubble2.querySelector('.ai-reply').innerHTML = cur2 + '<br><span class="text-red-400">⚠ 连接中断：' + (e.message || 'unknown') + '</span>';
-	    });
+    const sentHistory=aiChatHistory.slice(),sentSubject=currentSubject,sentQuestion=aiChatQuestionId;
+    let fullText='';
+    const inner=()=>document.getElementById(replyId)?.querySelector('.ai-reply');
+    try{
+        const result=await StudyHubAiClient.request(aiCfg,{messages:sentHistory,maxTokens:getAiTokens(),
+          onRoute:(url,backup)=>{const box=inner();if(box)box.textContent=backup?'正在尝试备用线路…':'正在连接 '+new URL(url).hostname+'…'},
+          onToken:token=>{fullText+=token;const box=inner();if(box)box.textContent=fullText; if(msgs.scrollTop+msgs.clientHeight>=msgs.scrollHeight-60)msgs.scrollTop=msgs.scrollHeight}
+        });
+        const completed=[...sentHistory,{role:'assistant',content:result.text}];
+        if(aiChatQuestionId===sentQuestion&&aiChatHistory[aiChatHistory.length-1]===sentHistory[sentHistory.length-1])aiChatHistory=completed;
+        const box=inner();if(box){
+          // Treat remote model output as untrusted; preserve text/Markdown without executable HTML.
+          box.textContent=fixLatex(result.text);
+          if(typeof marked!=='undefined'&&typeof DOMPurify!=='undefined'){box.innerHTML=DOMPurify.sanitize(marked.parse(fixLatex(result.text)));renderMermaid(box)}
+          else if(typeof marked!=='undefined'){/* Parse in an inert document, never attach unsanitized model output. */
+            const parsed=new DOMParser().parseFromString(marked.parse(fixLatex(result.text)),'text/html');
+            // Rebuild from a strict text-formatting allowlist; no external links/images/scripts.
+            const safe=document.createDocumentFragment(),allowed=new Set(['P','BR','STRONG','EM','B','I','UL','OL','LI','BLOCKQUOTE','CODE','PRE','H1','H2','H3','H4','HR','TABLE','THEAD','TBODY','TR','TH','TD','DEL']);
+            function appendSafe(node,parent){if(node.nodeType===3){parent.append(document.createTextNode(node.textContent));return}if(node.nodeType!==1)return;const tag=node.tagName;if(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','SVG','MATH'].includes(tag))return;const target=allowed.has(tag)?document.createElement(tag.toLowerCase()):parent;if(target!==parent)parent.append(target);for(const child of node.childNodes)appendSafe(child,target)}
+            for(const child of parsed.body.childNodes)appendSafe(child,safe);box.replaceChildren(safe);
+          }
+        }
+        saveAiHistory(sentSubject,text,completed,aiCfg.provider);
+    }catch(e){
+        if(aiChatQuestionId===sentQuestion&&aiChatHistory[aiChatHistory.length-1]===sentHistory[sentHistory.length-1])aiChatHistory.pop();
+        const box=inner();if(box){box.textContent=fullText;const info=document.createElement('div');info.className='text-red-400';info.textContent=(e.status?'HTTP '+e.status+' · ':'')+e.message;box.append(info);const retry=document.createElement('button');retry.type='button';retry.className='ai-retry-action';retry.textContent='重新发送';retry.onclick=()=>{const field=document.getElementById('ai-chat-input');if(field){field.value=text;sendAiMsg()}};const settings=document.createElement('button');settings.type='button';settings.className='ai-retry-action';settings.textContent='连接设置';settings.onclick=openAiSettings;box.append(retry,settings)}
+    }finally{aiLoading=false;}
 
 }
 
