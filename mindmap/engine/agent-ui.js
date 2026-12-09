@@ -27,6 +27,18 @@ jump.onclick=()=>{followLatest=true;log.scrollTo({top:log.scrollHeight,behavior:
 function storageGet(k){try{return localStorage.getItem(k)||''}catch(_){return ''}}
 function storageSet(k,v){if(v)localStorage.setItem(k,v);else localStorage.removeItem(k)}
 // Unified session records keep source identity per turn; credentials and page state stay separate.
+// Retain the earlier quiz user's saved response-level preference.
+const modeKey='studyhub_ai_tokens';
+let responseMode=({'400':'simple','600':'normal','1000':'deep'})[storageGet(modeKey)]||'normal';
+const modeRow=el('div','agent-mode-row');modeRow.setAttribute('role','group');modeRow.setAttribute('aria-label','思考等级');
+const modeIndicator=el('span','agent-mode-indicator');modeIndicator.setAttribute('aria-hidden','true');modeRow.append(modeIndicator);
+const modeButtons={};
+for(const key of ['simple','normal','deep']){
+ const b=el('button','agent-mode-button',api.modeFor(key).label);b.type='button';b.dataset.mode=key;
+ b.title=api.modeFor(key).instruction;b.onclick=()=>{if(busy)return;responseMode=key;try{storageSet(modeKey,String(api.modeFor(key).tokens))}catch(_){}paintMode()};modeButtons[key]=b;modeRow.append(b);
+}
+function paintMode(){modeRow.dataset.mode=responseMode;for(const [key,b] of Object.entries(modeButtons)){b.setAttribute('aria-pressed',String(key===responseMode));b.disabled=busy}}
+panel.insertBefore(modeRow,log);paintMode();
 const sessionKey='studyhub_agent_workspace_v1';
 let importedLegacy=false;
 const legacyMapPrefix='studyhub_map_agent_sessions_v1:';
@@ -162,18 +174,18 @@ function showSettings(){
 async function submit(question){
  question=String(question||'').trim();if(!question||busy||!tools)return;
  const cfg=config();if(!cfg.apiKey){input.value=question;showSettings();return;}
- input.value='';input.style.height='auto';input.blur();followLatest=true;busy=true;send.disabled=true;provider.disabled=true;settings.disabled=true;historyButton.disabled=true;stop.hidden=false;send.hidden=true;controller=new AbortController();const signal=controller.signal,seq=++generation;
- const session=ensureSession(question),turn={question,answer:'',references:[],state:'pending',context:sceneMeta()};session.turns.push(turn);session.updated=Date.now();saveSessions();const exportFormat=api.fileIntent(question);
+ input.value='';input.style.height='auto';input.blur();followLatest=true;busy=true;paintMode();send.disabled=true;provider.disabled=true;settings.disabled=true;historyButton.disabled=true;stop.hidden=false;send.hidden=true;controller=new AbortController();const signal=controller.signal,seq=++generation;
+ const session=ensureSession(question),turn={question,answer:'',references:[],state:'pending',context:sceneMeta()};session.turns.push(turn);session.updated=Date.now();saveSessions();const exportFormat=api.fileIntent(question),turnMode=responseMode,modeSpec=api.modeFor(turnMode);turn.mode=turnMode;
  const user=appendMessage(question,true);if(turn.context?.label)user.prepend(el('small','agent-context-label',turn.context.label));const reply=appendMessage('',false),copy=reply.firstChild;
  const names={search_nodes:'检索知识点',read_nodes:'读取节点正文',compare_nodes:'比较分支',chapter_outline:'读取章节结构',focus_node:'验证定位目标'};
  const trace=traceUI.createTrace('map-'+seq,scroll);activeTrace=trace;reply.prepend(trace.node);trace.dispatch({type:'start'});
  let pendingText='',rendered='',paintTimer=0;
  function paint(final=false){clearTimeout(paintTimer);paintTimer=0;const next=final?pendingText:api.streamPreview(pendingText);
    if(!next&&!final)return;if(next===rendered&&!final)return;rendered=next;copy.dataset.rawMessage=next;rich.render(copy,next,final);scroll()}
- function schedule(){if(!paintTimer)paintTimer=setTimeout(()=>{if(seq===generation)paint()},45)}
+ function schedule(){if(!rendered&&api.streamPreview(pendingText)){paint();return}if(!paintTimer)paintTimer=setTimeout(()=>{if(seq===generation)paint()},32)}
  try{
-  const out=await api.run({tools,question,history,active:()=>seq===generation&&!signal.aborted,
-   ask:async messages=>{pendingText='';rendered='';rich.render(copy,'');const result=await client.request(cfg,{messages,signal,maxTokens:cfg.model==='deepseek-reasoner'?8000:4000,timeout:25000,idle:90000,
+  const out=await api.run({tools,question,history,mode:turnMode,active:()=>seq===generation&&!signal.aborted,
+   ask:async messages=>{pendingText='';rendered='';rich.render(copy,'');const result=await client.request(cfg,{messages,signal,maxTokens:exportFormat?(cfg.model==='deepseek-reasoner'?8000:4000):(cfg.model==='deepseek-reasoner'?modeSpec.reasonerTokens:modeSpec.tokens),timeout:25000,idle:90000,
      onRoute:(_,backup)=>{if(backup&&seq===generation)trace.dispatch({type:'status',summary:'正在尝试备用线路'})},
      onToken:token=>{if(seq!==generation||signal.aborted)return;pendingText+=token;if(!exportFormat)schedule()}
    });clearTimeout(paintTimer);paintTimer=0;return result.text},
@@ -184,7 +196,7 @@ async function submit(question){
   turn.references=out.references.map(makeRef).filter(Boolean);references(reply,turn.references);turn.answer=out.answer;turn.state='done';session.updated=Date.now();if(!saveSessions())reply.append(el('p','agent-rich-note','本机历史保存失败，请检查存储空间。'));history.push({role:'user',content:(turn.context?.label?'【当时场景：'+turn.context.label+'】\n':'')+question},{role:'assistant',content:out.answer});history=history.slice(-8);scroll();
   if(out.focus&&opened){const ok=locate(out.focus);if(!ok){reply.append(el('p','agent-rich-note','定位未成功，请点击引用重试。'))}}
  }catch(e){if(seq===generation){const partial=exportFormat?'':api.streamPreview(pendingText);pendingText=partial;paint(true);turn.answer=partial;turn.state=signal.aborted?'cancelled':'error';session.updated=Date.now();saveSessions();trace.dispatch(signal.aborted?{type:'cancel'}:{type:'error',message:e.message});reply.append(el('p','agent-rich-note',signal.aborted?'已停止生成':'暂未完成：'+e.message));const retry=el('button','map-agent-ref','重新发送');retry.type='button';retry.onclick=()=>submit(question);reply.append(retry);scroll()}}
- finally{clearTimeout(paintTimer);if(seq===generation){busy=false;activeTrace=null;send.disabled=false;provider.disabled=false;settings.disabled=false;historyButton.disabled=false;controller=null;send.hidden=false;stop.hidden=true}}
+ finally{clearTimeout(paintTimer);if(seq===generation){busy=false;paintMode();activeTrace=null;send.disabled=false;provider.disabled=false;settings.disabled=false;historyButton.disabled=false;controller=null;send.hidden=false;stop.hidden=true}}
 
 }
 function paintShortcuts(){shortcuts.replaceChildren();const pairs=scene?.kind==='quiz'?[['解释本题','详细解释本题答案与各选项。'],['知识拓展','结合本题整理相关知识点。']]:[['总结本章','总结本章核心知识和复习重点，给出相关节点。'],['关联对比','找出本章不同主分支中有联系或容易混淆的知识点，比较异同并列出节点。']];for(const [label,q] of pairs){const b=el('button','',label);b.type='button';b.onclick=()=>submit(q);shortcuts.append(b)}}paintShortcuts();
@@ -198,6 +210,6 @@ if(window.StudyHubAiControls)window.StudyHubAiControls.bindProvider(provider,{ta
 function closeLayer(fromRoute=false){if(!opened)return false;if(readerSheet)closeReader();else if(historySheet)hideHistory(fromRoute);else if(settingsSheet)dismissSettings();else hide(fromRoute);return true}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened){e.preventDefault();e.stopImmediatePropagation();closeLayer()}},true);
 window.addEventListener('resize',viewport,{passive:true});window.visualViewport?.addEventListener('resize',viewport,{passive:true});window.visualViewport?.addEventListener('scroll',viewport,{passive:true});
-window.addEventListener('storage',refresh);window.addEventListener('pagehide',()=>{controller?.abort();activeTrace?.dispose();generation++;busy=false;send.disabled=false;provider.disabled=false;settings.disabled=false;historyButton.disabled=false});refresh();viewport();restoreSession();host.dataset.agentReady='true';
+window.addEventListener('storage',refresh);window.addEventListener('pagehide',()=>{controller?.abort();activeTrace?.dispose();generation++;busy=false;paintMode();send.disabled=false;provider.disabled=false;settings.disabled=false;historyButton.disabled=false});refresh();viewport();restoreSession();host.dataset.agentReady='true';
 window.StudyHubMapAgentUI=Object.freeze({isOpen:()=>opened,close:closeLayer,hide:()=>hide(true),show,setContext,isBusy:()=>busy});
 })();
