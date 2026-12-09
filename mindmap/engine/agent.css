@@ -98,3 +98,15 @@ body.dark .map-agent-host{--agent-surface:#20283a;--agent-ink:#f1f4fc;--agent-su
 .map-agent-jump[hidden]{display:none!important}
 .map-agent-ref{border:1px solid #8795ac33!important;background:var(--agent-tint)}
 @media(prefers-reduced-motion:reduce){.agent-trace-arrow,.agent-tool-status path{transition:none}.agent-tool-status circle{animation:none}}
+
+/* Local artifact card: file name, format, actual byte size and explicit save action. */
+.agent-artifact{display:flex;flex-direction:column;gap:9px;margin:9px 0;min-width:0;background:linear-gradient(135deg,var(--agent-surface),var(--agent-tint))}
+.agent-artifact-main{display:flex;align-items:center;gap:10px;min-width:0}
+.agent-artifact-icon{display:grid;place-items:center;flex:none;width:40px;height:44px;color:var(--agent-accent)}
+.agent-artifact-info{min-width:0;flex:1;overflow-wrap:anywhere}
+.agent-artifact-info strong,.agent-artifact-info small{display:block}
+.agent-artifact-info small{font-size:11px;color:var(--agent-sub);margin-top:3px}
+.agent-artifact-download{align-self:flex-end;min-height:38px;padding:7px 14px;color:var(--agent-accent);background:var(--agent-surface);border-radius:12px;font-weight:600;transition:transform 160ms ease-out}
+.agent-artifact-download:active{transform:scale(.96)}
+.agent-artifact .agent-rich-note[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.agent-artifact-download{transition:none}}
