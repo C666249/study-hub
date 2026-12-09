@@ -1576,7 +1576,7 @@ function clearRouteOverlays(instant=false){
     document.getElementById('qnav-overlay')?.remove();
     dismissNavPreview();
     const panel=document.getElementById('ai-chat-panel');
-    if(panel&&!panel.classList.contains('hidden-panel')){closeAiSettings(true,true);panel.classList.add('hidden-panel');aiChatOpen=false;}
+    if(panel&&!panel.classList.contains('hidden-panel')){window.StudyHubChatActions?.close();closeAiSettings(true,true);panel.classList.add('hidden-panel');aiChatOpen=false;}
 }
 function openRouteOverlay(kind){
     if(history.state?.studyHub!==routeToken||history.state?.modal)return;
@@ -2958,7 +2958,7 @@ function bindQuizMessageActions(){
  const msgs=document.getElementById('ai-chat-msgs');
  window.StudyHubChatActions?.bind(msgs,{selector:'.ai-msg',resolve:b=>{
    const user=b.classList.contains('text-right'),copy=b.querySelector(user?'span':'.ai-reply');
-   if(!copy||copy.querySelector('.ai-typing'))return null;
+   if(!copy||copy.querySelector('.ai-typing')||(!user&&aiLoading&&b===msgs.lastElementChild))return null;
    return {role:user?'user':'assistant',text:copy.dataset.rawMessage||copy.innerText};
  },onEdit:text=>{const field=document.getElementById('ai-chat-input');if(field){field.value=text;field.focus();field.setSelectionRange(text.length,text.length)}}});
 }

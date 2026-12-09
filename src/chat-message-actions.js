@@ -3,7 +3,7 @@
 'use strict';
 let activeMenu=null;
 const escape=e=>e?.closest?.('button,a,input,textarea,select,[contenteditable=true]');
-function close(){if(!activeMenu)return;const m=activeMenu;activeMenu=null;m.layer.classList.remove('shown');m.layer.inert=true;setTimeout(()=>m.layer.remove(),260)}
+function close(){if(!activeMenu)return;const m=activeMenu;activeMenu=null;m.layer.classList.remove('shown');m.layer.inert=true;m.layer.style.pointerEvents='none';setTimeout(()=>m.layer.remove(),320)}
 function svg(path){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');const p=document.createElementNS(s.namespaceURI,'path');p.setAttribute('d',path);s.append(p);return s}
 function notice(text){const e=document.createElement('div');e.className='chat-action-notice';e.textContent=text;document.body.append(e);setTimeout(()=>e.remove(),1600)}
 async function copy(text){
@@ -38,5 +38,6 @@ function bind(container,{selector,resolve,onEdit}){
  container.addEventListener('keydown',e=>{if(e.key==='Escape'){close();return}if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10')){const b=find(e);if(b){e.preventDefault();invoke(b)}}});
 }
 root.StudyHubChatActions=Object.freeze({bind,close});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&activeMenu){e.preventDefault();e.stopImmediatePropagation();close()}},true);
 root.addEventListener('resize',close,{passive:true});root.visualViewport?.addEventListener('resize',close,{passive:true});
 })(globalThis);

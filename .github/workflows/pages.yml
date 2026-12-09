@@ -122,6 +122,8 @@ jobs:
         run: node tools/validate-map-agent.js
       - name: Validate responsive knowledge map chrome and immersion
         run: node tools/validate-map-chrome.js
+      - name: Validate reusable chat message actions in Chromium
+        run: node tools/validate-chat-actions.js
       - name: Validate canonical Study Hub and stamp current release
         run: node tools/validate-stable-pages.js --prepare "$GITHUB_SHA"
       - uses: actions/upload-pages-artifact@v3
