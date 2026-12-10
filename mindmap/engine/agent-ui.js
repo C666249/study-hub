@@ -78,6 +78,7 @@ for(const event of ['pointerdown','mousedown']){
  modeTrigger.addEventListener(event,retainComposerFocus);
  modeRow.addEventListener(event,retainComposerFocus);
 }
+modeRow.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
 slider.addEventListener('mousedown',e=>e.preventDefault());
 function previewEffortAt(x){
  const r=rail.getBoundingClientRect(),cap=Math.min(r.height/2,r.width/2);
@@ -279,6 +280,7 @@ function scheduleViewport(){
 // to visualViewport compensation, and never let stale fallback win over zero.
 window.studyHubAgentImeFrame=function(phase,visibleBottomPx,visible){
  const next=Number(visibleBottomPx);if(!Number.isFinite(next)||next<=0)return;
+ if(viewportWidth&&Math.abs(innerWidth-viewportWidth)>40){viewportBase=0;viewportWidth=innerWidth}
  nativeImeKnown=true;nativeImeMoving=phase==='start'||phase==='progress';nativeImeActive=!!visible;
  nativeImeVisibleBottom=next/Math.max(1,Number(window.devicePixelRatio)||1);
  scheduleViewport();
