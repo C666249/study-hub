@@ -56,7 +56,7 @@ function createEnergyFlow(){
 }
 const energyFlow=createEnergyFlow();fill.append(energyFlow,thumb);slider.type='range';slider.min='0';slider.max='2';slider.step='0.01';slider.setAttribute('aria-label','思考等级滑条');rail.append(fill,slider);
 const tabs=el('div','agent-effort-tabs');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','选择思考等级');const modeButtons={};
-let effortOpen=false,effortPreview=null,effortDragging=false,effortRetire=0,effortEpoch=0;
+let effortOpen=false,effortPreview=null,effortDragging=false,effortRetire=0,effortEpoch=0,effortPointer=null;
 function setEffort(key){if(busy||!levels.includes(key))return;responseMode=key;effortPreview=null;try{storageSet(modeKey,String(api.modeFor(key).tokens))}catch(_){}paintMode()}
 for(const [i,key] of levels.entries()){const b=el('button','agent-mode-button',levelLabels[i]);b.type='button';b.dataset.mode=key;b.title=api.modeFor(key).instruction;b.onclick=()=>setEffort(key);modeButtons[key]=b;tabs.append(b)}
 modeRow.append(effortHead,rail,tabs);form.append(modeRow);
@@ -67,15 +67,44 @@ function paintMode(){
  slider.value=String(position);slider.disabled=busy;slider.setAttribute('aria-valuetext',levelLabels[preview]);for(const [key,b] of Object.entries(modeButtons)){b.setAttribute('aria-pressed',String(key===levels[preview]));b.disabled=busy}
 }
 function closeEffort(immediate=false){
- if(!effortOpen&&modeRow.hidden)return;effortOpen=false;effortPreview=null;effortDragging=false;modeRow.classList.remove('is-dragging','is-open');modeRow.inert=true;modeTrigger.setAttribute('aria-expanded','false');paintMode();clearTimeout(effortRetire);const epoch=++effortEpoch;const done=()=>{if(epoch===effortEpoch&&!effortOpen)modeRow.hidden=true};if(immediate||matchMedia('(prefers-reduced-motion:reduce)').matches)done();else effortRetire=setTimeout(done,220)
+ if(!effortOpen&&modeRow.hidden)return;effortOpen=false;effortPreview=null;effortDragging=false;const pointer=effortPointer;effortPointer=null;if(pointer!==null){try{if(slider.hasPointerCapture(pointer))slider.releasePointerCapture(pointer)}catch(_){}}modeRow.classList.remove('is-dragging','is-open');modeRow.inert=true;modeTrigger.setAttribute('aria-expanded','false');paintMode();clearTimeout(effortRetire);const epoch=++effortEpoch;const done=()=>{if(epoch===effortEpoch&&!effortOpen)modeRow.hidden=true};if(immediate||matchMedia('(prefers-reduced-motion:reduce)').matches)done();else effortRetire=setTimeout(done,220)
 }
 function openEffort(){if(busy||effortOpen)return;toggleShortcuts(false);clearTimeout(effortRetire);++effortEpoch;effortOpen=true;modeRow.hidden=false;modeRow.inert=false;modeTrigger.setAttribute('aria-expanded','true');paintMode();void modeRow.offsetWidth;modeRow.classList.add('is-open')}
 modeTrigger.onclick=()=>effortOpen?closeEffort():openEffort();effortClose.onclick=()=>closeEffort();
-for(const event of ['pointerdown','mousedown'])modeTrigger.addEventListener(event,e=>{if(document.activeElement===input)e.preventDefault()});
-slider.addEventListener('pointerdown',()=>{effortDragging=true;modeRow.classList.add('is-dragging')});
-slider.addEventListener('input',()=>{if(busy)return;effortPreview=Math.max(0,Math.min(2,Number(slider.value)||0));paintMode()});
+// Keep the composer focus/IME while manipulating the effort popover. A genuine
+// outside pointer dismisses it; a focus event caused by keyboard relayout must not.
+function retainComposerFocus(e){if(document.activeElement===input&&e.target.closest('button'))e.preventDefault()}
+for(const event of ['pointerdown','mousedown']){
+ modeTrigger.addEventListener(event,retainComposerFocus);
+ modeRow.addEventListener(event,retainComposerFocus);
+}
+slider.addEventListener('mousedown',e=>{if(document.activeElement===input)e.preventDefault()});
+function previewEffortAt(x){
+ const r=rail.getBoundingClientRect(),cap=Math.min(r.height/2,r.width/2);
+ effortPreview=2*Math.max(0,Math.min(1,(x-r.left-cap)/Math.max(1,r.width-2*cap)));paintMode()
+}
+slider.addEventListener('pointerdown',e=>{
+ if(busy||!effortOpen||e.button!==0)return;
+ effortDragging=true;modeRow.classList.add('is-dragging');
+ // While typing, take ownership of the range gesture instead of focusing the
+ // native input. Otherwise retain its normal pointer and keyboard semantics.
+ if(document.activeElement===input&&e.isPrimary){
+  e.preventDefault();effortPointer=e.pointerId;
+  try{slider.setPointerCapture(e.pointerId)}catch(_){}
+  previewEffortAt(e.clientX)
+ }
+});
+slider.addEventListener('pointermove',e=>{if(effortPointer===null||e.pointerId!==effortPointer)return;e.preventDefault();previewEffortAt(e.clientX)});
+slider.addEventListener('input',()=>{if(busy||effortPointer!==null)return;effortPreview=Math.max(0,Math.min(2,Number(slider.value)||0));paintMode()});
 function snapEffort(){if(!effortOpen||busy)return;const value=effortPreview??Number(slider.value);effortDragging=false;modeRow.classList.remove('is-dragging');setEffort(levels[Math.round(Math.max(0,Math.min(2,value)))]);}
-slider.addEventListener('change',snapEffort);slider.addEventListener('pointerup',snapEffort);slider.addEventListener('pointercancel',()=>{effortDragging=false;effortPreview=null;modeRow.classList.remove('is-dragging');paintMode()});
+function cancelEffortDrag(){effortPointer=null;effortDragging=false;effortPreview=null;modeRow.classList.remove('is-dragging');paintMode()}
+slider.addEventListener('change',()=>{if(effortPointer===null)snapEffort()});
+slider.addEventListener('pointerup',e=>{
+ if(effortPointer!==null){if(e.pointerId!==effortPointer)return;e.preventDefault();previewEffortAt(e.clientX);effortPointer=null;try{if(slider.hasPointerCapture(e.pointerId))slider.releasePointerCapture(e.pointerId)}catch(_){}}
+ snapEffort()
+});
+slider.addEventListener('pointercancel',cancelEffortDrag);
+slider.addEventListener('lostpointercapture',e=>{if(effortPointer===e.pointerId)cancelEffortDrag()});
 slider.addEventListener('keydown',e=>{if(busy)return;const i=levels.indexOf(responseMode);let target;if(e.key==='ArrowRight'||e.key==='ArrowUp')target=i+1;else if(e.key==='ArrowLeft'||e.key==='ArrowDown')target=i-1;else if(e.key==='Home')target=0;else if(e.key==='End')target=2;else return;e.preventDefault();setEffort(levels[Math.max(0,Math.min(2,target))])});
 document.addEventListener('pointerdown',e=>{if(effortOpen&&!modeRow.contains(e.target)&&!modeTrigger.contains(e.target))closeEffort()},{capture:true,passive:true});
 paintMode();
@@ -250,7 +279,7 @@ function toggleShortcuts(open){if(open)closeEffort(true);shortcuts.hidden=!open;
 plus.onclick=()=>toggleShortcuts(shortcuts.hidden);
 send.onclick=e=>{if(busy){e.preventDefault();controller?.abort()}};
 for(const event of ['pointerdown','mousedown'])send.addEventListener(event,e=>{if(document.activeElement===input)e.preventDefault()});
-input.addEventListener('input',syncComposer);input.addEventListener('focus',()=>{closeEffort();toggleShortcuts(false);scheduleViewport()});input.addEventListener('blur',scheduleViewport);
+input.addEventListener('input',syncComposer);input.addEventListener('focus',()=>{toggleShortcuts(false);scheduleViewport()});input.addEventListener('blur',scheduleViewport);
 syncComposer();
 function show(){opened=true;viewportBase=0;panel.inert=false;host.classList.add('is-open');launch.setAttribute('aria-expanded','true');viewport();refresh();scroll()}
 function hide(fromRoute=false){if(!opened)return;window.StudyHubChatActions?.close();closeReader();opened=false;closeEffort(true);toggleShortcuts(false);hideHistory(true);dismissSettings();input.blur();panel.inert=true;host.classList.remove('is-open');launch.setAttribute('aria-expanded','false');if(!fromRoute)adapter?.onClose?.()}
