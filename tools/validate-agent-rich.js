@@ -216,6 +216,43 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
  if(vvDescriptor)Object.defineProperty(window,'visualViewport',vvDescriptor);else delete window.visualViewport;
  }
 
+
+ // Exercise the TouchEvent path (not just PointerEvent/mouse): the tool surface
+ // owns the entire contact and activates its control once on release.
+ {
+ const touchEvent=(target,type,x,y,id=9)=>{
+  const t=new Touch({identifier:id,target,clientX:x,clientY:y,pageX:x,pageY:y,screenX:x,screenY:y});
+  return target.dispatchEvent(new TouchEvent(type,{bubbles:true,cancelable:true,touches:type==='touchend'||type==='touchcancel'?[]:[t],changedTouches:[t],targetTouches:type==='touchend'||type==='touchcancel'?[]:[t]}))
+ };
+ function tap(target){const r=target.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;check(!touchEvent(target,'touchstart',x,y),'touch default not cancelled');check(!touchEvent(target,'touchend',x,y),'touch release default not cancelled')}
+ const p=document.querySelector('.agent-composer-plus'),short=document.querySelector('.map-agent-shortcuts');
+ // Simulate system Back dismissing native IME while editor retains DOM focus.
+ input.focus();input.value='保留草稿';input.setSelectionRange(2,2);
+ const fullBottom=host.getBoundingClientRect().bottom*(window.devicePixelRatio||1);
+ window.studyHubAgentImeFrame('start',fullBottom,false);
+ window.studyHubAgentImeFrame('progress',fullBottom-120,true);
+ window.studyHubAgentImeFrame('end',fullBottom-120,true);
+ check(document.activeElement===input,'opening IME retired focus');
+ window.studyHubAgentImeFrame('start',fullBottom-120,true);
+ window.studyHubAgentImeFrame('progress',fullBottom,false);
+ window.studyHubAgentImeFrame('end',fullBottom,false);
+ check(document.activeElement!==input,'native keyboard close left dormant editor focused');
+ tap(effort);await until(()=>popover.classList.contains('is-open'),'real touch route did not open effort');
+ check(document.activeElement!==input,'closed keyboard effort tap focused editor');
+ tap(modes[0]);check(slider.value==='0'&&popover.classList.contains('is-open'),'touch level did not commit once');
+ const railRect=rail.getBoundingClientRect(),y=railRect.top+railRect.height/2;
+ check(!touchEvent(slider,'touchstart',railRect.left+16,y),'touch slider did not own contact');
+ check(!touchEvent(slider,'touchmove',railRect.right-1,y),'touch slider movement default not prevented');
+ check(!touchEvent(slider,'touchend',railRect.right-1,y),'touch slider release default not prevented');
+ check(slider.value==='2'&&document.activeElement!==input,'touch slider failed to commit without focus');
+ tap(p);check(!short.hidden&&document.activeElement!==input,'touch plus reopened keyboard or failed to open');
+ tap(p);check(short.hidden,'touch plus double activation');
+ input.focus();tap(effort);check(document.activeElement===input&&popover.classList.contains('is-open'),'open keyboard touch effort lost focus');
+ tap(modes[1]);check(document.activeElement===input&&slider.value==='1','touch selection stole focus');
+ tap(p);check(document.activeElement===input&&!short.hidden,'touch plus stole active keyboard');
+ tap(p);input.blur();input.value='';
+ check(getComputedStyle(effort).boxShadow==='none'&&getComputedStyle(effort).backgroundImage==='none','trigger retained focus shadow or pill');
+ }
  // Full reading-surface horizontal navigation; vertical ownership is irreversible.
  const chatLog=document.querySelector('.map-agent-log'),chatRect=chatLog.getBoundingClientRect(),startX=chatRect.left+chatRect.width*.4,startY=chatRect.top+Math.min(40,chatRect.height*.3);
  function historyPointer(target,type,x,y,id=23,primary=true){return target.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,isPrimary:primary,pointerId:id,pointerType:'touch',button:0,clientX:x,clientY:y}))}
@@ -247,6 +284,12 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
 }catch(e){document.body.dataset.result='fail';document.body.dataset.error=e.message}})();
 `;
 try{
+ // Execute the exact display-only badge preparation from renderQuiz.
+ const html=src('index.html'),start=html.indexOf('    const hwLabels =',html.indexOf('function renderQuiz()')),end=html.indexOf('    const typeLabels =',start);
+ if(start<0||end<0)throw Error('badge display preparation missing');
+ const tags=['单元测验：治安勤务',' 单元测验: 治安勤务 ','学习通公布答案','学习通公布答案','知识点'];
+ const q={homework:'单元测验：治安勤务',tags};const result=new Function('q',html.slice(start,end)+'return {hwLabel,displayTags}')(q);
+ if(result.hwLabel!==q.homework||JSON.stringify(result.displayTags)!==JSON.stringify(['学习通公布答案','知识点'])||q.tags.length!==5)throw Error('quiz badges not deduplicated for display only');
  const file=path.join(tmp,'fixture.html');fs.writeFileSync(file,'<!doctype html><meta charset="utf-8"><style>'+src('mindmap/engine/agent.css')+'</style><body><script>'+setup+'</script>'+scripts.map(p=>'<script>'+src(p)+'</script>').join('')+'<script>'+verify+'</script>');
  const dom=execFileSync(process.env.CHROME_BIN||'google-chrome',['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--window-size=390,844','--virtual-time-budget=15000','--dump-dom',pathToFileURL(file).href],{encoding:'utf8',timeout:45000,stdio:['ignore','pipe','pipe']});
  if(!dom.includes('data-result="pass"'))throw Error('Agent rich/stream check '+(dom.match(/data-error="[^"]*"/)||[])[0]);
