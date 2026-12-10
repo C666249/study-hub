@@ -32,15 +32,40 @@ function storageSet(k,v){if(v)localStorage.setItem(k,v);else localStorage.remove
 // Retain the earlier quiz user's saved response-level preference.
 const modeKey='studyhub_ai_tokens';
 let responseMode=({'400':'simple','600':'normal','1000':'deep'})[storageGet(modeKey)]||'normal';
-const modeRow=el('div','agent-mode-row');modeRow.setAttribute('role','group');modeRow.setAttribute('aria-label','思考等级');
-const modeIndicator=el('span','agent-mode-indicator');modeIndicator.setAttribute('aria-hidden','true');modeRow.append(modeIndicator);
-const modeButtons={};
-for(const key of ['simple','normal','deep']){
- const b=el('button','agent-mode-button',api.modeFor(key).label);b.type='button';b.dataset.mode=key;
- b.title=api.modeFor(key).instruction;b.onclick=()=>{if(busy)return;responseMode=key;try{storageSet(modeKey,String(api.modeFor(key).tokens))}catch(_){}paintMode()};modeButtons[key]=b;modeRow.append(b);
+// A single anchored effort control, independent of provider/model selection.
+const levels=['simple','normal','deep'],levelLabels=['低','中','高'],levelDescriptions=['快速结论 · 适合日常刷题','均衡分析 · 兼顾速度与完整性','深入分析 · 逐项解释与知识拓展'];
+const modeTrigger=el('button','agent-effort-trigger');modeTrigger.type='button';modeTrigger.setAttribute('aria-haspopup','dialog');modeTrigger.setAttribute('aria-expanded','false');modeTrigger.setAttribute('aria-controls','studyhub-effort-popover');
+const modeLabel=el('span','agent-effort-label');modeTrigger.append(modeLabel);
+const modeChevron=el('span','agent-effort-chevron');modeChevron.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>';modeTrigger.append(modeChevron);plus.after(modeTrigger);
+const modeRow=el('section','agent-effort-popover');modeRow.id='studyhub-effort-popover';modeRow.setAttribute('role','dialog');modeRow.setAttribute('aria-label','思考等级');modeRow.hidden=true;modeRow.inert=true;
+const effortHead=el('div','agent-effort-head'),bolt=el('span','agent-effort-bolt');bolt.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-13h-8z"/></svg>';
+const effortCenter=el('div','agent-effort-center'),effortTitle=el('strong','agent-effort-title'),effortDescription=el('small','agent-effort-description');effortCenter.append(effortTitle,effortDescription);
+const effortClose=el('button','agent-effort-close');effortClose.type='button';effortClose.setAttribute('aria-label','关闭思考等级');effortClose.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18"/></svg>';effortHead.append(bolt,effortCenter,effortClose);
+const rail=el('div','agent-effort-rail'),fill=el('div','agent-effort-fill'),slider=el('input','agent-effort-slider');slider.type='range';slider.min='0';slider.max='2';slider.step='0.01';slider.setAttribute('aria-label','思考等级滑条');rail.append(fill,slider);
+const tabs=el('div','agent-effort-tabs');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','选择思考等级');const modeButtons={};
+let effortOpen=false,effortPreview=null,effortDragging=false,effortRetire=0,effortEpoch=0;
+function setEffort(key){if(busy||!levels.includes(key))return;responseMode=key;effortPreview=null;try{storageSet(modeKey,String(api.modeFor(key).tokens))}catch(_){}paintMode()}
+for(const [i,key] of levels.entries()){const b=el('button','agent-mode-button',levelLabels[i]);b.type='button';b.dataset.mode=key;b.title=api.modeFor(key).instruction;b.onclick=()=>setEffort(key);modeButtons[key]=b;tabs.append(b)}
+modeRow.append(effortHead,rail,tabs);form.append(modeRow);
+function paintMode(){
+ const index=Math.max(0,levels.indexOf(responseMode)),position=effortPreview??index,preview=Math.round(position);
+ modeLabel.textContent=levelLabels[index];modeTrigger.dataset.mode=responseMode;modeTrigger.disabled=busy;modeTrigger.setAttribute('aria-label','思考等级：'+levelLabels[index]);
+ modeRow.dataset.mode=levels[preview];modeRow.style.setProperty('--effort-progress',String(position/2));effortTitle.textContent=levelLabels[preview]+' · 思考等级';effortDescription.textContent=levelDescriptions[preview];
+ slider.value=String(position);slider.disabled=busy;slider.setAttribute('aria-valuetext',levelLabels[preview]);for(const [key,b] of Object.entries(modeButtons)){b.setAttribute('aria-pressed',String(key===levels[preview]));b.disabled=busy}
 }
-function paintMode(){modeRow.dataset.mode=responseMode;for(const [key,b] of Object.entries(modeButtons)){b.setAttribute('aria-pressed',String(key===responseMode));b.disabled=busy}}
-panel.insertBefore(modeRow,form);paintMode();
+function closeEffort(immediate=false){
+ if(!effortOpen&&modeRow.hidden)return;effortOpen=false;effortPreview=null;effortDragging=false;modeRow.classList.remove('is-dragging','is-open');modeRow.inert=true;modeTrigger.setAttribute('aria-expanded','false');paintMode();clearTimeout(effortRetire);const epoch=++effortEpoch;const done=()=>{if(epoch===effortEpoch&&!effortOpen)modeRow.hidden=true};if(immediate||matchMedia('(prefers-reduced-motion:reduce)').matches)done();else effortRetire=setTimeout(done,220)
+}
+function openEffort(){if(busy||effortOpen)return;toggleShortcuts(false);clearTimeout(effortRetire);++effortEpoch;effortOpen=true;modeRow.hidden=false;modeRow.inert=false;modeTrigger.setAttribute('aria-expanded','true');paintMode();requestAnimationFrame(()=>{if(effortOpen)modeRow.classList.add('is-open')})}
+modeTrigger.onclick=()=>effortOpen?closeEffort():openEffort();effortClose.onclick=()=>closeEffort();
+for(const event of ['pointerdown','mousedown'])modeTrigger.addEventListener(event,e=>{if(document.activeElement===input)e.preventDefault()});
+slider.addEventListener('pointerdown',()=>{effortDragging=true;modeRow.classList.add('is-dragging')});
+slider.addEventListener('input',()=>{if(busy)return;effortPreview=Math.max(0,Math.min(2,Number(slider.value)||0));paintMode()});
+function snapEffort(){if(!effortOpen||busy)return;const value=effortPreview??Number(slider.value);effortDragging=false;modeRow.classList.remove('is-dragging');setEffort(levels[Math.round(Math.max(0,Math.min(2,value)))]);}
+slider.addEventListener('change',snapEffort);slider.addEventListener('pointerup',snapEffort);slider.addEventListener('pointercancel',()=>{effortDragging=false;effortPreview=null;modeRow.classList.remove('is-dragging');paintMode()});
+slider.addEventListener('keydown',e=>{if(busy)return;const i=levels.indexOf(responseMode);let target;if(e.key==='ArrowRight'||e.key==='ArrowUp')target=i+1;else if(e.key==='ArrowLeft'||e.key==='ArrowDown')target=i-1;else if(e.key==='Home')target=0;else if(e.key==='End')target=2;else return;e.preventDefault();setEffort(levels[Math.max(0,Math.min(2,target))])});
+document.addEventListener('pointerdown',e=>{if(effortOpen&&!modeRow.contains(e.target)&&!modeTrigger.contains(e.target))closeEffort()},{capture:true,passive:true});
+paintMode();
 const sessionKey='studyhub_agent_workspace_v1';
 let importedLegacy=false;
 const legacyMapPrefix='studyhub_map_agent_sessions_v1:';
@@ -102,7 +127,7 @@ function hideHistory(immediate=false){
  const watchdog=setTimeout(done,340);a.onfinish=()=>{clearTimeout(watchdog);done()};a.oncancel=()=>{clearTimeout(watchdog);done()};
 }
 function showHistory(){
- if(busy||historySheet)return;toggleShortcuts(false);dismissSettings();input.blur();
+ if(busy||historySheet)return;closeEffort(true);toggleShortcuts(false);dismissSettings();input.blur();
  const sheet=el('section','map-agent-history');historySheet=sheet;sheet.setAttribute('aria-label','学习历史会话');historyButton.setAttribute('aria-expanded','true');
  const bar=el('div','agent-session-head'),label=el('strong','','历史会话'),back=el('button','','返回');back.type='button';back.onclick=()=>hideHistory();bar.append(label,back);
  const create=el('button','agent-session-new');create.type='button';create.setAttribute('aria-label','新建对话');create.title='新建对话';create.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5c-.2 4.8.1 10.1 0 15M4.5 12c4.9-.1 10.3.1 15 0"/></svg>';bar.append(create);create.onclick=()=>{sessionId=null;saveSessions();restoreSession();hideHistory()};
@@ -134,7 +159,7 @@ historyButton.onclick=()=>historySheet?hideHistory():showHistory();
 let historyGesture=null,suppressHistoryClick=0;
 panel.addEventListener('pointerdown',e=>{
  suppressHistoryClick=0;historyGesture=null;if(!e.isPrimary||e.pointerType==='mouse'||busy||settingsSheet||readerSheet||!opened)return;
- if(e.target.closest?.('input,textarea,[contenteditable],a,.agent-rich-table-scroll,.fmv-output-viewport,.agent-rich-code,.agent-panel-grab,.map-agent-form,.agent-mode-row')||String(window.getSelection?.()||'').trim())return;
+ if(e.target.closest?.('input,textarea,[contenteditable],a,.agent-rich-table-scroll,.fmv-output-viewport,.agent-rich-code,.agent-panel-grab,.map-agent-form,.agent-effort-popover,.agent-effort-trigger')||String(window.getSelection?.()||'').trim())return;
  const closing=!!historySheet;if(closing&&!historySheet.contains(e.target))return;if(!closing&&(!log.contains(e.target)||e.clientX-panel.getBoundingClientRect().left>28))return;
  historyGesture={id:e.pointerId,x:e.clientX,y:e.clientY,axis:null,closing};
 },{passive:true});
@@ -180,15 +205,17 @@ function syncComposer(){
  if(target===composerTarget)return;composerTarget=target;if(composerFrame)cancelAnimationFrame(composerFrame);composerFrame=0;const from=composerProgress,started=performance.now(),duration=360*Math.max(.35,Math.abs(target-from));const paint=p=>{composerProgress=p;ink.setAttribute('d',composerMorphPath(p))};
  if(matchMedia('(prefers-reduced-motion:reduce)').matches){paint(target);return}
  const step=now=>{const u=Math.min(1,(now-started)/duration),e=u*u*u*(10-15*u+6*u*u);paint(from+(target-from)*e);composerFrame=u<1?requestAnimationFrame(step):0};composerFrame=requestAnimationFrame(step);
+ // Ensure the actual terminal path is committed even in a throttled WebView.
+ setTimeout(()=>{if(composerTarget===target){if(composerFrame)cancelAnimationFrame(composerFrame);composerFrame=0;paint(target)}},duration+40);
 }
-function toggleShortcuts(open){shortcuts.hidden=!open;plus.setAttribute('aria-expanded',String(open));capsule.classList.toggle('has-actions',open)}
+function toggleShortcuts(open){if(open)closeEffort(true);shortcuts.hidden=!open;plus.setAttribute('aria-expanded',String(open));capsule.classList.toggle('has-actions',open)}
 plus.onclick=()=>toggleShortcuts(shortcuts.hidden);
 send.onclick=e=>{if(busy){e.preventDefault();controller?.abort()}};
 for(const event of ['pointerdown','mousedown'])send.addEventListener(event,e=>{if(document.activeElement===input)e.preventDefault()});
-input.addEventListener('input',syncComposer);input.addEventListener('focus',()=>{toggleShortcuts(false);scheduleViewport()});input.addEventListener('blur',scheduleViewport);
+input.addEventListener('input',syncComposer);input.addEventListener('focus',()=>{closeEffort();toggleShortcuts(false);scheduleViewport()});input.addEventListener('blur',scheduleViewport);
 syncComposer();
 function show(){opened=true;viewportBase=0;panel.inert=false;host.classList.add('is-open');launch.setAttribute('aria-expanded','true');viewport();refresh();scroll()}
-function hide(fromRoute=false){if(!opened)return;window.StudyHubChatActions?.close();closeReader();opened=false;toggleShortcuts(false);hideHistory(true);dismissSettings();input.blur();panel.inert=true;host.classList.remove('is-open');launch.setAttribute('aria-expanded','false');if(!fromRoute)adapter?.onClose?.()}
+function hide(fromRoute=false){if(!opened)return;window.StudyHubChatActions?.close();closeReader();opened=false;closeEffort(true);toggleShortcuts(false);hideHistory(true);dismissSettings();input.blur();panel.inert=true;host.classList.remove('is-open');launch.setAttribute('aria-expanded','false');if(!fromRoute)adapter?.onClose?.()}
 function locate(id){if(!tools?.get(id))return false;const ref=makeRef(id);return openRef(ref)}
 function scroll(){if(followLatest){log.scrollTop=log.scrollHeight;jump.hidden=true}else jump.hidden=distance()<22}
 function appendMessage(text,user){const b=el('div','map-agent-msg '+(user?'is-user':'is-ai'));b.append(el('div','map-agent-copy',text));log.append(b);scroll();return b}
@@ -197,12 +224,12 @@ function makeRef(id){const n=tools?.get(id);return n?{id,title:n.title,pages:n.p
 function openRef(ref){if(!ref)return false;if(adapter){const ok=adapter.openReference?.(ref);if(ok){hide();return true}return false}if(ref.context?.id!==scene?.id&&ref.context?.chapterId!==scene?.id)return false;if(!tools?.get(ref.id)||tools.get(ref.id).title!==ref.title)return false;hide();return tools.focus(ref.id)}
 function references(b,ids,ctx,legacy=false){if(!ids.length)return;const wrap=el('div','map-agent-refs');for(const v of ids){let ref=typeof v==='object'?v:null;if(!ref&&(!ctx||ctx.id===scene?.id))ref=makeRef(v);if(!ref)continue;const button=el('button','map-agent-ref');button.type='button';button.append(el('span','',ref.title),el('small','',(ref.pages?'P'+ref.pages+' · ':'')+'定位'));button.onclick=()=>{if(!openRef(ref)){button.title='来源不在当前可用场景';button.querySelector('small').textContent='暂不可定位'}};wrap.append(button)}if(wrap.children.length)b.append(wrap)}
 function closeReader(){if(!readerSheet)return;readerSheet.remove();readerSheet=null;log.inert=false;form.inert=false;shortcuts.inert=false;modeRow.inert=false}
-function openReader(file,body){closeReader();const sheet=el('section','agent-file-reader');readerSheet=sheet;const h=el('div','agent-session-head'),label=el('strong','',file.filename),back=el('button','','返回');back.type='button';back.onclick=closeReader;h.append(label,back);const note=el('p','agent-session-status','正文预览 · 非 Word 精确版式');const content=el('div','agent-file-body');rich.render(content,body,true);sheet.append(h,note,content);panel.append(sheet);log.inert=true;form.inert=true;shortcuts.inert=true;modeRow.inert=true}
+function openReader(file,body){closeEffort(true);closeReader();const sheet=el('section','agent-file-reader');readerSheet=sheet;const h=el('div','agent-session-head'),label=el('strong','',file.filename),back=el('button','','返回');back.type='button';back.onclick=closeReader;h.append(label,back);const note=el('p','agent-session-status','正文预览 · 非 Word 精确版式');const content=el('div','agent-file-body');rich.render(content,body,true);sheet.append(h,note,content);panel.append(sheet);log.inert=true;form.inert=true;shortcuts.inert=true;modeRow.inert=true}
 window.StudyHubArtifactPreview=openReader;
 
 function dismissSettings(){if(settingsSheet){const layer=settingsSheet;settingsSheet=null;layer.inert=true;layer.classList.remove('is-open');const retire=()=>layer.remove();if(matchMedia('(prefers-reduced-motion:reduce)').matches)retire();else setTimeout(retire,250);log.inert=false;form.inert=false;shortcuts.inert=false;modeRow.inert=false}}
 function showSettings(){
- if(busy)return;toggleShortcuts(false);hideHistory(true);dismissSettings();input.blur();const c=config(),layer=el('div','agent-config-layer'),sheet=el('section','map-agent-config');settingsSheet=layer;layer.setAttribute('role','dialog');layer.setAttribute('aria-label','连接设置');layer.setAttribute('aria-modal','true');const backdrop=el('div','agent-config-shade');backdrop.onclick=dismissSettings;layer.append(backdrop,sheet);
+ if(busy)return;closeEffort(true);toggleShortcuts(false);hideHistory(true);dismissSettings();input.blur();const c=config(),layer=el('div','agent-config-layer'),sheet=el('section','map-agent-config');settingsSheet=layer;layer.setAttribute('role','dialog');layer.setAttribute('aria-label','连接设置');layer.setAttribute('aria-modal','true');const backdrop=el('div','agent-config-shade');backdrop.onclick=dismissSettings;layer.append(backdrop,sheet);
  const h=el('div','map-agent-config-head');h.append(el('strong','','连接设置'));const back=el('button','','返回');back.type='button';back.onclick=dismissSettings;h.append(back);sheet.append(h);
  function choice(label,options,value,change){const row=el('div','map-agent-field');row.append(el('span','',label));const opts=el('div','map-agent-options');let selected=value;const buttons=[];function paint(){buttons.forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.value===selected));b.classList.toggle('selected',b.dataset.value===selected)})}for(const [v,t] of options){const b=el('button','',t);b.type='button';b.dataset.value=v;b.onclick=()=>{selected=v;paint();change?.(v)};buttons.push(b);opts.append(b)}row.append(opts);sheet.append(row);paint();return {get value(){return selected},row}}
  const p=choice('服务商',[['agnes','Agnes AI'],['deepseek','DeepSeek']],c.provider,()=>populate());
@@ -220,7 +247,7 @@ function showSettings(){
 async function submit(question){
  question=String(question||'').trim();if(!question||busy||!tools)return;
  const cfg=config();if(!cfg.apiKey){input.value=question;input.dispatchEvent(new Event('input'));showSettings();return;}
- input.value='';input.style.height='auto';toggleShortcuts(false);followLatest=true;busy=true;paintMode();syncComposer();provider.disabled=true;settings.disabled=true;historyButton.disabled=true;controller=new AbortController();const signal=controller.signal,seq=++generation;
+ input.value='';input.style.height='auto';closeEffort(true);toggleShortcuts(false);followLatest=true;busy=true;paintMode();syncComposer();provider.disabled=true;settings.disabled=true;historyButton.disabled=true;controller=new AbortController();const signal=controller.signal,seq=++generation;
  const session=ensureSession(question),turn={question,answer:'',references:[],state:'pending',context:sceneMeta()};session.turns.push(turn);session.updated=Date.now();saveSessions();const exportFormat=api.fileIntent(question),turnMode=responseMode,modeSpec=api.modeFor(turnMode);turn.mode=turnMode;
  const user=appendMessage(question,true);if(turn.context?.label)user.prepend(el('small','agent-context-label',turn.context.label));const reply=appendMessage('',false),copy=reply.firstChild;
  const names={search_nodes:'检索知识点',read_nodes:'读取节点正文',compare_nodes:'比较分支',chapter_outline:'读取章节结构',focus_node:'验证定位目标'};
@@ -253,7 +280,7 @@ window.StudyHubChatActions?.bind(log,{selector:'.map-agent-msg',resolve:b=>busy&
 launch.onclick=()=>{try{if(window.parent!==window&&window.parent.StudyHubUnifiedAgent){window.parent.StudyHubUnifiedAgent.openMap(window);return}}catch(_){}if(opened)hide();else show()};close.onclick=()=>closeLayer();shade.onclick=()=>closeLayer();settings.onclick=showSettings;
 const switchProvider=()=>{if(busy)return;try{storageSet('studyhub_ai_provider',config().provider==='agnes'?'deepseek':'agnes');refresh()}catch(_){}};
 if(window.StudyHubAiControls)window.StudyHubAiControls.bindProvider(provider,{tap:switchProvider,hold:showSettings});else provider.onclick=switchProvider;
-function closeLayer(fromRoute=false){if(!opened)return false;if(readerSheet)closeReader();else if(historySheet)hideHistory(fromRoute);else if(settingsSheet)dismissSettings();else if(!shortcuts.hidden)toggleShortcuts(false);else hide(fromRoute);return true}
+function closeLayer(fromRoute=false){if(!opened)return false;if(readerSheet)closeReader();else if(historySheet)hideHistory(fromRoute);else if(settingsSheet)dismissSettings();else if(effortOpen)closeEffort();else if(!shortcuts.hidden)toggleShortcuts(false);else hide(fromRoute);return true}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened){e.preventDefault();e.stopImmediatePropagation();closeLayer()}},true);
 window.addEventListener('resize',scheduleViewport,{passive:true});window.visualViewport?.addEventListener('resize',scheduleViewport,{passive:true});window.visualViewport?.addEventListener('scroll',scheduleViewport,{passive:true});
 window.addEventListener('storage',refresh);window.addEventListener('pagehide',()=>{controller?.abort();activeTrace?.dispose();generation++;busy=false;paintMode();syncComposer();provider.disabled=false;settings.disabled=false;historyButton.disabled=false});refresh();viewport();restoreSession();host.dataset.agentReady='true';
