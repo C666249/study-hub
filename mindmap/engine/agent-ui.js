@@ -85,7 +85,7 @@ function previewEffortAt(x){
  effortPreview=2*Math.max(0,Math.min(1,(x-r.left-cap)/Math.max(1,r.width-2*cap)));paintMode()
 }
 slider.addEventListener('pointerdown',e=>{
- if(busy||!effortOpen||e.button!==0)return;
+ if(busy||!effortOpen||e.button!==0||(e.isTrusted&&e.pointerType==='touch'))return;
  effortDragging=true;modeRow.classList.add('is-dragging');
  // Pointer gestures always stay independent of IME. Tab/arrow keys retain
  // native range semantics without requesting text-editor focus.
@@ -101,13 +101,45 @@ function snapEffort(){if(!effortOpen||busy)return;const value=effortPreview??Num
 function cancelEffortDrag(){effortPointer=null;effortDragging=false;effortPreview=null;modeRow.classList.remove('is-dragging');paintMode()}
 slider.addEventListener('change',()=>{if(effortPointer===null)snapEffort()});
 slider.addEventListener('pointerup',e=>{
+ if(e.isTrusted&&e.pointerType==='touch')return;
  if(effortPointer!==null){if(e.pointerId!==effortPointer)return;e.preventDefault();previewEffortAt(e.clientX);effortPointer=null;try{if(slider.hasPointerCapture(e.pointerId))slider.releasePointerCapture(e.pointerId)}catch(_){}}
  snapEffort()
 });
-slider.addEventListener('pointercancel',cancelEffortDrag);
+slider.addEventListener('pointercancel',e=>{if(!(e.isTrusted&&e.pointerType==='touch'))cancelEffortDrag()});
 slider.addEventListener('lostpointercapture',e=>{if(effortPointer===e.pointerId)cancelEffortDrag()});
 slider.addEventListener('keydown',e=>{if(busy)return;const i=levels.indexOf(responseMode);let target;if(e.key==='ArrowRight'||e.key==='ArrowUp')target=i+1;else if(e.key==='ArrowLeft'||e.key==='ArrowDown')target=i-1;else if(e.key==='Home')target=0;else if(e.key==='End')target=2;else return;e.preventDefault();setEffort(levels[Math.max(0,Math.min(2,target))])});
 document.addEventListener('pointerdown',e=>{if(effortOpen&&!modeRow.contains(e.target)&&!modeTrigger.contains(e.target))closeEffort();if(!shortcuts.hidden&&!shortcuts.contains(e.target)&&!plus.contains(e.target))toggleShortcuts(false)},{capture:true,passive:true});
+// Own real touch sequences before WebView creates compatibility mouse clicks or
+// reactivates a dormant IME editor. Keyboard activation still uses normal click.
+let toolbarTouch=null,suppressToolbarClickUntil=0;
+function toolbarSurface(target){return target instanceof Element&&(modeTrigger.contains(target)||plus.contains(target)||modeRow.contains(target)||shortcuts.contains(target))}
+panel.addEventListener('touchstart',e=>{
+ if(!toolbarSurface(e.target)){toolbarTouch=null;return}
+ if(e.cancelable)e.preventDefault();e.stopPropagation();
+ if(e.touches.length!==1){toolbarTouch=null;return}
+ const t=e.changedTouches[0],target=e.target,range=slider.contains(target);
+ toolbarTouch={id:t.identifier,x:t.clientX,y:t.clientY,button:target.closest('button'),range,cancelled:false};
+ if(range&&!busy&&effortOpen){effortDragging=true;modeRow.classList.add('is-dragging');previewEffortAt(t.clientX)}
+},{capture:true,passive:false});
+panel.addEventListener('touchmove',e=>{
+ const g=toolbarTouch;if(!g)return;
+ if(e.cancelable)e.preventDefault();e.stopPropagation();
+ const t=Array.from(e.touches).find(t=>t.identifier===g.id);
+ if(!t||e.touches.length!==1){g.cancelled=true;return}
+ if(g.range&&!busy&&effortOpen)previewEffortAt(t.clientX);
+ else if(Math.hypot(t.clientX-g.x,t.clientY-g.y)>12)g.cancelled=true;
+},{capture:true,passive:false});
+function endToolbarTouch(e,cancel=false){
+ const g=toolbarTouch;if(!g)return;const t=Array.from(e.changedTouches).find(t=>t.identifier===g.id);if(!t&&!cancel)return;
+ toolbarTouch=null;if(e.cancelable)e.preventDefault();e.stopPropagation();suppressToolbarClickUntil=performance.now()+500;
+ if(g.range){if(cancel||g.cancelled||busy||!effortOpen)cancelEffortDrag();else{previewEffortAt(t.clientX);snapEffort()}return}
+ if(!cancel&&!g.cancelled&&t&&Math.hypot(t.clientX-g.x,t.clientY-g.y)<=12&&g.button?.isConnected&&!g.button.disabled)g.button.click();
+}
+panel.addEventListener('touchend',e=>endToolbarTouch(e),{capture:true,passive:false});
+panel.addEventListener('touchcancel',e=>endToolbarTouch(e,true),{capture:true,passive:false});
+panel.addEventListener('click',e=>{
+ if(e.isTrusted&&e.detail>0&&performance.now()<suppressToolbarClickUntil&&toolbarSurface(e.target)){e.preventDefault();e.stopImmediatePropagation()}
+},{capture:true});
 paintMode();
 const sessionKey='studyhub_agent_workspace_v1';
 let importedLegacy=false;
@@ -245,12 +277,12 @@ function refresh(){provider.textContent=config().provider==='agnes'?'Agnes AI':'
 // Single viewport owner. Native animation samples win over stale visualViewport
 // when available; legacy APKs and browsers use actual visible geometry only.
 let viewportBase=0,viewportWidth=0,viewportFrame=0,viewportSettle=0;
-let nativeImeKnown=false,nativeImeMoving=false,nativeImeVisibleBottom=0,nativeImeActive=false;
+let nativeImeKnown=false,nativeImeMoving=false,nativeImeVisibleBottom=0,nativeImeActive=false,nativeImeWasVisible=false;
 function viewport(){
  const vv=window.visualViewport;if(vv&&Math.abs(vv.scale-1)>.025&&!nativeImeKnown)return;
  const rect=host.getBoundingClientRect(),visible=vv?.height||innerHeight,offset=Math.max(0,vv?.offsetTop||0),width=innerWidth;
  if(!rect.height||!visible)return;
- if(viewportWidth&&Math.abs(width-viewportWidth)>40){viewportBase=0;nativeImeKnown=false;nativeImeMoving=false;nativeImeActive=false}
+ if(viewportWidth&&Math.abs(width-viewportWidth)>40){viewportBase=0;nativeImeKnown=false;nativeImeMoving=false;nativeImeActive=false;nativeImeWasVisible=false}
  viewportWidth=width;
  const visibleBottom=nativeImeKnown?Math.min(rect.bottom,nativeImeVisibleBottom):offset+visible;
  const visibleTop=nativeImeKnown?rect.top:Math.max(rect.top,offset);
@@ -283,6 +315,11 @@ window.studyHubAgentImeFrame=function(phase,visibleBottomPx,visible){
  if(viewportWidth&&Math.abs(innerWidth-viewportWidth)>40){viewportBase=0;viewportWidth=innerWidth}
  nativeImeKnown=true;nativeImeMoving=phase==='start'||phase==='progress';nativeImeActive=!!visible;
  nativeImeVisibleBottom=next/Math.max(1,Number(window.devicePixelRatio)||1);
+ if(visible)nativeImeWasVisible=true;
+ // Android Back can hide the keyboard yet leave a live text-editor focus.
+ // Retire that dormant focus only on a genuine native IME close, never when
+ // a tool button opens and never during an intermediate animation frame.
+ if(phase==='end'&&!visible&&nativeImeWasVisible){nativeImeWasVisible=false;if(document.activeElement===input)input.blur()}
  scheduleViewport();
 };
 let heightRatio=.78,lastHeight=.78,drag=null,controller=null,readerSheet=null;
