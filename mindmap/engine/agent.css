@@ -211,3 +211,51 @@ body.dark .map-agent-host,.map-agent-host.agent-dark{--agent-emphasis:#c4b5fd;--
 .agent-mode-button[aria-pressed=true]{color:var(--agent-emphasis);font-weight:700}
 .agent-mode-button:disabled{opacity:.65;cursor:default}
 @media(prefers-reduced-motion:reduce){.agent-mode-indicator,.agent-mode-button{transition:none!important}}
+
+/* Nexa Agent interaction experiment, based on Stable ui/nexa.css + composerMorphPath.
+   Keep Study Hub's own purple palette and entry glyphs. */
+.map-agent-host .map-agent-panel{--agent-composer-height:54px}
+.map-agent-host .map-agent-form{position:relative;z-index:1;padding:6px 14px 12px;gap:0;border:0;background:var(--agent-surface);flex:none;display:block}
+.map-agent-host .agent-composer-capsule{display:flex;align-items:flex-end;gap:4px;min-height:48px;padding:5px;box-sizing:border-box;border-radius:26px;background:linear-gradient(120deg,var(--agent-surface),var(--agent-tint));box-shadow:0 2px 12px #242a3410,0 1px 3px #242a340d;transition:box-shadow .24s ease,border-radius .24s ease}
+.map-agent-host .agent-composer-capsule:focus-within{box-shadow:0 3px 15px #6258aa18,0 1px 3px #6258aa12}
+.map-agent-host .agent-composer-capsule .map-agent-input{min-height:36px;max-height:108px;line-height:1.48;flex:1;min-width:0;align-self:center;margin:0;padding:7px 5px;border:0;border-radius:0;outline:none;background:transparent;box-shadow:none;resize:none}
+.map-agent-host .agent-composer-capsule .agent-composer-plus,.map-agent-host .agent-composer-capsule .map-agent-send{width:36px;height:36px;min-width:36px;min-height:36px;padding:0;margin:0;flex:0 0 36px;display:grid;place-items:center;border-radius:50%;touch-action:manipulation}
+.map-agent-host .agent-composer-plus{background:transparent;color:var(--agent-accent)}
+.map-agent-host .agent-composer-plus svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;transition:transform .32s cubic-bezier(.22,1,.36,1)}
+.map-agent-host .agent-composer-plus[aria-expanded=true] svg{transform:rotate(45deg)}
+.map-agent-host .agent-composer-capsule .map-agent-send{background:var(--agent-accent);color:var(--agent-surface);opacity:1;transition:background .24s,opacity .24s,transform .2s}
+.map-agent-host .agent-composer-capsule .map-agent-send:disabled{background:var(--agent-tint);color:var(--agent-sub);opacity:.7}
+.map-agent-host .agent-composer-capsule .map-agent-send:not(:disabled):active{transform:scale(.91)}
+.map-agent-host .agent-composer-capsule .map-agent-send svg{width:23px;height:23px;fill:currentColor;stroke:none}
+.map-agent-host .map-agent-shortcuts{padding:7px 14px 3px;gap:8px;flex-wrap:wrap;overflow:visible;animation:agent-actions-arrive 240ms cubic-bezier(.22,1,.36,1) both}
+@keyframes agent-actions-arrive{from{opacity:0;transform:translateY(8px);clip-path:inset(100% 0 0 0)}to{opacity:1;transform:none;clip-path:inset(0)}}
+.map-agent-host .map-agent-shortcuts button{min-height:33px;padding:7px 12px;border-radius:999px}
+.map-agent-host .agent-mode-row{margin:4px 14px 2px;max-width:210px;padding:2px;align-self:flex-start}
+.map-agent-host .agent-mode-indicator{top:2px;bottom:2px;left:2px;width:calc((100% - 4px)/3)}
+.map-agent-host .agent-mode-row .agent-mode-button{min-height:25px;padding:4px 12px}
+.map-agent-host .map-agent-jump{bottom:106px}
+.map-agent-host.agent-ime .map-agent-panel{transition:none}
+.map-agent-host.agent-ime .map-agent-form{padding-bottom:8px}
+.map-agent-host.agent-ime .map-agent-panel.is-full{padding-bottom:0}
+.map-agent-host .agent-panel-grab{width:88px;height:24px;min-height:24px}
+.map-agent-host .agent-panel-grab span{width:36px}
+.map-agent-host .map-agent-head{padding:0 14px 5px;gap:7px}
+.map-agent-host .map-agent-head strong{font-size:15px}
+.map-agent-host .map-agent-subtitle{padding:0 15px 9px}
+.map-agent-host .map-agent-log{padding:22px 15px;gap:13px;mask-image:linear-gradient(to bottom,transparent,black 22px,black calc(100% - 22px),transparent);-webkit-mask-image:linear-gradient(to bottom,transparent,black 22px,black calc(100% - 22px),transparent)}
+.map-agent-host .map-agent-msg.is-user{max-width:85%;font-size:13px;padding:9px 13px}
+.map-agent-host .map-agent-msg.is-ai .map-agent-copy{font-size:14px;line-height:1.75}
+.map-agent-host .agent-trace-head{gap:5px;min-height:23px;line-height:1.4;align-items:center}
+.map-agent-host .agent-lattice{width:1em;height:1em;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:1px;flex:0 0 1em;align-self:center}
+.map-agent-host .agent-lattice i{width:100%;height:100%;min-width:0;min-height:0;align-self:center;justify-self:center}
+.map-agent-host .agent-rich-table-scroll,.map-agent-host .fmv-output-viewport:has(table){touch-action:pan-x pan-y;overscroll-behavior-x:contain}
+.map-agent-host .agent-rich-table th,.map-agent-host .agent-rich-table td{min-width:92px;max-width:240px;padding:8px 10px;word-break:normal;overflow-wrap:break-word}
+.map-agent-host .agent-rich-table tbody tr:nth-child(even){background:var(--agent-tint)}
+.map-agent-host .agent-rich-table-scroll{border:1px solid #8795ac30;border-radius:10px}
+.map-agent-host .map-agent-history{padding:14px 12px;gap:8px}
+.map-agent-host .agent-session-row{border-bottom:0;padding:1px 0}
+.map-agent-host .agent-session-open{min-height:44px;border-radius:9px;padding:8px 10px}
+.map-agent-host .agent-session-new{min-height:36px}
+.map-agent-host .agent-session-search{box-shadow:none;background:var(--agent-tint)}
+@media(max-width:480px){.map-agent-host.is-hub-workspace .map-agent-panel:not(.is-full){width:100%;right:0;bottom:var(--agent-keyboard);border-radius:25px 25px 0 0;padding-bottom:env(safe-area-inset-bottom,0px);max-height:calc(100% - var(--agent-keyboard))}.map-agent-host .map-agent-panel{transform-origin:bottom center}.map-agent-host.agent-ime .map-agent-panel:not(.is-full){padding-bottom:0}}
+@media(prefers-reduced-motion:reduce){.map-agent-host .agent-composer-capsule,.map-agent-host .agent-composer-plus svg,.map-agent-host .map-agent-send{transition:none!important}.map-agent-host .map-agent-shortcuts{animation:none!important}}
