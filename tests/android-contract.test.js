@@ -141,3 +141,13 @@ test('manual orientation is confined to the chapter overlay and normal pages rem
  assert.match(bridge,/shell\.querySelector\('iframe'\)\?\.contentWindow!==source/);
  assert.match(bridge,/window\.StudyHubChrome\.setMapLandscape\(landscape\)/);
 });
+
+test('Agent native IME bridge uses actual animation samples and preserves existing viewport policy',()=>{
+ const activity=read('app/src/main/java/io/github/c666249/studyhub/MainActivity.kt');
+ assert.match(activity,/installAgentImeAnimation\(\)/);
+ assert.match(activity,/WindowInsetsAnimation\.Callback\(WindowInsetsAnimation\.Callback\.DISPATCH_MODE_CONTINUE_ON_SUBTREE\)/);
+ assert.match(activity,/publishAgentImeFrame\("progress", insets\)/);
+ assert.match(activity,/currentWindowMetrics\.bounds\.bottom - ime - location\[1\]/);
+ assert.match(activity,/studyHubAgentImeFrame/);
+ assert.doesNotMatch(activity,/SOFT_INPUT_ADJUST_NOTHING|SOFT_INPUT_ADJUST_PAN/);
+});
