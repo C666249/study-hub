@@ -335,3 +335,12 @@ body.dark .map-agent-host,.map-agent-host.agent-dark{--agent-emphasis:#c4b5fd;--
  .map-agent-host.is-open .map-agent-panel:not(.is-full),.map-agent-host.is-hub-workspace.is-open .map-agent-panel:not(.is-full){width:100%;right:0;bottom:var(--agent-keyboard);max-height:var(--agent-visible-height,100%);border-radius:25px 25px 0 0;padding-bottom:0}
 }
 @media(prefers-reduced-motion:reduce){.map-agent-host.is-open .map-agent-panel{transition:none!important}}
+
+/* Mobile toolbar presses are not text editing. Avoid WebView tap rectangles
+   and stale focus/hover backgrounds; retain keyboard-only text indication. */
+.map-agent-host :is(.agent-composer-plus,.agent-effort-trigger,.agent-effort-popover,.agent-effort-close,.agent-mode-button,.agent-effort-slider,.map-agent-shortcuts button){-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;outline:none}
+.map-agent-host .agent-effort-trigger,.map-agent-host .agent-effort-trigger[data-mode=deep],.map-agent-host .agent-effort-trigger[aria-expanded=true],.map-agent-host .agent-effort-trigger:hover,.map-agent-host .agent-effort-trigger:focus,.map-agent-host .agent-effort-trigger:active{background:transparent;box-shadow:none;outline:none}
+.map-agent-host .agent-effort-trigger:focus-visible{text-decoration:underline;text-underline-offset:3px}
+.map-agent-host .agent-effort-rail:has(.agent-effort-slider:focus-visible){outline:none}
+.map-agent-host .agent-effort-rail:has(.agent-effort-slider:focus-visible) .agent-effort-thumb{border-color:var(--agent-accent)}
+.map-agent-host .agent-composer-capsule:focus-within{box-shadow:0 2px 12px #242a3410,0 1px 3px #242a340d}
