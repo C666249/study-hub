@@ -56,7 +56,7 @@ function paintMode(){
 function closeEffort(immediate=false){
  if(!effortOpen&&modeRow.hidden)return;effortOpen=false;effortPreview=null;effortDragging=false;modeRow.classList.remove('is-dragging','is-open');modeRow.inert=true;modeTrigger.setAttribute('aria-expanded','false');paintMode();clearTimeout(effortRetire);const epoch=++effortEpoch;const done=()=>{if(epoch===effortEpoch&&!effortOpen)modeRow.hidden=true};if(immediate||matchMedia('(prefers-reduced-motion:reduce)').matches)done();else effortRetire=setTimeout(done,220)
 }
-function openEffort(){if(busy||effortOpen)return;toggleShortcuts(false);clearTimeout(effortRetire);++effortEpoch;effortOpen=true;modeRow.hidden=false;modeRow.inert=false;modeTrigger.setAttribute('aria-expanded','true');paintMode();requestAnimationFrame(()=>{if(effortOpen)modeRow.classList.add('is-open')})}
+function openEffort(){if(busy||effortOpen)return;toggleShortcuts(false);clearTimeout(effortRetire);++effortEpoch;effortOpen=true;modeRow.hidden=false;modeRow.inert=false;modeTrigger.setAttribute('aria-expanded','true');paintMode();void modeRow.offsetWidth;modeRow.classList.add('is-open')}
 modeTrigger.onclick=()=>effortOpen?closeEffort():openEffort();effortClose.onclick=()=>closeEffort();
 for(const event of ['pointerdown','mousedown'])modeTrigger.addEventListener(event,e=>{if(document.activeElement===input)e.preventDefault()});
 slider.addEventListener('pointerdown',()=>{effortDragging=true;modeRow.classList.add('is-dragging')});
@@ -198,15 +198,15 @@ function composerMorphPath(progress){
   const corners=points.map((v,i)=>({v:v.map(fmt),a:toward(v,points[(i+8)%9]),b:toward(v,points[(i+1)%9])}));
   return 'M'+corners[0].a.join(' ')+' '+corners.map(x=>'L'+x.a.join(' ')+' Q'+x.v.join(' ')+' '+x.b.join(' ')).join(' ')+' Z';
  }
-const ink=send.querySelector('path');let composerProgress=0,composerTarget=0,composerFrame=0;
+const ink=send.querySelector('path');let composerProgress=0,composerTarget=0,composerFrame=0,composerWatchdog=0;
 ink.setAttribute('d',composerMorphPath(0));
 function syncComposer(){
  const target=busy?1:0;send.dataset.mode=busy?'stop':'send';send.type=busy?'button':'submit';send.setAttribute('aria-label',busy?'停止生成':'发送');send.classList.toggle('agent-stop',busy);send.disabled=!busy&&!input.value.trim();plus.disabled=busy;
- if(target===composerTarget)return;composerTarget=target;if(composerFrame)cancelAnimationFrame(composerFrame);composerFrame=0;const from=composerProgress,started=performance.now(),duration=360*Math.max(.35,Math.abs(target-from));const paint=p=>{composerProgress=p;ink.setAttribute('d',composerMorphPath(p))};
+ if(target===composerTarget)return;composerTarget=target;clearTimeout(composerWatchdog);if(composerFrame)cancelAnimationFrame(composerFrame);composerFrame=0;const from=composerProgress,started=performance.now(),duration=360*Math.max(.35,Math.abs(target-from));const paint=p=>{composerProgress=p;ink.setAttribute('d',composerMorphPath(p))};
  if(matchMedia('(prefers-reduced-motion:reduce)').matches){paint(target);return}
  const step=now=>{const u=Math.min(1,(now-started)/duration),e=u*u*u*(10-15*u+6*u*u);paint(from+(target-from)*e);composerFrame=u<1?requestAnimationFrame(step):0};composerFrame=requestAnimationFrame(step);
  // Ensure the actual terminal path is committed even in a throttled WebView.
- setTimeout(()=>{if(composerTarget===target){if(composerFrame)cancelAnimationFrame(composerFrame);composerFrame=0;paint(target)}},duration+40);
+ composerWatchdog=setTimeout(()=>{if(composerTarget===target){if(composerFrame)cancelAnimationFrame(composerFrame);composerFrame=0;paint(target)}},duration+40);
 }
 function toggleShortcuts(open){if(open)closeEffort(true);shortcuts.hidden=!open;plus.setAttribute('aria-expanded',String(open));capsule.classList.toggle('has-actions',open)}
 plus.onclick=()=>toggleShortcuts(shortcuts.hidden);
