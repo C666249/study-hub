@@ -80,6 +80,17 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
  check(effort.textContent==='中'&&popover.hidden,'default compact medium level missing');
  effort.click();await until(()=>popover.classList.contains('is-open'),'effort popover did not open');
  const modes=[...popover.querySelectorAll('.agent-mode-button')];check(modes.length===3&&modes.map(b=>b.textContent).join('')==='低中高'&&modes[1].getAttribute('aria-pressed')==='true','default medium mode missing');
+ check(!effort.querySelector('svg')&&!effort.querySelector('.agent-effort-chevron'),'level trigger still contains arrow');
+ const fill=popover.querySelector('.agent-effort-fill'),thumb=fill.querySelector('.agent-effort-thumb'),rail=popover.querySelector('.agent-effort-rail');
+ check(thumb&&getComputedStyle(thumb).width==='20px','smaller inset thumb missing');
+ slider.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'touch'}));
+ for(const value of [0,.5,1,1.76,2]){
+  slider.value=String(value);slider.dispatchEvent(new Event('input'));
+  const f=fill.getBoundingClientRect(),t=thumb.getBoundingClientRect(),r=rail.getBoundingClientRect();
+  check(t.left>f.left+1&&t.right<f.right-1&&t.top>f.top+1&&t.bottom<f.bottom-1,'thumb leaks outside fill at '+value);
+  check(f.right<=r.right+1&&t.height<r.height*.8,'thumb exceeds rail at '+value)
+ }
+ slider.dispatchEvent(new PointerEvent('pointercancel',{bubbles:true,pointerType:'touch'}));check(effort.textContent==='中'&&slider.value==='1','cancelled drag changed committed level');
  modes[0].click();check(localStorage.getItem('studyhub_ai_tokens')==='400','simple mode not persisted');
  let requestBody;
  window.fetch=async(_,opts)=>{requestBody=JSON.parse(opts.body);const enc=new TextEncoder();return new Response(new ReadableStream({async start(c){for(const part of ['{"answer":"## 结论\\n**紫色重点** 和 *斜体*、==高亮==','\\n\\n第二段。","references":[]}']){c.enqueue(enc.encode('data: '+JSON.stringify({choices:[{delta:{content:part}}]})+'\n\n'));await delay(220)}c.enqueue(enc.encode('data: [DONE]\n\n'));c.close()}}),{headers:{'Content-Type':'text/event-stream'}})};
@@ -119,6 +130,26 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
  document.querySelector('.map-agent-settings').click();await until(()=>document.querySelector('.agent-config-layer.is-open'),'settings overlay missing');
  document.querySelector('.map-agent-config-head button').click();await until(()=>!document.querySelector('.agent-config-layer'),'settings overlay never retired');
  window.fetch=abortFetch;
+ // Two IME viewport models plus panning offset. Exercise actual panel bounds, not only CSS variables.
+ const host=document.querySelector('.map-agent-host'),normalHeight=host.getBoundingClientRect().height,visible=Math.round(normalHeight*.60),offset=Math.round(normalHeight*.07);
+ check(normalHeight>300,'fixture viewport too small');
+ const vvDescriptor=Object.getOwnPropertyDescriptor(window,'visualViewport');
+ const simulated={height:visible,offsetTop:offset,scale:1};
+ Object.defineProperty(window,'visualViewport',{configurable:true,value:simulated});
+ input.focus();window.dispatchEvent(new Event('resize'));
+ check(host.classList.contains('agent-ime'),'visual viewport IME not detected');
+ let panelBounds=panel.getBoundingClientRect();
+ check(Math.abs(panelBounds.bottom-(offset+visible))<2&&panelBounds.top>=offset-2,'layout viewport browser: keyboard gap or clipping');
+ // Simulate a resize-content host that already excludes the keyboard.
+ simulated.offsetTop=0;host.style.height=visible+'px';host.style.bottom='auto';
+ window.dispatchEvent(new Event('resize'));
+ panelBounds=panel.getBoundingClientRect();
+ check(Math.abs(parseFloat(host.style.getPropertyValue('--agent-keyboard')))<1,'double keyboard compensation');
+ check(Math.abs(panelBounds.bottom-host.getBoundingClientRect().bottom)<2&&panelBounds.top>=-2,'resized host: map leaked below composer');
+ host.style.removeProperty('height');host.style.removeProperty('bottom');
+ if(vvDescriptor)Object.defineProperty(window,'visualViewport',vvDescriptor);else delete window.visualViewport;
+ input.blur();window.dispatchEvent(new Event('resize'));
+ check(!host.classList.contains('agent-ime'),'keyboard dismissal did not restore normal geometry');
  document.body.dataset.result='pass';
 }catch(e){document.body.dataset.result='fail';document.body.dataset.error=e.message}})();
 `;
