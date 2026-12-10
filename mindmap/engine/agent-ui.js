@@ -45,8 +45,7 @@ const rail=el('div','agent-effort-rail'),fill=el('div','agent-effort-fill'),thum
 // FMV Energy Flow: decorative, reusable layer. Business state stays with the host.
 function createEnergyFlow(){
  const flow=el('span','fmv-energy-flow');flow.setAttribute('aria-hidden','true');flow.dataset.active='false';
- flow.append(el('i','fmv-energy-wash'),el('i','fmv-energy-current'));
- const particles=[[23,1.5,1.28,-.17,.65],[66,2.4,1.72,-1.31,.82],[41,1.4,1.08,-.73,.7],[76,1.8,2.1,-.92,.55],[31,2.8,1.54,-1.02,.94],[56,1.2,1.16,-.38,.55],[18,1.7,1.94,-1.58,.67],[48,2.1,1.38,-.95,.8]];
+ const particles=[[25,1.3,1.62,-.18,.58],[67,2.1,2.18,-1.41,.78],[42,1.4,1.36,-.83,.65],[75,1.6,2.45,-1.02,.48],[33,2.3,1.85,-1.2,.86],[54,1.2,1.48,-.56,.55]];
  for(const [y,size,duration,delay,opacity] of particles){
   const lane=el('span','fmv-energy-lane'),spark=el('i','fmv-energy-spark');
   lane.style.setProperty('--spark-y',y+'%');lane.style.setProperty('--spark-size',size+'px');
