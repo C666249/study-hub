@@ -18,7 +18,7 @@ const shortcuts=el('div','map-agent-shortcuts'),form=el('form','map-agent-form')
 const send=el('button','map-agent-send');send.type='submit';send.setAttribute('aria-label','发送');send.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="agent-composer-ink"/></svg>';
 const plus=el('button','agent-composer-plus');plus.type='button';plus.setAttribute('aria-label','学习快捷操作');plus.setAttribute('aria-expanded','false');plus.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 const capsule=el('div','agent-composer-capsule');capsule.append(plus,input,send);form.append(capsule);shortcuts.hidden=true;
-panel.append(head,subtitle,log,shortcuts,form);const shade=el('div','agent-workspace-shade');shade.setAttribute('aria-hidden','true');host.append(launch,shade,panel);document.body.append(host);if(adapter){host.classList.add('is-hub-workspace');launch.hidden=true;}
+panel.append(head,subtitle,log,shortcuts,form);const shade=el('div','agent-workspace-shade');shade.setAttribute('aria-hidden','true');const imeDock=el('div','agent-ime-dock');imeDock.setAttribute('aria-hidden','true');host.append(launch,shade,imeDock,panel);document.body.append(host);if(adapter){host.classList.add('is-hub-workspace');launch.hidden=true;}
 let opened=false,busy=false,generation=0,history=[],settingsSheet=null,followLatest=true,activeTrace=null;
 const rich=window.StudyHubAgentRich,traceUI=window.StudyHubAgentTrace;
 if(!rich||!traceUI)return;
@@ -70,15 +70,15 @@ function closeEffort(immediate=false){
  if(!effortOpen&&modeRow.hidden)return;effortOpen=false;effortPreview=null;effortDragging=false;const pointer=effortPointer;effortPointer=null;if(pointer!==null){try{if(slider.hasPointerCapture(pointer))slider.releasePointerCapture(pointer)}catch(_){}}modeRow.classList.remove('is-dragging','is-open');modeRow.inert=true;modeTrigger.setAttribute('aria-expanded','false');paintMode();clearTimeout(effortRetire);const epoch=++effortEpoch;const done=()=>{if(epoch===effortEpoch&&!effortOpen)modeRow.hidden=true};if(immediate||matchMedia('(prefers-reduced-motion:reduce)').matches)done();else effortRetire=setTimeout(done,220)
 }
 function openEffort(){if(busy||effortOpen)return;toggleShortcuts(false);clearTimeout(effortRetire);++effortEpoch;effortOpen=true;modeRow.hidden=false;modeRow.inert=false;modeTrigger.setAttribute('aria-expanded','true');paintMode();void modeRow.offsetWidth;modeRow.classList.add('is-open')}
-modeTrigger.onclick=()=>effortOpen?closeEffort():openEffort();effortClose.onclick=()=>closeEffort();
+modeTrigger.onclick=e=>{e.preventDefault();e.stopPropagation();effortOpen?closeEffort():openEffort()};effortClose.onclick=e=>{e.preventDefault();e.stopPropagation();closeEffort()};
 // Keep the composer focus/IME while manipulating the effort popover. A genuine
 // outside pointer dismisses it; a focus event caused by keyboard relayout must not.
-function retainComposerFocus(e){if(document.activeElement===input&&e.target.closest('button'))e.preventDefault()}
+function retainComposerFocus(e){if(e.button===0||e.button===undefined)e.preventDefault()}
 for(const event of ['pointerdown','mousedown']){
  modeTrigger.addEventListener(event,retainComposerFocus);
  modeRow.addEventListener(event,retainComposerFocus);
 }
-slider.addEventListener('mousedown',e=>{if(document.activeElement===input)e.preventDefault()});
+slider.addEventListener('mousedown',e=>e.preventDefault());
 function previewEffortAt(x){
  const r=rail.getBoundingClientRect(),cap=Math.min(r.height/2,r.width/2);
  effortPreview=2*Math.max(0,Math.min(1,(x-r.left-cap)/Math.max(1,r.width-2*cap)));paintMode()
@@ -86,9 +86,9 @@ function previewEffortAt(x){
 slider.addEventListener('pointerdown',e=>{
  if(busy||!effortOpen||e.button!==0)return;
  effortDragging=true;modeRow.classList.add('is-dragging');
- // While typing, take ownership of the range gesture instead of focusing the
- // native input. Otherwise retain its normal pointer and keyboard semantics.
- if(document.activeElement===input&&e.isPrimary){
+ // Pointer gestures always stay independent of IME. Tab/arrow keys retain
+ // native range semantics without requesting text-editor focus.
+ if(e.isPrimary){
   e.preventDefault();effortPointer=e.pointerId;
   try{slider.setPointerCapture(e.pointerId)}catch(_){}
   previewEffortAt(e.clientX)
@@ -106,7 +106,7 @@ slider.addEventListener('pointerup',e=>{
 slider.addEventListener('pointercancel',cancelEffortDrag);
 slider.addEventListener('lostpointercapture',e=>{if(effortPointer===e.pointerId)cancelEffortDrag()});
 slider.addEventListener('keydown',e=>{if(busy)return;const i=levels.indexOf(responseMode);let target;if(e.key==='ArrowRight'||e.key==='ArrowUp')target=i+1;else if(e.key==='ArrowLeft'||e.key==='ArrowDown')target=i-1;else if(e.key==='Home')target=0;else if(e.key==='End')target=2;else return;e.preventDefault();setEffort(levels[Math.max(0,Math.min(2,target))])});
-document.addEventListener('pointerdown',e=>{if(effortOpen&&!modeRow.contains(e.target)&&!modeTrigger.contains(e.target))closeEffort()},{capture:true,passive:true});
+document.addEventListener('pointerdown',e=>{if(effortOpen&&!modeRow.contains(e.target)&&!modeTrigger.contains(e.target))closeEffort();if(!shortcuts.hidden&&!shortcuts.contains(e.target)&&!plus.contains(e.target))toggleShortcuts(false)},{capture:true,passive:true});
 paintMode();
 const sessionKey='studyhub_agent_workspace_v1';
 let importedLegacy=false;
@@ -241,34 +241,48 @@ function config(){
  return {provider,region,route:storageGet('studyhub_agnes_route')||'auto',model:client.modelFor(provider,storageGet(provider==='agnes'?'studyhub_agnes_model':'studyhub_deepseek_model')),apiKey:storageGet(provider==='deepseek'?'studyhub_deepseek_key':region==='china'?'studyhub_agnes_key_cn':'studyhub_agnes_key')};
 }
 function refresh(){provider.textContent=config().provider==='agnes'?'Agnes AI':'DeepSeek';provider.title='单击切换 · 长按设置'}
-// Measure the actual fixed host rather than subtracting the IME from document height.
- // Browsers may resize either viewport; a WebView may already resize the fixed host.
+// Single viewport owner. Native animation samples win over stale visualViewport
+// when available; legacy APKs and browsers use actual visible geometry only.
 let viewportBase=0,viewportWidth=0,viewportFrame=0,viewportSettle=0;
+let nativeImeKnown=false,nativeImeMoving=false,nativeImeVisibleBottom=0,nativeImeActive=false;
 function viewport(){
- const vv=window.visualViewport;if(vv&&Math.abs(vv.scale-1)>.025)return;
+ const vv=window.visualViewport;if(vv&&Math.abs(vv.scale-1)>.025&&!nativeImeKnown)return;
  const rect=host.getBoundingClientRect(),visible=vv?.height||innerHeight,offset=Math.max(0,vv?.offsetTop||0),width=innerWidth;
  if(!rect.height||!visible)return;
- const visibleBottom=offset+visible;
+ if(viewportWidth&&Math.abs(width-viewportWidth)>40){viewportBase=0;nativeImeKnown=false;nativeImeMoving=false;nativeImeActive=false}
+ viewportWidth=width;
+ const visibleBottom=nativeImeKnown?Math.min(rect.bottom,nativeImeVisibleBottom):offset+visible;
+ const visibleTop=nativeImeKnown?rect.top:Math.max(rect.top,offset);
  const bottom=Math.max(0,rect.bottom-visibleBottom);
- const usable=Math.max(1,Math.min(rect.bottom,visibleBottom)-Math.max(rect.top,offset));
- if(!viewportBase||Math.abs(width-viewportWidth)>40){viewportBase=Math.max(rect.height,visible);viewportWidth=width}
- const shrink=Math.max(0,viewportBase-visible);
- const editing=panel.contains(document.activeElement)&&/^(TEXTAREA|INPUT)$/.test(document.activeElement?.tagName||'');
- const ime=Math.max(bottom,shrink)>100||(editing&&Math.max(bottom,shrink)>48);
- if(!ime)viewportBase=Math.max(rect.height,visible);
+ const usable=Math.max(1,Math.min(rect.bottom,visibleBottom)-visibleTop);
+ if(!viewportBase)viewportBase=Math.max(rect.height,usable);
+ const shrink=Math.max(0,viewportBase-usable);
+ const ime=nativeImeKnown?nativeImeActive||nativeImeMoving:Math.max(bottom,shrink)>48;
+ if(!ime&&shrink<40)viewportBase=Math.max(rect.height,usable);
  host.classList.toggle('agent-ime',ime);
- const full=heightRatio>=.93;panel.classList.toggle('is-full',full);
- const gap=full||ime?0:16;
+ const full=heightRatio>=.93,mobile=width<=480;panel.classList.toggle('is-full',full);
+ // One bottom edge and one height calculation; no keyboard-triggered width,
+ // padding or header transform switch at an arbitrary inset threshold.
+ const gap=full||mobile?0:Math.max(0,10-Math.max(bottom,shrink));
  const height=Math.max(1,Math.min(viewportBase*heightRatio,usable-gap));
- for(const [key,value] of [['--agent-keyboard',bottom],['--agent-visible-height',usable],['--agent-height',height]]){
+ for(const [key,value] of [['--agent-keyboard',bottom],['--agent-dock-gap',gap],['--agent-visible-height',usable],['--agent-height',height]]){
   const v=value.toFixed(2)+'px';if(host.style.getPropertyValue(key)!==v)host.style.setProperty(key,v)
  }
  if(followLatest&&opened)scroll()
 }
 function scheduleViewport(){
- viewport();if(!viewportFrame)viewportFrame=requestAnimationFrame(()=>{viewportFrame=0;viewport()});
- clearTimeout(viewportSettle);viewportSettle=setTimeout(viewport,120)
+ host.classList.add('agent-ime-tracking');viewport();
+ if(!viewportFrame)viewportFrame=requestAnimationFrame(()=>{viewportFrame=0;viewport()});
+ clearTimeout(viewportSettle);viewportSettle=setTimeout(()=>{viewport();if(!nativeImeMoving)host.classList.remove('agent-ime-tracking')},160)
 }
+// Physical pixels relative to the WebView top. Never add the native inset
+// to visualViewport compensation, and never let stale fallback win over zero.
+window.studyHubAgentImeFrame=function(phase,visibleBottomPx,visible){
+ const next=Number(visibleBottomPx);if(!Number.isFinite(next)||next<=0)return;
+ nativeImeKnown=true;nativeImeMoving=phase==='start'||phase==='progress';nativeImeActive=!!visible;
+ nativeImeVisibleBottom=next/Math.max(1,Number(window.devicePixelRatio)||1);
+ scheduleViewport();
+};
 let heightRatio=.78,lastHeight=.78,drag=null,controller=null,readerSheet=null;
 const grab=el('button','agent-panel-grab');grab.type='button';grab.setAttribute('aria-label','双击全屏或恢复，拖动调整高度');grab.append(el('span'));panel.prepend(grab);
 function toggleFull(){if(heightRatio>.93)heightRatio=lastHeight;else{lastHeight=heightRatio;heightRatio=.98}viewport()}
@@ -297,10 +311,11 @@ function syncComposer(){
  composerWatchdog=setTimeout(()=>{if(composerTarget===target){if(composerFrame)cancelAnimationFrame(composerFrame);composerFrame=0;paint(target)}},duration+40);
 }
 function toggleShortcuts(open){if(open)closeEffort(true);shortcuts.hidden=!open;plus.setAttribute('aria-expanded',String(open));capsule.classList.toggle('has-actions',open)}
-plus.onclick=()=>toggleShortcuts(shortcuts.hidden);
+for(const event of ['pointerdown','mousedown']){plus.addEventListener(event,e=>{e.preventDefault();e.stopPropagation()});shortcuts.addEventListener(event,retainComposerFocus)}
+plus.onclick=e=>{e.preventDefault();e.stopPropagation();toggleShortcuts(shortcuts.hidden)};
 send.onclick=e=>{if(busy){e.preventDefault();controller?.abort()}};
 for(const event of ['pointerdown','mousedown'])send.addEventListener(event,e=>{if(document.activeElement===input)e.preventDefault()});
-input.addEventListener('input',syncComposer);input.addEventListener('focus',()=>{toggleShortcuts(false);scheduleViewport()});input.addEventListener('blur',scheduleViewport);
+input.addEventListener('input',syncComposer);input.addEventListener('focus',scheduleViewport);input.addEventListener('blur',scheduleViewport);
 syncComposer();
 function show(){opened=true;viewportBase=0;panel.inert=false;host.classList.add('is-open');launch.setAttribute('aria-expanded','true');viewport();refresh();scroll()}
 function hide(fromRoute=false){if(!opened)return;window.StudyHubChatActions?.close();closeReader();opened=false;closeEffort(true);toggleShortcuts(false);hideHistory(true);dismissSettings();input.blur();panel.inert=true;host.classList.remove('is-open');launch.setAttribute('aria-expanded','false');if(!fromRoute)adapter?.onClose?.()}
@@ -360,7 +375,7 @@ async function submit(question){
  finally{clearTimeout(paintTimer);if(seq===generation){busy=false;paintMode();syncComposer();activeTrace=null;provider.disabled=false;settings.disabled=false;historyButton.disabled=false;controller=null}}
 
 }
-function paintShortcuts(){shortcuts.replaceChildren();const pairs=scene?.kind==='quiz'?[['解释本题','详细解释本题答案与各选项。'],['知识拓展','结合本题整理相关知识点。']]:[['总结本章','总结本章核心知识和复习重点，给出相关节点。'],['关联对比','找出本章不同主分支中有联系或容易混淆的知识点，比较异同并列出节点。']];for(const [label,q] of pairs){const b=el('button','',label);b.type='button';b.onclick=()=>{input.value=q;input.dispatchEvent(new Event('input'));toggleShortcuts(false);input.focus({preventScroll:true})};shortcuts.append(b)}}paintShortcuts();
+function paintShortcuts(){shortcuts.replaceChildren();const pairs=scene?.kind==='quiz'?[['解释本题','详细解释本题答案与各选项。'],['知识拓展','结合本题整理相关知识点。']]:[['总结本章','总结本章核心知识和复习重点，给出相关节点。'],['关联对比','找出本章不同主分支中有联系或容易混淆的知识点，比较异同并列出节点。']];for(const [label,q] of pairs){const b=el('button','',label);b.type='button';b.onclick=()=>{input.value=q;input.dispatchEvent(new Event('input'));toggleShortcuts(false)};shortcuts.append(b)}}paintShortcuts();
 function setContext(next,nextTools){if(busy)return false;scene=next;tools=nextTools;title.textContent=scene.kind==='quiz'?'AI 答疑':'知图 AI 助手';subtitle.textContent=scene.label;input.placeholder=scene.kind==='quiz'?'问这道题，或拓展知识点…':'问知识点，或让我定位…';paintShortcuts();return true}
 
 form.onsubmit=e=>{e.preventDefault();submit(input.value)};input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit(input.value)}};
