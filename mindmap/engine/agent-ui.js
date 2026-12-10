@@ -36,12 +36,12 @@ let responseMode=({'400':'simple','600':'normal','1000':'deep'})[storageGet(mode
 const levels=['simple','normal','deep'],levelLabels=['低','中','高'],levelDescriptions=['快速结论 · 适合日常刷题','均衡分析 · 兼顾速度与完整性','深入分析 · 逐项解释与知识拓展'];
 const modeTrigger=el('button','agent-effort-trigger');modeTrigger.type='button';modeTrigger.setAttribute('aria-haspopup','dialog');modeTrigger.setAttribute('aria-expanded','false');modeTrigger.setAttribute('aria-controls','studyhub-effort-popover');
 const modeLabel=el('span','agent-effort-label');modeTrigger.append(modeLabel);
-const modeChevron=el('span','agent-effort-chevron');modeChevron.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>';modeTrigger.append(modeChevron);plus.after(modeTrigger);
+plus.after(modeTrigger);
 const modeRow=el('section','agent-effort-popover');modeRow.id='studyhub-effort-popover';modeRow.setAttribute('role','dialog');modeRow.setAttribute('aria-label','思考等级');modeRow.hidden=true;modeRow.inert=true;
 const effortHead=el('div','agent-effort-head'),bolt=el('span','agent-effort-bolt');bolt.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-13h-8z"/></svg>';
 const effortCenter=el('div','agent-effort-center'),effortTitle=el('strong','agent-effort-title'),effortDescription=el('small','agent-effort-description');effortCenter.append(effortTitle,effortDescription);
 const effortClose=el('button','agent-effort-close');effortClose.type='button';effortClose.setAttribute('aria-label','关闭思考等级');effortClose.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18"/></svg>';effortHead.append(bolt,effortCenter,effortClose);
-const rail=el('div','agent-effort-rail'),fill=el('div','agent-effort-fill'),slider=el('input','agent-effort-slider');slider.type='range';slider.min='0';slider.max='2';slider.step='0.01';slider.setAttribute('aria-label','思考等级滑条');rail.append(fill,slider);
+const rail=el('div','agent-effort-rail'),fill=el('div','agent-effort-fill'),thumb=el('span','agent-effort-thumb'),slider=el('input','agent-effort-slider');thumb.setAttribute('aria-hidden','true');fill.append(thumb);slider.type='range';slider.min='0';slider.max='2';slider.step='0.01';slider.setAttribute('aria-label','思考等级滑条');rail.append(fill,slider);
 const tabs=el('div','agent-effort-tabs');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','选择思考等级');const modeButtons={};
 let effortOpen=false,effortPreview=null,effortDragging=false,effortRetire=0,effortEpoch=0;
 function setEffort(key){if(busy||!levels.includes(key))return;responseMode=key;effortPreview=null;try{storageSet(modeKey,String(api.modeFor(key).tokens))}catch(_){}paintMode()}
@@ -50,7 +50,7 @@ modeRow.append(effortHead,rail,tabs);form.append(modeRow);
 function paintMode(){
  const index=Math.max(0,levels.indexOf(responseMode)),position=effortPreview??index,preview=Math.round(position);
  modeLabel.textContent=levelLabels[index];modeTrigger.dataset.mode=responseMode;modeTrigger.disabled=busy;modeTrigger.setAttribute('aria-label','思考等级：'+levelLabels[index]);
- modeRow.dataset.mode=levels[preview];modeRow.style.setProperty('--effort-progress',String(position/2));effortTitle.textContent=levelLabels[preview]+' · 思考等级';effortDescription.textContent=levelDescriptions[preview];
+ modeRow.dataset.mode=levels[preview];const fraction=position/2;modeRow.style.setProperty('--effort-fill-width',`calc(${fraction*100}% + ${29*(1-fraction)}px)`);effortTitle.textContent=levelLabels[preview]+' · 思考等级';effortDescription.textContent=levelDescriptions[preview];
  slider.value=String(position);slider.disabled=busy;slider.setAttribute('aria-valuetext',levelLabels[preview]);for(const [key,b] of Object.entries(modeButtons)){b.setAttribute('aria-pressed',String(key===levels[preview]));b.disabled=busy}
 }
 function closeEffort(immediate=false){
@@ -178,11 +178,34 @@ function config(){
  return {provider,region,route:storageGet('studyhub_agnes_route')||'auto',model:client.modelFor(provider,storageGet(provider==='agnes'?'studyhub_agnes_model':'studyhub_deepseek_model')),apiKey:storageGet(provider==='deepseek'?'studyhub_deepseek_key':region==='china'?'studyhub_agnes_key_cn':'studyhub_agnes_key')};
 }
 function refresh(){provider.textContent=config().provider==='agnes'?'Agnes AI':'DeepSeek';provider.title='单击切换 · 长按设置'}
-let viewportBase=0,viewportWidth=0,viewportFrame=0;
-function viewport(){const vv=window.visualViewport;if(vv&&Math.abs(vv.scale-1)>.025)return;const visible=vv?.height||innerHeight,offset=vv?.offsetTop||0,width=innerWidth,layout=document.documentElement.clientHeight||innerHeight;if(!viewportBase||Math.abs(width-viewportWidth)>40){viewportBase=Math.max(layout,visible+offset);viewportWidth=width}const bottom=Math.max(0,layout-visible-offset),ime=Math.max(bottom,viewportBase-visible)>100; if(!ime)viewportBase=Math.max(layout,visible+offset);host.classList.toggle('agent-ime',ime);const full=heightRatio>=.93;panel.classList.toggle('is-full',full);host.style.setProperty('--agent-keyboard',bottom+'px');host.style.setProperty('--agent-height',Math.max(100,Math.min(viewportBase*heightRatio,visible-(full?0:16)))+'px');if(followLatest&&opened)scroll()}
-function scheduleViewport(){if(!viewportFrame)viewportFrame=requestAnimationFrame(()=>{viewportFrame=0;viewport()})}
-let heightRatio=.78,lastHeight=.78,drag=null,controller=null,readerSheet=null;
-const grab=el('button','agent-panel-grab');grab.type='button';grab.setAttribute('aria-label','双击全屏或恢复，拖动调整高度');grab.append(el('span'));panel.prepend(grab);
+// Measure the actual fixed host rather than subtracting the IME from document height.
+ // Browsers may resize either viewport; a WebView may already resize the fixed host.
+let viewportBase=0,viewportWidth=0,viewportFrame=0,viewportSettle=0;
+function viewport(){
+ const vv=window.visualViewport;if(vv&&Math.abs(vv.scale-1)>.025)return;
+ const rect=host.getBoundingClientRect(),visible=vv?.height||innerHeight,offset=Math.max(0,vv?.offsetTop||0),width=innerWidth;
+ if(!rect.height||!visible)return;
+ const visibleBottom=offset+visible;
+ const bottom=Math.max(0,rect.bottom-visibleBottom);
+ const usable=Math.max(1,Math.min(rect.bottom,visibleBottom)-Math.max(rect.top,offset));
+ if(!viewportBase||Math.abs(width-viewportWidth)>40){viewportBase=Math.max(rect.height,visible);viewportWidth=width}
+ const shrink=Math.max(0,viewportBase-visible);
+ const editing=panel.contains(document.activeElement)&&/^(TEXTAREA|INPUT)$/.test(document.activeElement?.tagName||'');
+ const ime=Math.max(bottom,shrink)>100||(editing&&Math.max(bottom,shrink)>48);
+ if(!ime)viewportBase=Math.max(rect.height,visible);
+ host.classList.toggle('agent-ime',ime);
+ const full=heightRatio>=.93;panel.classList.toggle('is-full',full);
+ const gap=full||ime?0:16;
+ const height=Math.max(1,Math.min(viewportBase*heightRatio,usable-gap));
+ for(const [key,value] of [['--agent-keyboard',bottom],['--agent-visible-height',usable],['--agent-height',height]]){
+  const v=value.toFixed(2)+'px';if(host.style.getPropertyValue(key)!==v)host.style.setProperty(key,v)
+ }
+ if(followLatest&&opened)scroll()
+}
+function scheduleViewport(){
+ viewport();if(!viewportFrame)viewportFrame=requestAnimationFrame(()=>{viewportFrame=0;viewport()});
+ clearTimeout(viewportSettle);viewportSettle=setTimeout(viewport,120)
+}
 function toggleFull(){if(heightRatio>.93)heightRatio=lastHeight;else{lastHeight=heightRatio;heightRatio=.98}viewport()}
 grab.ondblclick=toggleFull;grab.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleFull()}};
 grab.onpointerdown=e=>{if(!e.isPrimary)return;grab.setPointerCapture?.(e.pointerId);drag={id:e.pointerId,y:e.clientY,ratio:heightRatio};panel.classList.add('is-resizing')};
