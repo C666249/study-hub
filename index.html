@@ -14,6 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Study Hub">
 <script src="/study-hub/pwa/install.js"></script>
 <script src="/study-hub/src/native-chrome.js?v=128"></script>
+<script src="/study-hub/src/subject-rail.js"></script>
 <link rel="stylesheet" href="/study-hub/src/theme-palettes.css?v=127">
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
@@ -351,15 +352,19 @@ html.studyhub-native body.hub-dark #quiz-sticky-header{background:#080c14!import
 #subject-rail { position:relative; isolation:isolate; padding:3px; border-radius:23px; background:rgba(255,255,255,.72); min-width:0; }
 .subject-scroll { overflow-x:auto; overflow-y:hidden; scrollbar-width:none; scroll-snap-type:x mandatory; overscroll-behavior-x:contain; border-radius:20px; }
 .subject-scroll::-webkit-scrollbar { display:none; }
-.subject-track { position:relative; display:flex; width:100%; align-items:stretch; isolation:isolate; }
-.subject-row { display:flex; flex:0 0 100%; width:100%; align-items:stretch; gap:3px; min-width:0; scroll-snap-align:start; scroll-snap-stop:always; }
-.subject-slot { flex:.9 1 0px; min-width:0; pointer-events:none; }
-.subject-pill { overflow:hidden; text-overflow:ellipsis; }
-.subject-pill { position:relative; z-index:1; flex:0.9 1 0px; min-width:0; padding:0 1px; min-height:44px; border:0; border-radius:20px; background:none; color:#78615f; font-size:clamp(11px,3.4vw,14px); font-weight:600; white-space:nowrap; cursor:pointer; touch-action:pan-x pan-y; -webkit-tap-highlight-color:transparent; transition:flex-grow 365ms cubic-bezier(.16,.77,.23,1),color 180ms ease; }
-.subject-pill[aria-pressed="true"] { flex-grow:1.30; color:#fff; font-weight:750; }
+.subject-track { position:relative; display:flex; width:100%; align-items:stretch; gap:3px; isolation:isolate; }
+.subject-pill { position:relative; z-index:1; flex:0 0 calc((100% - 9px) / 4); min-width:0; padding:0 2px; min-height:44px; border:0; border-radius:20px; background:none; color:#78615f; font-size:clamp(11px,3.4vw,14px); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; scroll-snap-align:start; touch-action:pan-x pan-y; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; transition:color 165ms ease,scale 210ms cubic-bezier(.23,.72,.32,1),box-shadow 180ms ease; }
+.subject-pill[aria-pressed="true"] { color:#fff; font-weight:750; }
+.subject-scroll.subject-reorder-scroll { scroll-snap-type:none; }
+.subject-moving .subject-pill { will-change:translate; }
+.subject-reordering .subject-grabbed { z-index:3; cursor:grabbing; scale:1.035; box-shadow:0 3px 10px rgba(84,43,48,.17); }
+.subject-grabbed:not([aria-pressed="true"]) { background:#fff8f8; }
+.hub-dark .subject-grabbed:not([aria-pressed="true"]) { background:#313a49; }
+.subject-sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@media (prefers-reduced-motion: reduce) { .subject-pill { transition:none; } .subject-reordering .subject-grabbed,.subject-pill:active:not(.subject-grabbed) { scale:1; } }
 .subject-pill:focus { outline:none; }
 .subject-pill:focus-visible { text-decoration:underline 2px; text-underline-offset:4px; }
-.subject-pill:active { scale:.96; }
+.subject-pill:active:not(.subject-grabbed) { scale:.98; }
 #subject-thumb { position:absolute; z-index:0; pointer-events:none; left:0; top:0; height:44px; width:0; border-radius:20px; background:#ef4444; transform-origin:center; visibility:hidden; }
 #local-bank-picker:empty,#subject-load-status:empty { display:none; }
 #local-bank-picker select { width:100%; margin-top:6px; padding:9px 12px; border-radius:13px; background:rgba(255,255,255,.78); color:#78615f; font-size:13px; }
@@ -1205,31 +1210,14 @@ const subjectShell = document.getElementById('subject-shell');
 const subjectReduced = matchMedia('(prefers-reduced-motion: reduce)');
 subjectRail.innerHTML='<div class="subject-scroll"><div class="subject-track"><span id="subject-thumb" aria-hidden="true"></span></div></div>';
 const subjectScroller=subjectRail.querySelector('.subject-scroll'),subjectTrack=subjectRail.querySelector('.subject-track');
-let subjectLayoutSignature='';
+const subjectReorder=StudyHubSubjectRail({scroller:subjectScroller,track:subjectTrack,reduced:subjectReduced,
+    drawThumb:drawSubjectThumb,onReorder:()=>cancelAnimationFrame(subjectFrame)});
 function layoutSubjectRows(){
-    const signature=JSON.stringify(SUBJECT_LIST);
-    if(signature===subjectLayoutSignature)return;
-    subjectLayoutSignature=signature;cancelAnimationFrame(subjectFrame);subjectDrawn=null;
-    subjectTrack.querySelectorAll('.subject-row').forEach(el=>el.remove());
-    for(let i=0;i<SUBJECT_LIST.length;i+=4){
-        const row=document.createElement('div');row.className='subject-row';
-        const keys=SUBJECT_LIST.slice(i,i+4);
-        for(const key of keys){
-            const b=document.createElement('button');b.type='button';b.className='subject-pill';b.dataset.subject=key;b.textContent=key;b.title=key;b.setAttribute('aria-pressed','false');row.appendChild(b);
-        }
-        for(let j=keys.length;j<4;j++){const slot=document.createElement('span');slot.className='subject-slot';slot.setAttribute('aria-hidden','true');row.appendChild(slot);}
-        subjectTrack.appendChild(row);
-    }
-}
-function revealSubjectSlot(target,animate){
-    if(!target||subjectShell.hidden)return;
-    const row=target.parentElement;
-    const x=row.offsetLeft;
-    if(Math.abs(subjectScroller.scrollLeft-x)>3)subjectScroller.scrollTo({left:x,behavior:animate&&!subjectReduced.matches?'smooth':'instant'});
+    if(subjectReorder.mount(SUBJECT_LIST)){cancelAnimationFrame(subjectFrame);subjectDrawn=null;}
 }
 subjectRail.addEventListener('click', event => {
     const tab = event.target.closest('[data-subject]');
-    if (tab && subjectRail.contains(tab)) switchSubject(tab.dataset.subject,hubPoint(event,tab));
+    if (tab && subjectRail.contains(tab)) {subjectReorder.bumpSelection();switchSubject(tab.dataset.subject,hubPoint(event,tab));}
 });
 const subjectThumb = document.getElementById('subject-thumb');
 function drawSubjectThumb(center, width, y) {
@@ -1272,7 +1260,7 @@ function selectSubjectVisual(key, animate = true) {
             subjectFrame=requestAnimationFrame(move);
         }
     }
-    if(target&&(!same||!from))revealSubjectSlot(target,!instant);
+    if(target&&(!same||!from))subjectReorder.reveal(target,!instant);
     if (instant) {
         // Flush the instant geometry before restoring transitions.
         void subjectRail.offsetWidth;
@@ -1282,7 +1270,7 @@ function selectSubjectVisual(key, animate = true) {
 let localPickerSignature = '';
 function syncSubjectRail() {
     subjectShell.hidden = currentView !== 'home';
-    if(subjectShell.hidden){cancelAnimationFrame(subjectFrame);subjectDrawn=null;return;}
+    if(subjectShell.hidden){subjectReorder.reset();cancelAnimationFrame(subjectFrame);subjectDrawn=null;return;}
     const key=requestedSubject||currentSubject;
     subjectRail._lastWidth=subjectRail.clientWidth;
     layoutSubjectRows();
@@ -1301,7 +1289,7 @@ new ResizeObserver(()=>{
     const tab=[...subjectRail.querySelectorAll('[data-subject]')].find(el=>el.dataset.subject===subjectVisual);
     if(tab && tab.offsetWidth && subjectRail.clientWidth!==subjectRail._lastWidth){
         subjectRail._lastWidth=subjectRail.clientWidth;
-        layoutSubjectRows();selectSubjectVisual(subjectVisual,false);
+        subjectReorder.reset();layoutSubjectRows();selectSubjectVisual(subjectVisual,false);
     }
 }).observe(subjectRail);
 
