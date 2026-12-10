@@ -94,7 +94,7 @@ function hideHistory(immediate=false){
  const sheet=historySheet;if(!sheet)return;
  if(historyClosing&&!immediate)return;
  historyClosing=true;sheet.inert=true;historyButton.setAttribute('aria-expanded','false');
- const done=()=>{if(historySheet!==sheet)return;sheet._shade?.remove();sheet.remove();historySheet=null;historyClosing=false;log.inert=false;form.inert=false;shortcuts.inert=false};
+ const done=()=>{if(historySheet!==sheet)return;sheet._shade?.remove();sheet.remove();historySheet=null;historyClosing=false;log.inert=false;form.inert=false;shortcuts.inert=false;modeRow.inert=false};
  if(immediate||matchMedia('(prefers-reduced-motion:reduce)').matches||!sheet.animate){done();return}
  const rows=[...sheet.querySelectorAll('.agent-session-row')];rows.reverse().forEach((row,i)=>row.animate([{opacity:1,transform:'translateX(0)'},{opacity:0,transform:'translateX(-10px)'}],{duration:130,delay:Math.min(100,i*18),fill:'forwards',easing:'ease-in'}));
  const a=sheet.animate([{transform:'translateX(0)'},{transform:'translateX(-100%)'}],{duration:260,easing:'cubic-bezier(.4,0,.8,1)',fill:'forwards'});
@@ -105,11 +105,11 @@ function showHistory(){
  if(busy||historySheet)return;toggleShortcuts(false);dismissSettings();input.blur();
  const sheet=el('section','map-agent-history');historySheet=sheet;sheet.setAttribute('aria-label','学习历史会话');historyButton.setAttribute('aria-expanded','true');
  const bar=el('div','agent-session-head'),label=el('strong','','历史会话'),back=el('button','','返回');back.type='button';back.onclick=()=>hideHistory();bar.append(label,back);
- const create=el('button','agent-session-new','新建对话');create.type='button';create.onclick=()=>{sessionId=null;saveSessions();restoreSession();hideHistory()};
+ const create=el('button','agent-session-new');create.type='button';create.setAttribute('aria-label','新建对话');create.title='新建对话';create.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5c-.2 4.8.1 10.1 0 15M4.5 12c4.9-.1 10.3.1 15 0"/></svg>';bar.append(create);create.onclick=()=>{sessionId=null;saveSessions();restoreSession();hideHistory()};
  const search=el('input','agent-session-search');search.type='search';search.placeholder='搜索历史对话';search.setAttribute('aria-label','搜索历史对话');
  const status=el('p','agent-session-status',storageWarning?'本机存储不可用或已满，历史可能无法保存。':'仅保存在本机 · 刷题与知图共用');
- const list=el('div','agent-session-list');sheet.append(bar,create,search,status,list);const shade=el('button','agent-session-shade');shade.type='button';shade.setAttribute('aria-label','关闭历史会话');shade.onclick=()=>hideHistory();panel.append(shade,sheet);sheet._shade=shade;
- log.inert=true;form.inert=true;shortcuts.inert=true;
+ const list=el('div','agent-session-list');sheet.append(bar,search,status,list);const shade=el('button','agent-session-shade');shade.type='button';shade.setAttribute('aria-label','关闭历史会话');shade.onclick=()=>hideHistory();panel.append(shade,sheet);sheet._shade=shade;
+ log.inert=true;form.inert=true;shortcuts.inert=true;modeRow.inert=true;
  function paint(){
   list.replaceChildren();const terms=search.value.normalize('NFKC').trim().toLowerCase().split(/\s+/).filter(Boolean);const shown=sessions.slice().sort((a,b)=>b.updated-a.updated).filter(x=>{const hay=[x.title,...x.turns.map(t=>t.question+' '+t.answer+' '+(t.context?.label||''))].join('\n').normalize('NFKC').toLowerCase();return terms.every(q=>hay.includes(q))});const q=terms.join(' ');
   if(!shown.length){list.append(el('p','agent-session-status',q?'没有匹配的对话':'暂无历史对话'));return}
@@ -129,6 +129,25 @@ function showHistory(){
  if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&sheet.animate){sheet.animate([{transform:'translateX(-100%)'},{transform:'translateX(0)'}],{duration:340,easing:'cubic-bezier(.22,1,.36,1)'});[...list.querySelectorAll('.agent-session-row')].forEach((row,i)=>row.animate([{opacity:0,transform:'translateX(-12px)'},{opacity:1,transform:'translateX(0)'}],{duration:220,delay:Math.min(150,i*24),fill:'backwards'}))}
 }
 historyButton.onclick=()=>historySheet?hideHistory():showHistory();
+// Direction-locked history gesture. Only the chat panel owns this gesture,
+// never the map canvas, quiz page, selection, or a nested horizontally scrollable table.
+let historyGesture=null,suppressHistoryClick=0;
+panel.addEventListener('pointerdown',e=>{
+ suppressHistoryClick=0;historyGesture=null;if(!e.isPrimary||e.pointerType==='mouse'||busy||settingsSheet||readerSheet||!opened)return;
+ if(e.target.closest?.('input,textarea,[contenteditable],a,.agent-rich-table-scroll,.fmv-output-viewport,.agent-rich-code,.agent-panel-grab,.map-agent-form,.agent-mode-row')||String(window.getSelection?.()||'').trim())return;
+ const closing=!!historySheet;if(closing&&!historySheet.contains(e.target))return;if(!closing&&(!log.contains(e.target)||e.clientX-panel.getBoundingClientRect().left>28))return;
+ historyGesture={id:e.pointerId,x:e.clientX,y:e.clientY,axis:null,closing};
+},{passive:true});
+function historyAxis(e){const g=historyGesture;if(!g||g.id!==e.pointerId)return null;const dx=e.clientX-g.x,dy=e.clientY-g.y;
+ if(!g.axis&&Math.hypot(dx,dy)>=12)g.axis=Math.abs(dy)<=Math.abs(dx)*Math.tan(Math.PI/10)?'x':'y';
+ if(g.axis==='x'&&Math.abs(dy)>Math.abs(dx)*Math.tan(Math.PI/10)+4)g.axis='y';return {g,dx,dy}}
+panel.addEventListener('pointermove',historyAxis,{passive:true});
+panel.addEventListener('pointercancel',()=>{historyGesture=null},{passive:true});
+panel.addEventListener('pointerup',e=>{const v=historyAxis(e);historyGesture=null;if(!v||v.g.axis!=='x'||Math.abs(v.dy)>Math.abs(v.dx)*Math.tan(Math.PI/10))return;
+ if(v.g.closing?v.dx< -48:v.dx>48){suppressHistoryClick=performance.now()+300;if(v.g.closing)hideHistory();else showHistory()}
+},{passive:true});
+panel.addEventListener('click',e=>{if(e.detail&&performance.now()<suppressHistoryClick){suppressHistoryClick=0;e.preventDefault();e.stopImmediatePropagation()}},true);
+
 function config(){
  const provider=storageGet('studyhub_ai_provider')==='deepseek'?'deepseek':'agnes',region=storageGet('studyhub_agnes_region')==='china'?'china':'international';
  return {provider,region,route:storageGet('studyhub_agnes_route')||'auto',model:client.modelFor(provider,storageGet(provider==='agnes'?'studyhub_agnes_model':'studyhub_deepseek_model')),apiKey:storageGet(provider==='deepseek'?'studyhub_deepseek_key':region==='china'?'studyhub_agnes_key_cn':'studyhub_agnes_key')};
@@ -177,13 +196,13 @@ function sceneMeta(){return scene?{kind:scene.kind,id:scene.id,label:scene.label
 function makeRef(id){const n=tools?.get(id);return n?{id,title:n.title,pages:n.pages||'',context:sceneMeta()}:null}
 function openRef(ref){if(!ref)return false;if(adapter){const ok=adapter.openReference?.(ref);if(ok){hide();return true}return false}if(ref.context?.id!==scene?.id&&ref.context?.chapterId!==scene?.id)return false;if(!tools?.get(ref.id)||tools.get(ref.id).title!==ref.title)return false;hide();return tools.focus(ref.id)}
 function references(b,ids,ctx,legacy=false){if(!ids.length)return;const wrap=el('div','map-agent-refs');for(const v of ids){let ref=typeof v==='object'?v:null;if(!ref&&(!ctx||ctx.id===scene?.id))ref=makeRef(v);if(!ref)continue;const button=el('button','map-agent-ref');button.type='button';button.append(el('span','',ref.title),el('small','',(ref.pages?'P'+ref.pages+' · ':'')+'定位'));button.onclick=()=>{if(!openRef(ref)){button.title='来源不在当前可用场景';button.querySelector('small').textContent='暂不可定位'}};wrap.append(button)}if(wrap.children.length)b.append(wrap)}
-function closeReader(){if(!readerSheet)return;readerSheet.remove();readerSheet=null;log.inert=false;form.inert=false;shortcuts.inert=false}
-function openReader(file,body){closeReader();const sheet=el('section','agent-file-reader');readerSheet=sheet;const h=el('div','agent-session-head'),label=el('strong','',file.filename),back=el('button','','返回');back.type='button';back.onclick=closeReader;h.append(label,back);const note=el('p','agent-session-status','正文预览 · 非 Word 精确版式');const content=el('div','agent-file-body');rich.render(content,body,true);sheet.append(h,note,content);panel.append(sheet);log.inert=true;form.inert=true;shortcuts.inert=true}
+function closeReader(){if(!readerSheet)return;readerSheet.remove();readerSheet=null;log.inert=false;form.inert=false;shortcuts.inert=false;modeRow.inert=false}
+function openReader(file,body){closeReader();const sheet=el('section','agent-file-reader');readerSheet=sheet;const h=el('div','agent-session-head'),label=el('strong','',file.filename),back=el('button','','返回');back.type='button';back.onclick=closeReader;h.append(label,back);const note=el('p','agent-session-status','正文预览 · 非 Word 精确版式');const content=el('div','agent-file-body');rich.render(content,body,true);sheet.append(h,note,content);panel.append(sheet);log.inert=true;form.inert=true;shortcuts.inert=true;modeRow.inert=true}
 window.StudyHubArtifactPreview=openReader;
 
-function dismissSettings(){if(settingsSheet){settingsSheet.remove();settingsSheet=null;log.inert=false;form.inert=false;shortcuts.inert=false}}
+function dismissSettings(){if(settingsSheet){const layer=settingsSheet;settingsSheet=null;layer.inert=true;layer.classList.remove('is-open');const retire=()=>layer.remove();if(matchMedia('(prefers-reduced-motion:reduce)').matches)retire();else setTimeout(retire,250);log.inert=false;form.inert=false;shortcuts.inert=false;modeRow.inert=false}}
 function showSettings(){
- if(busy)return;toggleShortcuts(false);hideHistory(true);dismissSettings();const c=config(),sheet=el('div','map-agent-config');settingsSheet=sheet;
+ if(busy)return;toggleShortcuts(false);hideHistory(true);dismissSettings();input.blur();const c=config(),layer=el('div','agent-config-layer'),sheet=el('section','map-agent-config');settingsSheet=layer;layer.setAttribute('role','dialog');layer.setAttribute('aria-label','连接设置');layer.setAttribute('aria-modal','true');const backdrop=el('div','agent-config-shade');backdrop.onclick=dismissSettings;layer.append(backdrop,sheet);
  const h=el('div','map-agent-config-head');h.append(el('strong','','连接设置'));const back=el('button','','返回');back.type='button';back.onclick=dismissSettings;h.append(back);sheet.append(h);
  function choice(label,options,value,change){const row=el('div','map-agent-field');row.append(el('span','',label));const opts=el('div','map-agent-options');let selected=value;const buttons=[];function paint(){buttons.forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.value===selected));b.classList.toggle('selected',b.dataset.value===selected)})}for(const [v,t] of options){const b=el('button','',t);b.type='button';b.dataset.value=v;b.onclick=()=>{selected=v;paint();change?.(v)};buttons.push(b);opts.append(b)}row.append(opts);sheet.append(row);paint();return {get value(){return selected},row}}
  const p=choice('服务商',[['agnes','Agnes AI'],['deepseek','DeepSeek']],c.provider,()=>populate());
@@ -196,7 +215,7 @@ function showSettings(){
  const save=el('button','map-agent-save','保存');save.type='button';sheet.append(save);
  function populate(){const ag=p.value==='agnes';reg.row.hidden=!ag;route.row.hidden=!ag||reg.value==='china';mA.row.hidden=!ag;mD.row.hidden=ag;key.value=storageGet(ag?(reg.value==='china'?'studyhub_agnes_key_cn':'studyhub_agnes_key'):'studyhub_deepseek_key')}
  populate();save.onclick=()=>{try{storageSet('studyhub_ai_provider',p.value);if(p.value==='agnes'){storageSet('studyhub_agnes_region',reg.value);storageSet('studyhub_agnes_route',route.value);storageSet('studyhub_agnes_model',mA.value);storageSet(reg.value==='china'?'studyhub_agnes_key_cn':'studyhub_agnes_key',key.value.trim())}else{storageSet('studyhub_deepseek_model',mD.value);storageSet('studyhub_deepseek_key',key.value.trim())}dismissSettings();refresh()}catch(_){status.textContent='本地保存失败，请检查浏览器存储权限'}};
- log.inert=true;form.inert=true;shortcuts.inert=true;panel.append(sheet);
+ log.inert=true;form.inert=true;shortcuts.inert=true;modeRow.inert=true;panel.append(layer);requestAnimationFrame(()=>{if(settingsSheet===layer)layer.classList.add('is-open')});
 }
 async function submit(question){
  question=String(question||'').trim();if(!question||busy||!tools)return;
