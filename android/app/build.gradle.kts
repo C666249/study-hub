@@ -11,9 +11,9 @@ android {
         applicationId = "io.github.c666249.studyhub"
         minSdk = 26
         targetSdk = 35
-        // Agent document export; preserve the existing package and signing identity.
-        versionCode = 15
-        versionName = "1.2.10"
+        // Agent native IME tracking; preserve existing application ID and signing identity.
+        versionCode = 16
+        versionName = "1.2.11"
     }
 
     buildTypes {
