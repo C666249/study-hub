@@ -75,7 +75,10 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
  const abortFetch=window.fetch;window.fetch=(_,o)=>new Promise((resolve,reject)=>o.signal.addEventListener('abort',()=>reject(new DOMException('Aborted','AbortError')),{once:true}));submit('停止测试');await until(()=>!document.querySelector('.agent-stop').hidden,'stop unavailable');document.querySelector('.agent-stop').click();await until(()=>send.dataset.mode==='send','cancel never settled');check(document.querySelector('.map-agent-log').textContent.includes('已停止生成'),'cancel status missing');window.fetch=abortFetch;
 
 
- const modes=[...document.querySelectorAll('.agent-mode-button')];check(modes.length===3&&modes[1].getAttribute('aria-pressed')==='true','default normal mode missing');
+ const effort=document.querySelector('.agent-effort-trigger'),popover=document.querySelector('.agent-effort-popover'),slider=document.querySelector('.agent-effort-slider');
+ check(effort.textContent==='中'&&popover.hidden,'default compact medium level missing');
+ effort.click();await until(()=>popover.classList.contains('is-open'),'effort popover did not open');
+ const modes=[...popover.querySelectorAll('.agent-mode-button')];check(modes.length===3&&modes.map(b=>b.textContent).join('')==='低中高'&&modes[1].getAttribute('aria-pressed')==='true','default medium mode missing');
  modes[0].click();check(localStorage.getItem('studyhub_ai_tokens')==='400','simple mode not persisted');
  let requestBody;
  window.fetch=async(_,opts)=>{requestBody=JSON.parse(opts.body);const enc=new TextEncoder();return new Response(new ReadableStream({async start(c){for(const part of ['{"answer":"## 结论\\n**紫色重点** 和 *斜体*、==高亮==','\\n\\n第二段。","references":[]}']){c.enqueue(enc.encode('data: '+JSON.stringify({choices:[{delta:{content:part}}]})+'\n\n'));await delay(220)}c.enqueue(enc.encode('data: [DONE]\n\n'));c.close()}}),{headers:{'Content-Type':'text/event-stream'}})};
@@ -89,7 +92,12 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
  check(!live.textContent.includes('{"answer"'),'raw JSON leaked');
  await until(()=>send.dataset.mode==='send','JSON stream never finished');
  check(live.textContent.includes('第二段。'),'final paragraph missing');
- modes[2].click();check(localStorage.getItem('studyhub_ai_tokens')==='1000'&&modes[2].getAttribute('aria-pressed')==='true','deep mode selection missing');
+ check(popover.hidden,'popover remained open after sending');effort.click();await until(()=>popover.classList.contains('is-open'),'effort reopen failed');
+ slider.value='1.76';slider.dispatchEvent(new Event('input'));check(popover.dataset.mode==='deep'&&localStorage.getItem('studyhub_ai_tokens')==='400','drag preview should not commit prematurely');
+ slider.dispatchEvent(new Event('change'));check(slider.value==='2'&&localStorage.getItem('studyhub_ai_tokens')==='1000'&&effort.textContent==='高','slider failed to snap high');
+ modes[1].click();check(slider.value==='1'&&effort.textContent==='中','direct label selection failed');
+ slider.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true}));check(localStorage.getItem('studyhub_ai_tokens')==='1000'&&modes[2].getAttribute('aria-pressed')==='true','high mode selection missing');
+ document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));await until(()=>popover.hidden,'effort popover failed to close on Escape');check(document.querySelector('.map-agent-host').classList.contains('is-open'),'Escape closed entire agent');
  check(StudyHubMapAgent.modeFor('deep').tokens===1000&&StudyHubMapAgent.modeFor('normal').tokens===600,'mode budgets incorrect');
  check(StudyHubMapAgent.streamPreview('{"tool_calls":[{"name":"read_nodes"')==='','tool protocol leaked');
  window.fetch=abortFetch;
@@ -97,7 +105,7 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
  // Nexa composer: same button and SVG through real cancellation, no focus stealing.
  check(document.querySelectorAll('.agent-composer-capsule .map-agent-send').length===1,'duplicate composer action');
  check(document.querySelector('.agent-composer-capsule').contains(input),'input is outside capsule');
- check(document.querySelector('.agent-mode-row').nextElementSibling===form,'mode control is not next to composer');
+ check(document.querySelector('.agent-composer-plus').nextElementSibling===effort&&form.contains(popover),'effort trigger not adjacent to plus');
  const plus=document.querySelector('.agent-composer-plus');plus.click();check(!document.querySelector('.map-agent-shortcuts').hidden,'shortcut disclosure missing');
  document.querySelector('.map-agent-shortcuts button').click();check(input.value.length>0&&document.querySelector('.map-agent-shortcuts').hidden&&!send.disabled,'shortcut did not fill draft');
  input.focus();const initialInk=send.querySelector('path'),idlePath=initialInk.getAttribute('d');
