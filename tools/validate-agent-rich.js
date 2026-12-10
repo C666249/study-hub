@@ -109,10 +109,10 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
  slider.dispatchEvent(new Event('change'));check(slider.value==='2'&&localStorage.getItem('studyhub_ai_tokens')==='1000'&&effort.textContent==='高','slider failed to snap high');
  const flow=popover.querySelector('.fmv-energy-flow'),lanes=[...flow.querySelectorAll('.fmv-energy-lane')];
  check(flow.parentElement===popover.querySelector('.agent-effort-fill')&&flow.dataset.active==='true','full-charge flow missing');
- check(lanes.length===8&&flow.getAttribute('aria-hidden')==='true','particle layer contract');
+ check(lanes.length===6&&flow.getAttribute('aria-hidden')==='true','sparse particle layer contract');
  check(getComputedStyle(flow).overflow==='hidden'&&getComputedStyle(flow).pointerEvents==='none','energy layer must be clipped and noninteractive');
  check(getComputedStyle(lanes[0]).animationName==='fmv-energy-spark'&&getComputedStyle(lanes[0]).animationDuration!==getComputedStyle(lanes[1]).animationDuration,'rightward particle animation or speed variation missing');
- check(getComputedStyle(flow.querySelector('.fmv-energy-wash')).animationName==='fmv-energy-wash','current wash missing');
+ check(!flow.querySelector('.fmv-energy-wash,.fmv-energy-current')&&getComputedStyle(lanes[0].querySelector('.fmv-energy-spark'),'::before').content==='none','unwanted sweep or long particle trail');
 
  modes[1].click();check(slider.value==='1'&&effort.textContent==='中','direct label selection failed');check(flow.dataset.active==='false'&&getComputedStyle(lanes[0]).animationName==='none','medium must stop particle animation');
  slider.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true}));check(localStorage.getItem('studyhub_ai_tokens')==='1000'&&modes[2].getAttribute('aria-pressed')==='true','high mode selection missing');
