@@ -157,6 +157,26 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
  if(vvDescriptor)Object.defineProperty(window,'visualViewport',vvDescriptor);else delete window.visualViewport;
  input.blur();window.dispatchEvent(new Event('resize'));
  check(!host.classList.contains('agent-ime'),'keyboard dismissal did not restore normal geometry');
+ // IME-open effort controls must not take composer focus or dismiss the popover.
+ input.focus();input.value='保留输入草稿';input.setSelectionRange(2,2);
+ const focusPointer=(target,type,x)=>target.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,isPrimary:true,pointerId:7,pointerType:'touch',button:0,clientX:x,clientY:rail.getBoundingClientRect().top+10}));
+ const focusMouse=(target)=>target.dispatchEvent(new MouseEvent('mousedown',{bubbles:true,cancelable:true,button:0}));
+ check(!focusPointer(effort,'pointerdown',0)&&!focusMouse(effort),'effort trigger should preserve composer focus');
+ effort.click();await until(()=>popover.classList.contains('is-open'),'IME effort popover not open');
+ check(!focusPointer(modes[0],'pointerdown',0)&&!focusMouse(modes[0]),'level button should preserve composer focus');
+ modes[0].click();check(document.activeElement===input&&popover.classList.contains('is-open')&&slider.value==='0','IME level selection stole focus or closed popover');
+ const bounds=rail.getBoundingClientRect();
+ check(!focusPointer(slider,'pointerdown',bounds.left+bounds.width*.5),'IME slider gesture should prevent native focus');
+ focusPointer(slider,'pointermove',bounds.right-1);focusPointer(slider,'pointerup',bounds.right-1);
+ check(document.activeElement===input&&popover.classList.contains('is-open')&&slider.value==='2'&&effort.textContent==='高','IME slider drag lost focus or failed to snap');
+ check(input.value==='保留输入草稿'&&input.selectionStart===2,'effort selection changed draft or cursor');
+ input.dispatchEvent(new FocusEvent('focus'));check(popover.classList.contains('is-open'),'composer refocus unexpectedly dismissed effort');
+ check(getComputedStyle(fill).backgroundImage.includes('rgb(52, 104, 223)')&&getComputedStyle(fill).backgroundImage.includes('rgb(57, 21, 174)'),'crisp deep gradient missing');
+ check(getComputedStyle(fill).boxShadow.includes('inset')&&getComputedStyle(lanes[0].querySelector('.fmv-energy-spark')).boxShadow==='none','diffuse glow returned');
+ focusPointer(document.querySelector('.map-agent-log'),'pointerdown',0);
+ await until(()=>popover.hidden,'outside tap should still dismiss effort');
+ input.value='';input.blur();
+
  document.body.dataset.result='pass';
 }catch(e){document.body.dataset.result='fail';document.body.dataset.error=e.message}})();
 `;
