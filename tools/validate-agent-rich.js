@@ -107,9 +107,16 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
  check(popover.hidden,'popover remained open after sending');effort.click();await until(()=>popover.classList.contains('is-open'),'effort reopen failed');
  slider.value='1.76';slider.dispatchEvent(new Event('input'));check(popover.dataset.mode==='deep'&&localStorage.getItem('studyhub_ai_tokens')==='400','drag preview should not commit prematurely');
  slider.dispatchEvent(new Event('change'));check(slider.value==='2'&&localStorage.getItem('studyhub_ai_tokens')==='1000'&&effort.textContent==='高','slider failed to snap high');
- modes[1].click();check(slider.value==='1'&&effort.textContent==='中','direct label selection failed');
+ const flow=popover.querySelector('.fmv-energy-flow'),lanes=[...flow.querySelectorAll('.fmv-energy-lane')];
+ check(flow.parentElement===popover.querySelector('.agent-effort-fill')&&flow.dataset.active==='true','full-charge flow missing');
+ check(lanes.length===8&&flow.getAttribute('aria-hidden')==='true','particle layer contract');
+ check(getComputedStyle(flow).overflow==='hidden'&&getComputedStyle(flow).pointerEvents==='none','energy layer must be clipped and noninteractive');
+ check(getComputedStyle(lanes[0]).animationName==='fmv-energy-spark'&&getComputedStyle(lanes[0]).animationDuration!==getComputedStyle(lanes[1]).animationDuration,'rightward particle animation or speed variation missing');
+ check(getComputedStyle(flow.querySelector('.fmv-energy-wash')).animationName==='fmv-energy-wash','current wash missing');
+
+ modes[1].click();check(slider.value==='1'&&effort.textContent==='中','direct label selection failed');check(flow.dataset.active==='false'&&getComputedStyle(lanes[0]).animationName==='none','medium must stop particle animation');
  slider.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true}));check(localStorage.getItem('studyhub_ai_tokens')==='1000'&&modes[2].getAttribute('aria-pressed')==='true','high mode selection missing');
- document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));await until(()=>popover.hidden,'effort popover failed to close on Escape');check(document.querySelector('.map-agent-host').classList.contains('is-open'),'Escape closed entire agent');
+ document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));await until(()=>popover.hidden,'effort popover failed to close on Escape');check(flow.dataset.active==='false'&&getComputedStyle(lanes[0]).animationName==='none','closed popover must stop particle animation');check(document.querySelector('.map-agent-host').classList.contains('is-open'),'Escape closed entire agent');
  check(StudyHubMapAgent.modeFor('deep').tokens===1000&&StudyHubMapAgent.modeFor('normal').tokens===600,'mode budgets incorrect');
  check(StudyHubMapAgent.streamPreview('{"tool_calls":[{"name":"read_nodes"')==='','tool protocol leaked');
  window.fetch=abortFetch;
