@@ -501,6 +501,14 @@ html.hub-theme-wave::view-transition-new(root) { z-index:2; animation:hub-theme-
 .study-analysis-tabs,.study-analysis-stage{overflow-anchor:none}
 html.study-analysis-transition,html.study-analysis-transition body{overflow-anchor:none}
 
+.study-dispute{margin-top:12px;padding:10px 12px;border:1px solid #f1d1cf;border-radius:12px;background:#fff6f4;color:#4c3540;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.study-dispute-title{display:flex;align-items:baseline;gap:6px;margin:0 0 3px;font-size:13px}
+.study-dispute-title strong{color:#a82039;font-weight:800}
+.study-dispute p{margin:0}
+.study-dispute-sources{display:flex;flex-wrap:wrap;gap:3px 10px;margin-top:4px}
+.study-dispute-sources a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+body.hub-dark .study-dispute,[data-theme="dark"] .study-dispute{background:#33222b;border-color:#623942;color:#f6dce3}
+body.hub-dark .study-dispute-title strong,[data-theme="dark"] .study-dispute-title strong{color:#ffadba}
 .study-analysis-single{margin-top:9px;padding-top:9px;border-top:1px solid rgba(127,127,127,.12)}
 .hub-dark .study-analysis-tabs button{color:#9daab9}
 .hub-dark .study-analysis-tabs button[aria-selected=true]{color:#e0e9f3}
@@ -1185,7 +1193,8 @@ const SUBJECT_BANKS = {
   "行政法": "/study-hub/v1.2/data/行政法.json",
   "行测": "/study-hub/data/stable-xingce-image.json",
   "管理学": "/study-hub/v1.2/data/管理学.json",
-  "治安管理学": "/study-hub/data/public-security-hukou.json"
+  "治安管理学": "/study-hub/data/public-security-hukou.json",
+  "刑事诉讼法学": "/study-hub/v1.2/data/刑事诉讼法学.json"
 };
 const SUBJECT_LIST = Object.keys(SUBJECT_BANKS);
 
@@ -2426,17 +2435,30 @@ function renderStudyDetail(detail){
     return '<div class="study-detail">'+String(detail).split(/\n+/).filter(Boolean).map(line=>'<p>'+studyInline(line)+'</p>').join('')+'</div>';
 }
 let studyAnalysisQuestion=null,studyAnalysisChoice='options';
+function renderStudyDispute(note){
+    if(!note || typeof note.headline !== 'string' || !note.headline.trim() || typeof note.body !== 'string' || !note.body.trim())return '';
+    const links=(Array.isArray(note.sources)?note.sources:[]).slice(0,4).map(source=>{
+        if(!source || typeof source.label!=='string' || typeof source.url!=='string')return '';
+        try{
+            const u=new URL(source.url);
+            if(u.protocol!=='https:'||u.username||u.password)return '';
+            return '<a href="'+escapeContentHtml(u.href)+'" target="_blank" rel="noopener noreferrer">'+escapeContentHtml(source.label)+'</a>';
+        }catch{return '';}
+    }).filter(Boolean).join('');
+    return '<aside class="study-dispute" aria-label="争议提示"><h3 class="study-dispute-title"><span aria-hidden="true">⚠️</span><strong>'+escapeContentHtml(note.headline)+'</strong></h3><p>'+escapeContentHtml(note.body)+'</p>'+(links?'<div class="study-dispute-sources">'+links+'</div>':'')+'</aside>';
+}
 function renderStudyAnalysisTabs(q,hasExplanation,hasDetail,explanationBody,detailBody){
     if(!hasExplanation&&!hasDetail)return '';
+    const dispute=renderStudyDispute(q.dispute);
     const key=currentSubject+'::'+q.id;
     if(studyAnalysisQuestion!==key){studyAnalysisQuestion=key;studyAnalysisChoice='options';}
     if(!hasExplanation||!hasDetail){
         const label=hasDetail?'📖 详细':'📖 解析';
-        return '<div class="study-analysis-single"><span class="font-bold text-gray-500">'+label+'</span><div class="study-analysis-body">'+(hasDetail?detailBody:explanationBody)+'</div></div>';
+        return '<div class="study-analysis-single"><span class="font-bold text-gray-500">'+label+'</span><div class="study-analysis-body">'+(hasDetail?detailBody:explanationBody)+dispute+'</div></div>';
     }
     const selected=studyAnalysisChoice;
     return '<div class="study-analysis-tabs" role="tablist" aria-label="题目解析" data-active="'+selected+'"><button id="study-tab-options" type="button" role="tab" aria-controls="study-panel-options" aria-selected="'+(selected==='options')+'" tabindex="'+(selected==='options'?0:-1)+'" onclick="switchStudyAnalysis(this,\'options\')" onkeydown="studyAnalysisKey(event)"><span aria-hidden="true">📝</span>逐项</button><button id="study-tab-detail" type="button" role="tab" aria-controls="study-panel-detail" aria-selected="'+(selected==='detail')+'" tabindex="'+(selected==='detail'?0:-1)+'" onclick="switchStudyAnalysis(this,\'detail\')" onkeydown="studyAnalysisKey(event)"><span aria-hidden="true">📖</span>详细</button><i class="study-analysis-ink" aria-hidden="true"></i></div>'+
-    '<div class="study-analysis-stage"><div id="study-panel-options" role="tabpanel" aria-labelledby="study-tab-options" class="study-analysis-body" '+(selected==='options'?'':'hidden')+'>'+explanationBody+'</div>'+
+    '<div class="study-analysis-stage"><div id="study-panel-options" role="tabpanel" aria-labelledby="study-tab-options" class="study-analysis-body" '+(selected==='options'?'':'hidden')+'>'+explanationBody+dispute+'</div>'+
     '<div id="study-panel-detail" role="tabpanel" aria-labelledby="study-tab-detail" class="study-analysis-body" '+(selected==='detail'?'':'hidden')+'>'+detailBody+'</div></div>';
 }
 function studyAnalysisKey(event){
@@ -2641,7 +2663,7 @@ function renderQuiz() {
                 ${isAns && q.type !== 'short' ? `
                 <div id="quiz-answer-feedback" class="mt-5 p-4 rounded-xl ${isCorrect?'bg-green-50 border border-green-200':'bg-red-50 border border-red-200'}">
                     <div class="font-bold text-sm ${isCorrect?'text-green-700':'text-red-700'} mb-1">${isCorrect?'✅ 回答正确！':'❌ 回答错误'}</div>
-                    <div class="text-xs ${isCorrect?'text-green-600':'text-red-600'} mb-2">正确答案：${escHtml(String(q.answer).replace(/\d+分\s*$/,''))}</div>
+                    <div class="text-xs ${isCorrect?'text-green-600':'text-red-600'} mb-2">${q.answerSource==='platform'?'学习通判分答案':'正确答案'}：${escHtml(String(q.answer).replace(/\d+分\s*$/,''))}</div>
                     ${renderStudyAnalysisTabs(q,hasExplanation,hasDetail,explanationBody,detailBody)}
                     <div class="quiz-answer-actions">
                         <button id="quiz-favorite-button" aria-pressed="${isFav}" onclick="toggleFavorite('${q.id}')" class="text-xs font-medium ${isFav?'text-amber-500':'text-gray-400'} hover:text-amber-500 transition-colors">
