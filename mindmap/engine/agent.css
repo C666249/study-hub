@@ -311,20 +311,12 @@ body.dark .map-agent-host,.map-agent-host.agent-dark{--agent-emphasis:#c4b5fd;--
 .map-agent-host.agent-ime .map-agent-panel,.map-agent-host.is-hub-workspace.agent-ime .map-agent-panel{bottom:var(--agent-keyboard);max-height:var(--agent-visible-height,100%);padding-bottom:0;transition:none}
 @media(max-width:480px){.map-agent-host.agent-ime .map-agent-panel{width:100%;right:0;border-radius:25px 25px 0 0}.map-agent-host.agent-ime .map-agent-panel.is-full{border-radius:0}}
 
-/* FMV Energy Flow: mount in any positioned, rounded, overflow-hidden fill.
-   data-active="true" only at full charge; no timers, canvas, or input interception. */
-.fmv-energy-flow{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;isolation:isolate;opacity:0;transition:opacity .3s ease;contain:paint}
+/* FMV Energy Flow · sparse star particles only. No sweeping highlight or long trails.
+   Mount inside a positioned, rounded, overflow-hidden fill; active only at full charge. */
+.fmv-energy-flow{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;isolation:isolate;opacity:0;transition:opacity .25s ease;contain:paint}
 .fmv-energy-flow[data-active=true]{opacity:1}
-.fmv-energy-wash,.fmv-energy-current,.fmv-energy-lane{position:absolute;inset:0;pointer-events:none;animation:none}
-.fmv-energy-wash{background:linear-gradient(105deg,transparent 5%,#bad9ff12 25%,#e6d5ff66 44%,#b0c9ff15 64%,transparent 88%);transform:translateX(-100%) skewX(-14deg)}
-.fmv-energy-current{background:linear-gradient(90deg,transparent,#e2d8ff38 27%,#faf7ff78 48%,#c7abff22 65%,transparent);height:28%;top:22%;bottom:auto;border-radius:100%;filter:blur(2px);transform:translateX(-100%)}
-.fmv-energy-lane{transform:translateX(-12%);opacity:0}
-.fmv-energy-spark{position:absolute;left:0;top:var(--spark-y,50%);width:var(--spark-size,2px);height:var(--spark-size,2px);border-radius:50%;background:#fff;box-shadow:0 0 3px 1px #e5d9ff80;transform:translateY(-50%)}
-.fmv-energy-spark::before{content:'';position:absolute;right:55%;top:25%;width:calc(var(--spark-size,2px)*3.5);height:55%;border-radius:100%;background:linear-gradient(90deg,transparent,#f5f0ffc9);transform:skewX(-18deg)}
-.fmv-energy-flow[data-active=true] .fmv-energy-wash{animation:fmv-energy-wash 1.85s linear infinite}
-.fmv-energy-flow[data-active=true] .fmv-energy-current{animation:fmv-energy-current 1.25s linear -.62s infinite}
-.fmv-energy-flow[data-active=true] .fmv-energy-lane{animation:fmv-energy-spark var(--spark-duration,1.5s) linear var(--spark-delay,0s) infinite}
-@keyframes fmv-energy-wash{0%{transform:translateX(-100%) skewX(-14deg);opacity:0}15%,75%{opacity:.85}100%{transform:translateX(105%) skewX(-14deg);opacity:0}}
-@keyframes fmv-energy-current{0%{transform:translateX(-100%);opacity:0}20%,65%{opacity:.65}100%{transform:translateX(110%);opacity:0}}
-@keyframes fmv-energy-spark{0%{transform:translateX(-9%);opacity:0}14%{opacity:var(--spark-alpha,.75)}76%{opacity:var(--spark-alpha,.75)}100%{transform:translateX(104%);opacity:0}}
-@media(prefers-reduced-motion:reduce){.fmv-energy-flow{transition:none!important}.fmv-energy-flow[data-active=true] .fmv-energy-wash,.fmv-energy-flow[data-active=true] .fmv-energy-current,.fmv-energy-flow[data-active=true] .fmv-energy-lane{animation:none!important}.fmv-energy-flow[data-active=true] .fmv-energy-wash{transform:none;opacity:.45}}
+.fmv-energy-lane{position:absolute;inset:0;pointer-events:none;animation:none;transform:translateX(-8%);opacity:0}
+.fmv-energy-spark{position:absolute;left:0;top:var(--spark-y,50%);width:var(--spark-size,2px);height:var(--spark-size,2px);border-radius:50%;background:#fff;box-shadow:0 0 2px #ffffff75;transform:translateY(-50%)}
+.fmv-energy-flow[data-active=true] .fmv-energy-lane{animation:fmv-energy-spark var(--spark-duration,1.8s) linear var(--spark-delay,0s) infinite}
+@keyframes fmv-energy-spark{0%{transform:translateX(-8%);opacity:0}14%{opacity:var(--spark-alpha,.7)}78%{opacity:var(--spark-alpha,.7)}100%{transform:translateX(104%);opacity:0}}
+@media(prefers-reduced-motion:reduce){.fmv-energy-flow{transition:none!important}.fmv-energy-flow[data-active=true] .fmv-energy-lane{animation:none!important}}
