@@ -633,1410 +633,6 @@
     "detail": "“换领”通常对应期满等，“补领”对应遗失等。居住证与居民身份证是不同证件。"
   },
   {
-    "id": "ps-intro-02",
-    "homework": "第一章 导论",
-    "question": "我国古代“治安”的含义是？",
-    "answer": "A",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 2,
-    "type": "single",
-    "tags": [
-      "第一章 导论",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。古代语境这里指治理与安定国家的整体目标，不是现代公安管理的专门概念。",
-    "detail": "学习通原题号：第 2 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《人民警察法》https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html；《行政处罚法》https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html",
-    "options": {
-      "A": "治国安邦",
-      "B": "统治阶级颁布的法令",
-      "C": "古代司法活动",
-      "D": "邻里守望"
-    }
-  },
-  {
-    "id": "ps-intro-03",
-    "homework": "第一章 导论",
-    "question": "治安管理是公安机关为维护社会治安秩序所进行的什么活动？",
-    "answer": "B",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 3,
-    "type": "single",
-    "tags": [
-      "第一章 导论",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。《人民警察法》第6、7条规定公安机关维护社会治安秩序及相关行政管理权限，题目问行为性质而非其中某项任务。",
-    "detail": "学习通原题号：第 3 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《人民警察法》https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html；《行政处罚法》https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html",
-    "options": {
-      "A": "打击违法犯罪的活动",
-      "B": "行政管理活动",
-      "C": "社会服务",
-      "D": "司法活动"
-    }
-  },
-  {
-    "id": "ps-intro-04",
-    "homework": "第一章 导论",
-    "question": "下列哪项不属于治安管理的范围？",
-    "answer": "C",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 4,
-    "type": "single",
-    "tags": [
-      "第一章 导论",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。按本课程广义公安治安管理分类，市容属于城市管理，不是选项中对应的公安治安业务。",
-    "detail": "学习通原题号：第 4 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《人民警察法》https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html；《行政处罚法》https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html",
-    "options": {
-      "A": "出入境管理",
-      "B": "阵地控制",
-      "C": "市容管理",
-      "D": "道路交通管理"
-    }
-  },
-  {
-    "id": "ps-intro-06",
-    "homework": "第一章 导论",
-    "question": "选项中哪些人员能够作为治安管理主体开展治安工作？",
-    "answer": "A",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 6,
-    "type": "single",
-    "tags": [
-      "第一章 导论",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。按题意的法定公安管理主体与协助力量区分：户籍民警依法履行公安职责，其他人不是独立行政执法主体。",
-    "detail": "学习通原题号：第 6 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《人民警察法》https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html；《行政处罚法》https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html",
-    "options": {
-      "A": "户籍民警",
-      "B": "保安",
-      "C": "治安志愿者",
-      "D": "单位内的保卫干部"
-    }
-  },
-  {
-    "id": "ps-intro-07",
-    "homework": "第一章 导论",
-    "question": "关于治安管理任务，哪个表述正确？",
-    "answer": "C",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 7,
-    "type": "single",
-    "tags": [
-      "第一章 导论",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。治安需求与制度随社会变化而变，不能把行政治安管理等同刑事侦查。",
-    "detail": "学习通原题号：第 7 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《人民警察法》https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html；《行政处罚法》https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html",
-    "options": {
-      "A": "自古以来任务基本一致",
-      "B": "自建国以来任务基本一致",
-      "C": "不同历史时期任务有所不同",
-      "D": "任务与刑事侦查基本一致"
-    }
-  },
-  {
-    "id": "ps-intro-08",
-    "homework": "第一章 导论",
-    "question": "公安民警不得非法限制、剥夺人身自由，主要是为了什么？",
-    "answer": "A",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 8,
-    "type": "single",
-    "tags": [
-      "第一章 导论",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。《宪法》第37条确立公民人身自由不受侵犯，重点是对公民合法权益的保障。",
-    "detail": "学习通原题号：第 8 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《人民警察法》https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html；《行政处罚法》https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html",
-    "options": {
-      "A": "保护公民的合法权益",
-      "B": "预防、发现、制止违法犯罪活动",
-      "C": "及时查处案件",
-      "D": "协助国家其他行政管理"
-    }
-  },
-  {
-    "id": "ps-intro-09",
-    "homework": "第一章 导论",
-    "question": "治安管理部门协助国家其他行政管理，正确的情形是？",
-    "answer": "D",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 9,
-    "type": "single",
-    "tags": [
-      "第一章 导论",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。协助依法履职不等于代行收税、拆迁或其他机关职能。这是课程的职责分类，具体协助仍须有法定依据。",
-    "detail": "学习通原题号：第 9 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《人民警察法》https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html；《行政处罚法》https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html",
-    "options": {
-      "A": "协助税务部门收税",
-      "B": "协助市容管理",
-      "C": "协助政府拆迁房屋",
-      "D": "其他行政机关工作人员依法履职受到拒绝、阻碍时，依法予以帮助"
-    }
-  },
-  {
-    "id": "ps-intro-11",
-    "homework": "第一章 导论",
-    "question": "治安管理的“法治原则”要求什么？",
-    "answer": "C",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 11,
-    "type": "single",
-    "tags": [
-      "第一章 导论",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。公权力须依法定权限行使。无处罚依据不得直接处罚，并不排斥采取有依据的其他措施。",
-    "detail": "学习通原题号：第 11 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《人民警察法》https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html；《行政处罚法》https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html",
-    "options": {
-      "A": "对法无明文规定的新行为直接给予治安处罚",
-      "B": "对新行为只能袖手旁观",
-      "C": "面对非警务指令也不得滥用治安管理权力",
-      "D": "面对非警务指令必须照办"
-    }
-  },
-  {
-    "id": "ps-intro-12",
-    "homework": "第一章 导论",
-    "question": "治安管理中的“专群结合”原则是指？",
-    "answer": "B",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 12,
-    "type": "single",
-    "tags": [
-      "第一章 导论",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。B对应课程对主体与参与机制的完整表述，强调专门机关依法履职并依靠群众。",
-    "detail": "学习通原题号：第 12 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《人民警察法》https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html；《行政处罚法》https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html",
-    "options": {
-      "A": "专门工作与群众服务相结合",
-      "B": "专门机关管理与依靠群众相结合",
-      "C": "专门防范与群防群治相结合",
-      "D": "专门斗争与群众斗争相结合"
-    }
-  },
-  {
-    "id": "ps-intro-15",
-    "homework": "第一章 导论",
-    "question": "关于“治安管理学”，以下哪一项不正确？",
-    "answer": "B",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 15,
-    "type": "single",
-    "tags": [
-      "第一章 导论",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。实验可以是研究方法之一，不能等同于实务上的基本工作方法。",
-    "detail": "学习通原题号：第 15 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《人民警察法》https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html；《行政处罚法》https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html",
-    "options": {
-      "A": "研究社会治安管理制度、措施及防控等",
-      "B": "治安管理的基本工作方法是实验研究法",
-      "C": "治安管理有关的问题和现象是学科研究内容",
-      "D": "与法学、政治学、社会学、管理学、公安学联系紧密"
-    }
-  },
-  {
-    "id": "ps-intro-16",
-    "homework": "第一章 导论",
-    "question": "治安管理职能的设定和来源是？",
-    "answer": "C",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 16,
-    "type": "single",
-    "tags": [
-      "第一章 导论",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。职权来源是法律规范，而非目标、职责口号或个人指令。",
-    "detail": "学习通原题号：第 16 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《人民警察法》https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html；《行政处罚法》https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html",
-    "options": {
-      "A": "部门领导的指示",
-      "B": "政府工作目标",
-      "C": "宪法和法律法规的规定",
-      "D": "治安管理的目标"
-    }
-  },
-  {
-    "id": "ps-intro-17",
-    "homework": "第一章 导论",
-    "question": "“尊重和保障人权”第一次写入哪一次党代会报告？",
-    "answer": "D",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 17,
-    "type": "single",
-    "tags": [
-      "第一章 导论",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。国务院新闻办公室白皮书说明1997年中共十五大首次写入大会报告；2004年写入宪法是另一时间节点。",
-    "detail": "学习通原题号：第 17 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《人民警察法》https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html；《行政处罚法》https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html",
-    "options": {
-      "A": "十九大报告",
-      "B": "十八大报告",
-      "C": "十六大报告",
-      "D": "十五大报告"
-    }
-  },
-  {
-    "id": "ps-intro-18",
-    "homework": "第一章 导论",
-    "question": "国务院何时制定并颁布《全面推进依法行政实施纲要》？",
-    "answer": "C",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 18,
-    "type": "single",
-    "tags": [
-      "第一章 导论",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。对应国发〔2004〕10号，文件发布于2004年3月。",
-    "detail": "学习通原题号：第 18 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《人民警察法》https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html；《行政处罚法》https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html",
-    "options": {
-      "A": "2007年10月",
-      "B": "2010年7月",
-      "C": "2004年3月",
-      "D": "2006年3月"
-    }
-  },
-  {
-    "id": "ps-intro-19",
-    "homework": "第一章 导论",
-    "question": "贯彻“预防为主、保障安全”的基本要求，哪一项不正确？",
-    "answer": "D",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 19,
-    "type": "single",
-    "tags": [
-      "第一章 导论",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。本题问事前预警和防控原则；D转向事后打击且表述过于绝对。",
-    "detail": "学习通原题号：第 19 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《人民警察法》https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html；《行政处罚法》https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html",
-    "options": {
-      "A": "牢固树立预防为主、保障安全意识",
-      "B": "治安管理工作要有预见性",
-      "C": "制定采取有针对性的预防措施",
-      "D": "以打促防，从严从快打击各种违法犯罪"
-    }
-  },
-  {
-    "id": "ps-intro-20",
-    "homework": "第一章 导论",
-    "question": "2004年3月14日，哪项写入宪法修正案？",
-    "answer": "A",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 20,
-    "type": "single",
-    "tags": [
-      "第一章 导论",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。2004年宪法修正案在第33条增写人权保障。",
-    "detail": "学习通原题号：第 20 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《人民警察法》https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html；《行政处罚法》https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html",
-    "options": {
-      "A": "国家尊重和保障人权",
-      "B": "坚持以人为本",
-      "C": "严格执法",
-      "D": "预防为主"
-    }
-  },
-  {
-    "id": "ps-intro-22",
-    "homework": "第一章 导论",
-    "question": "公安机关在夏季治安整治行动中打击“黄赌毒”违法犯罪。最能体现治安管理核心职能的是？",
-    "answer": "B",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 22,
-    "type": "single",
-    "tags": [
-      "第一章 导论",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。题目要的是此举直接维护的对象，即社会治安秩序，而非宽泛的行政管理属性。",
-    "detail": "学习通原题号：第 22 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《人民警察法》https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html；《行政处罚法》https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html",
-    "options": {
-      "A": "维护总体国家安全中的政治安全",
-      "B": "履行维护社会治安秩序的具体职责",
-      "C": "强化市场经营许可",
-      "D": "行使国家行政管理职能"
-    }
-  },
-  {
-    "id": "ps-intro-23",
-    "homework": "第一章 导论",
-    "question": "民警执法依法留存录音录像，直接体现了何种治安管理原则？",
-    "answer": "A",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 23,
-    "type": "single",
-    "tags": [
-      "第一章 导论",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。记录执法过程是程序规范和可追溯的体现，直接对应依法行政。此题按所考知识点改写，不引用题干未经核实的文件标题。",
-    "detail": "学习通原题号：第 23 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《人民警察法》https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html；《行政处罚法》https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html",
-    "options": {
-      "A": "依法行政",
-      "B": "国家机器的暴力属性",
-      "C": "优先保障社会秩序",
-      "D": "安全治理的基础地位"
-    }
-  },
-  {
-    "id": "ps-intro-24",
-    "homework": "第一章 导论",
-    "question": "公安机关治理网络水军等扰乱网络秩序行为，在所列选项中属于？",
-    "answer": "B",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 24,
-    "type": "single",
-    "tags": [
-      "第一章 导论",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。按题干考查的是行为对公共秩序的侵害，不是实体行业许可或活动安保。",
-    "detail": "学习通原题号：第 24 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《人民警察法》https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html；《行政处罚法》https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html",
-    "options": {
-      "A": "大型群众性活动安保",
-      "B": "针对扰乱公共秩序的行为",
-      "C": "特种行业数据安全",
-      "D": "危险物品网络销售"
-    }
-  },
-  {
-    "id": "ps-intro-25",
-    "homework": "第一章 导论",
-    "question": "公安机关联合社区网格员排查公共安全隐患，体现哪类主体协同？",
-    "answer": "A",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 25,
-    "type": "single",
-    "tags": [
-      "第一章 导论",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。专门机关与基层社会力量协同，不是把执法决定权交给网格员。",
-    "detail": "学习通原题号：第 25 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《人民警察法》https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html；《行政处罚法》https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html",
-    "options": {
-      "A": "国家治安管理与基层群众力量协作",
-      "B": "行政管理与卫生许可职能交叉",
-      "C": "安全观念替代基层治安管理",
-      "D": "公安机关独立行使全部治理职能"
-    }
-  },
-  {
-    "id": "ps-intro-26",
-    "homework": "第一章 导论",
-    "question": "某地依法追究涉诈推广团伙责任，同时开展反诈普法。最直接体现哪项原则？",
-    "answer": "B",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 26,
-    "type": "single",
-    "tags": [
-      "第一章 导论",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。追究责任和开展普法这对动作直接体现处罚与教育相结合。参见《行政处罚法》第6条。",
-    "detail": "学习通原题号：第 26 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《人民警察法》https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html；《行政处罚法》https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html",
-    "options": {
-      "A": "依法行政",
-      "B": "教育与处罚结合",
-      "C": "管理与服务相统一",
-      "D": "预防为主保障安全"
-    }
-  },
-  {
-    "id": "ps-intro-27",
-    "homework": "第一章 导论",
-    "question": "公安机关发现小旅馆经营手续不全，依法责令整改并提供办事指引，体现哪项原则？",
-    "answer": "B",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 27,
-    "type": "single",
-    "tags": [
-      "第一章 导论",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。既依法监督经营，又为合法办理提供帮助，故选管理与服务并重。",
-    "detail": "学习通原题号：第 27 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《人民警察法》https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html；《行政处罚法》https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html",
-    "options": {
-      "A": "专门机关管理与依靠群众结合",
-      "B": "管理与服务相统一",
-      "C": "尊重和保障人权",
-      "D": "公开管理与秘密工作结合"
-    }
-  },
-  {
-    "id": "ps-intro-28",
-    "homework": "第一章 导论",
-    "question": "大型活动采取人流监测、提前预警并疏导，最直接体现哪项原则？",
-    "answer": "A",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 28,
-    "type": "single",
-    "tags": [
-      "第一章 导论",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。在风险演变为事故前预警疏导，是事前防控。",
-    "detail": "学习通原题号：第 28 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《人民警察法》https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html；《行政处罚法》https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html",
-    "options": {
-      "A": "预防为主保障安全",
-      "B": "专门机关管理与依靠群众结合",
-      "C": "依法行政",
-      "D": "公开管理与秘密工作结合"
-    }
-  },
-  {
-    "id": "ps-intro-30",
-    "homework": "第一章 导论",
-    "question": "节假日加强人员密集区域巡逻防控，最直接体现治安管理的哪项核心职能？",
-    "answer": "D",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 30,
-    "type": "single",
-    "tags": [
-      "第一章 导论",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。材料重点是加强防控、确保社会稳定和正常秩序，不是某一种服务或事后打击。",
-    "detail": "学习通原题号：第 30 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《人民警察法》https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html；《行政处罚法》https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html",
-    "options": {
-      "A": "服务社会与服务群众",
-      "B": "社会控制与治理",
-      "C": "严厉打击违法犯罪",
-      "D": "维护社会治安秩序与社会稳定"
-    }
-  },
-  {
-    "id": "ps-intro-31",
-    "homework": "第一章 导论",
-    "question": "早期曾将“治”与“安”连在一起使用的有？",
-    "answer": "CD",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 31,
-    "type": "multiple",
-    "tags": [
-      "第一章 导论",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。本题考早期文献例证；韩非《显学》与贾谊《陈政事疏》都有相关用语，但不据此认定谁最早。",
-    "detail": "学习通原题号：第 31 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《人民警察法》https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html；《行政处罚法》https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html",
-    "options": {
-      "A": "唐太宗",
-      "B": "宋太祖",
-      "C": "韩非",
-      "D": "贾谊"
-    }
-  },
-  {
-    "id": "ps-intro-33",
-    "homework": "第一章 导论",
-    "question": "《韩非子·显学》提到影响“治安”的因素包括哪些？",
-    "answer": "ABCD",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 33,
-    "type": "multiple",
-    "tags": [
-      "第一章 导论",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。原文分别说到耕作、刑罚、征赋与备战征发。是古代文本理解，不是现代治安处罚法的条文。",
-    "detail": "学习通原题号：第 33 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《人民警察法》https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html；《行政处罚法》https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html",
-    "options": {
-      "A": "农业",
-      "B": "刑罚",
-      "C": "赋税",
-      "D": "兵役、徭役"
-    }
-  },
-  {
-    "id": "ps-intro-41",
-    "homework": "第一章 导论",
-    "question": "关于“治安管理是国家行政管理的重要组成部分”，下列说法正确的是？",
-    "answer": "AB",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 41,
-    "type": "multiple",
-    "tags": [
-      "第一章 导论",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。A、B符合职权法定和行政属性，C、D把一个行政领域的作用扩大到其他国家职能或全部安全治理。",
-    "detail": "学习通原题号：第 41 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《人民警察法》https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html；《行政处罚法》https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html",
-    "options": {
-      "A": "治安管理权须通过法律授权行使",
-      "B": "治安管理包含行政许可等职能",
-      "C": "治安管理可替代立法司法",
-      "D": "治安管理目标等同整个国家治理中的安全治理"
-    }
-  },
-  {
-    "id": "ps-intro-42",
-    "homework": "第一章 导论",
-    "question": "下列新闻事件与“治安管理”概念的对应关系正确的有？",
-    "answer": "ABC",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 42,
-    "type": "multiple",
-    "tags": [
-      "第一章 导论",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。A、B、C三组分别体现治理领域、直接职能和行政性质；调解不能代替司法裁判。",
-    "detail": "学习通原题号：第 42 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《人民警察法》https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html；《行政处罚法》https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html",
-    "options": {
-      "A": "公安“护校安园”对应国家治理中的公共安全",
-      "B": "夏季治安整治对应维护治安秩序",
-      "C": "依法核发旅馆业特种行业许可体现行政管理属性",
-      "D": "派出所调解纠纷可以替代法院审判"
-    }
-  },
-  {
-    "id": "ps-intro-47",
-    "homework": "第一章 导论",
-    "question": "公安机关依法管理社会治安秩序的活动属于国家行政管理。",
-    "answer": "对",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 47,
-    "type": "judge",
-    "tags": [
-      "第一章 导论",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。本题考行政属性，不能把公安机关的所有活动都归同一类别。",
-    "detail": "学习通原题号：第 47 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《人民警察法》https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html；《行政处罚法》https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html"
-  },
-  {
-    "id": "ps-intro-48",
-    "homework": "第一章 导论",
-    "question": "古代“治安”和现代意义的“治安”管理内涵一样。",
-    "answer": "错",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 48,
-    "type": "judge",
-    "tags": [
-      "第一章 导论",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。古代偏重治国安邦，现代治安管理有特定的公安职责、法律依据和对象。",
-    "detail": "学习通原题号：第 48 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《人民警察法》https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html；《行政处罚法》https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html"
-  },
-  {
-    "id": "ps-intro-50",
-    "homework": "第一章 导论",
-    "question": "治安管理原则用于指导公安工作实践，为基层公安工作服务。",
-    "answer": "对",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 50,
-    "type": "judge",
-    "tags": [
-      "第一章 导论",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。原则不只是理论分类，还为实际履职提供方向；具体处理仍须遵循法律法规。",
-    "detail": "学习通原题号：第 50 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《人民警察法》https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html；《行政处罚法》https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html"
-  },
-  {
-    "id": "ps-intro-51",
-    "homework": "第一章 导论",
-    "question": "公开管理与秘密工作相结合的原则，是公安工作专门机关与广大群众相结合方针的具体化。",
-    "answer": "错",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 51,
-    "type": "judge",
-    "tags": [
-      "第一章 导论",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。这是混淆两个原则：前者是工作方式的组织，后者是专门机关与群众的协同。",
-    "detail": "学习通原题号：第 51 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《人民警察法》https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html；《行政处罚法》https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html"
-  },
-  {
-    "id": "ps-intro-52",
-    "homework": "第一章 导论",
-    "question": "依法协助其他国家行政管理，也是治安管理的任务之一。",
-    "answer": "对",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 52,
-    "type": "judge",
-    "tags": [
-      "第一章 导论",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。课程把依法协助其他行政管理列为任务之一。协助要在法定职权内，不是代行其他部门职责。",
-    "detail": "学习通原题号：第 52 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《人民警察法》https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html；《行政处罚法》https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html"
-  },
-  {
-    "id": "ps-intro-53",
-    "homework": "第一章 导论",
-    "question": "治安管理的任务在不同时期只是侧重不同，但具体任务稳定不变。",
-    "answer": "错",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 53,
-    "type": "judge",
-    "tags": [
-      "第一章 导论",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。治安形势与制度变化会改变具体任务，不能把总体目标的稳定性套到每项工作。",
-    "detail": "学习通原题号：第 53 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《人民警察法》https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html；《行政处罚法》https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html"
-  },
-  {
-    "id": "ps-intro-54",
-    "homework": "第一章 导论",
-    "question": "治安管理是由国家司法机关实施的行政行为。",
-    "answer": "错",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 54,
-    "type": "judge",
-    "tags": [
-      "第一章 导论",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。题目中的治安管理是公安行政管理，不能与司法裁判混为一谈。",
-    "detail": "学习通原题号：第 54 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《人民警察法》https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html；《行政处罚法》https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html"
-  },
-  {
-    "id": "ps-org-02",
-    "homework": "治安管理组织",
-    "question": "关于不同层级公安机关内设治安管理机构，下列哪项符合其职能？",
-    "answer": "D",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 2,
-    "type": "single",
-    "tags": [
-      "治安管理组织",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。题目区分宏观指导与具体行政业务。直辖市相应机构可依法实施部分具体业务；不能把一般户口登记当作省级总队日常窗口业务。",
-    "detail": "学习通原题号：第 2 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《公安机关组织管理条例》https://gaj.cq.gov.cn/zwgk/zfxxgkml/zcwj/xzfg/202402/t20240201_12890437.html；《保安服务管理条例》https://xzfg.moj.gov.cn/front/law/detail?LawID=301；公安公开资料https://gat.fj.gov.cn/jwdt/gayw/202209/t20220919_5995422.htm",
-    "options": {
-      "A": "县级市公安局内设机构不实施本县市治安业务",
-      "B": "地级市公安局治安支队不指导当地市治安工作",
-      "C": "省公安厅人口管理总队直接办理具体户口登记",
-      "D": "某直辖市公安局交通管理局负责某些具体交通管理业务"
-    }
-  },
-  {
-    "id": "ps-org-03",
-    "homework": "治安管理组织",
-    "question": "以下对公安派出所性质的表述，哪个正确？",
-    "answer": "D",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 3,
-    "type": "single",
-    "tags": [
-      "治安管理组织",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。关键是“派出机构”，不是乡镇政府或街道机关的内设科室。",
-    "detail": "学习通原题号：第 3 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《公安机关组织管理条例》https://gaj.cq.gov.cn/zwgk/zfxxgkml/zcwj/xzfg/202402/t20240201_12890437.html；《保安服务管理条例》https://xzfg.moj.gov.cn/front/law/detail?LawID=301；公安公开资料https://gat.fj.gov.cn/jwdt/gayw/202209/t20220919_5995422.htm",
-    "options": {
-      "A": "县级公安机关的普通下级职能部门",
-      "B": "乡镇政府或城市街道的下属职能部门",
-      "C": "地市公安机关普通下级职能部门",
-      "D": "市、县级公安机关依法设置的派出机构"
-    }
-  },
-  {
-    "id": "ps-org-05",
-    "homework": "治安管理组织",
-    "question": "保安员小吴担任单位门卫，发现无出入证车辆欲驶入，正确做法是？",
-    "answer": "D",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 5,
-    "type": "single",
-    "tags": [
-      "治安管理组织",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。《保安服务管理条例》第29、30条区别查验证件、登记出入车辆与限制自由、扣押财物等禁止行为。",
-    "detail": "学习通原题号：第 5 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《公安机关组织管理条例》https://gaj.cq.gov.cn/zwgk/zfxxgkml/zcwj/xzfg/202402/t20240201_12890437.html；《保安服务管理条例》https://xzfg.moj.gov.cn/front/law/detail?LawID=301；公安公开资料https://gat.fj.gov.cn/jwdt/gayw/202209/t20220919_5995422.htm",
-    "options": {
-      "A": "把驾驶员带入值班室查问",
-      "B": "强行检查车辆",
-      "C": "扣留可疑车辆",
-      "D": "按门卫职责查看证件、登记车辆"
-    }
-  },
-  {
-    "id": "ps-org-08",
-    "homework": "治安管理组织",
-    "question": "关于警务辅助人员的表述，哪项正确？",
-    "answer": "D",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 8,
-    "type": "single",
-    "tags": [
-      "治安管理组织",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。辅警不具有人民警察身份，不得独立以执法主体身份作行政决定。D为政府规范的基本口径。",
-    "detail": "学习通原题号：第 8 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《公安机关组织管理条例》https://gaj.cq.gov.cn/zwgk/zfxxgkml/zcwj/xzfg/202402/t20240201_12890437.html；《保安服务管理条例》https://xzfg.moj.gov.cn/front/law/detail?LawID=301；公安公开资料https://gat.fj.gov.cn/jwdt/gayw/202209/t20220919_5995422.htm",
-    "options": {
-      "A": "具备独立执法主体资格",
-      "B": "具有人民警察身份",
-      "C": "可以独立直接执法",
-      "D": "在民警指挥监督下开展辅助性工作"
-    }
-  },
-  {
-    "id": "ps-org-09",
-    "homework": "治安管理组织",
-    "question": "王小洪2022年署名文章谈深化矛盾纠纷排查化解时，提到坚持和发展什么？",
-    "answer": "C",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 9,
-    "type": "single",
-    "tags": [
-      "治安管理组织",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。题目问署名文章的具体用语，C比不带时代限定的B更精确。",
-    "detail": "学习通原题号：第 9 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《公安机关组织管理条例》https://gaj.cq.gov.cn/zwgk/zfxxgkml/zcwj/xzfg/202402/t20240201_12890437.html；《保安服务管理条例》https://xzfg.moj.gov.cn/front/law/detail?LawID=301；公安公开资料https://gat.fj.gov.cn/jwdt/gayw/202209/t20220919_5995422.htm",
-    "options": {
-      "A": "百万警进千万家",
-      "B": "“枫桥经验”",
-      "C": "新时代“枫桥经验”",
-      "D": "平安建设"
-    }
-  },
-  {
-    "id": "ps-org-10",
-    "homework": "治安管理组织",
-    "question": "推进“情报、指挥、行动”一体化等改革时，派出所推行的警务运行机制是？",
-    "answer": "A",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 10,
-    "type": "single",
-    "tags": [
-      "治安管理组织",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。公安公开报道说明了社区警务队、执法办案队及综合指挥室的“两队一室”机制。",
-    "detail": "学习通原题号：第 10 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《公安机关组织管理条例》https://gaj.cq.gov.cn/zwgk/zfxxgkml/zcwj/xzfg/202402/t20240201_12890437.html；《保安服务管理条例》https://xzfg.moj.gov.cn/front/law/detail?LawID=301；公安公开资料https://gat.fj.gov.cn/jwdt/gayw/202209/t20220919_5995422.htm",
-    "options": {
-      "A": "“两队一室”",
-      "B": "“三队一室”",
-      "C": "“两队两室”",
-      "D": "“三队两室”"
-    }
-  },
-  {
-    "id": "ps-org-11",
-    "homework": "治安管理组织",
-    "question": "物业服务企业依据物业服务合同为业主提供治安防范服务，经费最终通常来自谁？",
-    "answer": "D",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 11,
-    "type": "single",
-    "tags": [
-      "治安管理组织",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。物业企业依据服务合同履行安保职责，业主按约支付物业费。业主委员会不是最终费用承担方。参见《民法典》第944条。",
-    "detail": "学习通原题号：第 11 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《公安机关组织管理条例》https://gaj.cq.gov.cn/zwgk/zfxxgkml/zcwj/xzfg/202402/t20240201_12890437.html；《保安服务管理条例》https://xzfg.moj.gov.cn/front/law/detail?LawID=301；公安公开资料https://gat.fj.gov.cn/jwdt/gayw/202209/t20220919_5995422.htm",
-    "options": {
-      "A": "业主委员会",
-      "B": "物业公司",
-      "C": "街道居委会",
-      "D": "业主"
-    }
-  },
-  {
-    "id": "ps-org-13",
-    "homework": "治安管理组织",
-    "question": "关于治安志愿者组织，哪项表述不正确？",
-    "answer": "D",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 13,
-    "type": "single",
-    "tags": [
-      "治安管理组织",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。志愿服务以自愿、无偿、公益为基本属性，不能把谋利作为组织定义。参见《志愿服务条例》第2条。",
-    "detail": "学习通原题号：第 13 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《公安机关组织管理条例》https://gaj.cq.gov.cn/zwgk/zfxxgkml/zcwj/xzfg/202402/t20240201_12890437.html；《保安服务管理条例》https://xzfg.moj.gov.cn/front/law/detail?LawID=301；公安公开资料https://gat.fj.gov.cn/jwdt/gayw/202209/t20220919_5995422.htm",
-    "options": {
-      "A": "积极参与提供治安服务",
-      "B": "自愿贡献时间与精力",
-      "C": "可以追求个人价值实现",
-      "D": "以谋求利益回报为目的"
-    }
-  },
-  {
-    "id": "ps-org-15",
-    "homework": "治安管理组织",
-    "question": "下列哪项业务可由治安管理辅助人员依法协助开展？",
-    "answer": "D",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 15,
-    "type": "single",
-    "tags": [
-      "治安管理组织",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。协助登记可以在授权监督下开展，独立执法、案件办理不属于辅助人员权限。复习改写明确“协助”。",
-    "detail": "学习通原题号：第 15 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《公安机关组织管理条例》https://gaj.cq.gov.cn/zwgk/zfxxgkml/zcwj/xzfg/202402/t20240201_12890437.html；《保安服务管理条例》https://xzfg.moj.gov.cn/front/law/detail?LawID=301；公安公开资料https://gat.fj.gov.cn/jwdt/gayw/202209/t20220919_5995422.htm",
-    "options": {
-      "A": "独立处置交通事故",
-      "B": "承担武装巡逻",
-      "C": "独立执法办案",
-      "D": "协助流动人口登记"
-    }
-  },
-  {
-    "id": "ps-org-16",
-    "homework": "治安管理组织",
-    "question": "派出所开展群众工作时，宣传教育内容可以包括哪些？",
-    "answer": "ACD",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 16,
-    "type": "multiple",
-    "tags": [
-      "治安管理组织",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。宣传教育可涉及价值观、政策和法规，不应把未公开侦办案情作为一般宣传素材。",
-    "detail": "学习通原题号：第 16 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《公安机关组织管理条例》https://gaj.cq.gov.cn/zwgk/zfxxgkml/zcwj/xzfg/202402/t20240201_12890437.html；《保安服务管理条例》https://xzfg.moj.gov.cn/front/law/detail?LawID=301；公安公开资料https://gat.fj.gov.cn/jwdt/gayw/202209/t20220919_5995422.htm",
-    "options": {
-      "A": "社会主义核心价值观",
-      "B": "正在侦办案件的具体情况",
-      "C": "党的路线方针政策",
-      "D": "法律法规"
-    }
-  },
-  {
-    "id": "ps-org-18",
-    "homework": "治安管理组织",
-    "question": "哪些属于治安管理专职辅助力量？",
-    "answer": "ABC",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 18,
-    "type": "multiple",
-    "tags": [
-      "治安管理组织",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。特警是正式公安警务力量，不是专职辅助组织。",
-    "detail": "学习通原题号：第 18 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《公安机关组织管理条例》https://gaj.cq.gov.cn/zwgk/zfxxgkml/zcwj/xzfg/202402/t20240201_12890437.html；《保安服务管理条例》https://xzfg.moj.gov.cn/front/law/detail?LawID=301；公安公开资料https://gat.fj.gov.cn/jwdt/gayw/202209/t20220919_5995422.htm",
-    "options": {
-      "A": "专职巡防队",
-      "B": "交通协管员",
-      "C": "流动人口协管员",
-      "D": "特警队"
-    }
-  },
-  {
-    "id": "ps-org-20",
-    "homework": "治安管理组织",
-    "question": "新时代枫桥经验常见基层治理表述包括哪些？",
-    "answer": "ACD",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 20,
-    "type": "multiple",
-    "tags": [
-      "治安管理组织",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。考基层治理中的平安、服务和矛盾就地化解，不是把“程序不遗漏”加入这一并列口号。",
-    "detail": "学习通原题号：第 20 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《公安机关组织管理条例》https://gaj.cq.gov.cn/zwgk/zfxxgkml/zcwj/xzfg/202402/t20240201_12890437.html；《保安服务管理条例》https://xzfg.moj.gov.cn/front/law/detail?LawID=301；公安公开资料https://gat.fj.gov.cn/jwdt/gayw/202209/t20220919_5995422.htm",
-    "options": {
-      "A": "平安不出事",
-      "B": "程序不遗漏",
-      "C": "服务不缺位",
-      "D": "矛盾不上交"
-    }
-  },
-  {
-    "id": "ps-org-21",
-    "homework": "治安管理组织",
-    "question": "保安服务公司根据合同派员可以提供哪些服务？",
-    "answer": "ABCD",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 21,
-    "type": "multiple",
-    "tags": [
-      "治安管理组织",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。《保安服务管理条例》第2条列明这些服务，服务行为不得越过公安行政执法权限。",
-    "detail": "学习通原题号：第 21 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《公安机关组织管理条例》https://gaj.cq.gov.cn/zwgk/zfxxgkml/zcwj/xzfg/202402/t20240201_12890437.html；《保安服务管理条例》https://xzfg.moj.gov.cn/front/law/detail?LawID=301；公安公开资料https://gat.fj.gov.cn/jwdt/gayw/202209/t20220919_5995422.htm",
-    "options": {
-      "A": "巡逻",
-      "B": "门卫",
-      "C": "安全风险评估",
-      "D": "安全检查"
-    }
-  },
-  {
-    "id": "ps-org-23",
-    "homework": "治安管理组织",
-    "question": "关于保安服务公司设立，需审查哪些条件？",
-    "answer": "ABCD",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 23,
-    "type": "multiple",
-    "tags": [
-      "治安管理组织",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。《保安服务管理条例》第8、9条列出人员、资本、设施、制度等条件，申请时提交相应证明材料。",
-    "detail": "学习通原题号：第 23 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《公安机关组织管理条例》https://gaj.cq.gov.cn/zwgk/zfxxgkml/zcwj/xzfg/202402/t20240201_12890437.html；《保安服务管理条例》https://xzfg.moj.gov.cn/front/law/detail?LawID=301；公安公开资料https://gat.fj.gov.cn/jwdt/gayw/202209/t20220919_5995422.htm",
-    "options": {
-      "A": "主要管理人员的资格背景",
-      "B": "内部管理制度",
-      "C": "所需设施装备",
-      "D": "注册资本等设立条件"
-    }
-  },
-  {
-    "id": "ps-org-24",
-    "homework": "治安管理组织",
-    "question": "王小洪2022年署名文章明确列举的治安志愿者组织品牌，以下哪些在文中出现？",
-    "answer": "ABC",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 24,
-    "type": "multiple",
-    "tags": [
-      "治安管理组织",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。福建省公安厅转载原文明确举了前三项及沈阳义勇，未在该段列举南京守望。",
-    "detail": "学习通原题号：第 24 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《公安机关组织管理条例》https://gaj.cq.gov.cn/zwgk/zfxxgkml/zcwj/xzfg/202402/t20240201_12890437.html；《保安服务管理条例》https://xzfg.moj.gov.cn/front/law/detail?LawID=301；公安公开资料https://gat.fj.gov.cn/jwdt/gayw/202209/t20220919_5995422.htm",
-    "options": {
-      "A": "厦门百姓",
-      "B": "杭州义警",
-      "C": "朝阳群众",
-      "D": "南京守望"
-    }
-  },
-  {
-    "id": "ps-org-26",
-    "homework": "治安管理组织",
-    "question": "公安机关执法勤务机构实行队建制，称为总队、支队、大队、中队。",
-    "answer": "对",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 26,
-    "type": "judge",
-    "tags": [
-      "治安管理组织",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。与《公安机关组织管理条例》有关执法勤务机构队建制的规定一致。",
-    "detail": "学习通原题号：第 26 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《公安机关组织管理条例》https://gaj.cq.gov.cn/zwgk/zfxxgkml/zcwj/xzfg/202402/t20240201_12890437.html；《保安服务管理条例》https://xzfg.moj.gov.cn/front/law/detail?LawID=301；公安公开资料https://gat.fj.gov.cn/jwdt/gayw/202209/t20220919_5995422.htm"
-  },
-  {
-    "id": "ps-org-27",
-    "homework": "治安管理组织",
-    "question": "县级以上地方人民政府公安机关派出机构、内设执法勤务机构和不设区的市县公安局，可以根据工作需要设置主管政治工作的警官职务。",
-    "answer": "对",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 27,
-    "type": "judge",
-    "tags": [
-      "治安管理组织",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。《公安机关组织管理条例》对按工作需要设置政治委员、教导员、指导员等作了规定。",
-    "detail": "学习通原题号：第 27 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《公安机关组织管理条例》https://gaj.cq.gov.cn/zwgk/zfxxgkml/zcwj/xzfg/202402/t20240201_12890437.html；《保安服务管理条例》https://xzfg.moj.gov.cn/front/law/detail?LawID=301；公安公开资料https://gat.fj.gov.cn/jwdt/gayw/202209/t20220919_5995422.htm"
-  },
-  {
-    "id": "ps-org-28",
-    "homework": "治安管理组织",
-    "question": "县级以上地方公安机关和公安分局内设机构分为后勤保障机构和对外执法机构。",
-    "answer": "错",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 28,
-    "type": "judge",
-    "tags": [
-      "治安管理组织",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。《公安机关组织管理条例》采用综合管理机构和执法勤务机构等法定名称，不是题干这组称谓。",
-    "detail": "学习通原题号：第 28 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《公安机关组织管理条例》https://gaj.cq.gov.cn/zwgk/zfxxgkml/zcwj/xzfg/202402/t20240201_12890437.html；《保安服务管理条例》https://xzfg.moj.gov.cn/front/law/detail?LawID=301；公安公开资料https://gat.fj.gov.cn/jwdt/gayw/202209/t20220919_5995422.htm"
-  },
-  {
-    "id": "ps-org-29",
-    "homework": "治安管理组织",
-    "question": "公安派出所所长履行警务指挥职责，实行警官职务序列。",
-    "answer": "对",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 29,
-    "type": "judge",
-    "tags": [
-      "治安管理组织",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。《公安机关组织管理条例》区分警务指挥职责与执行职责，前者对应警官职务序列。",
-    "detail": "学习通原题号：第 29 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《公安机关组织管理条例》https://gaj.cq.gov.cn/zwgk/zfxxgkml/zcwj/xzfg/202402/t20240201_12890437.html；《保安服务管理条例》https://xzfg.moj.gov.cn/front/law/detail?LawID=301；公安公开资料https://gat.fj.gov.cn/jwdt/gayw/202209/t20220919_5995422.htm"
-  },
-  {
-    "id": "ps-org-31",
-    "homework": "治安管理组织",
-    "question": "《禁毒法》第10条鼓励志愿人员参与禁毒宣传教育和戒毒服务，地方人民政府应指导培训并提供必要条件。",
-    "answer": "对",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 31,
-    "type": "judge",
-    "tags": [
-      "治安管理组织",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。对应《禁毒法》第10条。志愿参与不等于享有执法职权。",
-    "detail": "学习通原题号：第 31 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《公安机关组织管理条例》https://gaj.cq.gov.cn/zwgk/zfxxgkml/zcwj/xzfg/202402/t20240201_12890437.html；《保安服务管理条例》https://xzfg.moj.gov.cn/front/law/detail?LawID=301；公安公开资料https://gat.fj.gov.cn/jwdt/gayw/202209/t20220919_5995422.htm"
-  },
-  {
-    "id": "ps-org-32",
-    "homework": "治安管理组织",
-    "question": "警务辅助人员包括文职、辅警、专职守护押运三类。",
-    "answer": "错",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 32,
-    "type": "judge",
-    "tags": [
-      "治安管理组织",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。通常按职责分文职辅警、勤务辅警；“辅警”是统称，“专职守护押运”不是与两者并列的通用分类。",
-    "detail": "学习通原题号：第 32 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《公安机关组织管理条例》https://gaj.cq.gov.cn/zwgk/zfxxgkml/zcwj/xzfg/202402/t20240201_12890437.html；《保安服务管理条例》https://xzfg.moj.gov.cn/front/law/detail?LawID=301；公安公开资料https://gat.fj.gov.cn/jwdt/gayw/202209/t20220919_5995422.htm"
-  },
-  {
-    "id": "ps-org-33",
-    "homework": "治安管理组织",
-    "question": "县市级治安管理机构以实施具体治安管理业务为主。",
-    "answer": "对",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 33,
-    "type": "judge",
-    "tags": [
-      "治安管理组织",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。按本课层级分工，基层负责辖区具体业务，上级承担较多统筹、指导和监督工作。",
-    "detail": "学习通原题号：第 33 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《公安机关组织管理条例》https://gaj.cq.gov.cn/zwgk/zfxxgkml/zcwj/xzfg/202402/t20240201_12890437.html；《保安服务管理条例》https://xzfg.moj.gov.cn/front/law/detail?LawID=301；公安公开资料https://gat.fj.gov.cn/jwdt/gayw/202209/t20220919_5995422.htm"
-  },
-  {
-    "id": "ps-org-37",
-    "homework": "治安管理组织",
-    "question": "县级以上人民政府公安机关依照法律、行政法规规定的权限和程序设置。",
-    "answer": "对",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 37,
-    "type": "judge",
-    "tags": [
-      "治安管理组织",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。对应《公安机关组织管理条例》关于机构依法设置的规定。",
-    "detail": "学习通原题号：第 37 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《公安机关组织管理条例》https://gaj.cq.gov.cn/zwgk/zfxxgkml/zcwj/xzfg/202402/t20240201_12890437.html；《保安服务管理条例》https://xzfg.moj.gov.cn/front/law/detail?LawID=301；公安公开资料https://gat.fj.gov.cn/jwdt/gayw/202209/t20220919_5995422.htm"
-  },
-  {
-    "id": "ps-org-39",
-    "homework": "治安管理组织",
-    "question": "县级以上地方人民政府公安机关设督察长，由同级公安机关行政首长兼任。",
-    "answer": "对",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 39,
-    "type": "judge",
-    "tags": [
-      "治安管理组织",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。现行《公安机关督察条例》将旧规定中的领导成员副职调整为行政首长兼任，复习时须区分版本。",
-    "detail": "学习通原题号：第 39 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《公安机关组织管理条例》https://gaj.cq.gov.cn/zwgk/zfxxgkml/zcwj/xzfg/202402/t20240201_12890437.html；《保安服务管理条例》https://xzfg.moj.gov.cn/front/law/detail?LawID=301；公安公开资料https://gat.fj.gov.cn/jwdt/gayw/202209/t20220919_5995422.htm"
-  },
-  {
-    "id": "ps-org-42",
-    "homework": "治安管理组织",
-    "question": "单位内部保卫组织在本单位内部从事门卫、巡逻、守护、消防、交通等安全防范工作。",
-    "answer": "对",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 42,
-    "type": "judge",
-    "tags": [
-      "治安管理组织",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。《企业事业单位内部治安保卫条例》要求单位负责内部治安防范，内部保卫组织不替代公安机关执法。",
-    "detail": "学习通原题号：第 42 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《公安机关组织管理条例》https://gaj.cq.gov.cn/zwgk/zfxxgkml/zcwj/xzfg/202402/t20240201_12890437.html；《保安服务管理条例》https://xzfg.moj.gov.cn/front/law/detail?LawID=301；公安公开资料https://gat.fj.gov.cn/jwdt/gayw/202209/t20220919_5995422.htm"
-  },
-  {
-    "id": "ps-org-44",
-    "homework": "治安管理组织",
-    "question": "治安管理行业协会是自愿组成、实行行业服务和自律管理的营业性社会团体。",
-    "answer": "错",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 44,
-    "type": "judge",
-    "tags": [
-      "治安管理组织",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。行业协会属于非营利社会组织，提供行业服务和自律并不等于以营利为目的。",
-    "detail": "学习通原题号：第 44 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《公安机关组织管理条例》https://gaj.cq.gov.cn/zwgk/zfxxgkml/zcwj/xzfg/202402/t20240201_12890437.html；《保安服务管理条例》https://xzfg.moj.gov.cn/front/law/detail?LawID=301；公安公开资料https://gat.fj.gov.cn/jwdt/gayw/202209/t20220919_5995422.htm"
-  },
-  {
-    "id": "ps-org-45",
-    "homework": "治安管理组织",
-    "question": "按课程分层，治安管理职能机构分为中央、省级、地市级和县市级。",
-    "answer": "对",
-    "answerSource": "ai-confirmed",
-    "originalQuestionNumber": 45,
-    "type": "judge",
-    "tags": [
-      "治安管理组织",
-      "AI 补答 · 非老师答案"
-    ],
-    "explanation": "AI 补答 · 非老师答案。这里是教学分层，不意味着每个地区的机构编制名称和权限完全一致。",
-    "detail": "学习通原题号：第 45 题。部分题干、选项按复习用途改写；不是成绩记录。法规题见本题解析；其余为课文、政策材料或题意判断，待老师公布后可再比对。《公安机关组织管理条例》https://gaj.cq.gov.cn/zwgk/zfxxgkml/zcwj/xzfg/202402/t20240201_12890437.html；《保安服务管理条例》https://xzfg.moj.gov.cn/front/law/detail?LawID=301；公安公开资料https://gat.fj.gov.cn/jwdt/gayw/202209/t20220919_5995422.htm"
-  },
-  {
-    "id": "ps-duty-02",
-    "homework": "单元测验：治安勤务",
-    "question": "两名男女民警下班途中发现女嫌疑人正在扒窃。在控制嫌疑人后，哪项做法不当？",
-    "answer": "B",
-    "answerSource": "platform",
-    "originalQuestionNumber": 2,
-    "type": "single",
-    "tags": [
-      "单元测验：治安勤务",
-      "学习通公布答案"
-    ],
-    "explanation": "学习通公布答案。本题考女性人员人身检查与搜查的程序限制，通常应依法由女性工作人员实施，不能把出警紧急性当成一般例外。",
-    "detail": "学习通原题号：第 2 题。部分题干、选项按复习用途改写；不是成绩记录。按学习通“正确答案”栏对应的选项或对错收录。",
-    "options": {
-      "A": "出示证件表明警察身份",
-      "B": "由男民警对女嫌疑人搜身",
-      "C": "警戒周围保护现场安全",
-      "D": "向公安指挥中心报告现场情况"
-    }
-  },
-  {
-    "id": "ps-duty-03",
-    "homework": "单元测验：治安勤务",
-    "question": "民警控制一名丢弃包裹后逃跑的嫌疑人，哪项不宜作为此时的处置？",
-    "answer": "B",
-    "answerSource": "platform",
-    "originalQuestionNumber": 3,
-    "type": "single",
-    "tags": [
-      "单元测验：治安勤务",
-      "学习通公布答案"
-    ],
-    "explanation": "学习通公布答案。家属到场辨认不是此时固定身份与证据的标准程序。注意别与依法通知家属制度混淆。",
-    "detail": "学习通原题号：第 3 题。部分题干、选项按复习用途改写；不是成绩记录。按学习通“正确答案”栏对应的选项或对错收录。",
-    "options": {
-      "A": "依法开展必要检查",
-      "B": "立即通知家属到现场确认嫌疑人身份",
-      "C": "及时固定被丢弃包裹等证据",
-      "D": "按规定记录执法过程"
-    }
-  },
-  {
-    "id": "ps-duty-04",
-    "homework": "单元测验：治安勤务",
-    "question": "行人遭高空坠物砸中头部昏迷，民警到达现场首先应做什么？",
-    "answer": "B",
-    "answerSource": "platform",
-    "originalQuestionNumber": 4,
-    "type": "single",
-    "tags": [
-      "单元测验：治安勤务",
-      "学习通公布答案"
-    ],
-    "explanation": "学习通公布答案。现场优先保护生命、联系急救。《人民警察法》第21条要求对危难情形立即救助。",
-    "detail": "学习通原题号：第 4 题。部分题干、选项按复习用途改写；不是成绩记录。按学习通“正确答案”栏对应的选项或对错收录。",
-    "options": {
-      "A": "清理地面碎片",
-      "B": "对伤者开展紧急救助",
-      "C": "接受记者采访",
-      "D": "进入嫌疑人家中搜查"
-    }
-  },
-  {
-    "id": "ps-duty-07",
-    "homework": "单元测验：治安勤务",
-    "question": "节日期间商业街人流密集、盗窃频发，派出所加派巡逻，课程所选的合适方式是？",
-    "answer": "A",
-    "answerSource": "platform",
-    "originalQuestionNumber": 7,
-    "type": "single",
-    "tags": [
-      "单元测验：治安勤务",
-      "学习通公布答案"
-    ],
-    "explanation": "学习通公布答案。原题考人员密集商业街的日常勤务，徒步较适合接触群众和维护现场秩序，不代表其他场景不能使用车辆。",
-    "detail": "学习通原题号：第 7 题。部分题干、选项按复习用途改写；不是成绩记录。按学习通“正确答案”栏对应的选项或对错收录。",
-    "options": {
-      "A": "徒步",
-      "B": "自行车",
-      "C": "摩托车",
-      "D": "汽车"
-    }
-  },
-  {
-    "id": "ps-duty-15",
-    "homework": "单元测验：治安勤务",
-    "question": "交警处理车辆违停时，车主怀抱婴儿并推搡辱骂，先采取哪类措施更妥当？",
-    "answer": "C",
-    "answerSource": "platform",
-    "originalQuestionNumber": 15,
-    "type": "single",
-    "tags": [
-      "单元测验：治安勤务",
-      "学习通公布答案"
-    ],
-    "explanation": "学习通公布答案。题目强调必要性与比例性，也要保护周围人员及婴儿，优先低风险的语言降级和安全防护。实操选项做安全化改写。",
-    "detail": "学习通原题号：第 15 题。部分题干、选项按复习用途改写；不是成绩记录。按学习通“正确答案”栏对应的选项或对错收录。",
-    "options": {
-      "A": "立即采取强制制服",
-      "B": "不予理睬直接撤离",
-      "C": "采取口头制止，并保持安全距离",
-      "D": "直接使用更高强度措施"
-    }
-  },
-  {
-    "id": "ps-duty-27",
-    "homework": "单元测验：治安勤务",
-    "question": "哪些属于110报警服务台的“报警”类受理范围？",
-    "answer": "BC",
-    "answerSource": "platform",
-    "originalQuestionNumber": 27,
-    "type": "multiple",
-    "tags": [
-      "单元测验：治安勤务",
-      "学习通公布答案"
-    ],
-    "explanation": "学习通公布答案。按《110接处警工作规则》区分报警和求助；走失、紧急求助也可受理，只是分类不同。",
-    "detail": "学习通原题号：第 27 题。部分题干、选项按复习用途改写；不是成绩记录。按学习通“正确答案”栏对应的选项或对错收录。",
-    "options": {
-      "A": "精神障碍患者走失，家属请求协助寻找",
-      "B": "有人堵住医院大门，妨碍医院秩序",
-      "C": "暴雨引发泥石流冲毁民房",
-      "D": "因债务纠纷有人扬言自伤"
-    }
-  },
-  {
-    "id": "ps-duty-28",
-    "homework": "单元测验：治安勤务",
-    "question": "烧烤店发生寻衅滋事警情，有人受伤。以下民警做法不妥的是？",
-    "answer": "BC",
-    "answerSource": "platform",
-    "originalQuestionNumber": 28,
-    "type": "multiple",
-    "tags": [
-      "单元测验：治安勤务",
-      "学习通公布答案"
-    ],
-    "explanation": "学习通公布答案。不能控制与违法无关者；治安调解有法定范围，不因双方同意就成立。优先救助伤者。",
-    "detail": "学习通原题号：第 28 题。部分题干、选项按复习用途改写；不是成绩记录。按学习通“正确答案”栏对应的选项或对错收录。",
-    "options": {
-      "A": "报告情况并视情请求支援",
-      "B": "不问原因马上控制老板和服务员",
-      "C": "只凭双方同意便将寻衅滋事案件作治安调解",
-      "D": "联系120救护伤员，同时维护秩序"
-    }
-  },
-  {
-    "id": "ps-duty-30",
-    "homework": "单元测验：治安勤务",
-    "question": "巡逻是现代警察最重要、最普遍适用的勤务方式之一。",
-    "answer": "对",
-    "answerSource": "platform",
-    "originalQuestionNumber": 30,
-    "type": "judge",
-    "tags": [
-      "单元测验：治安勤务",
-      "学习通公布答案"
-    ],
-    "explanation": "学习通公布答案。按课程口径，巡逻是发现警情、维护秩序、联系群众的常态勤务。",
-    "detail": "学习通原题号：第 30 题。部分题干、选项按复习用途改写；不是成绩记录。按学习通“正确答案”栏对应的选项或对错收录。"
-  },
-  {
-    "id": "ps-duty-31",
-    "homework": "单元测验：治安勤务",
-    "question": "实施法定警务盘查的主体是公安机关人民警察。",
-    "answer": "对",
-    "answerSource": "platform",
-    "originalQuestionNumber": 31,
-    "type": "judge",
-    "tags": [
-      "单元测验：治安勤务",
-      "学习通公布答案"
-    ],
-    "explanation": "学习通公布答案。警务盘查是法定执法职权，不属于普通保安、志愿者或其他社会人员的独立权力。",
-    "detail": "学习通原题号：第 31 题。部分题干、选项按复习用途改写；不是成绩记录。按学习通“正确答案”栏对应的选项或对错收录。"
-  },
-  {
-    "id": "ps-duty-32",
-    "homework": "单元测验：治安勤务",
-    "question": "按公安机关人民警察盘查规范，盘查应由两名以上民警进行。",
-    "answer": "对",
-    "answerSource": "platform",
-    "originalQuestionNumber": 32,
-    "type": "judge",
-    "tags": [
-      "单元测验：治安勤务",
-      "学习通公布答案"
-    ],
-    "explanation": "学习通公布答案。本题考查现场执法的人员和程序要求，不是授权任何人可开展警务盘查。",
-    "detail": "学习通原题号：第 32 题。部分题干、选项按复习用途改写；不是成绩记录。按学习通“正确答案”栏对应的选项或对错收录。"
-  },
-  {
-    "id": "ps-duty-37",
-    "homework": "单元测验：治安勤务",
-    "question": "民警依法使用武器后，现场没有人员伤亡，就可以不报告使用情况。",
-    "answer": "错",
-    "answerSource": "platform",
-    "originalQuestionNumber": 37,
-    "type": "judge",
-    "tags": [
-      "单元测验：治安勤务",
-      "学习通公布答案"
-    ],
-    "explanation": "学习通公布答案。《人民警察使用警械和武器条例》第13条规定使用情况应向所属机关如实书面报告，义务不以结果有无伤亡为前提。原题改为违法风险更低的规则判断。",
-    "detail": "学习通原题号：第 37 题。部分题干、选项按复习用途改写；不是成绩记录。按学习通“正确答案”栏对应的选项或对错收录。"
-  },
-  {
-    "id": "ps-duty-43",
-    "homework": "单元测验：治安勤务",
-    "question": "人民警察依法使用武器，造成不应有的人员伤亡，应当承担“赔偿”责任。",
-    "answer": "错",
-    "answerSource": "platform",
-    "originalQuestionNumber": 43,
-    "type": "judge",
-    "tags": [
-      "单元测验：治安勤务",
-      "学习通公布答案"
-    ],
-    "explanation": "学习通公布答案。相关条例区分违法使用导致的赔偿，与依法使用造成无辜人员伤亡或财产损失时由所属机关处理的补偿。考关键词区分。",
-    "detail": "学习通原题号：第 43 题。部分题干、选项按复习用途改写；不是成绩记录。按学习通“正确答案”栏对应的选项或对错收录。"
-  },
-  {
-    "id": "ps-duty-44",
-    "homework": "单元测验：治安勤务",
-    "question": "人民警察使用武器的，应将使用情况如实向所属机关书面报告。",
-    "answer": "对",
-    "answerSource": "platform",
-    "originalQuestionNumber": 44,
-    "type": "judge",
-    "tags": [
-      "单元测验：治安勤务",
-      "学习通公布答案"
-    ],
-    "explanation": "学习通公布答案。《人民警察使用警械和武器条例》第13条是报告义务规定，本题只考事后程序。",
-    "detail": "学习通原题号：第 44 题。部分题干、选项按复习用途改写；不是成绩记录。按学习通“正确答案”栏对应的选项或对错收录。"
-  },
-  {
     "id": "ps-venues-01",
     "homework": "单元测验：场所、特行及大型活动治安管理",
     "question": "下列哪一项属于《大型活动安全管理条例》中所界定的大型活动？",
@@ -2118,6 +714,27 @@
       "B": "5000人以上",
       "C": "1000人以上3000人以下",
       "D": "3000人以上"
+    }
+  },
+  {
+    "id": "ps-venues-05",
+    "homework": "单元测验：场所、特行及大型活动治安管理",
+    "question": "下列哪一项不是卖淫行为的一般特征？",
+    "answer": "D",
+    "answerSource": "platform",
+    "originalQuestionNumber": 5,
+    "type": "single",
+    "tags": [
+      "单元测验：场所、特行及大型活动治安管理",
+      "学习通公布答案"
+    ],
+    "explanation": "按学习通给分，本题考“不是只发生在异性之间”，并非用其余三项替代具体认定所需的事实和证据。",
+    "detail": "学习通原题号：第 5 题。题干或选项可能为复习简写；判分只取平台公布答案，不取个人作答。",
+    "options": {
+      "A": "以营利为目的",
+      "B": "发生性关系",
+      "C": "自愿",
+      "D": "异性之间"
     }
   },
   {
@@ -2289,6 +906,27 @@
     }
   },
   {
+    "id": "ps-venues-17",
+    "homework": "单元测验：场所、特行及大型活动治安管理",
+    "question": "按《娱乐场所治安管理办法》，营业面积1000平方米以下的迪斯科舞厅，至少应当配备哪项安全检查设备？",
+    "answer": "A",
+    "answerSource": "platform",
+    "originalQuestionNumber": 17,
+    "type": "single",
+    "tags": [
+      "单元测验：场所、特行及大型活动治安管理",
+      "学习通公布答案"
+    ],
+    "explanation": "按学习通公布答案和公安部规章核对。题目考的是经营者依法配备设备的义务，不是对任何特定场所实际安检设备的判断。",
+    "detail": "学习通原题号：第 17 题。题干或选项可能为复习简写；判分只取平台公布答案，不取个人作答。",
+    "options": {
+      "A": "手持式金属探测器",
+      "B": "通过式金属探测器",
+      "C": "微剂量X射线安全检查设备",
+      "D": "排爆设备"
+    }
+  },
+  {
     "id": "ps-venues-18",
     "homework": "单元测验：场所、特行及大型活动治安管理",
     "question": "大型群众性活动预计参加人数在5000人以上的，由哪个层级实施安全许可？",
@@ -2352,24 +990,24 @@
     }
   },
   {
-    "id": "ps-venues-24",
+    "id": "ps-venues-21",
     "homework": "单元测验：场所、特行及大型活动治安管理",
-    "question": "在现场安全检查工作中，通常采用哪种方法？",
+    "question": "下列哪项未被课程列为传统安全检查设备？",
     "answer": "C",
     "answerSource": "platform",
-    "originalQuestionNumber": 24,
+    "originalQuestionNumber": 21,
     "type": "single",
     "tags": [
       "单元测验：场所、特行及大型活动治安管理",
       "学习通公布答案"
     ],
-    "explanation": "学习通公布答案。本题考一般防护流程：设备检查与人工复核互补，不能把任何单一环节视为全部。",
-    "detail": "学习通原题号：第 24 题。部分题干、选项按复习用途改写；不是成绩记录。按学习通“正确答案”栏对应的选项或对错收录。",
+    "explanation": "按学习通给分和参考解析。该题考课堂对设备名称的区分，不据此推断某一设备的检测能力或现场安检配置。",
+    "detail": "学习通原题号：第 21 题。题干或选项可能为复习简写；判分只取平台公布答案，不取个人作答。",
     "options": {
-      "A": "仪器检查",
-      "B": "纯手工检查",
-      "C": "仪器与手工相结合检查",
-      "D": "疑点排查"
+      "A": "X光安检仪",
+      "B": "金属武器检测门",
+      "C": "X光透视仪",
+      "D": "车底安全检查扫描系统"
     }
   },
   {
@@ -2394,24 +1032,108 @@
     }
   },
   {
-    "id": "ps-venues-31",
+    "id": "ps-venues-26",
     "homework": "单元测验：场所、特行及大型活动治安管理",
-    "question": "小李因扰乱体育比赛秩序被处以拘留处罚，下列说法正确的是？",
-    "answer": "B",
+    "question": "下列哪一项属于《大型活动安全管理条例》中所界定的大型活动？",
+    "answer": "C",
     "answerSource": "platform",
-    "originalQuestionNumber": 31,
+    "originalQuestionNumber": 26,
     "type": "single",
     "tags": [
       "单元测验：场所、特行及大型活动治安管理",
       "学习通公布答案"
     ],
-    "explanation": "学习通公布答案。2025年修订《治安管理处罚法》第28条：可同时责令六个月至一年不得进入体育场馆观看同类比赛。禁入并非自动发生，要有相应决定。",
-    "detail": "学习通原题号：第 31 题。部分题干、选项按复习用途改写；不是成绩记录。按学习通“正确答案”栏对应的选项或对错收录。",
+    "explanation": "学习通公布答案。《大型群众性活动安全管理条例》第2条：面向社会公众、每场次达到1000人以上且属于规定活动类型。演唱会符合；集会游行另按专门法律处理。",
+    "detail": "学习通原题号：第 26 题。原卷中的同题或变体，保留原题号和学习通公布答案。",
     "options": {
-      "A": "三至六个月内不得进入体育场馆观看同类比赛",
-      "B": "六个月至一年内不得进入体育场馆观看同类比赛",
-      "C": "违反禁入规定，可以处五日以上十日以下拘留",
-      "D": "违反禁入规定，可以处500元以下罚款"
+      "A": "预计参加人数为800人的体育比赛",
+      "B": "单位内部举办的体育比赛",
+      "C": "预计参加人数为2000人的演唱会",
+      "D": "预计参加人数为2000人的集会游行"
+    }
+  },
+  {
+    "id": "ps-venues-27",
+    "homework": "单元测验：场所、特行及大型活动治安管理",
+    "question": "由设区的市级人民政府公安机关实施安全许可的大型群众性活动，预计人数规模是？",
+    "answer": "B",
+    "answerSource": "platform",
+    "originalQuestionNumber": 27,
+    "type": "single",
+    "tags": [
+      "单元测验：场所、特行及大型活动治安管理",
+      "学习通公布答案"
+    ],
+    "explanation": "学习通公布答案。《大型群众性活动安全管理条例》第12条规定一般由区分人数的县级、市级公安机关实施；5000人以上对应设区的市级公安机关或者直辖市人民政府公安机关，跨省另有规则。",
+    "detail": "学习通原题号：第 27 题。原卷中的同题或变体，保留原题号和学习通公布答案。",
+    "options": {
+      "A": "1000人以上5000人以下",
+      "B": "5000人以上",
+      "C": "1000人以上3000人以下",
+      "D": "3000人以上"
+    }
+  },
+  {
+    "id": "ps-venues-28",
+    "homework": "单元测验：场所、特行及大型活动治安管理",
+    "question": "下列哪一项活动需要向公安机关申请大型活动安全许可？",
+    "answer": "A",
+    "answerSource": "platform",
+    "originalQuestionNumber": 28,
+    "type": "single",
+    "tags": [
+      "单元测验：场所、特行及大型活动治安管理",
+      "学习通公布答案"
+    ],
+    "explanation": "学习通公布答案。《大型群众性活动安全管理条例》第2、25条：题干中的企业演唱会符合许可口径；县级以上政府直接举办的活动另由其负责安全保卫，不实行该项许可。“牵头”在实务中要核实是否直接举办。",
+    "detail": "学习通原题号：第 28 题。原卷中的同题或变体，保留原题号和学习通公布答案。",
+    "options": {
+      "A": "企业举办的、预计参加人数为2000人的演唱会",
+      "B": "北京市政府和张家口市政府联合牵头举办的2022年冬奥会",
+      "C": "国庆70周年庆典",
+      "D": "南京市政府牵头举办的大型展销会"
+    }
+  },
+  {
+    "id": "ps-venues-29",
+    "homework": "单元测验：场所、特行及大型活动治安管理",
+    "question": "大型群众性活动安全许可时限为受理之日起多少日内？",
+    "answer": "A",
+    "answerSource": "platform",
+    "originalQuestionNumber": 29,
+    "type": "single",
+    "tags": [
+      "单元测验：场所、特行及大型活动治安管理",
+      "学习通公布答案"
+    ],
+    "explanation": "学习通公布答案。《大型群众性活动安全管理条例》第14条规定自受理起7日内审查并作出决定，不同于承办者提出申请的提前期限。",
+    "detail": "学习通原题号：第 29 题。原卷中的同题或变体，保留原题号和学习通公布答案。",
+    "options": {
+      "A": "7日",
+      "B": "10日",
+      "C": "15日",
+      "D": "30日"
+    }
+  },
+  {
+    "id": "ps-venues-30",
+    "homework": "单元测验：场所、特行及大型活动治安管理",
+    "question": "根据《娱乐场所治安管理办法》，娱乐场所营业面积在800平方米的，应当配备多少名保安人员？",
+    "answer": "D",
+    "answerSource": "platform",
+    "originalQuestionNumber": 30,
+    "type": "single",
+    "tags": [
+      "单元测验：场所、特行及大型活动治安管理",
+      "学习通公布答案"
+    ],
+    "explanation": "学习通公布答案。《娱乐场所治安管理办法》第30条，以200平方米以下至少2人为基准，面积每增加200平方米增配1名；题目800平方米按2＋3＝5。",
+    "detail": "学习通原题号：第 30 题。原卷中的同题或变体，保留原题号和学习通公布答案。",
+    "options": {
+      "A": "2",
+      "B": "3",
+      "C": "4",
+      "D": "5"
     }
   },
   {
@@ -2433,6 +1155,27 @@
       "B": "门窗距地面1米以上应部分使用透明材质",
       "C": "吧台、餐桌等物品不得高于1.2米",
       "D": "门窗透明材质部分的高度不小于0.6米"
+    }
+  },
+  {
+    "id": "ps-venues-33",
+    "homework": "单元测验：场所、特行及大型活动治安管理",
+    "question": "某景区人员密集、纠纷频发。关于景区管理机构排查化解矛盾纠纷，错误的是？",
+    "answer": "C",
+    "answerSource": "platform",
+    "originalQuestionNumber": 33,
+    "type": "single",
+    "tags": [
+      "单元测验：场所、特行及大型活动治安管理",
+      "学习通公布答案"
+    ],
+    "explanation": "按学习通给分。景区管理机构可以预防、疏导、报告或协助处置，但行政处罚和刑事追究须由有权机关依法决定。",
+    "detail": "学习通原题号：第 33 题。题干或选项可能为复习简写；判分只取平台公布答案，不取个人作答。",
+    "options": {
+      "A": "加强景区巡逻，及时发现并化解纠纷",
+      "B": "加强保安法律培训，提高参与化解纠纷能力",
+      "C": "组织专项整治并自行惩治各类违法犯罪行为",
+      "D": "安排治安信息员，排查纠纷苗头并提前化解"
     }
   },
   {
@@ -2517,6 +1260,27 @@
       "B": "验证登记制度",
       "C": "旅客财物保管制度",
       "D": "门卫值班制度"
+    }
+  },
+  {
+    "id": "ps-venues-39",
+    "homework": "单元测验：场所、特行及大型活动治安管理",
+    "question": "按这道大型文体活动治安练习，哪些物品列入场所禁止携带清单？",
+    "answer": "ABC",
+    "answerSource": "platform",
+    "originalQuestionNumber": 39,
+    "type": "multiple",
+    "tags": [
+      "单元测验：场所、特行及大型活动治安管理",
+      "学习通公布答案"
+    ],
+    "explanation": "按学习通给分。实际活动的禁限带清单以具体公告和适用规则为准，不以本题替代。",
+    "detail": "学习通原题号：第 39 题。题干或选项可能为复习简写；判分只取平台公布答案，不取个人作答。",
+    "options": {
+      "A": "酒类",
+      "B": "罐装或玻璃瓶装饮料",
+      "C": "水果刀",
+      "D": "香蕉及其他水果"
     }
   },
   {
@@ -2722,6 +1486,27 @@
     ],
     "explanation": "学习通公布答案。四项均在2025年修订、2026年施行的《治安管理处罚法》第28条的列举范围。",
     "detail": "学习通原题号：第 49 题。部分题干、选项按复习用途改写；不是成绩记录。按学习通“正确答案”栏对应的选项或对错收录。",
+    "options": {
+      "A": "强行进入场内",
+      "B": "违反规定在场内燃放烟花爆竹或其他物品",
+      "C": "展示侮辱性标语条幅等物品",
+      "D": "围攻裁判员、运动员或其他工作人员"
+    }
+  },
+  {
+    "id": "ps-venues-50",
+    "homework": "单元测验：场所、特行及大型活动治安管理",
+    "question": "根据《治安管理处罚法》第28条，以下属于扰乱体育、文化等大型群众性活动秩序的行为有？",
+    "answer": "ABCD",
+    "answerSource": "platform",
+    "originalQuestionNumber": 50,
+    "type": "multiple",
+    "tags": [
+      "单元测验：场所、特行及大型活动治安管理",
+      "学习通公布答案"
+    ],
+    "explanation": "学习通公布答案。四项均在2025年修订、2026年施行的《治安管理处罚法》第28条的列举范围。",
+    "detail": "学习通原题号：第 50 题。原卷中的同题或变体，保留原题号和学习通公布答案。",
     "options": {
       "A": "强行进入场内",
       "B": "违反规定在场内燃放烟花爆竹或其他物品",
@@ -2940,6 +1725,594 @@
     "detail": "学习通原题号：第 65 题。部分题干、选项按复习用途改写；不是成绩记录。按学习通“正确答案”栏对应的选项或对错收录。"
   },
   {
+    "id": "ps-duty-01",
+    "homework": "单元测验：治安勤务",
+    "question": "某闹市商圈连续发生诈骗案，嫌疑人见到公开巡逻便躲避。课程所考查的巡逻勤务组合是？",
+    "answer": "B",
+    "answerSource": "platform",
+    "originalQuestionNumber": 1,
+    "type": "single",
+    "tags": [
+      "单元测验：治安勤务",
+      "学习通公布答案"
+    ],
+    "explanation": "按学习通给分。题目考的是巡逻着装方式的分类，并不规定实际场所的部署。",
+    "detail": "学习通原题号：第 1 题。题干或选项可能为复习简写；判分只取平台公布答案，不取个人作答。",
+    "options": {
+      "A": "白天与夜间巡逻结合",
+      "B": "着装与便衣巡逻结合",
+      "C": "步巡与车巡结合",
+      "D": "常规巡逻与随机巡逻结合"
+    }
+  },
+  {
+    "id": "ps-duty-02",
+    "homework": "单元测验：治安勤务",
+    "question": "两名男女民警下班途中发现女嫌疑人正在扒窃。在控制嫌疑人后，哪项做法不当？",
+    "answer": "B",
+    "answerSource": "platform",
+    "originalQuestionNumber": 2,
+    "type": "single",
+    "tags": [
+      "单元测验：治安勤务",
+      "学习通公布答案"
+    ],
+    "explanation": "学习通公布答案。本题考女性人员人身检查与搜查的程序限制，通常应依法由女性工作人员实施，不能把出警紧急性当成一般例外。",
+    "detail": "学习通原题号：第 2 题。部分题干、选项按复习用途改写；不是成绩记录。按学习通“正确答案”栏对应的选项或对错收录。",
+    "options": {
+      "A": "出示证件表明警察身份",
+      "B": "由男民警对女嫌疑人搜身",
+      "C": "警戒周围保护现场安全",
+      "D": "向公安指挥中心报告现场情况"
+    }
+  },
+  {
+    "id": "ps-duty-03",
+    "homework": "单元测验：治安勤务",
+    "question": "民警控制一名丢弃包裹后逃跑的嫌疑人，哪项不宜作为此时的处置？",
+    "answer": "B",
+    "answerSource": "platform",
+    "originalQuestionNumber": 3,
+    "type": "single",
+    "tags": [
+      "单元测验：治安勤务",
+      "学习通公布答案"
+    ],
+    "explanation": "学习通公布答案。家属到场辨认不是此时固定身份与证据的标准程序。注意别与依法通知家属制度混淆。",
+    "detail": "学习通原题号：第 3 题。部分题干、选项按复习用途改写；不是成绩记录。按学习通“正确答案”栏对应的选项或对错收录。",
+    "options": {
+      "A": "依法开展必要检查",
+      "B": "立即通知家属到现场确认嫌疑人身份",
+      "C": "及时固定被丢弃包裹等证据",
+      "D": "按规定记录执法过程"
+    }
+  },
+  {
+    "id": "ps-duty-04",
+    "homework": "单元测验：治安勤务",
+    "question": "行人遭高空坠物砸中头部昏迷，民警到达现场首先应做什么？",
+    "answer": "B",
+    "answerSource": "platform",
+    "originalQuestionNumber": 4,
+    "type": "single",
+    "tags": [
+      "单元测验：治安勤务",
+      "学习通公布答案"
+    ],
+    "explanation": "学习通公布答案。现场优先保护生命、联系急救。《人民警察法》第21条要求对危难情形立即救助。",
+    "detail": "学习通原题号：第 4 题。部分题干、选项按复习用途改写；不是成绩记录。按学习通“正确答案”栏对应的选项或对错收录。",
+    "options": {
+      "A": "清理地面碎片",
+      "B": "对伤者开展紧急救助",
+      "C": "接受记者采访",
+      "D": "进入嫌疑人家中搜查"
+    }
+  },
+  {
+    "id": "ps-duty-05",
+    "homework": "单元测验：治安勤务",
+    "question": "蔡某因家庭琐事，谎称自己偷了一辆摩托车并报警。对此警情，下面哪种处理最恰当？",
+    "answer": "A",
+    "answerSource": "platform",
+    "originalQuestionNumber": 5,
+    "type": "single",
+    "tags": [
+      "单元测验：治安勤务",
+      "学习通公布答案"
+    ],
+    "explanation": "按学习通给分。家庭矛盾与谎报警情应分别处理；是否传唤要满足法定条件并履行告知程序。",
+    "detail": "学习通原题号：第 5 题。题干或选项可能为复习简写；判分只取平台公布答案，不取个人作答。",
+    "options": {
+      "A": "依法口头传唤蔡某到派出所接受询问",
+      "B": "仅批评教育并化解家庭矛盾",
+      "C": "扣押摩托车",
+      "D": "要求其父亲提供摩托车证明"
+    }
+  },
+  {
+    "id": "ps-duty-06",
+    "homework": "单元测验：治安勤务",
+    "question": "在依法对嫌疑人适用继续盘问的案件中，以下哪项说法错误？",
+    "answer": "C",
+    "answerSource": "platform",
+    "originalQuestionNumber": 6,
+    "type": "single",
+    "tags": [
+      "单元测验：治安勤务",
+      "学习通公布答案"
+    ],
+    "explanation": "《公安机关适用继续盘问规定》第11条规定一般为12小时，延长需另符合法定条件；不等同于行政传唤后的询问查证时限。",
+    "detail": "学习通原题号：第 6 题。题干或选项可能为复习简写；判分只取平台公布答案，不取个人作答。",
+    "options": {
+      "A": "依规定立即通知家属",
+      "B": "应听取陈述和申辩",
+      "C": "继续盘问的时限一般为八小时",
+      "D": "符合特别条件且经批准时，最长可以延长至四十八小时"
+    }
+  },
+  {
+    "id": "ps-duty-07",
+    "homework": "单元测验：治安勤务",
+    "question": "节日期间商业街人流密集、盗窃频发，派出所加派巡逻，课程所选的合适方式是？",
+    "answer": "A",
+    "answerSource": "platform",
+    "originalQuestionNumber": 7,
+    "type": "single",
+    "tags": [
+      "单元测验：治安勤务",
+      "学习通公布答案"
+    ],
+    "explanation": "学习通公布答案。原题考人员密集商业街的日常勤务，徒步较适合接触群众和维护现场秩序，不代表其他场景不能使用车辆。",
+    "detail": "学习通原题号：第 7 题。部分题干、选项按复习用途改写；不是成绩记录。按学习通“正确答案”栏对应的选项或对错收录。",
+    "options": {
+      "A": "徒步",
+      "B": "自行车",
+      "C": "摩托车",
+      "D": "汽车"
+    }
+  },
+  {
+    "id": "ps-duty-08",
+    "homework": "单元测验：治安勤务",
+    "question": "民警在码头劝离涉嫌违法营运的车辆时，驾驶人当众辱骂并向民警吐口水。按题目，民警针对妨碍执法的行为应如何处理？",
+    "answer": "B",
+    "answerSource": "platform",
+    "originalQuestionNumber": 8,
+    "type": "single",
+    "tags": [
+      "单元测验：治安勤务",
+      "学习通公布答案"
+    ],
+    "explanation": "按学习通给分。不能报复或与当事人对骂；采取限制人身自由的措施必须有相应事实和法律依据。",
+    "detail": "学习通原题号：第 8 题。题干或选项可能为复习简写；判分只取平台公布答案，不取个人作答。",
+    "options": {
+      "A": "仅继续口头劝导",
+      "B": "依法制止妨碍执法的行为，并按程序带至派出所处理",
+      "C": "接受挑衅与其打斗",
+      "D": "以对骂压制对方"
+    }
+  },
+  {
+    "id": "ps-duty-11",
+    "homework": "单元测验：治安勤务",
+    "question": "车站附近值勤时，民警接到报告称发现疑似涉枪情况。按本题，首先应采取哪项报告程序？",
+    "answer": "B",
+    "answerSource": "platform",
+    "originalQuestionNumber": 11,
+    "type": "single",
+    "tags": [
+      "单元测验：治安勤务",
+      "学习通公布答案"
+    ],
+    "explanation": "按学习通给分做安全化改写。考疑似重大警情的报告程序，不涉及搜索、拦截或武器使用。",
+    "detail": "学习通原题号：第 11 题。题干或选项可能为复习简写；判分只取平台公布答案，不取个人作答。",
+    "options": {
+      "A": "单独立即追查",
+      "B": "立即报告派出所值班领导和110指挥中心",
+      "C": "只将情况转告车站管理部门",
+      "D": "先查看招待所视频再决定是否上报"
+    }
+  },
+  {
+    "id": "ps-duty-12",
+    "homework": "单元测验：治安勤务",
+    "question": "村中发生斗殴且有人受伤。按本题设定的接处警流程排序：①控制现场②报告情况③开启执法记录仪④联系急救⑤收集物证⑥制止斗殴⑦了解基本情况。",
+    "answer": "D",
+    "answerSource": "platform",
+    "originalQuestionNumber": 12,
+    "type": "single",
+    "tags": [
+      "单元测验：治安勤务",
+      "学习通公布答案"
+    ],
+    "explanation": "D是学习通的场景流程题答案。实际遇紧急伤情应优先救助或同步呼救，不能机械等待流程。",
+    "detail": "学习通原题号：第 12 题。题干或选项可能为复习简写；判分只取平台公布答案，不取个人作答。",
+    "options": {
+      "A": "①③②⑥④⑤⑦",
+      "B": "⑦⑥③⑤①④②",
+      "C": "⑥④③②①⑦⑤",
+      "D": "③⑦②⑥①④⑤"
+    }
+  },
+  {
+    "id": "ps-duty-15",
+    "homework": "单元测验：治安勤务",
+    "question": "交警处理车辆违停时，车主怀抱婴儿并推搡辱骂，先采取哪类措施更妥当？",
+    "answer": "C",
+    "answerSource": "platform",
+    "originalQuestionNumber": 15,
+    "type": "single",
+    "tags": [
+      "单元测验：治安勤务",
+      "学习通公布答案"
+    ],
+    "explanation": "学习通公布答案。题目强调必要性与比例性，也要保护周围人员及婴儿，优先低风险的语言降级和安全防护。实操选项做安全化改写。",
+    "detail": "学习通原题号：第 15 题。部分题干、选项按复习用途改写；不是成绩记录。按学习通“正确答案”栏对应的选项或对错收录。",
+    "options": {
+      "A": "立即采取强制制服",
+      "B": "不予理睬直接撤离",
+      "C": "采取口头制止，并保持安全距离",
+      "D": "直接使用更高强度措施"
+    }
+  },
+  {
+    "id": "ps-duty-17",
+    "homework": "单元测验：治安勤务",
+    "question": "疫情期间民警赶赴现场处置冲突，按题给情境对以下工作排序：①制止冲突②做好防护③开启执法记录仪④控制现场⑤依法传唤。",
+    "answer": "B",
+    "answerSource": "platform",
+    "originalQuestionNumber": 17,
+    "type": "single",
+    "tags": [
+      "单元测验：治安勤务",
+      "学习通公布答案"
+    ],
+    "explanation": "按学习通公布的案例排序。本题不是把防护或录像列为延误生命救助的理由。",
+    "detail": "学习通原题号：第 17 题。题干或选项可能为复习简写；判分只取平台公布答案，不取个人作答。",
+    "options": {
+      "A": "③②①④⑤",
+      "B": "②③①④⑤",
+      "C": "③②④①⑤",
+      "D": "②①③④⑤"
+    }
+  },
+  {
+    "id": "ps-duty-23",
+    "homework": "单元测验：治安勤务",
+    "question": "民警依法核查被盘查人的居民身份证时，可以通过下列哪些方式核实身份？",
+    "answer": "ABCD",
+    "answerSource": "platform",
+    "originalQuestionNumber": 23,
+    "type": "multiple",
+    "tags": [
+      "单元测验：治安勤务",
+      "学习通公布答案"
+    ],
+    "explanation": "按学习通给分。选项说的是核验方式，不是授权只凭神色慌张就可以无条件查验身份证。",
+    "detail": "学习通原题号：第 23 题。题干或选项可能为复习简写；判分只取平台公布答案，不取个人作答。",
+    "options": {
+      "A": "请当事人自报身份信息",
+      "B": "比对证件照片和本人",
+      "C": "依规定核验证件真伪",
+      "D": "通过依法有权使用的系统核对身份"
+    }
+  },
+  {
+    "id": "ps-duty-25",
+    "homework": "单元测验：治安勤务",
+    "question": "经现场依法盘查仍不能排除违法犯罪嫌疑，且符合继续盘问条件时，民警可以采取哪些处理？",
+    "answer": "AC",
+    "answerSource": "platform",
+    "originalQuestionNumber": 25,
+    "type": "multiple",
+    "tags": [
+      "单元测验：治安勤务",
+      "学习通公布答案"
+    ],
+    "explanation": "对照《公安机关适用继续盘问规定》，把现场带至公安机关、继续盘问审批和延长审批区分开。",
+    "detail": "学习通原题号：第 25 题。题干或选项可能为复习简写；判分只取平台公布答案，不取个人作答。",
+    "options": {
+      "A": "依法带至公安机关",
+      "B": "必须先取得派出所负责人批准，才能将其带回公安机关",
+      "C": "由公安派出所负责人依法批准一般时限的继续盘问",
+      "D": "公安派出所负责人可以自行批准延长至48小时"
+    }
+  },
+  {
+    "id": "ps-duty-27",
+    "homework": "单元测验：治安勤务",
+    "question": "哪些属于110报警服务台的“报警”类受理范围？",
+    "answer": "BC",
+    "answerSource": "platform",
+    "originalQuestionNumber": 27,
+    "type": "multiple",
+    "tags": [
+      "单元测验：治安勤务",
+      "学习通公布答案"
+    ],
+    "explanation": "学习通公布答案。按《110接处警工作规则》区分报警和求助；走失、紧急求助也可受理，只是分类不同。",
+    "detail": "学习通原题号：第 27 题。部分题干、选项按复习用途改写；不是成绩记录。按学习通“正确答案”栏对应的选项或对错收录。",
+    "options": {
+      "A": "精神障碍患者走失，家属请求协助寻找",
+      "B": "有人堵住医院大门，妨碍医院秩序",
+      "C": "暴雨引发泥石流冲毁民房",
+      "D": "因债务纠纷有人扬言自伤"
+    }
+  },
+  {
+    "id": "ps-duty-28",
+    "homework": "单元测验：治安勤务",
+    "question": "烧烤店发生寻衅滋事警情，有人受伤。以下民警做法不妥的是？",
+    "answer": "BC",
+    "answerSource": "platform",
+    "originalQuestionNumber": 28,
+    "type": "multiple",
+    "tags": [
+      "单元测验：治安勤务",
+      "学习通公布答案"
+    ],
+    "explanation": "学习通公布答案。不能控制与违法无关者；治安调解有法定范围，不因双方同意就成立。优先救助伤者。",
+    "detail": "学习通原题号：第 28 题。部分题干、选项按复习用途改写；不是成绩记录。按学习通“正确答案”栏对应的选项或对错收录。",
+    "options": {
+      "A": "报告情况并视情请求支援",
+      "B": "不问原因马上控制老板和服务员",
+      "C": "只凭双方同意便将寻衅滋事案件作治安调解",
+      "D": "联系120救护伤员，同时维护秩序"
+    }
+  },
+  {
+    "id": "ps-duty-29",
+    "homework": "单元测验：治安勤务",
+    "question": "烧烤店发生寻衅滋事警情，有人受伤。以下民警做法不妥的是？",
+    "answer": "BC",
+    "answerSource": "platform",
+    "originalQuestionNumber": 29,
+    "type": "multiple",
+    "tags": [
+      "单元测验：治安勤务",
+      "学习通公布答案"
+    ],
+    "explanation": "学习通公布答案。不能控制与违法无关者；治安调解有法定范围，不因双方同意就成立。优先救助伤者。",
+    "detail": "学习通原题号：第 29 题。原卷中的同题或变体，保留原题号和学习通公布答案。",
+    "options": {
+      "A": "报告情况并视情请求支援",
+      "B": "不问原因马上控制老板和服务员",
+      "C": "只凭双方同意便将寻衅滋事案件作治安调解",
+      "D": "联系120救护伤员，同时维护秩序"
+    }
+  },
+  {
+    "id": "ps-duty-30",
+    "homework": "单元测验：治安勤务",
+    "question": "巡逻是现代警察最重要、最普遍适用的勤务方式之一。",
+    "answer": "对",
+    "answerSource": "platform",
+    "originalQuestionNumber": 30,
+    "type": "judge",
+    "tags": [
+      "单元测验：治安勤务",
+      "学习通公布答案"
+    ],
+    "explanation": "学习通公布答案。按课程口径，巡逻是发现警情、维护秩序、联系群众的常态勤务。",
+    "detail": "学习通原题号：第 30 题。部分题干、选项按复习用途改写；不是成绩记录。按学习通“正确答案”栏对应的选项或对错收录。"
+  },
+  {
+    "id": "ps-duty-31",
+    "homework": "单元测验：治安勤务",
+    "question": "实施法定警务盘查的主体是公安机关人民警察。",
+    "answer": "对",
+    "answerSource": "platform",
+    "originalQuestionNumber": 31,
+    "type": "judge",
+    "tags": [
+      "单元测验：治安勤务",
+      "学习通公布答案"
+    ],
+    "explanation": "学习通公布答案。警务盘查是法定执法职权，不属于普通保安、志愿者或其他社会人员的独立权力。",
+    "detail": "学习通原题号：第 31 题。部分题干、选项按复习用途改写；不是成绩记录。按学习通“正确答案”栏对应的选项或对错收录。"
+  },
+  {
+    "id": "ps-duty-32",
+    "homework": "单元测验：治安勤务",
+    "question": "按公安机关人民警察盘查规范，盘查应由两名以上民警进行。",
+    "answer": "对",
+    "answerSource": "platform",
+    "originalQuestionNumber": 32,
+    "type": "judge",
+    "tags": [
+      "单元测验：治安勤务",
+      "学习通公布答案"
+    ],
+    "explanation": "学习通公布答案。本题考查现场执法的人员和程序要求，不是授权任何人可开展警务盘查。",
+    "detail": "学习通原题号：第 32 题。部分题干、选项按复习用途改写；不是成绩记录。按学习通“正确答案”栏对应的选项或对错收录。"
+  },
+  {
+    "id": "ps-duty-33",
+    "homework": "单元测验：治安勤务",
+    "question": "盘查中检查可疑物品，应当遵守人、物分离的安全原则。",
+    "answer": "对",
+    "answerSource": "platform",
+    "originalQuestionNumber": 33,
+    "type": "judge",
+    "tags": [
+      "单元测验：治安勤务",
+      "学习通公布答案"
+    ],
+    "explanation": "按学习通给分；这里仅考一般安全原则，不把它写成检查可疑危险物的操作指引。",
+    "detail": "学习通原题号：第 33 题。题干或选项可能为复习简写；判分只取平台公布答案，不取个人作答。"
+  },
+  {
+    "id": "ps-duty-34",
+    "homework": "单元测验：治安勤务",
+    "question": "现场制止违法犯罪行为的处置措施分不同强度等级，口头制止属于较低强度的方式。",
+    "answer": "对",
+    "answerSource": "platform",
+    "originalQuestionNumber": 34,
+    "type": "judge",
+    "tags": [
+      "单元测验：治安勤务",
+      "学习通公布答案"
+    ],
+    "explanation": "按学习通公布的判断答案。题目考分级处置，不意味着应机械逐级套用或能越过法定条件。",
+    "detail": "学习通原题号：第 34 题。题干或选项可能为复习简写；判分只取平台公布答案，不取个人作答。"
+  },
+  {
+    "id": "ps-duty-35",
+    "homework": "单元测验：治安勤务",
+    "question": "依法选择现场盘查地点，应当考虑环境安全、视线及人员保护条件。",
+    "answer": "对",
+    "answerSource": "platform",
+    "originalQuestionNumber": 35,
+    "type": "judge",
+    "tags": [
+      "单元测验：治安勤务",
+      "学习通公布答案"
+    ],
+    "explanation": "按老师卷面的给分方向做法条复习改写，考现场安全的原则，不展开具体战术选址。",
+    "detail": "学习通原题号：第 35 题。题干或选项可能为复习简写；判分只取平台公布答案，不取个人作答。"
+  },
+  {
+    "id": "ps-duty-36",
+    "homework": "单元测验：治安勤务",
+    "question": "现场制止违法犯罪行为的处置措施只有三类，不包括口头制止。",
+    "answer": "错",
+    "answerSource": "platform",
+    "originalQuestionNumber": 36,
+    "type": "judge",
+    "tags": [
+      "单元测验：治安勤务",
+      "学习通公布答案"
+    ],
+    "explanation": "题目漏了口头制止。《现场制止违法犯罪行为操作规程》将口头制止纳入分级处置。",
+    "detail": "学习通原题号：第 36 题。题干或选项可能为复习简写；判分只取平台公布答案，不取个人作答。"
+  },
+  {
+    "id": "ps-duty-37",
+    "homework": "单元测验：治安勤务",
+    "question": "民警依法使用武器后，现场没有人员伤亡，就可以不报告使用情况。",
+    "answer": "错",
+    "answerSource": "platform",
+    "originalQuestionNumber": 37,
+    "type": "judge",
+    "tags": [
+      "单元测验：治安勤务",
+      "学习通公布答案"
+    ],
+    "explanation": "学习通公布答案。《人民警察使用警械和武器条例》第13条规定使用情况应向所属机关如实书面报告，义务不以结果有无伤亡为前提。原题改为违法风险更低的规则判断。",
+    "detail": "学习通原题号：第 37 题。部分题干、选项按复习用途改写；不是成绩记录。按学习通“正确答案”栏对应的选项或对错收录。"
+  },
+  {
+    "id": "ps-duty-39",
+    "homework": "单元测验：治安勤务",
+    "question": "面对因琐事发生的互殴，民警可不审查必要性，直接使用更强的约束性或驱逐性措施。",
+    "answer": "错",
+    "answerSource": "platform",
+    "originalQuestionNumber": 39,
+    "type": "judge",
+    "tags": [
+      "单元测验：治安勤务",
+      "学习通公布答案"
+    ],
+    "explanation": "按学习通给分做法治知识点改写。使用强制措施须有法律依据且与危险程度相当，不能看到互殴就当然升级。",
+    "detail": "学习通原题号：第 39 题。题干或选项可能为复习简写；判分只取平台公布答案，不取个人作答。"
+  },
+  {
+    "id": "ps-duty-40",
+    "homework": "单元测验：治安勤务",
+    "question": "民警依法抓获违法犯罪嫌疑人时，警棍、手铐、脚镣都属于约束性警械。",
+    "answer": "错",
+    "answerSource": "platform",
+    "originalQuestionNumber": 40,
+    "type": "judge",
+    "tags": [
+      "单元测验：治安勤务",
+      "学习通公布答案"
+    ],
+    "explanation": "《人民警察使用警械和武器条例》第3条对驱逐性、制服性警械与约束性警械作了区分；题目不能把列举的器械都归一类。",
+    "detail": "学习通原题号：第 40 题。题干或选项可能为复习简写；判分只取平台公布答案，不取个人作答。"
+  },
+  {
+    "id": "ps-duty-41",
+    "homework": "单元测验：治安勤务",
+    "question": "人民警察在紧急执法中使用武器前，在任何情形下一律必须先行警告。",
+    "answer": "错",
+    "answerSource": "platform",
+    "originalQuestionNumber": 41,
+    "type": "judge",
+    "tags": [
+      "单元测验：治安勤务",
+      "学习通公布答案"
+    ],
+    "explanation": "按学习通给分。“一律”不是条例的表述。该题仅考程序规范中是否存在法定例外，不提供使用方法或具体情形的训练。",
+    "detail": "学习通原题号：第 41 题。题干或选项可能为复习简写；判分只取平台公布答案，不取个人作答。"
+  },
+  {
+    "id": "ps-duty-42",
+    "homework": "单元测验：治安勤务",
+    "question": "怀孕妇女、儿童实施暴力犯罪时，人民警察在法律上没有任何例外地一律不得对其使用武器。",
+    "answer": "错",
+    "answerSource": "platform",
+    "originalQuestionNumber": 42,
+    "type": "judge",
+    "tags": [
+      "单元测验：治安勤务",
+      "学习通公布答案"
+    ],
+    "explanation": "按学习通给分。法定限制应严格遵守；题目考绝对化表述，不展开武器使用例外或现场处置方式。",
+    "detail": "学习通原题号：第 42 题。题干或选项可能为复习简写；判分只取平台公布答案，不取个人作答。"
+  },
+  {
+    "id": "ps-duty-43",
+    "homework": "单元测验：治安勤务",
+    "question": "人民警察依法使用武器，造成不应有的人员伤亡，应当承担“赔偿”责任。",
+    "answer": "错",
+    "answerSource": "platform",
+    "originalQuestionNumber": 43,
+    "type": "judge",
+    "tags": [
+      "单元测验：治安勤务",
+      "学习通公布答案"
+    ],
+    "explanation": "学习通公布答案。相关条例区分违法使用导致的赔偿，与依法使用造成无辜人员伤亡或财产损失时由所属机关处理的补偿。考关键词区分。",
+    "detail": "学习通原题号：第 43 题。部分题干、选项按复习用途改写；不是成绩记录。按学习通“正确答案”栏对应的选项或对错收录。"
+  },
+  {
+    "id": "ps-duty-44",
+    "homework": "单元测验：治安勤务",
+    "question": "人民警察使用武器的，应将使用情况如实向所属机关书面报告。",
+    "answer": "对",
+    "answerSource": "platform",
+    "originalQuestionNumber": 44,
+    "type": "judge",
+    "tags": [
+      "单元测验：治安勤务",
+      "学习通公布答案"
+    ],
+    "explanation": "学习通公布答案。《人民警察使用警械和武器条例》第13条是报告义务规定，本题只考事后程序。",
+    "detail": "学习通原题号：第 44 题。部分题干、选项按复习用途改写；不是成绩记录。按学习通“正确答案”栏对应的选项或对错收录。"
+  },
+  {
+    "id": "ps-danger-03",
+    "homework": "单元测验：危险物品管理",
+    "question": "《民用爆炸物品安全管理条例》所规定的下列许可中，哪项不属于公安机关核发？",
+    "answer": "A",
+    "answerSource": "platform",
+    "originalQuestionNumber": 3,
+    "type": "single",
+    "tags": [
+      "单元测验：危险物品管理",
+      "学习通公布答案"
+    ],
+    "explanation": "学习通给A。题目只考第4条区分的行业主管部门与公安机关的法定职权，不涉及申请或操作流程。",
+    "detail": "学习通原题号：第 3 题。题干或选项可能为复习简写；判分只取平台公布答案，不取个人作答。",
+    "options": {
+      "A": "民用爆炸物品生产许可证",
+      "B": "民用爆炸物品购买许可证",
+      "C": "爆破作业单位许可证",
+      "D": "民用爆炸物品运输许可证"
+    }
+  },
+  {
     "id": "ps-danger-04",
     "homework": "单元测验：危险物品管理",
     "question": "依据管制刀具的认定标准，日常通常不属于管制刀具的是？",
@@ -3003,6 +2376,111 @@
     }
   },
   {
+    "id": "ps-danger-09",
+    "homework": "单元测验：危险物品管理",
+    "question": "《枪支管理法》中，下列哪项的管理不属于一般公安机关枪支管理的范围？",
+    "answer": "A",
+    "answerSource": "platform",
+    "originalQuestionNumber": 9,
+    "type": "single",
+    "tags": [
+      "单元测验：危险物品管理",
+      "学习通公布答案"
+    ],
+    "explanation": "该法法律适用范围区分军队等单位装备枪支与一般社会及公务用枪管理；这里只考主管责任。",
+    "detail": "学习通原题号：第 9 题。题干或选项可能为复习简写；判分只取平台公布答案，不取个人作答。",
+    "options": {
+      "A": "军用枪支",
+      "B": "展览枪",
+      "C": "射击运动枪",
+      "D": "公务用枪"
+    }
+  },
+  {
+    "id": "ps-danger-10",
+    "homework": "单元测验：危险物品管理",
+    "question": "以下哪种说法不符合公安机关公务用枪管理规定？",
+    "answer": "B",
+    "answerSource": "platform",
+    "originalQuestionNumber": 10,
+    "type": "single",
+    "tags": [
+      "单元测验：危险物品管理",
+      "学习通公布答案"
+    ],
+    "explanation": "按学习通给分做职责类改写。公务用枪受严格用途与安全管理限制，非警务活动不能作为一般携带理由。",
+    "detail": "学习通原题号：第 10 题。题干或选项可能为复习简写；判分只取平台公布答案，不取个人作答。",
+    "options": {
+      "A": "应按规定持有相应证件",
+      "B": "可在非警务活动中随意携带",
+      "C": "发现枪支失窃应立即依法报告",
+      "D": "依法接受主管部门的查验审验"
+    }
+  },
+  {
+    "id": "ps-danger-15",
+    "homework": "单元测验：危险物品管理",
+    "question": "《民用爆炸物品安全管理条例》对特定敏感区域的工业爆破项目另设安全许可。按原题，哪一级是主管实施机关？",
+    "answer": "A",
+    "answerSource": "platform",
+    "originalQuestionNumber": 15,
+    "type": "single",
+    "tags": [
+      "单元测验：危险物品管理",
+      "学习通公布答案"
+    ],
+    "explanation": "学习通给A。仅考第35条规定的行政机关层级，不涉及现场、设计或者作业方法。",
+    "detail": "学习通原题号：第 15 题。题干或选项可能为复习简写；判分只取平台公布答案，不取个人作答。",
+    "options": {
+      "A": "设区的市级人民政府公安机关",
+      "B": "县级人民政府公安机关",
+      "C": "省级人民政府公安机关",
+      "D": "县级人民政府安全监管部门"
+    }
+  },
+  {
+    "id": "ps-danger-17",
+    "homework": "单元测验：危险物品管理",
+    "question": "关于枪支出入境的一般规则，下列表述正确的是？",
+    "answer": "A",
+    "answerSource": "platform",
+    "originalQuestionNumber": 17,
+    "type": "single",
+    "tags": [
+      "单元测验：危险物品管理",
+      "学习通公布答案"
+    ],
+    "explanation": "按学习通A项保留一般禁令，非正确选项作安全化改写。不涉及涉枪通关流程或审批路径。",
+    "detail": "学习通原题号：第 17 题。题干或选项可能为复习简写；判分只取平台公布答案，不取个人作答。",
+    "options": {
+      "A": "未经许可不得私自携带枪支出入境",
+      "B": "其他人员一律无须履行审批",
+      "C": "体育代表团一律自动免责",
+      "D": "外事活动一律免于依法管理"
+    }
+  },
+  {
+    "id": "ps-danger-18",
+    "homework": "单元测验：危险物品管理",
+    "question": "按照题目所列对象，哪类人员不属于可配备公务用枪的法定类别？",
+    "answer": "B",
+    "answerSource": "platform",
+    "originalQuestionNumber": 18,
+    "type": "single",
+    "tags": [
+      "单元测验：危险物品管理",
+      "学习通公布答案"
+    ],
+    "explanation": "《枪支管理法》第5条列的是有法定职责和条件的人员，普通社区保安不在此列。仅考主体资格分类。",
+    "detail": "学习通原题号：第 18 题。题干或选项可能为复习简写；判分只取平台公布答案，不取个人作答。",
+    "options": {
+      "A": "依法承担专职守护、押运职责的人员",
+      "B": "普通社区保安人员",
+      "C": "依法履职的人民警察",
+      "D": "符合法定岗位要求的海关缉私人员"
+    }
+  },
+  {
     "id": "ps-danger-19",
     "homework": "单元测验：危险物品管理",
     "question": "配备、配置枪支的单位有何法定保管责任？",
@@ -3042,6 +2520,69 @@
       "B": "设区市级以上公安机关",
       "C": "县级以上各级人民政府公安机关",
       "D": "仅省级公安机关"
+    }
+  },
+  {
+    "id": "ps-danger-21",
+    "homework": "单元测验：危险物品管理",
+    "question": "因法定工作需要，下列哪些机关属于公务用枪管理所涉机关？",
+    "answer": "ACD",
+    "answerSource": "platform",
+    "originalQuestionNumber": 21,
+    "type": "multiple",
+    "tags": [
+      "单元测验：危险物品管理",
+      "学习通公布答案"
+    ],
+    "explanation": "按学习通给分。这个选择题问机关类型，并不意味着相应机关的每个岗位均具备资格。",
+    "detail": "学习通原题号：第 21 题。题干或选项可能为复习简写；判分只取平台公布答案，不取个人作答。",
+    "options": {
+      "A": "人民法院",
+      "B": "普通厂矿保卫部门",
+      "C": "人民检察院",
+      "D": "公安机关"
+    }
+  },
+  {
+    "id": "ps-danger-22",
+    "homework": "单元测验：危险物品管理",
+    "question": "以下哪些属于课程归纳的民用爆炸物品安全管理“双人、双账”监督制度？",
+    "answer": "ABCD",
+    "answerSource": "platform",
+    "originalQuestionNumber": 22,
+    "type": "multiple",
+    "tags": [
+      "单元测验：危险物品管理",
+      "学习通公布答案"
+    ],
+    "explanation": "按学习通给分。题目只考制度名称与防止单人擅自处置的监督原理，不涉及实际领用、储放或运输方法。",
+    "detail": "学习通原题号：第 22 题。题干或选项可能为复习简写；判分只取平台公布答案，不取个人作答。",
+    "options": {
+      "A": "双人保管",
+      "B": "双人收发",
+      "C": "双本账目",
+      "D": "双人领料"
+    }
+  },
+  {
+    "id": "ps-danger-29",
+    "homework": "单元测验：危险物品管理",
+    "question": "关于危险物品使用管理，下列哪些工作属于公安机关的行政监督职责？",
+    "answer": "ACD",
+    "answerSource": "platform",
+    "originalQuestionNumber": 29,
+    "type": "multiple",
+    "tags": [
+      "单元测验：危险物品管理",
+      "学习通公布答案"
+    ],
+    "explanation": "按学习通公布选项，区分监管机关的职责与从业单位依法承担的具体责任。",
+    "detail": "学习通原题号：第 29 题。题干或选项可能为复习简写；判分只取平台公布答案，不取个人作答。",
+    "options": {
+      "A": "依法核发有关作业单位的许可证",
+      "B": "一律由公安机关代企业实施处置作业",
+      "C": "依法开展日常安全检查",
+      "D": "依法监督危险物品流向"
     }
   },
   {
@@ -3090,6 +2631,36 @@
     "detail": "学习通原题号：第 35 题。部分题干、选项按复习用途改写；不是成绩记录。按学习通“正确答案”栏对应的选项或对错收录。"
   },
   {
+    "id": "ps-danger-36",
+    "homework": "单元测验：危险物品管理",
+    "question": "人民警察依法佩带公务用枪时，除因执法办案需要外，不得进入娱乐场所。",
+    "answer": "对",
+    "answerSource": "platform",
+    "originalQuestionNumber": 36,
+    "type": "judge",
+    "tags": [
+      "单元测验：危险物品管理",
+      "学习通公布答案"
+    ],
+    "explanation": "按学习通给分，这里考公务佩带行为的约束，而不是佩带或操作方法。",
+    "detail": "学习通原题号：第 36 题。题干或选项可能为复习简写；判分只取平台公布答案，不取个人作答。"
+  },
+  {
+    "id": "ps-danger-38",
+    "homework": "单元测验：危险物品管理",
+    "question": "题述情形仅有非暴力盗窃、诈骗或者实施后逃跑、拒捕，不构成其他独立危险时，不得因此使用枪支。",
+    "answer": "对",
+    "answerSource": "platform",
+    "originalQuestionNumber": 38,
+    "type": "judge",
+    "tags": [
+      "单元测验：危险物品管理",
+      "学习通公布答案"
+    ],
+    "explanation": "按学习通给分作安全化概括，只记不能因为上述行为本身使用武器，不展开使用方法。",
+    "detail": "学习通原题号：第 38 题。题干或选项可能为复习简写；判分只取平台公布答案，不取个人作答。"
+  },
+  {
     "id": "ps-danger-39",
     "homework": "单元测验：危险物品管理",
     "question": "公安机关公务用枪管理以工作必需、规范管理、保障使用、确保安全为原则。",
@@ -3103,6 +2674,36 @@
     ],
     "explanation": "学习通公布答案。该表述是管理原则，不能理解为扩大了具体使用武器的法定条件。",
     "detail": "学习通原题号：第 39 题。部分题干、选项按复习用途改写；不是成绩记录。按学习通“正确答案”栏对应的选项或对错收录。"
+  },
+  {
+    "id": "ps-danger-40",
+    "homework": "单元测验：危险物品管理",
+    "question": "警务督察部门依法监督人民警察公务用枪管理行为，对发现的违法违纪事项按职责调查或者移交有关部门处理。",
+    "answer": "对",
+    "answerSource": "platform",
+    "originalQuestionNumber": 40,
+    "type": "judge",
+    "tags": [
+      "单元测验：危险物品管理",
+      "学习通公布答案"
+    ],
+    "explanation": "按学习通给分。题目考监督与移交职责，不涉及武器操作。",
+    "detail": "学习通原题号：第 40 题。题干或选项可能为复习简写；判分只取平台公布答案，不取个人作答。"
+  },
+  {
+    "id": "ps-danger-41",
+    "homework": "单元测验：危险物品管理",
+    "question": "个人违法出借依法由其持有的物品及许可证件，行政机关因该违法依法作出处罚，就一定应对出借人补偿。",
+    "answer": "错",
+    "answerSource": "platform",
+    "originalQuestionNumber": 41,
+    "type": "judge",
+    "tags": [
+      "单元测验：危险物品管理",
+      "学习通公布答案"
+    ],
+    "explanation": "按学习通给分做合规知识点改写。因违法行为依法作出处罚，与合法许可不因本人违法而因公共利益调整等补偿情形不同。",
+    "detail": "学习通原题号：第 41 题。题干或选项可能为复习简写；判分只取平台公布答案，不取个人作答。"
   },
   {
     "id": "ps-danger-42",
