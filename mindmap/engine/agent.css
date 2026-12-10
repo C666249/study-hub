@@ -320,3 +320,18 @@ body.dark .map-agent-host,.map-agent-host.agent-dark{--agent-emphasis:#c4b5fd;--
 .fmv-energy-flow[data-active=true] .fmv-energy-lane{animation:fmv-energy-spark var(--spark-duration,1.8s) linear var(--spark-delay,0s) infinite}
 @keyframes fmv-energy-spark{0%{transform:translateX(-8%);opacity:0}14%{opacity:var(--spark-alpha,.7)}78%{opacity:var(--spark-alpha,.7)}100%{transform:translateX(104%);opacity:0}}
 @media(prefers-reduced-motion:reduce){.fmv-energy-flow{transition:none!important}.fmv-energy-flow[data-active=true] .fmv-energy-lane{animation:none!important}}
+
+/* Nexa-style solid keyboard dock and one geometry owner. Viewport updates are
+   measured frames, not a second 260ms height animation. Keep header structure
+   and composer padding identical before/during/after IME motion. */
+.map-agent-host .agent-ime-dock{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--agent-surface);pointer-events:none;visibility:hidden;transition:none}
+.map-agent-host.is-open .agent-ime-dock{height:var(--agent-keyboard);visibility:visible}
+.map-agent-host.is-open .map-agent-panel,.map-agent-host.is-hub-workspace.is-open .map-agent-panel{bottom:calc(var(--agent-keyboard) + var(--agent-dock-gap,0px));max-height:var(--agent-visible-height,100%);height:var(--agent-height);padding-bottom:0;transition:transform 340ms cubic-bezier(.22,1,.36,1),opacity 180ms ease}
+.map-agent-host.is-open .map-agent-panel.is-full{bottom:var(--agent-keyboard);border-radius:0}
+.map-agent-host.agent-ime-tracking.is-open .map-agent-panel,.map-agent-host.is-open .map-agent-panel.is-resizing{transition:none!important}
+.map-agent-host .map-agent-form,.map-agent-host.agent-ime .map-agent-form{padding-bottom:max(10px,env(safe-area-inset-bottom,0px))}
+.map-agent-host .map-agent-head,.map-agent-host .map-agent-subtitle,.map-agent-host .agent-panel-grab{flex-shrink:0;transition:none;transform:none}
+@media(max-width:480px){
+ .map-agent-host.is-open .map-agent-panel:not(.is-full),.map-agent-host.is-hub-workspace.is-open .map-agent-panel:not(.is-full){width:100%;right:0;bottom:var(--agent-keyboard);max-height:var(--agent-visible-height,100%);border-radius:25px 25px 0 0;padding-bottom:0}
+}
+@media(prefers-reduced-motion:reduce){.map-agent-host.is-open .map-agent-panel{transition:none!important}}
