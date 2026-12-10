@@ -206,6 +206,8 @@ function scheduleViewport(){
  viewport();if(!viewportFrame)viewportFrame=requestAnimationFrame(()=>{viewportFrame=0;viewport()});
  clearTimeout(viewportSettle);viewportSettle=setTimeout(viewport,120)
 }
+let heightRatio=.78,lastHeight=.78,drag=null,controller=null,readerSheet=null;
+const grab=el('button','agent-panel-grab');grab.type='button';grab.setAttribute('aria-label','双击全屏或恢复，拖动调整高度');grab.append(el('span'));panel.prepend(grab);
 function toggleFull(){if(heightRatio>.93)heightRatio=lastHeight;else{lastHeight=heightRatio;heightRatio=.98}viewport()}
 grab.ondblclick=toggleFull;grab.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleFull()}};
 grab.onpointerdown=e=>{if(!e.isPrimary)return;grab.setPointerCapture?.(e.pointerId);drag={id:e.pointerId,y:e.clientY,ratio:heightRatio};panel.classList.add('is-resizing')};
