@@ -23,6 +23,7 @@ const check=(v,m)=>{if(!v)throw Error(m)};
 async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}throw Error(m)}
 (async()=>{try{
  document.querySelector('.map-agent-launch').click();const input=document.querySelector('.map-agent-input'),form=document.querySelector('.map-agent-form'),send=document.querySelector('.map-agent-send');
+ const canonicalSendPath=send.querySelector('path').getAttribute('d');
  function submit(t){input.value=t;form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))}
  submit('比较人物');
  await until(()=>document.querySelector('.map-agent-copy strong'),'no live rich content');
@@ -108,12 +109,12 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
  check(document.querySelector('.agent-composer-plus').nextElementSibling===effort&&form.contains(popover),'effort trigger not adjacent to plus');
  const plus=document.querySelector('.agent-composer-plus');plus.click();check(!document.querySelector('.map-agent-shortcuts').hidden,'shortcut disclosure missing');
  document.querySelector('.map-agent-shortcuts button').click();check(input.value.length>0&&document.querySelector('.map-agent-shortcuts').hidden&&!send.disabled,'shortcut did not fill draft');
- input.focus();const initialInk=send.querySelector('path'),idlePath=initialInk.getAttribute('d');
+ input.focus();const initialInk=send.querySelector('path');await until(()=>initialInk.getAttribute('d')===canonicalSendPath,'send arrow did not settle before next request');
  window.fetch=(_,o)=>new Promise((resolve,reject)=>o.signal.addEventListener('abort',()=>reject(new DOMException('Aborted','AbortError')),{once:true}));
  submit('输入框焦点测试');await until(()=>send.dataset.mode==='stop','single send did not enter stop mode');
  check(document.activeElement===input,'send stole IME focus');check(send.querySelector('path')===initialInk,'icon node replaced');
- await delay(450);check(initialInk.getAttribute('d')!==idlePath,'stop icon did not morph');
- send.click();await until(()=>send.dataset.mode==='send','stop failed');await delay(450);check(send.querySelector('path')===initialInk,'send icon replaced after cancellation');
+ await until(()=>initialInk.getAttribute('d')==="M10.3 5 L10.3 5 Q12 5 13.7 5 L17.3 5 Q19 5 19 6.7 L19 8.3 Q19 10 19 11.52 L19 12.48 Q19 14 19 15.7 L19 17.3 Q19 19 17.3 19 L6.7 19 Q5 19 5 17.3 L5 15.7 Q5 14 5 12.48 L5 11.52 Q5 10 5 8.3 L5 6.7 Q5 5 6.7 5 Z",'stop icon did not reach its square terminal geometry');
+ send.click();await until(()=>send.dataset.mode==='send','stop failed');await until(()=>initialInk.getAttribute('d')===canonicalSendPath,'send arrow did not return after cancellation');check(send.querySelector('path')===initialInk,'send icon replaced after cancellation');
  check(document.querySelectorAll('.agent-composer-capsule .map-agent-send').length===1,'composer button duplicated');
  document.querySelector('.map-agent-settings').click();await until(()=>document.querySelector('.agent-config-layer.is-open'),'settings overlay missing');
  document.querySelector('.map-agent-config-head button').click();await until(()=>!document.querySelector('.agent-config-layer'),'settings overlay never retired');
