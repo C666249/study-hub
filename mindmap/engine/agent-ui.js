@@ -196,22 +196,43 @@ function showHistory(){
  if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&sheet.animate){sheet.animate([{transform:'translateX(-100%)'},{transform:'translateX(0)'}],{duration:340,easing:'cubic-bezier(.22,1,.36,1)'});[...list.querySelectorAll('.agent-session-row')].forEach((row,i)=>row.animate([{opacity:0,transform:'translateX(-12px)'},{opacity:1,transform:'translateX(0)'}],{duration:220,delay:Math.min(150,i*24),fill:'backwards'}))}
 }
 historyButton.onclick=()=>historySheet?hideHistory():showHistory();
-// Direction-locked history gesture. Only the chat panel owns this gesture,
-// never the map canvas, quiz page, selection, or a nested horizontally scrollable table.
+// FMV direction lock: full conversation reading surface, vertical scroll wins.
+const HISTORY_SLOP=12,HISTORY_COMMIT=56,HISTORY_SLOPE=Math.tan(Math.PI/10);
 let historyGesture=null,suppressHistoryClick=0;
+const historyExcluded='input,textarea,[contenteditable],a,button,.agent-rich-table-scroll,.fmv-output-viewport,.agent-rich-code,pre,.agent-panel-grab,.map-agent-form,.agent-effort-popover,.agent-effort-trigger';
+function historySelection(){return String(window.getSelection?.()||'').trim()}
 panel.addEventListener('pointerdown',e=>{
- suppressHistoryClick=0;historyGesture=null;if(!e.isPrimary||e.pointerType==='mouse'||busy||settingsSheet||readerSheet||!opened)return;
- if(e.target.closest?.('input,textarea,[contenteditable],a,.agent-rich-table-scroll,.fmv-output-viewport,.agent-rich-code,.agent-panel-grab,.map-agent-form,.agent-effort-popover,.agent-effort-trigger')||String(window.getSelection?.()||'').trim())return;
- const closing=!!historySheet;if(closing&&!historySheet.contains(e.target))return;if(!closing&&(!log.contains(e.target)||e.clientX-panel.getBoundingClientRect().left>28))return;
- historyGesture={id:e.pointerId,x:e.clientX,y:e.clientY,axis:null,closing};
+ if(!e.isPrimary){historyGesture=null;return}
+ suppressHistoryClick=0;historyGesture=null;
+ if(e.pointerType==='mouse'||busy||settingsSheet||readerSheet||effortOpen||historyClosing||!opened||historySelection())return;
+ const closing=!!historySheet;
+ // History rows are buttons: allow swipe over them to close, but never start
+ // on action menus, inputs, links or other explicit controls.
+ const excluded=closing?historyExcluded.replace(',button,',',button:not(.agent-session-open),'):historyExcluded;
+ if(e.target.closest?.(excluded))return;
+ if(closing?!historySheet.contains(e.target):!log.contains(e.target))return;
+ historyGesture={id:e.pointerId,x:e.clientX,y:e.clientY,axis:null,closing,peak:0};
 },{passive:true});
-function historyAxis(e){const g=historyGesture;if(!g||g.id!==e.pointerId)return null;const dx=e.clientX-g.x,dy=e.clientY-g.y;
- if(!g.axis&&Math.hypot(dx,dy)>=12)g.axis=Math.abs(dy)<=Math.abs(dx)*Math.tan(Math.PI/10)?'x':'y';
- if(g.axis==='x'&&Math.abs(dy)>Math.abs(dx)*Math.tan(Math.PI/10)+4)g.axis='y';return {g,dx,dy}}
+function historyAxis(e){
+ const g=historyGesture;if(!g||g.id!==e.pointerId)return null;
+ const dx=e.clientX-g.x,dy=e.clientY-g.y,forward=g.closing?-dx:dx;
+ if(historySelection()){g.axis='y';return {g,dx,dy}}
+ // Once a scroll or wrong-way gesture owns the finger, it cannot turn into
+ // navigation later in the same contact, even if its final delta is horizontal.
+ if(!g.axis&&Math.hypot(dx,dy)>=HISTORY_SLOP)g.axis=forward>0&&Math.abs(dy)<=forward*HISTORY_SLOPE?'x':'y';
+ if(g.axis==='x'){
+  if(forward<0||Math.abs(dy)>forward*HISTORY_SLOPE+4||g.peak-forward>HISTORY_SLOP)g.axis='y';
+  g.peak=Math.max(g.peak,forward)
+ }
+ return {g,dx,dy,forward}
+}
 panel.addEventListener('pointermove',historyAxis,{passive:true});
-panel.addEventListener('pointercancel',()=>{historyGesture=null},{passive:true});
-panel.addEventListener('pointerup',e=>{const v=historyAxis(e);historyGesture=null;if(!v||v.g.axis!=='x'||Math.abs(v.dy)>Math.abs(v.dx)*Math.tan(Math.PI/10))return;
- if(v.g.closing?v.dx< -48:v.dx>48){suppressHistoryClick=performance.now()+300;if(v.g.closing)hideHistory();else showHistory()}
+panel.addEventListener('pointercancel',e=>{if(historyGesture?.id===e.pointerId)historyGesture=null},{passive:true});
+panel.addEventListener('pointerup',e=>{
+ const v=historyAxis(e);if(historyGesture?.id===e.pointerId)historyGesture=null;
+ if(!v||v.g.axis!=='x'||v.forward<HISTORY_COMMIT||Math.abs(v.dy)>v.forward*HISTORY_SLOPE||historySelection()||busy||settingsSheet||readerSheet||effortOpen||!opened)return;
+ suppressHistoryClick=performance.now()+300;
+ if(v.g.closing){if(historySheet&&!historyClosing)hideHistory()}else if(!historySheet)showHistory()
 },{passive:true});
 panel.addEventListener('click',e=>{if(e.detail&&performance.now()<suppressHistoryClick){suppressHistoryClick=0;e.preventDefault();e.stopImmediatePropagation()}},true);
 
