@@ -259,3 +259,17 @@ body.dark .map-agent-host,.map-agent-host.agent-dark{--agent-emphasis:#c4b5fd;--
 .map-agent-host .agent-session-search{box-shadow:none;background:var(--agent-tint)}
 @media(max-width:480px){.map-agent-host.is-hub-workspace .map-agent-panel:not(.is-full){width:100%;right:0;bottom:var(--agent-keyboard);border-radius:25px 25px 0 0;padding-bottom:env(safe-area-inset-bottom,0px);max-height:calc(100% - var(--agent-keyboard))}.map-agent-host .map-agent-panel{transform-origin:bottom center}.map-agent-host.agent-ime .map-agent-panel:not(.is-full){padding-bottom:0}}
 @media(prefers-reduced-motion:reduce){.map-agent-host .agent-composer-capsule,.map-agent-host .agent-composer-plus svg,.map-agent-host .map-agent-send{transition:none!important}.map-agent-host .map-agent-shortcuts{animation:none!important}}
+
+/* Independent model configuration layer, adapted from Nexa Stable. */
+.map-agent-host .agent-config-layer{position:absolute;inset:0;z-index:6;display:grid;place-items:center;padding:14px;box-sizing:border-box;pointer-events:none}
+.map-agent-host .agent-config-layer.is-open{pointer-events:auto}
+.map-agent-host .agent-config-shade{position:absolute;inset:0;background:#22243c30;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);opacity:0;transition:opacity 220ms ease}
+.map-agent-host .agent-config-layer.is-open .agent-config-shade{opacity:1}
+.map-agent-host .agent-config-layer .map-agent-config{position:relative;inset:auto;z-index:1;width:min(100%,390px);max-height:100%;min-height:0;box-sizing:border-box;padding:17px 15px;border-radius:22px;background:linear-gradient(140deg,var(--agent-surface),var(--agent-tint));border:1px solid #8795ac26;box-shadow:0 16px 44px #24253830;opacity:0;transform:translateY(12px) scale(.98);transition:opacity 220ms ease,transform 260ms cubic-bezier(.18,.78,.24,1)}
+.map-agent-host .agent-config-layer.is-open .map-agent-config{opacity:1;transform:none}
+.map-agent-host .map-agent-config-head strong{font-size:16px}
+.map-agent-host .agent-session-head .agent-session-new{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--agent-tint);color:var(--agent-accent)}
+.map-agent-host .agent-session-new svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+.map-agent-host .agent-session-head strong{flex:1;min-width:0}
+.map-agent-host .map-agent-history{touch-action:pan-y}
+@media(prefers-reduced-motion:reduce){.map-agent-host .agent-config-shade,.map-agent-host .agent-config-layer .map-agent-config{transition:none!important}}
