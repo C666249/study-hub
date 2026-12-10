@@ -2528,6 +2528,12 @@ function renderQuiz() {
 
     const hwLabels = {1:'作业一',2:'作业二'};
     function getHwLabel(hw) { return hwLabels[hw] || (typeof hw === 'number' ? '作业'+hw : String(hw)); }
+    // Homework badge already represents its label. Keep source/knowledge tags
+    // in question data for filtering, but render each equivalent label once.
+    const hwLabel = getHwLabel(q.homework);
+    const badgeKey = t => String(t ?? '').normalize('NFKC').replace(/\s+/g,'').toLocaleLowerCase();
+    const seenBadges = new Set([badgeKey(hwLabel)]);
+    const displayTags = (q.tags||[]).filter(t=>{const key=badgeKey(t);if(!key||seenBadges.has(key))return false;seenBadges.add(key);return true});
     const typeLabels = {judge:'判断',single:'单选',multiple:'多选',short:'简答'};
     const typeColors = {judge:{bg:'bg-purple-50',text:'text-purple-600'},single:{bg:'bg-blue-50',text:'text-blue-600'},multiple:{bg:'bg-green-50',text:'text-green-600'},short:{bg:'bg-orange-50',text:'text-orange-600'}};
     const tc = typeColors[q.type] || typeColors.single;
@@ -2624,9 +2630,9 @@ function renderQuiz() {
             <div class="glass-card p-5 mb-4" id="quiz-question-card">
                 <div data-quiz-turn="tags" class="flex items-center gap-1.5 mb-3 flex-wrap">
                     ${isExamMode?'<span class="px-2 py-0.5 bg-red-100 text-red-500 rounded-full text-xs font-bold">考试</span>':''}
-                    <span class="px-2 py-0.5 bg-amber-50 text-amber-600 rounded-full text-xs font-bold">${escapeContentHtml(getHwLabel(q.homework))}</span>
+                    <span class="px-2 py-0.5 bg-amber-50 text-amber-600 rounded-full text-xs font-bold">${escapeContentHtml(hwLabel)}</span>
                     <span class="px-2 py-0.5 ${tc.bg} ${tc.text} rounded-full text-xs font-bold">${typeLabels[q.type]||q.type}</span>
-                    ${(q.tags||[]).map(t => '<span class="px-2 py-0.5 bg-red-50 text-red-400 rounded-full text-xs">'+escapeContentHtml(t)+'</span>').join('')}
+                    ${displayTags.map(t => '<span class="px-2 py-0.5 bg-red-50 text-red-400 rounded-full text-xs">'+escapeContentHtml(t)+'</span>').join('')}
                 </div>
 
                 <div data-quiz-turn="stem" class="text-base text-gray-800 leading-relaxed mb-5">${questionBody}</div>
