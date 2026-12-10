@@ -26,13 +26,13 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
  function submit(t){input.value=t;form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))}
  submit('比较人物');
  await until(()=>document.querySelector('.map-agent-copy strong'),'no live rich content');
- check(send.disabled,'answer not rendered before SSE end');check(document.querySelectorAll('.agent-lattice i').length===9,'missing lattice');
- await until(()=>!send.disabled,'stream never finished');
+ check(send.dataset.mode==='stop','answer not rendered before SSE end');check(document.querySelectorAll('.agent-lattice i').length===9,'missing lattice');
+ await until(()=>send.dataset.mode==='send','stream never finished');
  const copy=document.querySelector('.map-agent-msg.is-ai .map-agent-copy');
  check(copy.querySelector('table th')&&copy.querySelector('table td'),'table missing');check(copy.querySelector('.agent-rich-card'),'card missing');check(copy.querySelector('.agent-rich-fill'),'chart missing');check(!copy.textContent.includes('<answer>')&&!copy.textContent.includes('composeview'),'protocol leakage');check(!copy.querySelector('script'),'unsafe node');
  submit('读取泰勒');await until(()=>calls===2,'tool call not started');await delay(80);
  check(!document.querySelector('.map-agent-log').textContent.includes('tool_calls'),'raw tool JSON exposed');
- await until(()=>!send.disabled,'tool cycle never finished');
+ await until(()=>send.dataset.mode==='send','tool cycle never finished');
  const traces=document.querySelectorAll('.agent-trace');const t=traces[traces.length-1];check(calls===3&&t.querySelector('.agent-tool-row[data-state=done]'),'real tool event missing');
  t.querySelector('button').click();check(t.querySelector('button').getAttribute('aria-expanded')==='true','trace not open');t.querySelector('button').click();check(t.querySelector('button').getAttribute('aria-expanded')==='false','trace not closed');
  const scratch=document.createElement('div');StudyHubAgentRich.render(scratch,'<img src=x onerror=alert(1)>',true);check(!scratch.querySelector('img'),'unsafe HTML executed');
@@ -52,7 +52,7 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
  check(scratch.querySelector('.agent-rich-card')&&!scratch.querySelector('pre'),'singular card protocol not normalized');
 
  submit('我说的是给我一个文件，docx文件吧');
- await until(()=>!send.disabled,'document route never finished');
+ await until(()=>send.dataset.mode==='send','document route never finished');
  check(calls===4&&document.querySelector('.map-agent-log .agent-artifact'),'explicit DOCX intent did not create real file card');
  const key='studyhub_agent_workspace_v1',stored=JSON.parse(localStorage.getItem(key));
  check(stored.sessions.length===3&&stored.sessions[0].turns.length===3&&stored.sessions[0].turns[2].state==='done','session not persisted');check(stored.sessions.some(s=>s.title==='旧知图记录')&&stored.sessions.some(s=>s.title==='旧刷题记录'),'legacy import missing');check(localStorage.getItem(oldMapKey)===oldMap&&localStorage.getItem(oldQuizKey)===oldQuiz,'legacy histories overwritten');
@@ -72,7 +72,7 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
  const output=b=>StudyHubAgentRich.render(scratch,fence+'composeview\n'+JSON.stringify(b)+'\n'+fence,true);
  output({type:'chart',title:'真实测试',kind:'line',data:[{label:'A',value:1},{label:'B',value:3}]});check(scratch.querySelector('svg polyline'),'line chart missing');scratch.querySelector('.fmv-output-actions button').click();check(scratch.querySelector('svg circle[stroke-dasharray]'),'pie chart missing');scratch.querySelectorAll('.fmv-output-actions button')[1].click();check(scratch.querySelector('table'),'chart data table missing');
  output({type:'mindmap',title:'学习树',root:{label:'中心',children:[{label:'分支',children:[{label:'子节点'}]}]}});check(scratch.querySelectorAll('svg g').length===3,'mindmap missing');scratch.querySelector('svg g[role=button]').dispatchEvent(new MouseEvent('click',{bubbles:true}));check(scratch.querySelectorAll('svg g').length===1,'mindmap branch collapse missing');
- const abortFetch=window.fetch;window.fetch=(_,o)=>new Promise((resolve,reject)=>o.signal.addEventListener('abort',()=>reject(new DOMException('Aborted','AbortError')),{once:true}));submit('停止测试');await until(()=>!document.querySelector('.agent-stop').hidden,'stop unavailable');document.querySelector('.agent-stop').click();await until(()=>!send.disabled,'cancel never settled');check(document.querySelector('.map-agent-log').textContent.includes('已停止生成'),'cancel status missing');window.fetch=abortFetch;
+ const abortFetch=window.fetch;window.fetch=(_,o)=>new Promise((resolve,reject)=>o.signal.addEventListener('abort',()=>reject(new DOMException('Aborted','AbortError')),{once:true}));submit('停止测试');await until(()=>!document.querySelector('.agent-stop').hidden,'stop unavailable');document.querySelector('.agent-stop').click();await until(()=>send.dataset.mode==='send','cancel never settled');check(document.querySelector('.map-agent-log').textContent.includes('已停止生成'),'cancel status missing');window.fetch=abortFetch;
 
 
  const modes=[...document.querySelectorAll('.agent-mode-button')];check(modes.length===3&&modes[1].getAttribute('aria-pressed')==='true','default normal mode missing');
@@ -81,17 +81,34 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
  window.fetch=async(_,opts)=>{requestBody=JSON.parse(opts.body);const enc=new TextEncoder();return new Response(new ReadableStream({async start(c){for(const part of ['{"answer":"## 结论\\n**紫色重点** 和 *斜体*、==高亮==','\\n\\n第二段。","references":[]}']){c.enqueue(enc.encode('data: '+JSON.stringify({choices:[{delta:{content:part}}]})+'\n\n'));await delay(220)}c.enqueue(enc.encode('data: [DONE]\n\n'));c.close()}}),{headers:{'Content-Type':'text/event-stream'}})};
  submit('简单模式流式测试');
  await until(()=>document.querySelector('.map-agent-log .map-agent-msg:last-child .agent-key-highlight'),'JSON answer did not stream before finish');
- check(send.disabled,'JSON answer was buffered until finish');
+ check(send.dataset.mode==='stop','JSON answer was buffered until finish');
  check(requestBody.max_tokens===400&&requestBody.messages[0].content.includes('简单模式'),'simple budget/prompt missing');
  const live=document.querySelector('.map-agent-log .map-agent-msg:last-child .map-agent-copy');
  check(live.querySelector('h2')&&live.querySelector('strong')&&live.querySelector('em')&&live.querySelector('mark'),'rich inline emphasis missing');
  check(getComputedStyle(live.querySelector('strong')).color==='rgb(67, 56, 202)','original purple emphasis missing');
  check(!live.textContent.includes('{"answer"'),'raw JSON leaked');
- await until(()=>!send.disabled,'JSON stream never finished');
+ await until(()=>send.dataset.mode==='send','JSON stream never finished');
  check(live.textContent.includes('第二段。'),'final paragraph missing');
  modes[2].click();check(localStorage.getItem('studyhub_ai_tokens')==='1000'&&modes[2].getAttribute('aria-pressed')==='true','deep mode selection missing');
  check(StudyHubMapAgent.modeFor('deep').tokens===1000&&StudyHubMapAgent.modeFor('normal').tokens===600,'mode budgets incorrect');
  check(StudyHubMapAgent.streamPreview('{"tool_calls":[{"name":"read_nodes"')==='','tool protocol leaked');
+ window.fetch=abortFetch;
+
+ // Nexa composer: same button and SVG through real cancellation, no focus stealing.
+ check(document.querySelectorAll('.agent-composer-capsule .map-agent-send').length===1,'duplicate composer action');
+ check(document.querySelector('.agent-composer-capsule').contains(input),'input is outside capsule');
+ check(document.querySelector('.agent-mode-row').nextElementSibling===form,'mode control is not next to composer');
+ const plus=document.querySelector('.agent-composer-plus');plus.click();check(!document.querySelector('.map-agent-shortcuts').hidden,'shortcut disclosure missing');
+ document.querySelector('.map-agent-shortcuts button').click();check(input.value.length>0&&document.querySelector('.map-agent-shortcuts').hidden&&!send.disabled,'shortcut did not fill draft');
+ input.focus();const initialInk=send.querySelector('path'),idlePath=initialInk.getAttribute('d');
+ window.fetch=(_,o)=>new Promise((resolve,reject)=>o.signal.addEventListener('abort',()=>reject(new DOMException('Aborted','AbortError')),{once:true}));
+ submit('输入框焦点测试');await until(()=>send.dataset.mode==='stop','single send did not enter stop mode');
+ check(document.activeElement===input,'send stole IME focus');check(send.querySelector('path')===initialInk,'icon node replaced');
+ await delay(450);check(initialInk.getAttribute('d')!==idlePath,'stop icon did not morph');
+ send.click();await until(()=>send.dataset.mode==='send','stop failed');await delay(450);check(send.querySelector('path')===initialInk,'send icon replaced after cancellation');
+ check(document.querySelectorAll('.agent-composer-capsule .map-agent-send').length===1,'composer button duplicated');
+ document.querySelector('.map-agent-settings').click();await until(()=>document.querySelector('.agent-config-layer.is-open'),'settings overlay missing');
+ document.querySelector('.map-agent-config-head button').click();await until(()=>!document.querySelector('.agent-config-layer'),'settings overlay never retired');
  window.fetch=abortFetch;
  document.body.dataset.result='pass';
 }catch(e){document.body.dataset.result='fail';document.body.dataset.error=e.message}})();
