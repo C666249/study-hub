@@ -177,6 +177,45 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
  await until(()=>popover.hidden,'outside tap should still dismiss effort');
  input.value='';input.blur();
 
+ {
+ const imePlus=document.querySelector('.agent-composer-plus'),shortcutBox=document.querySelector('.map-agent-shortcuts');
+ const noEditorFocus=()=>document.activeElement!==input;
+ check(noEditorFocus(),'fixture editor unexpectedly focused');
+ check(!focusPointer(effort,'pointerdown',0)&&!focusMouse(effort),'closed IME effort must prevent default focus');
+ effort.click();await until(()=>popover.classList.contains('is-open'),'closed IME effort did not open');
+ check(!focusPointer(modes[1],'pointerdown',0)&&!focusMouse(modes[1]),'closed IME mode tap must prevent focus');
+ modes[1].click();check(noEditorFocus()&&popover.classList.contains('is-open'),'mode tap requested editor focus');
+ check(!focusPointer(slider,'pointerdown',bounds.left+bounds.width*.5),'closed IME slider must also own pointer');
+ focusPointer(slider,'pointerup',bounds.right-1);check(noEditorFocus()&&slider.value==='2','closed IME drag changed focus');
+ check(!focusPointer(imePlus,'pointerdown',0)&&!focusMouse(imePlus),'plus must never use default focus');
+ imePlus.click();check(!shortcutBox.hidden&&noEditorFocus(),'plus opened keyboard or failed to open menu');
+ const shortcut=shortcutBox.querySelector('button');check(!focusPointer(shortcut,'pointerdown',0)&&!focusMouse(shortcut),'shortcut focus not prevented');shortcut.click();
+ check(noEditorFocus()&&input.value.length>0&&shortcutBox.hidden,'shortcut must fill draft without requesting IME');
+ input.value='';input.focus();check(!focusPointer(imePlus,'pointerdown',0)&&!focusMouse(imePlus),'focused plus should preserve input');imePlus.click();
+ check(document.activeElement===input&&!shortcutBox.hidden,'plus lost active editor');imePlus.click();input.blur();
+ }
+ // Native geometry samples win over a stale visualViewport. The solid dock
+ // and header height are verified at intermediate frames, not just the endpoint.
+ {
+ const nativeRatio=window.devicePixelRatio||1,realHost=host.getBoundingClientRect(),h=realHost.bottom;
+ const header=panel.querySelector('.map-agent-head'),dock=host.querySelector('.agent-ime-dock'),headH=header.getBoundingClientRect().height;
+ Object.defineProperty(window,'visualViewport',{configurable:true,value:{height:realHost.height*.55,offsetTop:0,scale:1}});
+ let previousTop=panel.getBoundingClientRect().top;
+ window.studyHubAgentImeFrame('start',h*nativeRatio,false);
+ for(const delta of [24,72,145,220]){
+  window.studyHubAgentImeFrame('progress',(h-delta)*nativeRatio,true);
+  const p=panel.getBoundingClientRect(),d=dock.getBoundingClientRect();
+  const gap=parseFloat(host.style.getPropertyValue('--agent-dock-gap'));
+  check(Math.abs(p.bottom-(h-delta))<2,'native frame did not own bottom '+delta);
+  check(p.top<=previousTop+2,'header moved backward during opening');previousTop=p.top;
+  check(Math.abs(d.height-delta)<2&&Math.abs(d.top-p.bottom)<2&&gap===0,'IME dock failed to bridge panel bottom');
+  check(Math.abs(header.getBoundingClientRect().height-headH)<2,'header changed dimensions during IME motion');
+ }
+ window.studyHubAgentImeFrame('end',h*nativeRatio,false);
+ check(parseFloat(host.style.getPropertyValue('--agent-keyboard'))===0,'stale visual viewport overrode native closed keyboard');
+ if(vvDescriptor)Object.defineProperty(window,'visualViewport',vvDescriptor);else delete window.visualViewport;
+ }
+
  // Full reading-surface horizontal navigation; vertical ownership is irreversible.
  const chatLog=document.querySelector('.map-agent-log'),chatRect=chatLog.getBoundingClientRect(),startX=chatRect.left+chatRect.width*.4,startY=chatRect.top+Math.min(40,chatRect.height*.3);
  function historyPointer(target,type,x,y,id=23,primary=true){return target.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,isPrimary:primary,pointerId:id,pointerType:'touch',button:0,clientX:x,clientY:y}))}
