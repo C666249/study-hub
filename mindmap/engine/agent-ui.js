@@ -242,7 +242,7 @@ function showSettings(){
  const save=el('button','map-agent-save','保存');save.type='button';sheet.append(save);
  function populate(){const ag=p.value==='agnes';reg.row.hidden=!ag;route.row.hidden=!ag||reg.value==='china';mA.row.hidden=!ag;mD.row.hidden=ag;key.value=storageGet(ag?(reg.value==='china'?'studyhub_agnes_key_cn':'studyhub_agnes_key'):'studyhub_deepseek_key')}
  populate();save.onclick=()=>{try{storageSet('studyhub_ai_provider',p.value);if(p.value==='agnes'){storageSet('studyhub_agnes_region',reg.value);storageSet('studyhub_agnes_route',route.value);storageSet('studyhub_agnes_model',mA.value);storageSet(reg.value==='china'?'studyhub_agnes_key_cn':'studyhub_agnes_key',key.value.trim())}else{storageSet('studyhub_deepseek_model',mD.value);storageSet('studyhub_deepseek_key',key.value.trim())}dismissSettings();refresh()}catch(_){status.textContent='本地保存失败，请检查浏览器存储权限'}};
- log.inert=true;form.inert=true;shortcuts.inert=true;modeRow.inert=true;panel.append(layer);requestAnimationFrame(()=>{if(settingsSheet===layer)layer.classList.add('is-open')});
+ log.inert=true;form.inert=true;shortcuts.inert=true;modeRow.inert=true;panel.append(layer);void layer.offsetWidth;if(settingsSheet===layer)layer.classList.add('is-open');
 }
 async function submit(question){
  question=String(question||'').trim();if(!question||busy||!tools)return;
