@@ -20,6 +20,7 @@ import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.view.WindowInsets
+import android.view.WindowInsetsAnimation
 import android.view.WindowInsetsController
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -56,6 +57,9 @@ class MainActivity : Activity() {
     private var startupPending = false
     private var startupGeneration = 0
     private var startupDeadline = 0L
+    private var agentImeAnimating = false
+    private var agentImeLastBottom = 0
+    private var agentImeLastVisible = false
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -115,6 +119,7 @@ class MainActivity : Activity() {
         // Add a native startup overlay without changing the WebView data directory.
         setupStartupPanel()
         setupSafeContent()
+        installAgentImeAnimation()
         hideSystemBars()
         safeContent.requestApplyInsets()
 
@@ -131,6 +136,9 @@ class MainActivity : Activity() {
         safeContent = findViewById<View>(android.R.id.content)
         safeContent.setBackgroundColor(chromeColor)
         safeContent.setOnApplyWindowInsetsListener { view, insets ->
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !agentImeAnimating) {
+                webView.post { if (!agentImeAnimating && !isDestroyed) publishAgentImeFrame("end", window.decorView.rootWindowInsets ?: insets) }
+            }
             var left = 0
             var right = 0
             var bottom = 0
@@ -226,6 +234,50 @@ class MainActivity : Activity() {
         if (enabled) safeContent.setPadding(0, 0, 0, 0)
         else requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         safeContent.requestApplyInsets()
+    }
+
+    // Nexa-style authoritative IME animation frames. Preserve the existing
+    // system bars, map safe-area logic and input mode of every other screen.
+    private fun sendAgentImeFrame(phase: String, bottomPx: Int, visible: Boolean) {
+        if (isDestroyed || bottomPx <= 0 || webView.url?.let { isStudyHubUrl(Uri.parse(it)) } != true) return
+        webView.evaluateJavascript("if(typeof window.studyHubAgentImeFrame==='function')window.studyHubAgentImeFrame('$phase',$bottomPx,$visible)", null)
+    }
+
+    private fun publishAgentImeFrame(phase: String, insets: WindowInsets) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || webView.height <= 0) return
+        val ime = insets.getInsets(WindowInsets.Type.ime()).bottom
+        val location = IntArray(2)
+        webView.getLocationOnScreen(location)
+        // Physical keyboard top relative to the actual WebView. Do not
+        // subtract the IME twice when a device has already resized the view.
+        val available = if (ime > 0) {
+            (windowManager.currentWindowMetrics.bounds.bottom - ime - location[1]).coerceIn(1, webView.height)
+        } else webView.height
+        agentImeLastBottom = available
+        agentImeLastVisible = ime > 0
+        sendAgentImeFrame(phase, available, agentImeLastVisible)
+    }
+
+    private fun installAgentImeAnimation() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        safeContent.setWindowInsetsAnimationCallback(object : WindowInsetsAnimation.Callback(WindowInsetsAnimation.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
+            override fun onPrepare(animation: WindowInsetsAnimation) {
+                if ((animation.typeMask and WindowInsets.Type.ime()) != 0) {
+                    agentImeAnimating = true
+                    sendAgentImeFrame("start", agentImeLastBottom.takeIf { it > 0 } ?: webView.height, agentImeLastVisible)
+                }
+            }
+            override fun onProgress(insets: WindowInsets, runningAnimations: MutableList<WindowInsetsAnimation>): WindowInsets {
+                if (agentImeAnimating) publishAgentImeFrame("progress", insets)
+                return insets
+            }
+            override fun onEnd(animation: WindowInsetsAnimation) {
+                if ((animation.typeMask and WindowInsets.Type.ime()) != 0) {
+                    agentImeAnimating = false
+                    window.decorView.rootWindowInsets?.let { publishAgentImeFrame("end", it) }
+                }
+            }
+        })
     }
 
     private fun publishMapInsets(left: Int, top: Int, right: Int, bottom: Int) {
@@ -564,6 +616,13 @@ class MainActivity : Activity() {
                 showingOfflinePage = false
             }
             super.onPageStarted(view, url, favicon)
+        }
+
+        override fun onPageFinished(view: WebView?, url: String?) {
+            super.onPageFinished(view, url)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !agentImeAnimating && url?.let { isStudyHubUrl(Uri.parse(it)) } == true) {
+                webView.post { if (!isDestroyed && !agentImeAnimating) window.decorView.rootWindowInsets?.let { publishAgentImeFrame("end", it) } }
+            }
         }
 
         override fun onReceivedError(
