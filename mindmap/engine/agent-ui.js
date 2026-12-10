@@ -41,7 +41,21 @@ const modeRow=el('section','agent-effort-popover');modeRow.id='studyhub-effort-p
 const effortHead=el('div','agent-effort-head'),bolt=el('span','agent-effort-bolt');bolt.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-13h-8z"/></svg>';
 const effortCenter=el('div','agent-effort-center'),effortTitle=el('strong','agent-effort-title'),effortDescription=el('small','agent-effort-description');effortCenter.append(effortTitle,effortDescription);
 const effortClose=el('button','agent-effort-close');effortClose.type='button';effortClose.setAttribute('aria-label','关闭思考等级');effortClose.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18"/></svg>';effortHead.append(bolt,effortCenter,effortClose);
-const rail=el('div','agent-effort-rail'),fill=el('div','agent-effort-fill'),thumb=el('span','agent-effort-thumb'),slider=el('input','agent-effort-slider');thumb.setAttribute('aria-hidden','true');fill.append(thumb);slider.type='range';slider.min='0';slider.max='2';slider.step='0.01';slider.setAttribute('aria-label','思考等级滑条');rail.append(fill,slider);
+const rail=el('div','agent-effort-rail'),fill=el('div','agent-effort-fill'),thumb=el('span','agent-effort-thumb'),slider=el('input','agent-effort-slider');thumb.setAttribute('aria-hidden','true');
+// FMV Energy Flow: decorative, reusable layer. Business state stays with the host.
+function createEnergyFlow(){
+ const flow=el('span','fmv-energy-flow');flow.setAttribute('aria-hidden','true');flow.dataset.active='false';
+ flow.append(el('i','fmv-energy-wash'),el('i','fmv-energy-current'));
+ const particles=[[23,1.5,1.28,-.17,.65],[66,2.4,1.72,-1.31,.82],[41,1.4,1.08,-.73,.7],[76,1.8,2.1,-.92,.55],[31,2.8,1.54,-1.02,.94],[56,1.2,1.16,-.38,.55],[18,1.7,1.94,-1.58,.67],[48,2.1,1.38,-.95,.8]];
+ for(const [y,size,duration,delay,opacity] of particles){
+  const lane=el('span','fmv-energy-lane'),spark=el('i','fmv-energy-spark');
+  lane.style.setProperty('--spark-y',y+'%');lane.style.setProperty('--spark-size',size+'px');
+  lane.style.setProperty('--spark-duration',duration+'s');lane.style.setProperty('--spark-delay',delay+'s');lane.style.setProperty('--spark-alpha',String(opacity));
+  lane.append(spark);flow.append(lane)
+ }
+ return flow
+}
+const energyFlow=createEnergyFlow();fill.append(energyFlow,thumb);slider.type='range';slider.min='0';slider.max='2';slider.step='0.01';slider.setAttribute('aria-label','思考等级滑条');rail.append(fill,slider);
 const tabs=el('div','agent-effort-tabs');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','选择思考等级');const modeButtons={};
 let effortOpen=false,effortPreview=null,effortDragging=false,effortRetire=0,effortEpoch=0;
 function setEffort(key){if(busy||!levels.includes(key))return;responseMode=key;effortPreview=null;try{storageSet(modeKey,String(api.modeFor(key).tokens))}catch(_){}paintMode()}
@@ -50,7 +64,7 @@ modeRow.append(effortHead,rail,tabs);form.append(modeRow);
 function paintMode(){
  const index=Math.max(0,levels.indexOf(responseMode)),position=effortPreview??index,preview=Math.round(position);
  modeLabel.textContent=levelLabels[index];modeTrigger.dataset.mode=responseMode;modeTrigger.disabled=busy;modeTrigger.setAttribute('aria-label','思考等级：'+levelLabels[index]);
- modeRow.dataset.mode=levels[preview];const fraction=position/2;modeRow.style.setProperty('--effort-fill-width',`calc(${fraction*100}% + ${29*(1-fraction)}px)`);effortTitle.textContent=levelLabels[preview]+' · 思考等级';effortDescription.textContent=levelDescriptions[preview];
+ modeRow.dataset.mode=levels[preview];const fraction=position/2;energyFlow.dataset.active=String(effortOpen&&fraction>=.995);modeRow.style.setProperty('--effort-fill-width',`calc(${fraction*100}% + ${29*(1-fraction)}px)`);effortTitle.textContent=levelLabels[preview]+' · 思考等级';effortDescription.textContent=levelDescriptions[preview];
  slider.value=String(position);slider.disabled=busy;slider.setAttribute('aria-valuetext',levelLabels[preview]);for(const [key,b] of Object.entries(modeButtons)){b.setAttribute('aria-pressed',String(key===levels[preview]));b.disabled=busy}
 }
 function closeEffort(immediate=false){
