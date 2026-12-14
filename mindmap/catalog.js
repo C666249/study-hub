@@ -80,7 +80,7 @@ window.KnowledgeCatalog={
           "title": "刑事诉讼法概述",
           "pages": 6,
           "nodes": 23,
-          "href": "chapters/criminal-procedure/book/v1/index.html?chapter=book-p003",
+          "href": "chapters/criminal-procedure/book-p003/v1/index.html",
           "sourceVersion": "2026背诵卷 V1",
           "sourceType": "book"
         },
@@ -91,7 +91,7 @@ window.KnowledgeCatalog={
           "title": "刑事诉讼法的基本原则",
           "pages": 11,
           "nodes": 26,
-          "href": "chapters/criminal-procedure/book/v1/index.html?chapter=book-p009",
+          "href": "chapters/criminal-procedure/book-p009/v1/index.html",
           "sourceVersion": "2026背诵卷 V1",
           "sourceType": "book"
         },
@@ -102,7 +102,7 @@ window.KnowledgeCatalog={
           "title": "刑事诉讼中的专门机关和诉讼参与人",
           "pages": 11,
           "nodes": 28,
-          "href": "chapters/criminal-procedure/book/v1/index.html?chapter=book-p023",
+          "href": "chapters/criminal-procedure/book-p023/v1/index.html",
           "sourceVersion": "2026背诵卷 V1",
           "sourceType": "book"
         },
@@ -113,7 +113,7 @@ window.KnowledgeCatalog={
           "title": "管辖",
           "pages": 11,
           "nodes": 27,
-          "href": "chapters/criminal-procedure/book/v1/index.html?chapter=book-p034",
+          "href": "chapters/criminal-procedure/book-p034/v1/index.html",
           "sourceVersion": "2026背诵卷 V1",
           "sourceType": "book"
         },
@@ -124,7 +124,7 @@ window.KnowledgeCatalog={
           "title": "回避",
           "pages": 5,
           "nodes": 20,
-          "href": "chapters/criminal-procedure/book/v1/index.html?chapter=book-p045",
+          "href": "chapters/criminal-procedure/book-p045/v1/index.html",
           "sourceVersion": "2026背诵卷 V1",
           "sourceType": "book"
         }
