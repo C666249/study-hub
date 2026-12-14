@@ -49,10 +49,9 @@ body:has(#quiz-screen){overscroll-behavior-x:contain}
 @media(prefers-reduced-motion:reduce){#quiz-question-area .quiz-turn-part{animation:none}}
 #quiz-question-area .glass-card:active{transform:none;transition:none}
 #quiz-question-area .option-btn{transition-property:background-color,border-color,color,transform;transition-duration:140ms}
-#quiz-question-area [data-multi-mark]{display:inline-flex;width:19px;height:19px;align-items:center;justify-content:center;color:var(--quiz-mark-ok)}
+#quiz-question-area [data-multi-mark]{display:inline-flex;width:19px;height:19px;align-items:center;justify-content:center;color:var(--q-ink)}
 /* Pressed state comes from the selection, never a persistent touch hover. */
 #quiz-question-area [data-multi-key]:not(:disabled){transition:none;transform:none;-webkit-tap-highlight-color:transparent}
-#quiz-question-area [data-multi-key]:not(:disabled)[aria-pressed=false]{border-color:#e5e7eb;background-color:transparent;color:inherit}
 .quiz-multi-check{width:19px;height:19px;overflow:visible}
 .quiz-multi-check path{fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;opacity:0}
 [data-multi-key][aria-pressed=true] .quiz-multi-check path{opacity:1}
@@ -621,13 +620,13 @@ body.hub-dark.hub-home-screen #app .section-title{color:#a5b5c5}
 /* Both outcomes use the same pen and the same diagonal ink front. The neutral
    text stays the original DOM (including images, selection and accessibility). */
 @property --quiz-ink-front{syntax:"<percentage>";inherits:true;initial-value:120%}
-#quiz-screen .quiz-c-option:is(.bg-green-50,.is-multi-selected),#quiz-screen .quiz-verdict-caption.is-correct{--quiz-verdict:var(--quiz-ok);--quiz-verdict-mark:var(--quiz-mark-ok)}
-#quiz-screen .quiz-c-option.bg-red-50,#quiz-screen .quiz-verdict-caption.is-wrong{--quiz-verdict:var(--quiz-wrong);--quiz-verdict-mark:var(--quiz-mark-wrong)}
-#quiz-screen .quiz-c-option:is(.is-multi-selected,.bg-green-50,.bg-red-50){
+#quiz-screen .quiz-c-option.bg-green-50{--quiz-verdict:var(--quiz-ok);--quiz-verdict-mark:var(--quiz-mark-ok)}
+#quiz-screen .quiz-c-option.bg-red-50{--quiz-verdict:var(--quiz-wrong);--quiz-verdict-mark:var(--quiz-mark-wrong)}
+#quiz-screen .quiz-c-option:is(.bg-green-50,.bg-red-50){
  position:relative;color:var(--quiz-verdict);border-radius:11px;transition:none;
  background:none;
 }
-#quiz-screen .quiz-c-option:is(.is-multi-selected,.bg-green-50,.bg-red-50) .quiz-c-letter{
+#quiz-screen .quiz-c-option:is(.bg-green-50,.bg-red-50) .quiz-c-letter{
  border-color:currentColor;color:var(--quiz-verdict);transition:none
 }
 #quiz-screen .quiz-c-option:is(.bg-green-50,.bg-red-50)[data-multi-key]:disabled [data-multi-mark]{display:none}
@@ -635,9 +634,7 @@ body.hub-dark.hub-home-screen #app .section-title{color:#a5b5c5}
 #quiz-screen .quiz-c-result path,.study-hand-mark path{
  fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;
 }
-#quiz-screen .quiz-verdict-caption{display:flex;align-items:center;gap:6px;color:var(--quiz-verdict)}
-#quiz-screen .quiz-verdict-caption .quiz-c-result{margin:0}
-#quiz-screen .quiz-c-option.is-inking:is(.bg-green-50,.bg-red-50,.is-multi-selected){
+#quiz-screen .quiz-c-option.is-inking:is(.bg-green-50,.bg-red-50){
  --quiz-ink:linear-gradient(128deg,var(--quiz-verdict) calc(var(--quiz-ink-front) - 12%),var(--q-ink) calc(var(--quiz-ink-front) + 12%));
  animation:quiz-ink-sweep 500ms linear both;
 }
@@ -659,7 +656,17 @@ body.hub-dark.hub-home-screen #app .section-title{color:#a5b5c5}
 @keyframes quiz-ink-sweep{from{--quiz-ink-front:-12%}to{--quiz-ink-front:112%}}
 #quiz-screen [data-quiz-turn=options]:has(.quiz-c-option)>div+div{margin-top:0}
 #quiz-screen .quiz-c-option:focus-visible,#quiz-c-dock button:focus-visible{outline:2px solid var(--q-blue);outline-offset:1px}
-#quiz-multi-confirm:not(:disabled){background:var(--q-paper);border:1px solid var(--q-blue);color:var(--q-blue)}
+#quiz-screen .quiz-c-option[data-multi-key]:not(:disabled) .quiz-c-letter{color:var(--q-ink);border-color:var(--q-muted)}
+.quiz-submit-slot{display:flex;justify-content:center}
+.quiz-submit-slot.is-retracting{overflow:hidden;pointer-events:none}
+#quiz-screen #quiz-multi-confirm,.quiz-submit-slot.is-retracting button{display:block;width:min(100%,160px);min-height:44px;padding:8px 16px;border-radius:11px;border:1px solid var(--q-blue);background:transparent;color:var(--q-blue);font-size:14px;font-weight:650;transition:none}
+#quiz-screen #quiz-multi-confirm:disabled{border-color:var(--q-line);color:var(--q-muted)}
+#quiz-screen #quiz-multi-confirm:focus-visible{outline:2px solid var(--q-blue);outline-offset:2px}
+#quiz-screen .quiz-retry{color:var(--q-muted);font-size:12px;padding-inline:4px;white-space:nowrap}
+html.quiz-answer-in-place{overflow-anchor:none}
+.quiz-answer-comparison{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 0;margin:0 0 14px;font-size:14px;line-height:1.65;align-items:baseline}
+.quiz-answer-comparison dt{font-weight:500}.quiz-answer-comparison dd{margin:0;font-weight:720;letter-spacing:.055em;overflow-wrap:anywhere}
+.quiz-answer-comparison .is-wrong{color:var(--quiz-wrong)}.quiz-answer-comparison .is-correct{color:var(--quiz-ok)}
 
 #quiz-c-dock{display:grid;grid-template-columns:1fr 54px 1fr;gap:6px;padding-block:7px}
 #quiz-c-dock button{min-height:46px;display:flex;align-items:center;justify-content:center;gap:5px;color:var(--q-blue);background:none;border:none;font-size:13px;border-radius:9px}
@@ -1847,7 +1854,6 @@ function knowledgeQuestionLink(q){
 function openKnowledgeMap(entry,link=null,origin=null){
     if(!entry||knowledgeOverlay||history.state?.modal)return;
     const url=knowledgeHref(entry.s,entry.c,link,true);if(!url)return;
-    cancelAnswerScroll();
     const shell=document.createElement('section');shell.id='knowledge-overlay';shell.dataset.theme=currentTheme==='dark'?'dark':'light';
     shell.setAttribute('role','dialog');shell.setAttribute('aria-modal','true');shell.setAttribute('aria-label',entry.c.title);
     const loading=document.createElement('div');loading.className='knowledge-loading';
@@ -1969,7 +1975,6 @@ function prepareQuizReadingCascade(card){
 }
 // Keep the sticky chrome mounted; update only the question and navigation values.
 function turnQuizQuestion(index){
-    cancelAnswerScroll();
     if(currentView!=='quiz'||!Number.isInteger(index)||index<0||index>=questionList.length||index===currentQuestionIndex)return;
     currentQuestionIndex=index;currentMultipleSelections={};
     const old=document.getElementById('quiz-question-card');
@@ -1998,57 +2003,26 @@ function nextQuestion(){turnQuizQuestion(currentQuestionIndex+1);}
 // ============================================================
 // QUIZ LOGIC
 // ============================================================
-// An answer is saved immediately; scrolling is a separate, interruptible
-// enhancement. Never disable the navigation or intercept touch gestures.
-let answerScrollFrame=0,answerScrollToken=0,answerScrollTimer=0;
-function cancelAnswerScroll(){
-    ++answerScrollToken;clearTimeout(answerScrollTimer);answerScrollTimer=0;
-    if(answerScrollFrame)cancelAnimationFrame(answerScrollFrame);
-    answerScrollFrame=0;
+// Reuse the actual button as a short exit layer after the answer is saved.
+const QUIZ_SUBMIT_RETRACT_MS=180;
+function revealQuizAnswerInPlace(feedback,slot){
+    if(!feedback||!slot||hubMotionReduced.matches||!slot.animate)return;
+    slot.classList.add('is-retracting');slot.inert=true;slot.setAttribute('aria-hidden','true');
+    const button=slot.querySelector('button');
+    if(button){button.id='';button.disabled=true;}
+    feedback.before(slot);
+    const height=slot.getBoundingClientRect().height;
+    if(!height){slot.remove();return;}
+    const timing={duration:QUIZ_SUBMIT_RETRACT_MS,easing:'cubic-bezier(.25,0,.25,1)',fill:'both'};
+    const exit=slot.animate([{height:height+'px',opacity:1},{height:'0px',opacity:0}],timing);
+    const shrink=button?.animate([{transform:'scale(1)'},{transform:'scale(.86)'}],timing);
+    const reveal=feedback.animate([{opacity:0},{opacity:1}],timing);
+    const t=document.timeline.currentTime;
+    if(t!=null)for(const a of [exit,shrink,reveal])if(a)a.startTime=t;
+    const retire=()=>{slot.remove();reveal.cancel();};
+    exit.onfinish=retire;
+    exit.oncancel=retire;
 }
-// Minimum-jerk quintic: zero velocity and acceleration at both endpoints.
-// v(p)=30*p^2*(1-p)^2, peak at p=.5; no overshoot.
-function answerScrollEase(p){
-    p=Math.max(0,Math.min(1,p));
-    return p*p*p*(10+p*(-15+6*p));
-}
-function revealAnswerByScroll(qid){
-    cancelAnswerScroll();
-    const token=answerScrollToken;
-    const valid=()=>token===answerScrollToken&&currentView==='quiz'&&questionList[currentQuestionIndex]?.id===qid;
-    // Let the learner register correctness before moving; input can cancel the pending timer.
-    answerScrollTimer=setTimeout(()=>{answerScrollTimer=0;if(!valid())return;
-    answerScrollFrame=requestAnimationFrame(()=>{
-        answerScrollFrame=0;
-        if(!valid())return;
-        const panel=document.getElementById('quiz-answer-feedback'),header=document.getElementById('quiz-sticky-header');
-        if(!panel||!header)return;
-        const root=document.scrollingElement||document.documentElement;
-        const start=window.scrollY;
-        const headerBottom=header.getBoundingClientRect().bottom;
-        const rect=panel.getBoundingClientRect();
-        const target=Math.max(start,Math.min(Math.max(0,root.scrollHeight-root.clientHeight),start+rect.top-headerBottom-12));
-        const distance=target-start;
-        if(distance<4)return;
-        if(matchMedia('(prefers-reduced-motion: reduce)').matches){window.scrollTo({top:target,behavior:'instant'});return;}
-        const duration=Math.min(720,Math.max(380,380+distance*.43));
-        let t0=null;
-        function step(now){
-            answerScrollFrame=0;
-            if(!valid()||!panel.isConnected)return;
-            if(t0===null)t0=now;
-            const p=Math.min(1,(now-t0)/duration);
-            window.scrollTo({top:start+distance*answerScrollEase(p),behavior:'instant'});
-            if(p<1)answerScrollFrame=requestAnimationFrame(step);
-        }
-        answerScrollFrame=requestAnimationFrame(step);
-    });},300);
-}
-// Native touch, wheel, keyboard, and navigation remain immediately responsive.
-for(const event of ['pointerdown','touchstart','wheel','keydown','popstate','pagehide']){
-    window.addEventListener(event,cancelAnswerScroll,{passive:true,capture:true});
-}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnswerScroll();});
 function submitAnswer(qid, answer) {
     if (userAnswers[qid]) return;
     userAnswers[qid] = answer;
@@ -2079,11 +2053,16 @@ function submitAnswer(qid, answer) {
     const saved = JSON.parse(studyLabStorage.getItem(STORAGE_KEY) || '{}');
     saved[qid] = answer;
     studyLabStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    const active=currentView==='quiz'&&questionList[currentQuestionIndex]?.id===qid;
+    const slot=active&&q.type==='multiple'?document.getElementById('quiz-multi-confirm')?.closest('.quiz-submit-slot'):null;
+    if(active)document.documentElement.classList.add('quiz-answer-in-place');
     render();
-    if(currentView==='quiz'&&questionList[currentQuestionIndex]?.id===qid){
+    if(active){
+        const feedback=document.getElementById('quiz-answer-feedback');
+        revealQuizAnswerInPlace(feedback,slot);
         drawQuizVerdict(document.getElementById('quiz-question-card'));
-        drawStudyAnalysisMarks(document.getElementById('quiz-answer-feedback'));
-        revealAnswerByScroll(qid);
+        drawStudyAnalysisMarks(feedback);
+        setTimeout(()=>document.documentElement.classList.remove('quiz-answer-in-place'),QUIZ_SUBMIT_RETRACT_MS+100);
     }
 }
 
@@ -2142,8 +2121,6 @@ function toggleMultipleOption(qid, key) {
     const selected=!!(currentMultipleSelections[key]=!currentMultipleSelections[key]);
     const b=[...document.querySelectorAll('#quiz-question-area [data-multi-key]')].find(el=>el.dataset.multiKey===key);
     if(!b)return;
-    b.classList.toggle('is-multi-selected',selected);
-    if(selected)drawQuizInk(b);else b.classList.remove('is-inking');
     drawQuizMultiCheck(b,selected);
     const submit=document.getElementById('quiz-multi-confirm');
     if(submit)submit.disabled=!Object.values(currentMultipleSelections).some(Boolean);
@@ -2625,6 +2602,13 @@ function drawQuizVerdict(card){
             {delay:paths.length===1?150:100+i*200,duration:paths.length===1?350:200,easing:'cubic-bezier(.22,.61,.36,1)',fill:'backwards'});
     }));
 }
+function quizAnswerLetters(value,q){
+    const raw=String(value??'').normalize('NFKC').replace(/\d+分\s*$/,'').trim();
+    if(!['single','multiple'].includes(q.type))return raw;
+    const options=Object.keys(q.options||{});
+    const picked=[...new Set(raw.toUpperCase().match(/[A-Z]/g)||[])];
+    return options.filter(key=>picked.includes(key)).join('');
+}
 function renderStudyOptions(q){
     const keys=Array.isArray(q.answer)?q.answer:String(q.answer||'').match(/[A-Z]|对|错/g)||[];
     return '<div class="study-option-list">'+Object.keys(q.options||{}).map(k=>{
@@ -2803,14 +2787,11 @@ function renderQuiz() {
                 if (isAns) {
                     if (q.answer.includes(k)) cls = 'border-green-500 bg-green-50 text-green-700';
                     else if (sel && !q.answer.includes(k)) cls = 'border-red-500 bg-red-50 text-red-700';
-                    else cls = 'border-gray-200 text-gray-300';
-                } else {
-                    cls = sel ? 'is-multi-selected' : '';
                 }
                 return `<div class="relative"><button data-multi-key="${escapeContentHtml(k)}" aria-pressed="${sel}" onclick="toggleMultipleOption('${q.id}','${k}')" class="option-btn quiz-c-option w-full text-left p-3.5 rounded-xl border-2 ${cls}" ${isAns?'disabled':''}><div class="flex items-start gap-2"><span class="quiz-c-letter">${k}</span><div class="flex-1 min-w-0">${optionBody(k,v)}</div>${isAns?(q.answer.includes(k)||sel?quizVerdictGlyph(q.answer.includes(k),q.answer.includes(k)?'正确答案':'所选答案错误'):''):'<span class="shrink-0" data-multi-mark aria-hidden="true">'+quizVerdictGlyph(true,'','quiz-multi-check')+'</span>'}</div></button>${optionHasImage(k)?'<button type="button" class="option-image-zoom" onclick="event.stopPropagation();openImageViewer(this.parentElement.querySelector(\'.content-image img\'))" aria-label="放大查看选项'+k+'">⌕</button>':''}</div>`;
             }).join('')}
         </div>
-        ${!isAns ? `<button id="quiz-multi-confirm" onclick="confirmMultipleAnswer('${q.id}')" ${Object.values(currentMultipleSelections).some(Boolean)?'':'disabled'} class="w-full py-3 bg-green-500 text-white rounded-xl font-bold text-sm hover:bg-green-600 transition-colors disabled:opacity-50">确认答案</button>` : `<button onclick="resetAnswer('${q.id}')" class="w-full py-2.5 bg-blue-500 text-white rounded-xl text-sm font-medium hover:bg-blue-600 transition-all">重新答题</button>`}`;
+        ${!isAns ? `<div class="quiz-submit-slot"><button type="button" id="quiz-multi-confirm" onclick="confirmMultipleAnswer('${q.id}')" ${Object.values(currentMultipleSelections).some(Boolean)?'':'disabled'}>确认答案</button></div>` : ''}`;
     } else if (q.type === 'short') {
         answerSection = `
         <div class="p-4 bg-orange-50 rounded-xl border border-orange-200">
@@ -2824,7 +2805,7 @@ function renderQuiz() {
 
     return `
     <div id="quiz-screen" class="max-w-md mx-auto min-h-dvh flex flex-col">
-        <!-- Sticky top bar + progress --><span id="quiz-lab-label" data-preview-revision="c-motion-r11" style="position:fixed;z-index:25;right:8px;top:57px;background:#e7f1fc;color:#245ca4;padding:0 5px;border-radius:4px;font-size:9px;pointer-events:none">LAB</span>
+        <!-- Sticky top bar + progress --><span id="quiz-lab-label" data-preview-revision="c-motion-r12" style="position:fixed;z-index:25;right:8px;top:57px;background:#e7f1fc;color:#245ca4;padding:0 5px;border-radius:4px;font-size:9px;pointer-events:none">LAB</span>
         <div id="quiz-sticky-header" class="sticky top-0 z-20 px-4 pt-4 pb-2 bg-white/90 backdrop-blur-sm border-b border-gray-100">
             <div class="flex items-center justify-between mb-2">
                 <button onclick="goBack()" class="text-sm text-gray-500 hover:text-gray-700 px-3 py-1.5 bg-white/60 rounded-lg">← 返回</button>
@@ -2854,13 +2835,16 @@ function renderQuiz() {
 
                 ${isAns && q.type !== 'short' ? `
                 <div id="quiz-answer-feedback" class="mt-5">
-                    <div class="quiz-verdict-caption font-bold text-sm mb-1 ${isCorrect?'is-correct':'is-wrong'}">${quizVerdictGlyph(isCorrect)}${isCorrect?'回答正确！':'回答错误'}</div>
-                    <div class="text-xs ${isCorrect?'text-green-600':'text-red-600'} mb-2">${q.answerSource==='platform'?'学习通判分答案':'正确答案'}：${escHtml(String(q.answer).replace(/\d+分\s*$/,''))}</div>
+                    <dl class="quiz-answer-comparison" aria-label="答题结果：${isCorrect?'正确':'错误'}">
+                        <dt>我的答案：</dt><dd class="${isCorrect?'is-correct':'is-wrong'}">${escHtml(quizAnswerLetters(ua,q))}</dd>
+                        <dt>正确答案：</dt><dd class="is-correct">${escHtml(quizAnswerLetters(q.answer,q))}</dd>
+                    </dl>
                     ${renderStudyAnalysis(q,hasExplanation,explanationBody)}
                     <div class="quiz-answer-actions">
                         <button id="quiz-favorite-button" aria-pressed="${isFav}" onclick="toggleFavorite('${q.id}')" class="text-xs font-medium ${isFav?'text-amber-500':'text-gray-400'} hover:text-amber-500 transition-colors">
                             ${isFav ? '⭐ 已收藏' : '☆ 收藏此题'}
                         </button>
+                        ${q.type==='multiple'? `<button class="quiz-retry" type="button" onclick="resetAnswer('${q.id}')">重新答题</button>`:''}
                         ${knowledgeQuestionLink(q)}
                     </div>
                 </div>` : ''}
@@ -3420,7 +3404,6 @@ function escHtml(s) { if (!s) return ''; return s.replace(/&/g,'&amp;').replace(
 // RENDER LOOP
 // ============================================================
 function render(options={}) {
-    cancelAnswerScroll();
     if(currentView!=='home'||currentSubject!=='行测')dismissPersonalFigurePicker(true);
     const app = document.getElementById('app');
     if(hubSearch)collapseHubSearch(true);
