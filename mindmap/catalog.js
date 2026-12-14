@@ -174,6 +174,19 @@ window.KnowledgeCatalog={
           "href": "chapters/public-security-administration/administrative-case-procedure/v1/index.html",
           "sourceVersion": "2020年第三次修正",
           "sourceType": "pdf"
+        },
+        {
+          "id": "security-case-procedure-flow",
+          "number": 11,
+          "label": "第十一章",
+          "title": "公安机关办理治安案件流程图",
+          "pages": 3,
+          "nodes": 41,
+          "stages": 7,
+          "href": "flows/public-security-administration/security-case-procedure/v1/index.html",
+          "sourceVersion": "原图复习版 V1",
+          "sourceType": "flowchart",
+          "kind": "flowchart"
         }
       ]
     }
