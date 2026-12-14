@@ -72,6 +72,61 @@ window.KnowledgeCatalog={
           "nodes": 63,
           "href": "chapters/criminal-procedure/chapter-05/v1/index.html",
           "sourceVersion": "V1"
+        },
+        {
+          "id": "book-p003",
+          "number": 3,
+          "label": "背诵卷 · 第一编专题一",
+          "title": "刑事诉讼法概述",
+          "pages": 6,
+          "nodes": 23,
+          "href": "chapters/criminal-procedure/book/v1/index.html?chapter=book-p003",
+          "sourceVersion": "2026背诵卷 V1",
+          "sourceType": "book"
+        },
+        {
+          "id": "book-p009",
+          "number": 9,
+          "label": "背诵卷 · 第一编专题二",
+          "title": "刑事诉讼法的基本原则",
+          "pages": 11,
+          "nodes": 26,
+          "href": "chapters/criminal-procedure/book/v1/index.html?chapter=book-p009",
+          "sourceVersion": "2026背诵卷 V1",
+          "sourceType": "book"
+        },
+        {
+          "id": "book-p023",
+          "number": 23,
+          "label": "背诵卷 · 第二编专题一",
+          "title": "刑事诉讼中的专门机关和诉讼参与人",
+          "pages": 11,
+          "nodes": 28,
+          "href": "chapters/criminal-procedure/book/v1/index.html?chapter=book-p023",
+          "sourceVersion": "2026背诵卷 V1",
+          "sourceType": "book"
+        },
+        {
+          "id": "book-p034",
+          "number": 34,
+          "label": "背诵卷 · 第二编专题二",
+          "title": "管辖",
+          "pages": 11,
+          "nodes": 27,
+          "href": "chapters/criminal-procedure/book/v1/index.html?chapter=book-p034",
+          "sourceVersion": "2026背诵卷 V1",
+          "sourceType": "book"
+        },
+        {
+          "id": "book-p045",
+          "number": 45,
+          "label": "背诵卷 · 第二编专题三",
+          "title": "回避",
+          "pages": 5,
+          "nodes": 20,
+          "href": "chapters/criminal-procedure/book/v1/index.html?chapter=book-p045",
+          "sourceVersion": "2026背诵卷 V1",
+          "sourceType": "book"
         }
       ]
     },
