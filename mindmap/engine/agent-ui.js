@@ -371,6 +371,33 @@ function finishQuizHero(record){
  record.glyph.remove();
  delete host.dataset.quizHero;
 }
+// Web rendition of the Genie motion: the upper paper opens first, while
+// the lower neck stays gathered around the tapped icon and follows later.
+function quizGenieFrames(rect,origin){
+ const mix=(a,b,t)=>a+(b-a)*t;
+ const smooth=(a,b,t)=>{const u=Math.min(1,Math.max(0,(t-a)/(b-a)));return u*u*(3-2*u);};
+ const w=rect.width,h=rect.height,ax=origin.left+origin.width*.5-rect.left,ay=origin.top+origin.height*.5;
+ const reach=ay-rect.top-4,spread=12;
+ return [0,.08,.16,.25,.36,.49,.61,.73,.85,.94,1].map(t=>{
+  const cap=smooth(0,.78,t),tail=smooth(.20,.96,t),overscan=smooth(.88,1,t)*44;
+  const y2=Math.max(7,Math.min(h+overscan,mix(ay+4,rect.bottom,smooth(.36,.96,t))-rect.top-reach*(1-t)))+overscan;
+  const cy=-overscan,rr=Math.min(mix(3,17,cap),(y2-cy)*.43);
+  const tl=mix(ax-5,0,cap)-overscan,tr=mix(ax+5,w,cap)+overscan;
+  const bl=mix(ax-5,0,tail)-overscan,br=mix(ax+5,w,tail)+overscan;
+  const n=x=>x.toFixed(2),pair=(x,y)=>n(x)+' '+n(y),height=y2-cy;
+  const tight=(1-tail)*spread*Math.sin(Math.PI*t);
+  const path=[
+   'M',pair(tl+rr,cy),'L',pair(tr-rr,cy),
+   'Q',pair(tr,cy),pair(tr,cy+rr),
+   'C',pair(tr,cy+height*.48),pair(br-tight,cy+height*.58),pair(br,y2-rr),
+   'Q',pair(br,y2),pair(br-rr,y2),'L',pair(bl+rr,y2),
+   'Q',pair(bl,y2),pair(bl,y2-rr),
+   'C',pair(bl+tight,cy+height*.58),pair(tl,cy+height*.48),pair(tl,cy+rr),
+   'Q',pair(tl,cy),pair(tl+rr,cy),'Z'
+  ].join(' ');
+  return {offset:t,transform:`translateY(${n(reach*(1-t))}px)`,clipPath:`path("${path}")`};
+ });
+}
 function runQuizHero(from,initial,closing=false){
  const to=title.querySelector('.quiz-ai-title-mark');
  if(!to||!from?.isConnected||!initial?.width||!panel.animate){delete host.dataset.quizHero;return}
@@ -383,17 +410,18 @@ function runQuizHero(from,initial,closing=false){
  from.setAttribute('data-quiz-hero-hidden','');to.setAttribute('data-quiz-hero-hidden','');
  const shear=Math.tan(13*Math.PI/180)*initial.height;
  const startWidth=Math.max(1,initial.width-shear);
- const timing={duration:500,easing:'cubic-bezier(.32,0,.18,1)',fill:'both',direction:closing?'reverse':'normal'};
+ const genie=new URLSearchParams(location.search).get('motion')==='genie'&&CSS.supports('clip-path','path("M0 0 L1 0 L0 1 Z")');
+ const timing={duration:500,easing:genie?'cubic-bezier(.20,.65,.30,1)':'cubic-bezier(.32,0,.18,1)',fill:'both',direction:closing?'reverse':'normal'};
  // Slide the actual sheet through the visible bottom edge, at constant opacity.
  const visibleBottom=(window.visualViewport?.offsetTop||0)+(window.visualViewport?.height||document.documentElement.clientHeight);
  const rise=Math.max(1,Math.ceil(visibleBottom-panel.getBoundingClientRect().top)+8);
  const animations=[
-  panel.animate([{transform:`translateY(${rise}px)`},{transform:'translateY(0px)'}],timing),
+  panel.animate(genie?quizGenieFrames(panel.getBoundingClientRect(),initial):[{transform:`translateY(${rise}px)`},{transform:'translateY(0px)'}],timing),
   glyph.animate([
     {color:getComputedStyle(from).fill,transform:`translate(${initial.left-end.left+shear}px,${initial.top-end.top}px) skewX(-13deg) scale(${startWidth/end.width},${initial.height/end.height})`},
     {color:target.color,transform:'translate(0px,0px) scale(1,1) skewX(0deg)'}
   ],timing),
-  suffix.animate([{opacity:0,offset:0},{opacity:0,offset:.58},{opacity:1,offset:1}],timing)
+  suffix.animate([{opacity:0,offset:0},{opacity:0,offset:genie?.985:.58},{opacity:1,offset:1}],timing)
  ];
  const start=document.timeline.currentTime;
  if(start!=null)for(const a of animations)a.startTime=start;

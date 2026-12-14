@@ -625,8 +625,10 @@ body.hub-dark.hub-home-screen #app .section-title{color:#a5b5c5}
 .hub-dark #quiz-screen .quiz-c-option:is(.bg-green-50,.is-multi-selected){--quiz-wash:#253c33}
 .hub-dark #quiz-screen .quiz-c-option.bg-red-50{--quiz-wash:#432c36}
 #quiz-screen .quiz-c-option:is(.is-multi-selected,.bg-green-50,.bg-red-50){
+ /* Match the verdict stroke exactly at the left edge; stay pale behind the text. */
+ --quiz-verdict-fill:linear-gradient(90deg,var(--quiz-verdict-mark) 0 2px,color-mix(in srgb,var(--quiz-verdict-mark) 42%,var(--quiz-wash)) 8px,var(--quiz-wash) 40px,transparent 95%);
  position:relative;color:var(--quiz-verdict);border-radius:11px;transition:none;
- background:linear-gradient(128deg,var(--quiz-wash),transparent 95%);
+ background:var(--quiz-verdict-fill);
 }
 #quiz-screen .quiz-c-option:is(.is-multi-selected,.bg-green-50,.bg-red-50) .quiz-c-letter{
  border-color:currentColor;color:var(--quiz-verdict);transition:none
@@ -646,7 +648,7 @@ body.hub-dark.hub-home-screen #app .section-title{color:#a5b5c5}
 }
 #quiz-screen .quiz-c-option.is-inking:is(.bg-green-50,.bg-red-50)::before{
  content:"";pointer-events:none;position:absolute;inset:0;border-radius:inherit;
- background:linear-gradient(128deg,var(--quiz-wash),transparent 95%);
+ background:var(--quiz-verdict-fill);
  mask-image:linear-gradient(128deg,#000 calc(var(--quiz-ink-front) - 12%),transparent calc(var(--quiz-ink-front) + 12%));
  z-index:-1;
 }
@@ -3496,6 +3498,6 @@ function render(options={}) {
 })();
 </script>
 <script src="/study-hub/src/unified-study-agent.js?v=c-motion-r6"></script>
-<script src="/study-hub/mindmap/engine/agent-ui.js?v=c-motion-r8"></script>
+<script src="/study-hub/mindmap/engine/agent-ui.js?v=c-motion-r9"></script>
 </body>
 </html>
