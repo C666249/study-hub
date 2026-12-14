@@ -2,7 +2,7 @@
 (()=>{
 'use strict';
 const api=window.StudyHubMapAgent;
-let modal=null,opening=false;
+let modal=null,opening=false,agentLayer=null;
 const ui=()=>window.StudyHubMapAgentUI;
 const links=()=>window.StudyHubKnowledgeLinks||{};
 const question=()=>currentView==='quiz'?questionList[currentQuestionIndex]:null;
@@ -32,13 +32,34 @@ async function loadChapter(link){
  if(!match)throw Error('chapter format');
  const chapter=JSON.parse(match[1]);if(chapter.id!==link.subject+'/'+link.chapter)throw Error('chapter identity');return chapter;
 }
-function routeClosed(){modal=null;aiChatOpen=false;ui()?.hide()}
+function routeClosed(){modal=null;agentLayer=null;aiChatOpen=false;ui()?.hide()}
+function onLayerOpen(kind){
+ if(!modal||!ui()?.isOpen()||routeBackPending)return;
+ const s=history.state;
+ if(s?.studyHub!==routeToken||(s.modal!==modal&&s.modal!=='agent-child'))return;
+ agentLayer=kind;
+ if(s.modal===modal)history.pushState(routeState('agent-child'),'');
+}
+function onLayerClose(kind){
+ if(agentLayer!==kind)return;
+ agentLayer=null;
+ // When one subpanel replaces another in the same frame, reuse its level.
+ queueMicrotask(()=>{if(!agentLayer&&modal&&history.state?.modal==='agent-child')requestRouteBack()});
+}
+function restoreParentLayer(parent){
+ if(!modal||parent!==modal||!ui()?.isOpen())return false;
+ const kind=agentLayer;agentLayer=null;
+ if(kind)ui().closeOwnedLayer(kind);
+ return true;
+}
 function onClose(){
  const kind=modal;aiChatOpen=false;
  // Keep the nested-map marker until popstate consumes the agent route.
- if(kind&&history.state?.modal===kind)history.back();else modal=null;
+ if(kind&&history.state?.modal===kind)requestRouteBack();
+ else if(kind&&history.state?.modal==='agent-child')requestRouteBack(2);
+ else modal=null;
 }
-function openScene(scene,chapter,q){
+function openScene(scene,chapter,q,origin){
  if(!ui()||ui().isBusy()||modal)return false;
  if(!ui().setContext(scene,makeTools(chapter,scene,q)))return false;
  if(scene.kind==='map'){
@@ -51,9 +72,9 @@ function openScene(scene,chapter,q){
  aiChatOpen=true;
  const host=document.querySelector('.is-hub-workspace');host?.classList.toggle('agent-map-mode',scene.kind==='map');
  host?.classList.toggle('agent-dark',scene.kind==='map'?knowledgeOverlay?.shell.dataset.theme==='dark':currentTheme==='dark');
- ui().show();return true;
+ ui().show(origin);return true;
 }
-async function toggleQuiz(){
+async function toggleQuiz(origin){
  if(ui()?.isOpen()){ui().close();return}
  if(opening||modal||ui()?.isBusy())return;
  const q=question();if(!q)return;const qid=q.id,subject=currentSubject;opening=true;
@@ -63,7 +84,7 @@ async function toggleQuiz(){
   if(question()!==q||currentSubject!==subject||history.state?.modal)return;
   if(!chapter)chapter={id:'quiz/'+subject+'/'+qid,title:'当前题目',subject,data:{t:'当前题目',d:text(q.question)+'\n'+text(q.explanation)+'\n'+text(q.detail),c:[]}};
   const scene={kind:'quiz',id:'quiz:'+subject+':'+qid,questionId:qid,subject,chapterId:chapter.id.startsWith('quiz/')?null:chapter.id,label:subject+' · 第 '+(currentQuestionIndex+1)+' 题'};
-  openScene(scene,chapter,q);
+  openScene(scene,chapter,q,origin);
  }finally{opening=false}
 }
 function openMap(source){
@@ -102,6 +123,6 @@ function openReference(ref){
  }
  return afterClose(()=>openKnowledgeMap(entry,{node:ref.id,title:ref.title}));
 }
-window.StudyHubAgentHost=Object.freeze({onClose,openReference});
-window.StudyHubUnifiedAgent=Object.freeze({toggleQuiz,openMap,routeClosed,isMapOpen:()=>modal==='agent-map'});
+window.StudyHubAgentHost=Object.freeze({onClose,openReference,onLayerOpen,onLayerClose});
+window.StudyHubUnifiedAgent=Object.freeze({toggleQuiz,openMap,routeClosed,restoreParentLayer,isMapOpen:()=>modal==='agent-map'});
 })();
