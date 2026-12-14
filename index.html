@@ -1516,7 +1516,14 @@ document.addEventListener('pointercancel',e=>{if(quizSwipe?.id===e.pointerId)qui
 document.addEventListener('click',e=>{if(e.detail>0&&quizSwipeSuppress>performance.now()&&currentView==='quiz'){quizSwipeSuppress=0;e.preventDefault();e.stopImmediatePropagation();}},{capture:true});
 window.addEventListener('blur',()=>{quizSwipe=null;quizSwipeSuppress=0;});
 
-function startPractice(opts = {}) {
+function startPractice(opts = {}, replaceLevel=false) {
+    // Retry is a fresh drill, not another copy of quiz → results nested forever.
+    if(!replaceLevel&&currentView==='result'&&opts.resetWrong&&routeDepth>0){
+        const pending={opts,depth:routeDepth-1};
+        if(requestRouteBack())pendingDrillRetry=pending;
+        return;
+    }
+    if(currentView==='quiz')replaceLevel=true;
     if(requestedSubject && requestedSubject!==currentSubject){document.getElementById("subject-load-status").textContent="正在加载所选科目，请稍候再开始练习";return;}
     rememberRoute();
     isExamMode = false;
@@ -1579,7 +1586,7 @@ function startPractice(opts = {}) {
 
     currentHomework = opts.hw || 'all';
     currentType = opts.type || 'all';
-    enterRoute('quiz', false);
+    enterRoute('quiz', false, replaceLevel);
     render();
 }
 
@@ -1659,26 +1666,39 @@ function toggleSection(id) {
 // durable answer data continues to use the existing localStorage keys.
 const routeSnapshots = new Map();
 let routeSerial = 0, routeId = 0, routeDepth = 0;
+let routeBackPending=false, routeBackTimer=0, pendingDrillRetry=null;
+function unlockRouteBack(){
+    routeBackPending=false;clearTimeout(routeBackTimer);
+}
+function requestRouteBack(steps=1){
+    if(routeBackPending||history.state?.studyHub!==routeToken||steps<1)return false;
+    routeBackPending=true;
+    // Do not let two buttons or a bubbling outside click consume two layers.
+    routeBackTimer=setTimeout(()=>{unlockRouteBack();pendingDrillRetry=null},900);
+    history.go(-steps);
+    return true;
+}
 const routeToken = 'studyhub-v12-' + Date.now() + '-' + Math.random().toString(36).slice(2);
 function snapshotRoute(){
     return {view:currentView,subject:currentSubject,bankQuestions:[...ALL_QUESTIONS],bankMedia:activeBankMedia,questionList,userAnswers,currentQuestionIndex,currentHomework,currentType,currentTag,currentShuffleMode,currentWrongOnlyMode,currentFavoritesOnlyMode,currentFavReviewMode,isExamMode,sessionWrongIds,currentMultipleSelections,searchQuery,savedScrollY,collapsed:[...collapsedSections],scroll:window.scrollY};
 }
 function rememberRoute(){routeSnapshots.set(routeId,snapshotRoute());}
 function routeState(modal){return {studyHub:routeToken,id:routeId,depth:routeDepth,view:currentView,modal:modal||null};}
-function enterRoute(view, remember=true){
+function enterRoute(view, remember=true, replaceLevel=false){
     if(remember)rememberRoute();
     if(currentView==='home')savedScrollY=window.scrollY;
-    currentView=view;routeId=++routeSerial;routeDepth++;
+    currentView=view;routeId=++routeSerial;if(!replaceLevel)routeDepth++;
     const nextHash=view==='mine'?'#mine':view==='knowledge'?'#knowledge':view==='quiz'?'#quiz':view==='result'?'#result':'#practice';
     // If an ordinary navigation happens with the nonmodal search history open,
     // consume the transient history entry instead of leaving a phantom layer.
-    if(history.state?.studyHub===routeToken&&history.state.modal==='search')history.replaceState(routeState(),'',location.pathname+location.search+nextHash);
+    if(replaceLevel||(history.state?.studyHub===routeToken&&history.state.modal==='search'))history.replaceState(routeState(),'',location.pathname+location.search+nextHash);
     else history.pushState(routeState(),'',location.pathname+location.search+nextHash);
     window.scrollTo(0,0);
 }
 function restoreRoute(s){
     if(!s||s.studyHub!==routeToken)return;
     const oldId=routeId;
+    if(oldId===s.id&&window.StudyHubUnifiedAgent?.restoreParentLayer(s.modal))return;
     if(oldId===s.id&&s.modal==='knowledge'&&window.StudyHubUnifiedAgent?.isMapOpen()){window.StudyHubUnifiedAgent.routeClosed();return;}
     if(oldId===s.id&&s.modal==='ai'&&document.getElementById('ai-settings-sheet')){closeAiSettings(false,true);return;}
     if(hubSearch)collapseHubSearch(oldId!==s.id);
@@ -1719,17 +1739,22 @@ function openRouteOverlay(kind){
     history.pushState(routeState(kind),'');
 }
 function closeRouteOverlay(kind){
-    if(history.state?.studyHub===routeToken&&history.state.modal===kind)history.back();
+    if(history.state?.studyHub===routeToken&&history.state.modal===kind)requestRouteBack();
 }
 function goBack(){
-    if(history.state?.studyHub===routeToken&&(history.state.modal||routeDepth>0)){history.back();return true;}
+    if(history.state?.studyHub===routeToken&&(history.state.modal||routeDepth>0)){requestRouteBack();return true;}
     if(currentView!=='home'){currentView='home';render();return true;}return false;
 }
 function goHome(){
-    if(routeDepth>0){history.go(-routeDepth-(history.state?.modal?1:0));return;}
+    if(routeDepth>0){requestRouteBack(routeDepth+(history.state?.modal?1:0));return;}
     currentView='home';isExamMode=false;render();
 }
-window.addEventListener('popstate',e=>restoreRoute(e.state));
+window.addEventListener('popstate',e=>{
+    unlockRouteBack();
+    const retry=pendingDrillRetry;pendingDrillRetry=null;
+    restoreRoute(e.state);
+    if(retry&&e.state?.studyHub===routeToken&&!e.state.modal&&routeDepth===retry.depth&&currentView==='quiz')startPractice(retry.opts,true);
+});
 
 const hubRail = document.querySelector('.hub-rail');
 const selectHubThumb = elasticTabs(hubRail);
@@ -1738,8 +1763,11 @@ let selectedHubTab;
 function chooseHubTab(tab,event) {
     if(tab===currentView)return;
     hubNavOrigin=hubPoint(event,event?.currentTarget||document.getElementById('hub-'+tab));
-    if(tab==='home'){enterRoute('home');render();return;}
-    if(tab==='knowledge'||tab==='mine'){enterRoute(tab);render();}
+    if(tab==='home'){goHome();return;}
+    if(tab==='knowledge'||tab==='mine'){
+        const sibling=currentView==='knowledge'||currentView==='mine';
+        enterRoute(tab,true,sibling);render();
+    }
 }
 hubRail.addEventListener('keydown', event => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
@@ -2221,7 +2249,7 @@ function collapseHubSearch(immediate=false){
 function requestHubSearchClose(){
     if(!hubSearch)return;
     collapseHubSearch();
-    if(history.state?.studyHub===routeToken&&history.state.modal==='search')history.back();
+    if(history.state?.studyHub===routeToken&&history.state.modal==='search')requestRouteBack();
 }
 function submitHubSearch(value){
     const input=hubSearch?.input||document.getElementById('search-input');if(!input)return;
@@ -2234,7 +2262,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&hubSearch){e.preven
 document.addEventListener('click',e=>{
     const s=hubSearch;
     if(!s){
-        if(history.state?.studyHub===routeToken&&history.state.modal==='search')history.back();
+        if(history.state?.studyHub===routeToken&&history.state.modal==='search')requestRouteBack();
         return;
     }
     if(s.field.contains(e.target)||s.portal.contains(e.target))return;
@@ -3429,7 +3457,7 @@ function render(options={}) {
     render();
 })();
 </script>
-<script src="/study-hub/src/unified-study-agent.js"></script>
-<script src="/study-hub/mindmap/engine/agent-ui.js?v=c-motion-r3"></script>
+<script src="/study-hub/src/unified-study-agent.js?v=c-motion-r5"></script>
+<script src="/study-hub/mindmap/engine/agent-ui.js?v=c-motion-r5"></script>
 </body>
 </html>
