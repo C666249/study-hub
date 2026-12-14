@@ -605,6 +605,48 @@ body.hub-dark.hub-home-screen #app .section-title{color:#a5b5c5}
 <link rel="stylesheet" href="src/navigation.css">
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
 <script>mermaid.initialize({startOnLoad:false,theme:"neutral",securityLevel:"loose"});</script>
+
+<style id="study-c-style">
+#quiz-screen{--q-blue:#245fae;--q-row:#eef5ff;--q-line:#e8edf4;--q-paper:#fff;--q-ink:#213248;--q-muted:#50657e}
+.hub-dark #quiz-screen{--q-blue:#9dc9ff;--q-row:#23384f;--q-line:#344154;--q-paper:#171f2b;--q-ink:#eaf1fa;--q-muted:#b8c9de}
+#quiz-question-card{background:var(--q-paper)}
+#quiz-screen .quiz-c-option{display:block;border:1px solid transparent;border-bottom-color:var(--q-line);padding:11px 8px;min-height:52px;border-radius:8px;background:transparent;color:var(--q-ink);transition:none;box-shadow:none}
+#quiz-screen .quiz-c-option:last-of-type{border-bottom-color:var(--q-line)}
+#quiz-screen .quiz-c-option>div{display:grid;grid-template-columns:28px minmax(0,1fr) 18px;align-items:start;gap:11px}
+#quiz-screen .quiz-c-option .quiz-c-letter{height:28px;width:28px;display:grid;place-items:center;color:var(--q-blue);border:1px solid var(--q-blue);background:transparent;border-radius:5px;font:600 14px/1 system-ui}
+#quiz-screen .quiz-c-option>div>div{padding-block:3px}
+#quiz-screen .quiz-c-option[data-multi-key][aria-pressed=true]:not(:disabled){background:var(--q-row);border-color:var(--q-row)}
+#quiz-screen .quiz-c-option.bg-green-50:disabled,#quiz-screen .quiz-c-option.bg-green-50:not([data-multi-key]){background:#eaf6ef;border-color:#eaf6ef;color:#176543}
+#quiz-screen .quiz-c-option.bg-red-50:disabled,#quiz-screen .quiz-c-option.bg-red-50:not([data-multi-key]){background:#fff0f0;border-color:#fff0f0;color:#a4414e}
+.hub-dark #quiz-screen .quiz-c-option.bg-green-50{background:#18372d!important;border-color:#18372d!important;color:#abedcb!important}
+.hub-dark #quiz-screen .quiz-c-option.bg-red-50{background:#492a33!important;border-color:#492a33!important;color:#ffbfcb!important}
+#quiz-screen .quiz-c-option .quiz-multi-check{color:var(--q-blue)}
+#quiz-screen [data-quiz-turn=options]:has(.quiz-c-option)>div+div{margin-top:0}
+#quiz-screen .quiz-c-option:focus-visible,#quiz-c-dock button:focus-visible{outline:2px solid var(--q-blue);outline-offset:1px}
+#quiz-multi-confirm:not(:disabled){background:var(--q-blue)}
+.hub-dark #quiz-multi-confirm:not(:disabled){color:#131e30}
+#quiz-c-dock{display:grid;grid-template-columns:1fr 54px 1fr;gap:6px;padding-block:7px}
+#quiz-c-dock button{min-height:46px;display:flex;align-items:center;justify-content:center;gap:5px;color:var(--q-blue);background:none;border:none;font-size:13px;border-radius:9px}
+#quiz-c-dock button:active:not(:disabled){background:var(--q-row)}
+#quiz-c-dock svg,.quiz-c-source svg{display:block;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#quiz-c-dock .quiz-c-ai svg{width:43px;height:36px}
+.quiz-c-ai svg text{fill:currentColor;stroke:none;font:italic bold 16px Georgia,serif;letter-spacing:-.7px}
+#quiz-screen #quiz-answer-feedback{background:var(--q-paper);border:1px solid var(--q-line);color:var(--q-ink);padding:15px 12px}
+.study-c-analysis h3{font-size:14px;font-weight:700;color:var(--q-ink);margin:0 0 6px}
+.study-c-analysis .study-option{display:grid;grid-template-columns:16px 18px minmax(0,1fr);align-items:start;gap:6px;padding:6px 0;margin:0;border:0;background:none}
+.study-c-analysis .study-letter{display:block;background:none;border:0;padding:0;color:var(--q-ink);font:650 14px/1.65 system-ui;text-align:left}
+.study-c-analysis .study-reason{color:var(--q-muted);padding:0;margin:0;line-height:1.65;overflow-wrap:anywhere}
+.study-c-analysis .study-hand-mark{margin:2px 0 0;width:16px;height:16px}
+.study-c-analysis .study-c-detail{margin-top:20px;color:var(--q-muted)}
+.study-c-analysis :first-child.study-c-detail{margin-top:0}
+.quiz-c-source{margin-top:6px;font-size:12px;color:var(--q-blue)}.quiz-c-source summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;min-height:39px}.quiz-c-source summary::-webkit-details-marker{display:none}
+.quiz-c-source blockquote{background:var(--q-row);padding:8px 10px;border-radius:8px;color:var(--q-ink);scroll-margin-top:80px}
+.quiz-c-source mark{background:#ffedaa;color:#362800;border-radius:3px;padding:0 2px}
+.quiz-c-source a{display:inline-flex;align-items:center;min-height:40px;font-weight:650}
+#quiz-screen .quiz-answer-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:5px;border-top:1px solid var(--q-line)}
+#quiz-screen .quiz-answer-actions>a,#quiz-screen .quiz-answer-actions>button{min-height:42px}
+@media(prefers-reduced-motion:reduce){#quiz-screen .quiz-c-option,#quiz-c-dock button{transition:none!important}}
+</style>
 </head>
 <body class="min-h-dvh" style="background: linear-gradient(180deg, #fef2f2 0%, #fff7ed 50%, #fffbeb 100%);">
 <div id="subject-shell" hidden><div id="subject-rail" role="group" aria-label="科目切换"></div><div id="local-bank-picker"></div><div id="subject-load-status" role="status" aria-live="polite"></div></div>
@@ -1933,7 +1975,10 @@ function submitAnswer(qid, answer) {
     saved[qid] = answer;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
     render();
-    if(currentView==='quiz'&&questionList[currentQuestionIndex]?.id===qid)revealAnswerByScroll(qid);
+    if(currentView==='quiz'&&questionList[currentQuestionIndex]?.id===qid){
+        drawStudyAnalysisMarks(document.getElementById('quiz-answer-feedback'));
+        revealAnswerByScroll(qid);
+    }
 }
 
 function toggleFavorite(qid) {
@@ -2450,18 +2495,42 @@ function studyInline(s){
     return escapeContentHtml(String(s||'')).replace(/\*\*([^*\n]+)\*\*/g,'<strong class="study-key">$1</strong>');
 }
 function renderStudyOptions(q){
-    return '<div class="study-option-list">'+Object.entries(q.options||{}).map(([k,v])=>{
-        const selected=q.answer.includes(k),reason=q.optionAnalysis[k]||'';
+    const keys=Array.isArray(q.answer)?q.answer:String(q.answer||'').match(/[A-Z]|对|错/g)||[];
+    return '<div class="study-option-list">'+Object.keys(q.options||{}).map(k=>{
+        const selected=keys.includes(k);
         const mark=selected
-            ? '<svg class="study-hand-mark" viewBox="0 0 24 24" role="img" aria-label="答案包含此项"><path d="M4.2 12.5 Q6.7 14.6 9.1 18.1 Q13.8 11.2 20.5 5.2"/></svg>'
-            : '<svg class="study-hand-mark" viewBox="0 0 24 24" role="img" aria-label="答案不包含此项"><path d="M5.5 5.1 Q11.8 10.7 18.4 18.6 M18.5 5.6 Q11.8 12.4 5.2 18.1"/></svg>';
-        return '<div class="study-option '+(selected?'study-right':'study-wrong')+'"><div class="study-option-title"><span class="study-letter">'+escapeContentHtml(k)+'</span>'+mark+'<span class="study-option-text">'+escapeContentHtml(v)+'</span></div><div class="study-reason">'+studyInline(reason)+'</div></div>';
+          ? '<svg class="study-hand-mark" viewBox="0 0 24 24" role="img" aria-label="正确"><path d="M4.2 12.5 Q6.7 14.6 9.1 18.1 Q13.8 11.2 20.5 5.2"/></svg>'
+          : '<svg class="study-hand-mark" viewBox="0 0 24 24" role="img" aria-label="错误"><path d="M5.5 5.1 Q11.8 10.7 18.4 18.6"/><path d="M18.5 5.6 Q11.8 12.4 5.2 18.1"/></svg>';
+        const reason=q.optionAnalysis[k];
+        return '<div class="study-option '+(selected?'study-right':'study-wrong')+'"><span class="study-letter">'+escapeContentHtml(k)+'</span>'+mark+'<div class="study-reason">'+studyInline(reason||'未提供该项的单独理由。')+'</div></div>';
     }).join('')+'</div>';
 }
+function drawStudyAnalysisMarks(root){
+    if(!root||hubMotionReduced.matches)return;
+    root.querySelectorAll('.study-option').forEach((row,i)=>row.querySelectorAll('.study-hand-mark path').forEach((p,j)=>{
+        const len=p.getTotalLength();
+        if(!len)return;
+        p.style.strokeDasharray=len+' '+(len+6);
+        p.style.strokeDashoffset='0';
+        p.animate([{strokeDashoffset:len,visibility:'hidden',offset:0},{strokeDashoffset:len,visibility:'visible',offset:.01},{strokeDashoffset:0,visibility:'visible',offset:1}],{delay:Math.min(130,i*40)+j*100,duration:220,easing:'ease-in-out',fill:'backwards'});
+    }));
+}
+const quizLawSources=Object.freeze({
+  'hh-08':{title:'《居民身份证法》第十二条',quote:'自公民提交《居民身份证申领登记表》之日起六十日内发放居民身份证',keyword:'六十日内发放居民身份证',url:'https://gjzwfw.www.gov.cn/fwmh/item/v3/item_11630100015015459A4000709110001.do'}
+});
+function renderQuizLawSource(q){
+    const entry=quizLawSources[q.id];
+    if(!entry||currentSubject!=='治安管理学')return '';
+    const [a,b]=entry.quote.split(entry.keyword);
+    const icon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 14 4-4m-6 6-1 1a3.5 3.5 0 0 1-5-5l4-4a3.5 3.5 0 0 1 5 0m2 8a3.5 3.5 0 0 0 5 0l4-4a3.5 3.5 0 0 0-5-5l-1 1"/></svg>';
+    return '<details class="quiz-c-source"><summary>'+icon+escapeContentHtml(entry.title)+'</summary><blockquote>'+escapeContentHtml(a)+'<mark>'+escapeContentHtml(entry.keyword)+'</mark>'+escapeContentHtml(b)+'</blockquote><a target="_blank" rel="noopener noreferrer" href="'+escapeContentHtml(entry.url+'#:~:text='+encodeURIComponent(entry.keyword))+'">打开国家政务服务平台原文</a></details>';
+}
+const quizChevron=(right)=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(right?'m10 5 7 7-7 7':'m14 5-7 7 7 7')+'"/></svg>';
+const quizAiBubble='<svg viewBox="0 0 44 37" aria-hidden="true"><path d="M9 4.5h26c3 0 5.5 2.6 5.5 5.5v13c0 3-2.5 5.5-5.5 5.5H21L14.5 33v-4.5H9A5.5 5.5 0 0 1 3.5 23V10c0-3 2.5-5.5 5.5-5.5Z"/><text text-anchor="middle" x="21.6" y="22">AI</text></svg>';
 function renderStudyDetail(detail){
     return '<div class="study-detail">'+String(detail).split(/\n+/).filter(Boolean).map(line=>'<p>'+studyInline(line)+'</p>').join('')+'</div>';
 }
-let studyAnalysisQuestion=null,studyAnalysisChoice='options';
+
 function renderStudyDispute(note){
     if(!note || typeof note.headline !== 'string' || !note.headline.trim() || typeof note.body !== 'string' || !note.body.trim())return '';
     const links=(Array.isArray(note.sources)?note.sources:[]).slice(0,4).map(source=>{
@@ -2474,87 +2543,19 @@ function renderStudyDispute(note){
     }).filter(Boolean).join('');
     return '<aside class="study-dispute" aria-label="争议提示"><h3 class="study-dispute-title"><span aria-hidden="true">⚠️</span><strong>'+escapeContentHtml(note.headline)+'</strong></h3><p>'+escapeContentHtml(note.body)+'</p>'+(links?'<div class="study-dispute-sources">'+links+'</div>':'')+'</aside>';
 }
-function renderStudyAnalysisTabs(q,hasExplanation,hasDetail,explanationBody,detailBody){
-    if(!hasExplanation&&!hasDetail)return '';
-    const dispute=renderStudyDispute(q.dispute);
-    const key=currentSubject+'::'+q.id;
-    if(studyAnalysisQuestion!==key){studyAnalysisQuestion=key;studyAnalysisChoice='options';}
-    if(!hasExplanation||!hasDetail){
-        const label=hasDetail?'📖 详细':'📖 解析';
-        return '<div class="study-analysis-single"><span class="font-bold text-gray-500">'+label+'</span><div class="study-analysis-body">'+(hasDetail?detailBody:explanationBody)+dispute+'</div></div>';
-    }
-    const selected=studyAnalysisChoice;
-    return '<div class="study-analysis-tabs" role="tablist" aria-label="题目解析" data-active="'+selected+'"><button id="study-tab-options" type="button" role="tab" aria-controls="study-panel-options" aria-selected="'+(selected==='options')+'" tabindex="'+(selected==='options'?0:-1)+'" onclick="switchStudyAnalysis(this,\'options\')" onkeydown="studyAnalysisKey(event)"><span aria-hidden="true">📝</span>逐项</button><button id="study-tab-detail" type="button" role="tab" aria-controls="study-panel-detail" aria-selected="'+(selected==='detail')+'" tabindex="'+(selected==='detail'?0:-1)+'" onclick="switchStudyAnalysis(this,\'detail\')" onkeydown="studyAnalysisKey(event)"><span aria-hidden="true">📖</span>详细</button><i class="study-analysis-ink" aria-hidden="true"></i></div>'+
-    '<div class="study-analysis-stage"><div id="study-panel-options" role="tabpanel" aria-labelledby="study-tab-options" class="study-analysis-body" '+(selected==='options'?'':'hidden')+'>'+explanationBody+dispute+'</div>'+
-    '<div id="study-panel-detail" role="tabpanel" aria-labelledby="study-tab-detail" class="study-analysis-body" '+(selected==='detail'?'':'hidden')+'>'+detailBody+'</div></div>';
+function renderStudyAnalysis(q,hasExplanation,hasDetail,explanationBody,detailBody){
+    const separate=q.optionAnalysis&&Object.keys(q.options||{}).length;
+    const blocks=Array.isArray(q.explanationContent)&&q.explanationContent.length;
+    const first=separate?renderStudyOptions(q):(hasExplanation?explanationBody:'');
+    const second=hasDetail?detailBody:(separate&&q.explanation?formatExplanation(q.explanation):'');
+    return '<section class="study-c-analysis" aria-label="题目解析">'+
+      (first?'<div><h3>'+(separate?'逐项解析':'解析')+'</h3>'+first+'</div>':'')+
+      renderStudyDispute(q.dispute)+
+      (separate&&blocks?'<div class="study-c-detail"><h3>补充解析</h3>'+explanationBody+'</div>':'')+
+      (second?'<div class="study-c-detail"><h3>详细解析</h3>'+second+'</div>':'')+
+      renderQuizLawSource(q)+'</section>';
 }
-function studyAnalysisKey(event){
-    if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
-    event.preventDefault();
-    const tab=event.currentTarget.closest('[role=tablist]');
-    const target=event.key==='Home'?'options':event.key==='End'?'detail':tab.dataset.active==='options'?'detail':'options';
-    const button=tab.querySelector('#study-tab-'+target);
-    if(button){switchStudyAnalysis(button,target);button.focus({preventScroll:true});}
-}
-const studyPanelMotion=new WeakMap();
-let studyMotionSerial=0;
-function switchStudyAnalysis(button,target){
-    const rail=button.closest('.study-analysis-tabs');
-    if(!rail||rail.dataset.active===target)return;
-    const ink=rail.querySelector('.study-analysis-ink'),stage=rail.nextElementSibling;
-    if(!stage||!stage.classList.contains('study-analysis-stage'))return;
-    const oldName=rail.dataset.active;
-    const outgoing=stage.querySelector('#study-panel-'+oldName),incoming=stage.querySelector('#study-panel-'+target);
-    if(!outgoing||!incoming)return;
-    const before=ink.getBoundingClientRect(),height=stage.getBoundingClientRect().height;
-    const states=new Map([outgoing,incoming].map(p=>{const s=getComputedStyle(p);return [p,{hidden:p.hidden,opacity:s.opacity,transform:s.transform}]}));
-    const prior=studyPanelMotion.get(stage);
-    const serial=++studyMotionSerial;
-    ink.getAnimations?.().forEach(a=>a.cancel());
-    if(prior){prior.animations.forEach(a=>a.cancel());prior.observer?.disconnect();}
-    rail.dataset.active=target;studyAnalysisChoice=target;
-    for(const b of rail.querySelectorAll('[role=tab]')){const yes=b===button;b.setAttribute('aria-selected',String(yes));b.tabIndex=yes?0:-1;}
-    if(typeof ink.animate!=='function'||matchMedia('(prefers-reduced-motion: reduce)').matches){
-        outgoing.hidden=true;outgoing.inert=true;outgoing.setAttribute('aria-hidden','true');
-        incoming.hidden=false;incoming.inert=false;incoming.removeAttribute('aria-hidden');
-        stage.style.height='';stage.classList.remove('is-switching');
-        studyPanelMotion.delete(stage);document.documentElement.classList.remove('study-analysis-transition');return;
-    }
-    // Retain the current visual height before revealing the next panel.
-    // Both panels stay mounted; no render(), no scrollTo(), no full-page refresh.
-    document.documentElement.classList.add('study-analysis-transition');
-    stage.style.height=height+'px';stage.classList.add('is-switching');
-    outgoing.hidden=false;outgoing.inert=true;outgoing.setAttribute('aria-hidden','true');
-    incoming.hidden=false;incoming.inert=false;incoming.removeAttribute('aria-hidden');
-    const targetHeight=incoming.getBoundingClientRect().height;
-    const ease='cubic-bezier(.18,.78,.24,1)',duration=200;
-    const after=ink.getBoundingClientRect(),dx=before.left+before.width/2-after.left-after.width/2;
-    // 26px resting, at most 46px stretched; no rail-spanning underline.
-    const base=26,peak=46,startScale=Math.min(peak/base,Math.max(1,before.width/base));
-    // The underline has its own lifetime; content never waits for it.
-    ink.animate([
-        {transform:'translateX('+dx+'px) scaleX('+startScale+')',offset:0},
-        {transform:'translateX('+(dx*.82)+'px) scaleX('+peak/base+')',offset:.23},
-        {transform:'translateX('+(dx*.43)+'px) scaleX('+44/base+')',offset:.45},
-        {transform:'translateX('+(dx*.08)+'px) scaleX('+34/base+')',offset:.78},
-        {transform:'translateX(0px) scaleX(1)',offset:1}
-    ],{duration:300,easing:'linear'});
-    const direction=target==='detail'?1:-1;
-    const outState=states.get(outgoing),inState=states.get(incoming);
-    const outAnim=outgoing.animate([{opacity:outState.opacity,transform:outState.transform},{opacity:0,transform:'translateX('+(-direction*8)+'px)'}],{duration:85,easing:'ease-out',fill:'forwards'});
-    const inAnim=incoming.animate([inState.hidden?{opacity:0,transform:'translateX('+(direction*9)+'px)'}:{opacity:inState.opacity,transform:inState.transform},{opacity:1,transform:'translateX(0)'}],{duration:145,delay:0,easing:ease,fill:'both'});
-    const heightAnim=stage.animate([{height:height+'px'},{height:targetHeight+'px'}],{duration,easing:ease,fill:'forwards'});
-    // Finalize the content geometry independently after 200ms. The ink
-    // continues on the persistent tab rail until its own resting position.
-    const run={animations:[outAnim,inAnim,heightAnim],observer:null};
-    studyPanelMotion.set(stage,run);
-    Promise.allSettled(run.animations.map(a=>a.finished)).then(()=>{
-        if(studyPanelMotion.get(stage)!==run)return;
-        outgoing.hidden=true;stage.classList.remove('is-switching');stage.style.height='';
-        run.animations.forEach(a=>a.cancel());studyPanelMotion.delete(stage);
-        if(serial===studyMotionSerial)document.documentElement.classList.remove('study-analysis-transition');
-    });
-}
+
 function renderQuiz() {
     if (!questionList.length) {
         return `<div class="max-w-md mx-auto p-6 text-center pt-20">
@@ -2626,7 +2627,7 @@ function renderQuiz() {
                     else if (k === ua && !isCorrect) cls = 'border-red-500 bg-red-50 text-red-700';
                     else cls = 'border-gray-200 text-gray-300';
                 }
-                return `<div class="relative"><button onclick="submitAnswer('${q.id}','${k}')" class="option-btn w-full text-left p-3.5 rounded-xl border-2 transition-all ${cls}"><div class="flex items-start gap-2"><span class="font-bold shrink-0">${k}.</span><div class="flex-1 min-w-0">${optionBody(k,v)}</div></div></button>${optionHasImage(k)?'<button type="button" class="option-image-zoom" onclick="event.stopPropagation();openImageViewer(this.parentElement.querySelector(\'.content-image img\'))" aria-label="放大查看选项'+k+'">⌕</button>':''}</div>`;
+                return `<div class="relative"><button onclick="submitAnswer('${q.id}','${k}')" class="option-btn quiz-c-option w-full text-left p-3.5 rounded-xl border-2 ${cls}"><div class="flex items-start gap-2"><span class="quiz-c-letter">${k}</span><div class="flex-1 min-w-0">${optionBody(k,v)}</div></div></button>${optionHasImage(k)?'<button type="button" class="option-image-zoom" onclick="event.stopPropagation();openImageViewer(this.parentElement.querySelector(\'.content-image img\'))" aria-label="放大查看选项'+k+'">⌕</button>':''}</div>`;
             }).join('')}
         </div>`;
     } else if (q.type === 'multiple') {
@@ -2642,7 +2643,7 @@ function renderQuiz() {
                 } else {
                     cls = sel ? 'border-green-500 bg-green-50 text-green-700' : 'border-gray-200';
                 }
-                return `<div class="relative"><button data-multi-key="${escapeContentHtml(k)}" aria-pressed="${sel}" onclick="toggleMultipleOption('${q.id}','${k}')" class="option-btn w-full text-left p-3.5 rounded-xl border-2 transition-all ${cls}" ${isAns?'disabled':''}><div class="flex items-start gap-2"><span class="font-bold shrink-0">${k}.</span><div class="flex-1 min-w-0">${optionBody(k,v)}</div><span class="shrink-0" data-multi-mark aria-hidden="true"><svg class="quiz-multi-check" viewBox="0 0 24 24"><path d="M4.2 12.5 Q6.7 14.6 9.1 18.1 Q13.8 11.2 20.5 5.2"/></svg></span></div></button>${optionHasImage(k)?'<button type="button" class="option-image-zoom" onclick="event.stopPropagation();openImageViewer(this.parentElement.querySelector(\'.content-image img\'))" aria-label="放大查看选项'+k+'">⌕</button>':''}</div>`;
+                return `<div class="relative"><button data-multi-key="${escapeContentHtml(k)}" aria-pressed="${sel}" onclick="toggleMultipleOption('${q.id}','${k}')" class="option-btn quiz-c-option w-full text-left p-3.5 rounded-xl border-2 ${cls}" ${isAns?'disabled':''}><div class="flex items-start gap-2"><span class="quiz-c-letter">${k}</span><div class="flex-1 min-w-0">${optionBody(k,v)}</div><span class="shrink-0" data-multi-mark aria-hidden="true"><svg class="quiz-multi-check" viewBox="0 0 24 24"><path d="M4.2 12.5 Q6.7 14.6 9.1 18.1 Q13.8 11.2 20.5 5.2"/></svg></span></div></button>${optionHasImage(k)?'<button type="button" class="option-image-zoom" onclick="event.stopPropagation();openImageViewer(this.parentElement.querySelector(\'.content-image img\'))" aria-label="放大查看选项'+k+'">⌕</button>':''}</div>`;
             }).join('')}
         </div>
         ${!isAns ? `<button id="quiz-multi-confirm" onclick="confirmMultipleAnswer('${q.id}')" ${Object.values(currentMultipleSelections).some(Boolean)?'':'disabled'} class="w-full py-3 bg-green-500 text-white rounded-xl font-bold text-sm hover:bg-green-600 transition-colors disabled:opacity-50">确认答案</button>` : `<button onclick="resetAnswer('${q.id}')" class="w-full py-2.5 bg-blue-500 text-white rounded-xl text-sm font-medium hover:bg-blue-600 transition-all">重新答题</button>`}`;
@@ -2691,7 +2692,7 @@ function renderQuiz() {
                 <div id="quiz-answer-feedback" class="mt-5 p-4 rounded-xl ${isCorrect?'bg-green-50 border border-green-200':'bg-red-50 border border-red-200'}">
                     <div class="font-bold text-sm ${isCorrect?'text-green-700':'text-red-700'} mb-1">${isCorrect?'✅ 回答正确！':'❌ 回答错误'}</div>
                     <div class="text-xs ${isCorrect?'text-green-600':'text-red-600'} mb-2">${q.answerSource==='platform'?'学习通判分答案':'正确答案'}：${escHtml(String(q.answer).replace(/\d+分\s*$/,''))}</div>
-                    ${renderStudyAnalysisTabs(q,hasExplanation,hasDetail,explanationBody,detailBody)}
+                    ${renderStudyAnalysis(q,hasExplanation,hasDetail,explanationBody,detailBody)}
                     <div class="quiz-answer-actions">
                         <button id="quiz-favorite-button" aria-pressed="${isFav}" onclick="toggleFavorite('${q.id}')" class="text-xs font-medium ${isFav?'text-amber-500':'text-gray-400'} hover:text-amber-500 transition-colors">
                             ${isFav ? '⭐ 已收藏' : '☆ 收藏此题'}
@@ -2704,10 +2705,10 @@ function renderQuiz() {
 
         <!-- Sticky bottom nav -->
         <div class="fixed bottom-0 left-0 right-0 z-20 bg-white/90 backdrop-blur-sm border-t border-gray-100">
-            <div class="max-w-md mx-auto px-4 py-3 flex items-center gap-2">
-                <button onclick="prevQuestion()" id="quiz-prev-button" class="flex-1 py-3 px-4 bg-blue-500 text-white rounded-xl text-sm font-bold hover:bg-blue-600 transition-colors disabled:opacity-40" ${currentQuestionIndex===0?'disabled':''}>← 上一题</button>
-                <button onclick="toggleAiChat()" class="shrink-0 w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center text-lg active:scale-95 transition-all" title="AI 答疑" style="box-shadow:0 2px 12px rgba(139,92,246,0.35)">💬</button>
-                <button onclick="${currentQuestionIndex>=total-1?'showResult()':'nextQuestion()'}" id="quiz-next-button" class="flex-1 py-3 px-4 bg-blue-500 text-white rounded-xl text-sm font-bold hover:bg-blue-600 transition-colors">${currentQuestionIndex>=total-1?'查看结果':'下一题 →'}</button>
+            <div id="quiz-c-dock" class="max-w-md mx-auto px-4">
+                <button onclick="prevQuestion()" id="quiz-prev-button" ${currentQuestionIndex===0?'disabled':''}>${quizChevron(false)}上一题</button>
+                <button onclick="toggleAiChat()" class="quiz-c-ai" title="AI 答疑" aria-label="AI 答疑">${quizAiBubble}</button>
+                <button onclick="${currentQuestionIndex>=total-1?'showResult()':'nextQuestion()'}" id="quiz-next-button">${currentQuestionIndex>=total-1?'查看结果':'下一题'}${quizChevron(true)}</button>
             </div>
         </div>
 
