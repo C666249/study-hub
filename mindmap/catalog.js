@@ -156,6 +156,42 @@ window.KnowledgeCatalog={
           "sourceVersion": "2026背诵卷 V1",
           "sourceType": "book",
           "uiRevision": "dock-horizontal-20261214"
+        },
+        {
+          "id": "book-p082",
+          "number": 82,
+          "label": "背诵卷 · 第二编专题六",
+          "title": "强制措施",
+          "pages": 17,
+          "nodes": 46,
+          "href": "chapters/criminal-procedure/book-p082/v1/index.html",
+          "sourceVersion": "2026背诵卷 V1",
+          "sourceType": "book",
+          "uiRevision": "dock-horizontal-20261214"
+        },
+        {
+          "id": "book-p099",
+          "number": 99,
+          "label": "背诵卷 · 第二编专题七",
+          "title": "附带民事诉讼",
+          "pages": 6,
+          "nodes": 25,
+          "href": "chapters/criminal-procedure/book-p099/v1/index.html",
+          "sourceVersion": "2026背诵卷 V1",
+          "sourceType": "book",
+          "uiRevision": "dock-horizontal-20261214"
+        },
+        {
+          "id": "book-p105",
+          "number": 105,
+          "label": "背诵卷 · 第二编专题八",
+          "title": "期间、送达",
+          "pages": 4,
+          "nodes": 18,
+          "href": "chapters/criminal-procedure/book-p105/v1/index.html",
+          "sourceVersion": "2026背诵卷 V1",
+          "sourceType": "book",
+          "uiRevision": "dock-horizontal-20261214"
         }
       ]
     },
