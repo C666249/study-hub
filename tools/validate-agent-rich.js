@@ -1,4 +1,4 @@
-const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),{pathToFileURL}=require('node:url'),{execFileSync}=require('node:child_process');
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),{pathToFileURL}=require('node:url'),{spawn}=require('node:child_process');
 const root=path.resolve(__dirname,'..'),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'map-agent-rich-'));
 const src=p=>fs.readFileSync(path.join(root,p),'utf8');
 const scripts=['src/ai-client-stable.js','mindmap/engine/agent-core.js','mindmap/engine/agent-presentation.js','mindmap/engine/agent-rich.js','mindmap/engine/agent-trace.js','mindmap/engine/agent-ui.js'];
@@ -283,6 +283,34 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
  document.body.dataset.result='pass';
 }catch(e){document.body.dataset.result='fail';document.body.dataset.error=e.message}})();
 `;
+async function evaluateFixture(file){
+ const chrome=spawn(process.env.CHROME_BIN||'google-chrome',['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--window-size=390,844','--remote-debugging-pipe','--user-data-dir='+path.join(tmp,'profile'),'about:blank'],{stdio:['ignore','ignore','ignore','pipe','pipe']});
+ const pending=new Map();let messageId=0,buffer='';
+ const rejectPending=err=>{for(const item of pending.values())item.reject(err);pending.clear()};
+ chrome.on('error',rejectPending);chrome.on('exit',()=>rejectPending(Error('Chromium exited before fixture finished')));
+ chrome.stdio[3].on('error',rejectPending);chrome.stdio[4].on('error',rejectPending);
+ chrome.stdio[4].setEncoding('utf8');
+ chrome.stdio[4].on('data',chunk=>{buffer+=chunk;let end;while((end=buffer.indexOf('\0'))>=0){
+   const part=buffer.slice(0,end);buffer=buffer.slice(end+1);if(!part)continue;const msg=JSON.parse(part);
+   const item=pending.get(msg.id);if(item){pending.delete(msg.id);if(msg.error)item.reject(Error(msg.error.message));else item.resolve(msg.result)}
+ }});
+ const send=(method,params={},sessionId)=>new Promise((resolve,reject)=>{const id=++messageId;pending.set(id,{resolve,reject});chrome.stdio[3].write(JSON.stringify({id,method,params,sessionId})+'\0')});
+ const deadline=setTimeout(()=>{rejectPending(Error('Agent rich/stream check timed out'));chrome.kill()},40000);
+ try{
+   const {targetId}=await send('Target.createTarget',{url:'about:blank'});
+   const {sessionId}=await send('Target.attachToTarget',{targetId,flatten:true});
+   await send('Page.navigate',{url:pathToFileURL(file).href},sessionId);
+   for(let i=0;i<650;i++){
+    const reply=await send('Runtime.evaluate',{expression:"[document.body?.dataset.result,document.body?.dataset.error]",returnByValue:true},sessionId);
+    const [result,error]=reply.result?.value||[];
+    if(result==='pass')return;
+    if(result==='fail')throw Error('Agent rich/stream check '+error);
+    await new Promise(resolve=>setTimeout(resolve,50));
+   }
+   throw Error('Agent rich/stream fixture did not report a result');
+ }finally{clearTimeout(deadline);chrome.kill()}
+}
+async function main(){
 try{
  // Execute the exact display-only badge preparation from renderQuiz.
  const html=src('index.html'),start=html.indexOf('    const hwLabels =',html.indexOf('function renderQuiz()')),end=html.indexOf('    const typeLabels =',start);
@@ -291,7 +319,9 @@ try{
  const q={homework:'单元测验：治安勤务',tags};const result=new Function('q',html.slice(start,end)+'return {hwLabel,displayTags}')(q);
  if(result.hwLabel!==q.homework||JSON.stringify(result.displayTags)!==JSON.stringify(['学习通公布答案','知识点'])||q.tags.length!==5)throw Error('quiz badges not deduplicated for display only');
  const file=path.join(tmp,'fixture.html');fs.writeFileSync(file,'<!doctype html><meta charset="utf-8"><style>'+src('mindmap/engine/agent.css')+'</style><body><script>'+setup+'</script>'+scripts.map(p=>'<script>'+src(p)+'</script>').join('')+'<script>'+verify+'</script>');
- const dom=execFileSync(process.env.CHROME_BIN||'google-chrome',['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--window-size=390,844','--virtual-time-budget=15000','--dump-dom',pathToFileURL(file).href],{encoding:'utf8',timeout:45000,stdio:['ignore','pipe','pipe']});
- if(!dom.includes('data-result="pass"'))throw Error('Agent rich/stream check '+(dom.match(/data-error="[^"]*"/)||[])[0]);
+ // Use wall time so actual RAF and production watchdog timers advance together.
+ await evaluateFixture(file);
  console.log('Real SSE deltas via mocked fetch, rich Markdown/table/cards/chart, tool buffering, trace disclosure and safe DOM passed');
 }finally{fs.rmSync(tmp,{recursive:true,force:true})}
+}
+main().catch(error=>{console.error(error);process.exitCode=1});
