@@ -623,6 +623,22 @@ body.hub-dark.hub-home-screen #app .section-title{color:#a5b5c5}
 #quiz-screen .quiz-c-option.bg-green-50 .quiz-c-letter,#quiz-screen .quiz-c-option.bg-green-50 .quiz-c-result,#quiz-screen .quiz-c-option.bg-green-50:disabled .quiz-multi-check{color:var(--quiz-ok);border-color:currentColor}
 #quiz-screen .quiz-c-option.bg-red-50 .quiz-c-letter,#quiz-screen .quiz-c-option.bg-red-50 .quiz-c-result,#quiz-screen .quiz-c-option.bg-red-50:disabled .quiz-multi-check{color:var(--quiz-wrong);border-color:currentColor}
 #quiz-screen .quiz-c-option:is(.bg-green-50,.bg-red-50)[data-multi-key]:disabled [data-multi-mark]{display:none}
+/* Correct / paper tint: preserve the option geometry; do not draw a perimeter. */
+#quiz-screen{--quiz-ok-wash:#edf7f2;--quiz-ok-chip:#e3f1e9}
+.hub-dark #quiz-screen{--quiz-ok-wash:#20362f;--quiz-ok-chip:#294439}
+#quiz-screen .quiz-c-option.bg-green-50:is(:disabled,:not([data-multi-key])){
+ position:relative;isolation:isolate;border-color:transparent;border-radius:12px;
+}
+#quiz-screen .quiz-c-option.bg-green-50:is(:disabled,:not([data-multi-key]))::before{
+ content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;
+ background:linear-gradient(105deg,var(--quiz-ok-wash) 0%,color-mix(in srgb,var(--quiz-ok-wash) 60%,transparent) 52%,transparent 100%);
+ animation:quiz-paper-settle 220ms cubic-bezier(.22,1,.36,1) both;
+}
+#quiz-screen .quiz-c-option.bg-green-50:is(:disabled,:not([data-multi-key])) .quiz-c-letter{
+ border-color:transparent;background:var(--quiz-ok-chip);border-radius:8px;
+}
+@keyframes quiz-paper-settle{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#quiz-screen .quiz-c-option.bg-green-50::before{animation:none!important}}
 #quiz-screen .quiz-c-option[data-multi-key][aria-pressed=true]:not(:disabled) .quiz-multi-check{color:var(--q-blue)}
 #quiz-screen .quiz-c-result{width:16px;height:16px;margin-top:6px}
 #quiz-screen .quiz-c-result path{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
