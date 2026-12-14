@@ -369,6 +369,8 @@ function finishQuizHero(record){
  if(!opened||quizHeroMotion.matches||record.from!==quizHeroOrigin)record.from.removeAttribute('data-quiz-hero-hidden');
  record.to.removeAttribute('data-quiz-hero-hidden');
  record.glyph.remove();
+ record.paper?.remove();
+ delete host.dataset.quizGenie;
  delete host.dataset.quizHero;
 }
 // Web rendition of the Genie motion: the upper paper opens first, while
@@ -416,9 +418,29 @@ function runQuizHero(from,initial,closing=false){
  const timing={duration:500,easing:genie?'cubic-bezier(.20,.65,.30,1)':'cubic-bezier(.32,0,.18,1)',fill:'both',direction:closing?'reverse':'normal'};
  // Slide the actual sheet through the visible bottom edge, at constant opacity.
  const visibleBottom=(window.visualViewport?.offsetTop||0)+(window.visualViewport?.height||document.documentElement.clientHeight);
- const rise=Math.max(1,Math.ceil(visibleBottom-panel.getBoundingClientRect().top)+8);
+ const panelRect=panel.getBoundingClientRect();
+ const rise=Math.max(1,Math.ceil(visibleBottom-panelRect.top)+8);
+ let paper=null;
+ const effects=[];
+ if(genie){
+  // Never clip the live scrolling/composited chat layer on mobile. The curved
+  // silhouette is a separate opaque surface with no scrollable descendants.
+  const rect=host.getBoundingClientRect();
+  paper=el('div','quiz-genie-paper');paper.setAttribute('aria-hidden','true');
+  Object.assign(paper.style,{left:(panelRect.left-rect.left)+'px',top:(panelRect.top-rect.top)+'px',width:panelRect.width+'px',height:panelRect.height+'px',borderRadius:getComputedStyle(panel).borderRadius});
+  host.dataset.quizGenie='';
+  host.insertBefore(paper,panel);
+  const frames=quizGenieFrames(panelRect,initial);
+  effects.push(paper.animate(frames,timing));
+  effects.push(panel.animate([
+   {offset:0,opacity:0},
+   {offset:.97,opacity:0},
+   {offset:.998,opacity:1},
+   {offset:1,opacity:1}
+  ],timing));
+ }else effects.push(panel.animate([{transform:`translateY(${rise}px)`},{transform:'translateY(0px)'}],timing));
  const animations=[
-  panel.animate(genie?quizGenieFrames(panel.getBoundingClientRect(),initial):[{transform:`translateY(${rise}px)`},{transform:'translateY(0px)'}],timing),
+  ...effects,
   glyph.animate([
     {color:getComputedStyle(from).fill,transform:`translate(${initial.left-end.left+shear}px,${initial.top-end.top}px) skewX(-13deg) scale(${startWidth/end.width},${initial.height/end.height})`},
     {color:target.color,transform:'translate(0px,0px) scale(1,1) skewX(0deg)'}
@@ -427,7 +449,7 @@ function runQuizHero(from,initial,closing=false){
  ];
  const start=document.timeline.currentTime;
  if(start!=null)for(const a of animations)a.startTime=start;
- const record=quizHero={from,to,glyph,animations};
+ const record=quizHero={from,to,glyph,paper,animations};
  animations[0].onfinish=()=>finishQuizHero(record);
 }
 function show(origin){

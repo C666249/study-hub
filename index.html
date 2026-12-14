@@ -604,7 +604,7 @@ body.hub-dark.hub-home-screen #app .section-title{color:#a5b5c5}
 <script>mermaid.initialize({startOnLoad:false,theme:"neutral",securityLevel:"loose"});</script>
 
 <style id="study-c-style">
-#quiz-screen{--q-blue:#245fae;--q-row:#eef5ff;--q-line:#e8edf4;--q-paper:#fff;--q-ink:#213248;--q-muted:#50657e;--quiz-ok:#087d55;--quiz-wrong:#bd3028;--quiz-mark-ok:#29c792;--quiz-mark-wrong:#ff554d}
+#quiz-screen{--q-blue:#245fae;--q-row:#eef5ff;--q-line:#e8edf4;--q-paper:#fff;--q-ink:#213248;--q-muted:#50657e;--quiz-ok:#064631;--quiz-wrong:#681414;--quiz-mark-ok:#29c792;--quiz-mark-wrong:#ff554d}
 .hub-dark #quiz-screen{--q-blue:#9dc9ff;--q-row:#23384f;--q-line:#344154;--q-paper:#171f2b;--q-ink:#eaf1fa;--q-muted:#b8c9de;--quiz-ok:#91daba;--quiz-wrong:#ffa9b5;--quiz-mark-ok:#29c792;--quiz-mark-wrong:#ff554d}
 #quiz-question-card{background:var(--q-paper)}
 #quiz-screen .quiz-c-option{display:block;border:0!important;padding:11px 8px;min-height:52px;border-radius:10px;background:transparent;color:var(--q-ink);transition:none;box-shadow:none!important}
@@ -620,13 +620,13 @@ body.hub-dark.hub-home-screen #app .section-title{color:#a5b5c5}
 /* Both outcomes use the same pen and the same diagonal ink front. The neutral
    text stays the original DOM (including images, selection and accessibility). */
 @property --quiz-ink-front{syntax:"<percentage>";inherits:true;initial-value:120%}
-#quiz-screen .quiz-c-option:is(.bg-green-50,.is-multi-selected),#quiz-screen .quiz-verdict-caption.is-correct{--quiz-verdict:var(--quiz-ok);--quiz-verdict-mark:var(--quiz-mark-ok);--quiz-wash:#edf7f2}
-#quiz-screen .quiz-c-option.bg-red-50,#quiz-screen .quiz-verdict-caption.is-wrong{--quiz-verdict:var(--quiz-wrong);--quiz-verdict-mark:var(--quiz-mark-wrong);--quiz-wash:#fdf0f2}
-.hub-dark #quiz-screen .quiz-c-option:is(.bg-green-50,.is-multi-selected){--quiz-wash:#253c33}
-.hub-dark #quiz-screen .quiz-c-option.bg-red-50{--quiz-wash:#432c36}
+#quiz-screen .quiz-c-option:is(.bg-green-50,.is-multi-selected),#quiz-screen .quiz-verdict-caption.is-correct{--quiz-verdict:var(--quiz-ok);--quiz-verdict-mark:var(--quiz-mark-ok)}
+#quiz-screen .quiz-c-option.bg-red-50,#quiz-screen .quiz-verdict-caption.is-wrong{--quiz-verdict:var(--quiz-wrong);--quiz-verdict-mark:var(--quiz-mark-wrong)}
+.hub-dark #quiz-screen .quiz-c-option:is(.bg-green-50,.is-multi-selected){--quiz-verdict:#064631}
+.hub-dark #quiz-screen .quiz-c-option.bg-red-50{--quiz-verdict:#681414}
 #quiz-screen .quiz-c-option:is(.is-multi-selected,.bg-green-50,.bg-red-50){
- /* Match the verdict stroke exactly at the left edge; stay pale behind the text. */
- --quiz-verdict-fill:linear-gradient(90deg,var(--quiz-verdict-mark) 0 2px,color-mix(in srgb,var(--quiz-verdict-mark) 42%,var(--quiz-wash)) 8px,var(--quiz-wash) 40px,transparent 95%);
+ /* One continuous interpolation: exact verdict color to true white. */
+ --quiz-verdict-fill:linear-gradient(to right,var(--quiz-verdict-mark) 0%,#fff 100%);
  position:relative;color:var(--quiz-verdict);border-radius:11px;transition:none;
  background:var(--quiz-verdict-fill);
 }
@@ -718,6 +718,11 @@ body.hub-dark.hub-home-screen #app .section-title{color:#a5b5c5}
 .map-agent-head .quiz-ai-title-mark{display:inline-block;line-height:1;font-family:system-ui;font-weight:700}
 .quiz-ai-hero-glyph{position:fixed;display:grid;place-items:center;z-index:2147480000;pointer-events:none;line-height:1;white-space:nowrap;transform-origin:0 0;will-change:transform}
 .map-agent-host[data-quiz-hero] .map-agent-panel{transition:none!important}
+.quiz-genie-paper{position:absolute;pointer-events:none;background:var(--agent-surface);border-radius:24px 24px 0 0;will-change:transform,clip-path}
+@media(max-width:480px){
+ .map-agent-host[data-quiz-genie]::before{content:"";position:absolute;left:0;right:0;bottom:0;height:60px;background:var(--agent-surface);pointer-events:none}
+ body:has(.map-agent-host[data-quiz-genie]) .quiz-dock-shell{visibility:hidden;backdrop-filter:none;-webkit-backdrop-filter:none}
+}
 </style>
 </head>
 <body class="min-h-dvh" style="background: linear-gradient(180deg, #fef2f2 0%, #fff7ed 50%, #fffbeb 100%);">
@@ -2859,7 +2864,7 @@ function renderQuiz() {
         </div>
 
         <!-- Sticky bottom nav -->
-        <div class="fixed bottom-0 left-0 right-0 z-20 bg-white/90 backdrop-blur-sm border-t border-gray-100">
+        <div class="quiz-dock-shell fixed bottom-0 left-0 right-0 z-20 bg-white/90 backdrop-blur-sm border-t border-gray-100">
             <div id="quiz-c-dock" class="max-w-md mx-auto px-4">
                 <button onclick="prevQuestion()" id="quiz-prev-button" ${currentQuestionIndex===0?'disabled':''}>${quizChevron(false)}上一题</button>
                 <button onclick="toggleAiChat(this)" class="quiz-c-ai" title="AI 答疑" aria-label="AI 答疑">${quizAiBubble}</button>
@@ -3498,6 +3503,6 @@ function render(options={}) {
 })();
 </script>
 <script src="/study-hub/src/unified-study-agent.js?v=c-motion-r6"></script>
-<script src="/study-hub/mindmap/engine/agent-ui.js?v=c-motion-r9b"></script>
+<script src="/study-hub/mindmap/engine/agent-ui.js?v=c-motion-r10"></script>
 </body>
 </html>
