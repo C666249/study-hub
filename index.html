@@ -610,39 +610,60 @@ body.hub-dark.hub-home-screen #app .section-title{color:#a5b5c5}
 #quiz-screen{--q-blue:#245fae;--q-row:#eef5ff;--q-line:#e8edf4;--q-paper:#fff;--q-ink:#213248;--q-muted:#50657e;--quiz-ok:#1b7655;--quiz-wrong:#ac384b}
 .hub-dark #quiz-screen{--q-blue:#9dc9ff;--q-row:#23384f;--q-line:#344154;--q-paper:#171f2b;--q-ink:#eaf1fa;--q-muted:#b8c9de;--quiz-ok:#91daba;--quiz-wrong:#ffa9b5}
 #quiz-question-card{background:var(--q-paper)}
-#quiz-screen .quiz-c-option{display:block;border:1px solid transparent;border-bottom-color:var(--q-line);padding:11px 8px;min-height:52px;border-radius:8px;background:transparent;color:var(--q-ink);transition:none;box-shadow:none}
-#quiz-screen .quiz-c-option:last-of-type{border-bottom-color:var(--q-line)}
-#quiz-screen .quiz-c-option>div{display:grid;grid-template-columns:28px minmax(0,1fr) 18px;align-items:start;gap:11px}
+#quiz-screen .quiz-c-option{display:block;border:0!important;padding:11px 8px;min-height:52px;border-radius:10px;background:transparent;color:var(--q-ink);transition:none;box-shadow:none!important}
+#quiz-screen .quiz-c-option>div{display:grid;grid-template-columns:28px minmax(0,1fr) 19px;align-items:center;gap:11px}
+#quiz-screen .quiz-c-option.quiz-c-boolean>div{display:flex;justify-content:center;align-items:center;min-height:28px}
 #quiz-screen .quiz-c-option .quiz-c-letter{height:28px;width:28px;display:grid;place-items:center;color:var(--q-blue);border:1px solid var(--q-blue);background:transparent;border-radius:5px;font:600 14px/1 system-ui}
 #quiz-screen .quiz-c-option>div>div{padding-block:3px}
+#quiz-screen .quiz-c-option.quiz-c-boolean>div{display:flex;justify-content:center;align-items:center;min-height:28px}
+#quiz-screen .quiz-c-option.quiz-c-boolean .quiz-c-result{align-self:center;margin-top:0}
+
 #quiz-screen .quiz-c-option{transition:border-color 180ms cubic-bezier(.22,1,.36,1)}
 #quiz-screen .quiz-c-option .quiz-c-letter{transition:border-color 180ms,color 180ms}
-#quiz-screen .quiz-c-option[data-multi-key][aria-pressed=true]:not(:disabled){border-color:var(--q-blue)}
-#quiz-screen .quiz-c-option.bg-green-50:disabled,#quiz-screen .quiz-c-option.bg-green-50:not([data-multi-key]){border-color:var(--quiz-ok);color:var(--q-ink)}
-#quiz-screen .quiz-c-option.bg-red-50:disabled,#quiz-screen .quiz-c-option.bg-red-50:not([data-multi-key]){border-color:var(--quiz-wrong);color:var(--q-ink)}
-#quiz-screen .quiz-c-option.bg-green-50 .quiz-c-letter,#quiz-screen .quiz-c-option.bg-green-50 .quiz-c-result,#quiz-screen .quiz-c-option.bg-green-50:disabled .quiz-multi-check{color:var(--quiz-ok);border-color:currentColor}
-#quiz-screen .quiz-c-option.bg-red-50 .quiz-c-letter,#quiz-screen .quiz-c-option.bg-red-50 .quiz-c-result,#quiz-screen .quiz-c-option.bg-red-50:disabled .quiz-multi-check{color:var(--quiz-wrong);border-color:currentColor}
-#quiz-screen .quiz-c-option:is(.bg-green-50,.bg-red-50)[data-multi-key]:disabled [data-multi-mark]{display:none}
-/* Correct / paper tint: preserve the option geometry; do not draw a perimeter. */
-#quiz-screen{--quiz-ok-wash:#edf7f2;--quiz-ok-chip:#e3f1e9}
-.hub-dark #quiz-screen{--quiz-ok-wash:#20362f;--quiz-ok-chip:#294439}
-#quiz-screen .quiz-c-option.bg-green-50:is(:disabled,:not([data-multi-key])){
- position:relative;isolation:isolate;border-color:transparent;border-radius:12px;
+#quiz-screen .quiz-c-option[data-multi-key][aria-pressed=true]:not(:disabled) .quiz-c-letter{background:var(--q-row)}
+/* Both outcomes use the same pen and the same diagonal ink front. The neutral
+   text stays the original DOM (including images, selection and accessibility). */
+@property --quiz-ink-front{syntax:"<percentage>";inherits:true;initial-value:120%}
+#quiz-screen .quiz-c-option.bg-green-50,#quiz-screen .quiz-verdict-caption.is-correct{--quiz-verdict:var(--quiz-ok);--quiz-wash:#edf7f2}
+#quiz-screen .quiz-c-option.bg-red-50,#quiz-screen .quiz-verdict-caption.is-wrong{--quiz-verdict:var(--quiz-wrong);--quiz-wash:#fdf0f2}
+.hub-dark #quiz-screen .quiz-c-option.bg-green-50{--quiz-wash:#253c33}
+.hub-dark #quiz-screen .quiz-c-option.bg-red-50{--quiz-wash:#432c36}
+#quiz-screen .quiz-c-option:is(.bg-green-50,.bg-red-50):is(:disabled,:not([data-multi-key])){
+ position:relative;color:var(--quiz-verdict);border-radius:11px;transition:none;
+ background:linear-gradient(128deg,var(--quiz-wash),transparent 95%);
 }
-#quiz-screen .quiz-c-option.bg-green-50:is(:disabled,:not([data-multi-key]))::before{
- content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;
- background:linear-gradient(105deg,var(--quiz-ok-wash) 0%,color-mix(in srgb,var(--quiz-ok-wash) 60%,transparent) 52%,transparent 100%);
- animation:quiz-paper-settle 220ms cubic-bezier(.22,1,.36,1) both;
+#quiz-screen .quiz-c-option:is(.bg-green-50,.bg-red-50):is(:disabled,:not([data-multi-key])) .quiz-c-letter{
+ border-color:currentColor;color:var(--quiz-verdict);transition:none
 }
-#quiz-screen .quiz-c-option.bg-green-50:is(:disabled,:not([data-multi-key])) .quiz-c-letter{
- border-color:transparent;background:var(--quiz-ok-chip);border-radius:8px;
-}
-@keyframes quiz-paper-settle{from{opacity:0}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){#quiz-screen .quiz-c-option.bg-green-50::before{animation:none!important}}
 #quiz-screen .quiz-c-option[data-multi-key][aria-pressed=true]:not(:disabled) .quiz-multi-check{color:var(--q-blue)}
-#quiz-screen .quiz-c-result{width:16px;height:16px;margin-top:6px}
-#quiz-screen .quiz-c-result path{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#quiz-screen .quiz-c-option:is(.bg-green-50,.bg-red-50)[data-multi-key]:disabled [data-multi-mark]{display:none}
 #quiz-screen .quiz-c-option .quiz-multi-check{color:var(--q-blue)}
+#quiz-screen .quiz-c-result{width:19px;height:19px;margin-top:0;align-self:center;color:var(--quiz-verdict);flex:none}
+#quiz-screen .quiz-c-result path,.study-hand-mark path{
+ fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;
+}
+#quiz-screen .quiz-verdict-caption{display:flex;align-items:center;gap:6px;color:var(--quiz-verdict)}
+#quiz-screen .quiz-verdict-caption .quiz-c-result{margin:0}
+#quiz-screen .quiz-c-option.is-inking:is(.bg-green-50,.bg-red-50){
+ --quiz-ink:linear-gradient(128deg,var(--quiz-verdict) calc(var(--quiz-ink-front) - 12%),var(--q-ink) calc(var(--quiz-ink-front) + 12%));
+ border-color:transparent;color:transparent;transition:none;
+ isolation:isolate;background:none;
+ animation:quiz-ink-sweep 500ms linear both;
+}
+#quiz-screen .quiz-c-option.is-inking:is(.bg-green-50,.bg-red-50)::before{
+ content:"";pointer-events:none;position:absolute;inset:0;border-radius:inherit;
+ background:linear-gradient(128deg,var(--quiz-wash),transparent 95%);
+ mask-image:linear-gradient(128deg,#000 calc(var(--quiz-ink-front) - 12%),transparent calc(var(--quiz-ink-front) + 12%));
+ z-index:-1;
+}
+#quiz-screen .quiz-c-option.is-inking:is(.bg-green-50,.bg-red-50)>div{
+ background:var(--quiz-ink);background-size:calc(100% + 16px) calc(100% + 22px);background-position:center;
+ background-clip:text;-webkit-background-clip:text;
+}
+#quiz-screen .quiz-c-option.is-inking:is(.bg-green-50,.bg-red-50) .quiz-c-letter{
+ color:transparent;border-color:color-mix(in srgb,var(--q-blue),var(--quiz-verdict) clamp(0%,var(--quiz-ink-front),100%));
+}
+@keyframes quiz-ink-sweep{from{--quiz-ink-front:-12%}to{--quiz-ink-front:112%}}
 #quiz-screen [data-quiz-turn=options]:has(.quiz-c-option)>div+div{margin-top:0}
 #quiz-screen .quiz-c-option:focus-visible,#quiz-c-dock button:focus-visible{outline:2px solid var(--q-blue);outline-offset:1px}
 #quiz-multi-confirm:not(:disabled){background:var(--q-paper);border:1px solid var(--q-blue);color:var(--q-blue)}
@@ -675,24 +696,24 @@ body.hub-dark.hub-home-screen #app .section-title{color:#a5b5c5}
 @media(prefers-reduced-motion:reduce){#quiz-screen .quiz-c-option,#quiz-c-dock button{transition:none!important}}
 
 /* Restore the original chat palette; only user bubbles and configuration use sky blue. */
-.map-agent-host.is-hub-workspace .map-agent-msg.is-user,#ai-chat-panel .ai-msg.text-right>span{background:#bde5fc;color:#183b59}
+.map-agent-host.is-hub-workspace .map-agent-msg.is-user,#ai-chat-panel .ai-msg.text-right>span{background:#2563eb;color:#fff}
 .map-agent-host.is-hub-workspace .agent-config-layer .map-agent-config{
- --config-blue:#20638e;--config-tint:#d4edfd;--config-solid:#bde5fc;
+ --config-blue:#2563eb;--config-tint:#dbeafe;--config-solid:#2563eb;
  background:linear-gradient(155deg,#f5f0ff 0%,var(--agent-surface) 66%);
 }
 .map-agent-host.is-hub-workspace.agent-dark .agent-config-layer .map-agent-config{
- --config-blue:#d2ecff;--config-tint:#294d69;--config-solid:#315a75;
+ --config-blue:#d2ecff;--config-tint:#294d69;--config-solid:#2563eb;
  background:linear-gradient(155deg,#312940,var(--agent-surface) 68%);
 }
-.map-agent-host.is-hub-workspace .map-agent-options button.selected{background:var(--config-tint);color:var(--config-blue)}
-.map-agent-host.is-hub-workspace .map-agent-save{display:block;background:var(--config-solid);color:var(--config-blue);min-height:40px}
+.map-agent-host.is-hub-workspace .map-agent-options button.selected{background:var(--config-solid);color:white}
+.map-agent-host.is-hub-workspace .map-agent-save{display:block;background:var(--config-solid);color:white;min-height:40px}
 .map-agent-host.is-hub-workspace .map-agent-key:focus-visible{outline:2px solid var(--config-blue);outline-offset:1px}
 .map-agent-host.is-hub-workspace .map-agent-key:read-only::placeholder,#ai-settings-sheet input:read-only::placeholder{color:var(--agent-ink,#253347);opacity:1}
-#ai-settings-sheet{--config-blue:#20638e;--config-tint:#d4edfd;--config-solid:#bde5fc}
-.hub-dark #ai-settings-sheet{--config-blue:#d2ecff;--config-tint:#294d69;--config-solid:#315a75}
+#ai-settings-sheet{--config-blue:#2563eb;--config-tint:#dbeafe;--config-solid:#2563eb}
+.hub-dark #ai-settings-sheet{--config-blue:#d2ecff;--config-tint:#294d69;--config-solid:#2563eb}
 #ai-settings-sheet .ai-share-config,#ai-settings-sheet .ai-choice-option.is-selected,#ai-settings-sheet [data-test]{color:var(--config-blue);background:var(--config-tint)}
 #ai-settings-sheet a,#ai-settings-sheet .ai-settings-status{color:var(--config-blue)}
-#ai-settings-sheet [data-save]{background:var(--config-solid);color:var(--config-blue)}
+#ai-settings-sheet .ai-choice-option.is-selected,#ai-settings-sheet [data-save]{background:var(--config-solid);color:white}
 .quiz-c-ai svg text{font:700 16px/1 system-ui;letter-spacing:0;transform-box:fill-box;transform-origin:center;transform:skewX(-13deg)}
 [data-quiz-hero-hidden]{visibility:hidden!important}
 .map-agent-head .quiz-ai-title-mark{display:inline-block;line-height:1;font-family:system-ui;font-weight:700}
@@ -2056,6 +2077,7 @@ function submitAnswer(qid, answer) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
     render();
     if(currentView==='quiz'&&questionList[currentQuestionIndex]?.id===qid){
+        drawQuizVerdict(document.getElementById('quiz-question-card'));
         drawStudyAnalysisMarks(document.getElementById('quiz-answer-feedback'));
         revealAnswerByScroll(qid);
     }
@@ -2574,13 +2596,34 @@ function renderHome() {
 function studyInline(s){
     return escapeContentHtml(String(s||'')).replace(/\*\*([^*\n]+)\*\*/g,'<strong class="study-key">$1</strong>');
 }
+function quizVerdictGlyph(ok,label,cls='quiz-c-result'){
+    const paths=ok?['M4.4 12.4Q6.8 14 9.2 17.7Q14 11.2 20.2 5.3']:
+        ['M5.4 5.2Q12.4 11.4 18.7 18.6','M18.5 5.4Q11.6 11.7 5.2 18.3'];
+    return '<svg class="'+cls+'" viewBox="0 0 24 24" '+(label?'role="img" aria-label="'+label+'"':'aria-hidden="true"')+'>'+
+        paths.map(d=>'<path d="'+d+'"/>').join('')+'</svg>';
+}
+function drawQuizVerdict(card){
+    if(!card||hubMotionReduced.matches)return;
+    for(const option of card.querySelectorAll('.quiz-c-option:has(.quiz-c-result)')){
+        option.classList.add('is-inking');
+        const finish=e=>{if(e.target===option&&e.animationName==='quiz-ink-sweep'){
+            option.classList.remove('is-inking');option.removeEventListener('animationend',finish);
+        }};
+        option.addEventListener('animationend',finish);
+    }
+    card.querySelectorAll('.quiz-c-result').forEach(mark=>mark.querySelectorAll('path').forEach((path,i,paths)=>{
+        const length=path.getTotalLength();
+        path.animate([{strokeDasharray:length+' '+(length+6),strokeDashoffset:length,opacity:0,offset:0},
+            {strokeDasharray:length+' '+(length+6),strokeDashoffset:length,opacity:1,offset:.02},
+            {strokeDasharray:length+' '+(length+6),strokeDashoffset:0,opacity:1,offset:1}],
+            {delay:paths.length===1?150:100+i*200,duration:paths.length===1?350:200,easing:'cubic-bezier(.22,.61,.36,1)',fill:'backwards'});
+    }));
+}
 function renderStudyOptions(q){
     const keys=Array.isArray(q.answer)?q.answer:String(q.answer||'').match(/[A-Z]|对|错/g)||[];
     return '<div class="study-option-list">'+Object.keys(q.options||{}).map(k=>{
         const selected=keys.includes(k);
-        const mark=selected
-          ? '<svg class="study-hand-mark" viewBox="0 0 24 24" role="img" aria-label="正确"><path d="M4.2 12.5 Q6.7 14.6 9.1 18.1 Q13.8 11.2 20.5 5.2"/></svg>'
-          : '<svg class="study-hand-mark" viewBox="0 0 24 24" role="img" aria-label="错误"><path d="M5.5 5.1 Q11.8 10.7 18.4 18.6"/><path d="M18.5 5.6 Q11.8 12.4 5.2 18.1"/></svg>';
+        const mark=quizVerdictGlyph(selected,selected?'正确':'错误','study-hand-mark');
         const reason=q.optionAnalysis[k];
         return '<div class="study-option '+(selected?'study-right':'study-wrong')+'"><span class="study-letter">'+escapeContentHtml(k)+'</span>'+mark+'<div class="study-reason">'+studyInline(reason||'未提供该项的单独理由。')+'</div></div>';
     }).join('')+'</div>';
@@ -2728,8 +2771,8 @@ function renderQuiz() {
                     else if (opt === ua && !isCorrect) cls = 'border-red-500 bg-red-50 text-red-700';
                     else cls = 'border-gray-200 text-gray-300';
                 }
-                return `<button onclick="submitAnswer('${q.id}','${opt}')" class="option-btn p-4 rounded-xl border-2 transition-all font-bold text-center ${cls}">
-                    <div class="text-xl">${opt==='对'?'✓':'✗'}</div><div class="text-sm mt-1">${opt==='对'?'正确':'错误'}</div></button>`;
+                return `<button onclick="submitAnswer('${q.id}','${opt}')" class="option-btn quiz-c-option quiz-c-boolean p-4 rounded-xl border-2 transition-all font-bold text-center ${cls}">
+                    <div><span class="quiz-c-letter">${opt}</span><div>${opt==='对'?'正确':'错误'}</div>${isAns&&(opt===q.answer||opt===ua)?quizVerdictGlyph(opt===q.answer,opt===q.answer?'正确答案':'所选答案错误'):''}</div></button>`;
             }).join('')}
         </div>`;
     } else if (q.type === 'single') {
@@ -2742,7 +2785,7 @@ function renderQuiz() {
                     else if (k === ua && !isCorrect) cls = 'border-red-500 bg-red-50 text-red-700';
                     else cls = 'border-gray-200 text-gray-300';
                 }
-                return `<div class="relative"><button onclick="submitAnswer('${q.id}','${k}')" class="option-btn quiz-c-option w-full text-left p-3.5 rounded-xl border-2 ${cls}"><div class="flex items-start gap-2"><span class="quiz-c-letter">${k}</span><div class="flex-1 min-w-0">${optionBody(k,v)}</div>${isAns&&(k===q.answer||k===ua)?`<svg class="quiz-c-result" role="img" aria-label="${k===q.answer?'正确答案':'所选答案错误'}" viewBox="0 0 24 24"><path d="${k===q.answer?'M4 12.5Q7 15 9 18L20 5':'m6 6 12 12M18 6 6 18'}"/></svg>`:''}</div></button>${optionHasImage(k)?'<button type="button" class="option-image-zoom" onclick="event.stopPropagation();openImageViewer(this.parentElement.querySelector(\'.content-image img\'))" aria-label="放大查看选项'+k+'">⌕</button>':''}</div>`;
+                return `<div class="relative"><button onclick="submitAnswer('${q.id}','${k}')" class="option-btn quiz-c-option w-full text-left p-3.5 rounded-xl border-2 ${cls}"><div class="flex items-start gap-2"><span class="quiz-c-letter">${k}</span><div class="flex-1 min-w-0">${optionBody(k,v)}</div>${isAns&&(k===q.answer||k===ua)?quizVerdictGlyph(k===q.answer,k===q.answer?'正确答案':'所选答案错误'):''}</div></button>${optionHasImage(k)?'<button type="button" class="option-image-zoom" onclick="event.stopPropagation();openImageViewer(this.parentElement.querySelector(\'.content-image img\'))" aria-label="放大查看选项'+k+'">⌕</button>':''}</div>`;
             }).join('')}
         </div>`;
     } else if (q.type === 'multiple') {
@@ -2758,7 +2801,7 @@ function renderQuiz() {
                 } else {
                     cls = sel ? 'border-green-500 bg-green-50 text-green-700' : 'border-gray-200';
                 }
-                return `<div class="relative"><button data-multi-key="${escapeContentHtml(k)}" aria-pressed="${sel}" onclick="toggleMultipleOption('${q.id}','${k}')" class="option-btn quiz-c-option w-full text-left p-3.5 rounded-xl border-2 ${cls}" ${isAns?'disabled':''}><div class="flex items-start gap-2"><span class="quiz-c-letter">${k}</span><div class="flex-1 min-w-0">${optionBody(k,v)}</div><span class="shrink-0" data-multi-mark aria-hidden="true"><svg class="quiz-multi-check" viewBox="0 0 24 24"><path d="M4.2 12.5 Q6.7 14.6 9.1 18.1 Q13.8 11.2 20.5 5.2"/></svg></span>${isAns&&(q.answer.includes(k)||sel)?`<svg class="quiz-c-result" role="img" aria-label="${q.answer.includes(k)?'正确答案':'所选答案错误'}" viewBox="0 0 24 24"><path d="${q.answer.includes(k)?'M4 12.5Q7 15 9 18L20 5':'m6 6 12 12M18 6 6 18'}"/></svg>`:''}</div></button>${optionHasImage(k)?'<button type="button" class="option-image-zoom" onclick="event.stopPropagation();openImageViewer(this.parentElement.querySelector(\'.content-image img\'))" aria-label="放大查看选项'+k+'">⌕</button>':''}</div>`;
+                return `<div class="relative"><button data-multi-key="${escapeContentHtml(k)}" aria-pressed="${sel}" onclick="toggleMultipleOption('${q.id}','${k}')" class="option-btn quiz-c-option w-full text-left p-3.5 rounded-xl border-2 ${cls}" ${isAns?'disabled':''}><div class="flex items-start gap-2"><span class="quiz-c-letter">${k}</span><div class="flex-1 min-w-0">${optionBody(k,v)}</div><span class="shrink-0" data-multi-mark aria-hidden="true"><svg class="quiz-multi-check" viewBox="0 0 24 24"><path d="M4.2 12.5 Q6.7 14.6 9.1 18.1 Q13.8 11.2 20.5 5.2"/></svg></span>${isAns&&(q.answer.includes(k)||sel)?quizVerdictGlyph(q.answer.includes(k),q.answer.includes(k)?'正确答案':'所选答案错误'):''}</div></button>${optionHasImage(k)?'<button type="button" class="option-image-zoom" onclick="event.stopPropagation();openImageViewer(this.parentElement.querySelector(\'.content-image img\'))" aria-label="放大查看选项'+k+'">⌕</button>':''}</div>`;
             }).join('')}
         </div>
         ${!isAns ? `<button id="quiz-multi-confirm" onclick="confirmMultipleAnswer('${q.id}')" ${Object.values(currentMultipleSelections).some(Boolean)?'':'disabled'} class="w-full py-3 bg-green-500 text-white rounded-xl font-bold text-sm hover:bg-green-600 transition-colors disabled:opacity-50">确认答案</button>` : `<button onclick="resetAnswer('${q.id}')" class="w-full py-2.5 bg-blue-500 text-white rounded-xl text-sm font-medium hover:bg-blue-600 transition-all">重新答题</button>`}`;
@@ -2805,7 +2848,7 @@ function renderQuiz() {
 
                 ${isAns && q.type !== 'short' ? `
                 <div id="quiz-answer-feedback" class="mt-5 p-4 rounded-xl ${isCorrect?'bg-green-50 border border-green-200':'bg-red-50 border border-red-200'}">
-                    <div class="font-bold text-sm ${isCorrect?'text-green-700':'text-red-700'} mb-1">${isCorrect?'✅ 回答正确！':'❌ 回答错误'}</div>
+                    <div class="quiz-verdict-caption font-bold text-sm mb-1 ${isCorrect?'is-correct':'is-wrong'}">${quizVerdictGlyph(isCorrect)}${isCorrect?'回答正确！':'回答错误'}</div>
                     <div class="text-xs ${isCorrect?'text-green-600':'text-red-600'} mb-2">${q.answerSource==='platform'?'学习通判分答案':'正确答案'}：${escHtml(String(q.answer).replace(/\d+分\s*$/,''))}</div>
                     ${renderStudyAnalysis(q,hasExplanation,explanationBody)}
                     <div class="quiz-answer-actions">
@@ -3457,7 +3500,7 @@ function render(options={}) {
     render();
 })();
 </script>
-<script src="/study-hub/src/unified-study-agent.js?v=c-motion-r5"></script>
-<script src="/study-hub/mindmap/engine/agent-ui.js?v=c-motion-r5"></script>
+<script src="/study-hub/src/unified-study-agent.js?v=c-motion-r6"></script>
+<script src="/study-hub/mindmap/engine/agent-ui.js?v=c-motion-r6"></script>
 </body>
 </html>
