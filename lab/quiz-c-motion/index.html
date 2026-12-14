@@ -732,8 +732,10 @@ html.quiz-answer-in-place{overflow-anchor:none}
 }
 </style>
 <script>
-if(new URLSearchParams(location.search).get('rev')==='13'){
- const link=document.createElement('link');link.rel='stylesheet';link.href='/study-hub/lab/quiz-c-motion/solid-cards-r13.css';document.head.append(link);
+{
+ const rev=new URLSearchParams(location.search).get('rev');
+ const styles=rev==='14'?['solid-cards-r13.css','figure3-r14.css']:rev==='13'?['solid-cards-r13.css']:[];
+ for(const file of styles){const link=document.createElement('link');link.rel='stylesheet';link.href='/study-hub/lab/quiz-c-motion/'+file;document.head.append(link);}
 }
 </script>
 </head>
