@@ -607,24 +607,30 @@ body.hub-dark.hub-home-screen #app .section-title{color:#a5b5c5}
 <script>mermaid.initialize({startOnLoad:false,theme:"neutral",securityLevel:"loose"});</script>
 
 <style id="study-c-style">
-#quiz-screen{--q-blue:#245fae;--q-row:#eef5ff;--q-line:#e8edf4;--q-paper:#fff;--q-ink:#213248;--q-muted:#50657e}
-.hub-dark #quiz-screen{--q-blue:#9dc9ff;--q-row:#23384f;--q-line:#344154;--q-paper:#171f2b;--q-ink:#eaf1fa;--q-muted:#b8c9de}
+#quiz-screen{--q-blue:#245fae;--q-row:#eef5ff;--q-line:#e8edf4;--q-paper:#fff;--q-ink:#213248;--q-muted:#50657e;--quiz-ok:#1b7655;--quiz-wrong:#ac384b}
+.hub-dark #quiz-screen{--q-blue:#9dc9ff;--q-row:#23384f;--q-line:#344154;--q-paper:#171f2b;--q-ink:#eaf1fa;--q-muted:#b8c9de;--quiz-ok:#91daba;--quiz-wrong:#ffa9b5}
 #quiz-question-card{background:var(--q-paper)}
 #quiz-screen .quiz-c-option{display:block;border:1px solid transparent;border-bottom-color:var(--q-line);padding:11px 8px;min-height:52px;border-radius:8px;background:transparent;color:var(--q-ink);transition:none;box-shadow:none}
 #quiz-screen .quiz-c-option:last-of-type{border-bottom-color:var(--q-line)}
 #quiz-screen .quiz-c-option>div{display:grid;grid-template-columns:28px minmax(0,1fr) 18px;align-items:start;gap:11px}
 #quiz-screen .quiz-c-option .quiz-c-letter{height:28px;width:28px;display:grid;place-items:center;color:var(--q-blue);border:1px solid var(--q-blue);background:transparent;border-radius:5px;font:600 14px/1 system-ui}
 #quiz-screen .quiz-c-option>div>div{padding-block:3px}
-#quiz-screen .quiz-c-option[data-multi-key][aria-pressed=true]:not(:disabled){background:var(--q-row);border-color:var(--q-row)}
-#quiz-screen .quiz-c-option.bg-green-50:disabled,#quiz-screen .quiz-c-option.bg-green-50:not([data-multi-key]){background:#eaf6ef;border-color:#eaf6ef;color:#176543}
-#quiz-screen .quiz-c-option.bg-red-50:disabled,#quiz-screen .quiz-c-option.bg-red-50:not([data-multi-key]){background:#fff0f0;border-color:#fff0f0;color:#a4414e}
-.hub-dark #quiz-screen .quiz-c-option.bg-green-50{background:#18372d!important;border-color:#18372d!important;color:#abedcb!important}
-.hub-dark #quiz-screen .quiz-c-option.bg-red-50{background:#492a33!important;border-color:#492a33!important;color:#ffbfcb!important}
+#quiz-screen .quiz-c-option{transition:border-color 180ms cubic-bezier(.22,1,.36,1)}
+#quiz-screen .quiz-c-option .quiz-c-letter{transition:border-color 180ms,color 180ms}
+#quiz-screen .quiz-c-option[data-multi-key][aria-pressed=true]:not(:disabled){border-color:var(--q-blue)}
+#quiz-screen .quiz-c-option.bg-green-50:disabled,#quiz-screen .quiz-c-option.bg-green-50:not([data-multi-key]){border-color:var(--quiz-ok);color:var(--q-ink)}
+#quiz-screen .quiz-c-option.bg-red-50:disabled,#quiz-screen .quiz-c-option.bg-red-50:not([data-multi-key]){border-color:var(--quiz-wrong);color:var(--q-ink)}
+#quiz-screen .quiz-c-option.bg-green-50 .quiz-c-letter,#quiz-screen .quiz-c-option.bg-green-50 .quiz-c-result,#quiz-screen .quiz-c-option.bg-green-50:disabled .quiz-multi-check{color:var(--quiz-ok);border-color:currentColor}
+#quiz-screen .quiz-c-option.bg-red-50 .quiz-c-letter,#quiz-screen .quiz-c-option.bg-red-50 .quiz-c-result,#quiz-screen .quiz-c-option.bg-red-50:disabled .quiz-multi-check{color:var(--quiz-wrong);border-color:currentColor}
+#quiz-screen .quiz-c-option:is(.bg-green-50,.bg-red-50)[data-multi-key]:disabled [data-multi-mark]{display:none}
+#quiz-screen .quiz-c-option[data-multi-key][aria-pressed=true]:not(:disabled) .quiz-multi-check{color:var(--q-blue)}
+#quiz-screen .quiz-c-result{width:16px;height:16px;margin-top:6px}
+#quiz-screen .quiz-c-result path{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #quiz-screen .quiz-c-option .quiz-multi-check{color:var(--q-blue)}
 #quiz-screen [data-quiz-turn=options]:has(.quiz-c-option)>div+div{margin-top:0}
 #quiz-screen .quiz-c-option:focus-visible,#quiz-c-dock button:focus-visible{outline:2px solid var(--q-blue);outline-offset:1px}
-#quiz-multi-confirm:not(:disabled){background:var(--q-blue)}
-.hub-dark #quiz-multi-confirm:not(:disabled){color:#131e30}
+#quiz-multi-confirm:not(:disabled){background:var(--q-paper);border:1px solid var(--q-blue);color:var(--q-blue)}
+
 #quiz-c-dock{display:grid;grid-template-columns:1fr 54px 1fr;gap:6px;padding-block:7px}
 #quiz-c-dock button{min-height:46px;display:flex;align-items:center;justify-content:center;gap:5px;color:var(--q-blue);background:none;border:none;font-size:13px;border-radius:9px}
 #quiz-c-dock button:active:not(:disabled){background:var(--q-row)}
@@ -635,9 +641,14 @@ body.hub-dark.hub-home-screen #app .section-title{color:#a5b5c5}
 .study-c-analysis h3{font-size:14px;font-weight:700;color:var(--q-ink);margin:0 0 6px}
 .study-c-analysis .study-option{display:grid;grid-template-columns:16px 18px minmax(0,1fr);align-items:start;gap:6px;padding:6px 0;margin:0;border:0;background:none}
 .study-c-analysis .study-letter{display:block;background:none;border:0;padding:0;color:var(--q-ink);font:650 14px/1.65 system-ui;text-align:left}
-.study-c-analysis .study-reason{color:var(--q-muted);padding:0;margin:0;line-height:1.65;overflow-wrap:anywhere}
+.study-c-analysis .study-reason{color:var(--q-ink);padding:0;margin:0;font-size:15px;line-height:1.72;overflow-wrap:anywhere}
 .study-c-analysis .study-hand-mark{margin:2px 0 0;width:16px;height:16px}
-.study-c-analysis .study-c-detail{margin-top:20px;color:var(--q-muted)}
+#quiz-screen #quiz-answer-feedback>.text-xs{font-size:13px;color:var(--q-ink);margin-bottom:12px}
+#quiz-screen #quiz-answer-feedback>.font-bold{font-size:15px}
+.study-c-analysis .study-c-detail{margin-top:20px;color:var(--q-ink)}
+.study-c-analysis .study-detail,.study-c-analysis .content-text{color:var(--q-ink);font-size:15px;line-height:1.72;overflow-wrap:anywhere}
+.study-c-analysis .study-detail{background:none;padding:0;border-radius:0;margin-top:0}
+.study-c-analysis .study-key{color:inherit;font-weight:750}
 .study-c-analysis :first-child.study-c-detail{margin-top:0}
 .quiz-c-source{margin-top:6px;font-size:12px;color:var(--q-blue)}.quiz-c-source summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;min-height:39px}.quiz-c-source summary::-webkit-details-marker{display:none}
 .quiz-c-source blockquote{background:var(--q-row);padding:8px 10px;border-radius:8px;color:var(--q-ink);scroll-margin-top:80px}
@@ -646,6 +657,21 @@ body.hub-dark.hub-home-screen #app .section-title{color:#a5b5c5}
 #quiz-screen .quiz-answer-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:5px;border-top:1px solid var(--q-line)}
 #quiz-screen .quiz-answer-actions>a,#quiz-screen .quiz-answer-actions>button{min-height:42px}
 @media(prefers-reduced-motion:reduce){#quiz-screen .quiz-c-option,#quiz-c-dock button{transition:none!important}}
+
+/* Only the Lab's mounted Study Hub assistant; the shared FMV controls stay intact. */
+.map-agent-host.is-hub-workspace{--agent-accent:#245fae;--agent-emphasis:#1e579c}
+.map-agent-host.is-hub-workspace.agent-dark{--agent-accent:#9dc9ff;--agent-emphasis:#b6d7ff}
+.map-agent-host.is-hub-workspace .map-agent-msg.is-user{background:#2864ac;color:#fff}
+.map-agent-host.is-hub-workspace .agent-config-layer .map-agent-config{background:var(--agent-surface)}
+.map-agent-host.is-hub-workspace .map-agent-options button.selected{background:#2864ac;color:#fff}
+.map-agent-host.is-hub-workspace .map-agent-save{display:block;background:#2864ac;color:#fff;min-height:40px}
+.map-agent-host.is-hub-workspace .map-agent-key:focus-visible{outline:2px solid var(--agent-accent);outline-offset:1px}
+.map-agent-host.is-hub-workspace .map-agent-key:read-only::placeholder,#ai-settings-sheet input:read-only::placeholder{color:var(--agent-ink,#253347);opacity:1}
+#ai-settings-sheet{--config-blue:#245fae;--config-tint:#e9f2ff}
+.hub-dark #ai-settings-sheet{--config-blue:#9dc9ff;--config-tint:#273f60}
+#ai-settings-sheet .ai-share-config,#ai-settings-sheet .ai-choice-option.is-selected,#ai-settings-sheet [data-test]{color:var(--config-blue);background:var(--config-tint)}
+#ai-settings-sheet a,#ai-settings-sheet .ai-settings-status{color:var(--config-blue)}
+#ai-settings-sheet [data-save]{background:#2864ac;color:#fff}
 </style>
 </head>
 <body class="min-h-dvh" style="background: linear-gradient(180deg, #fef2f2 0%, #fff7ed 50%, #fffbeb 100%);">
@@ -2543,15 +2569,50 @@ function renderStudyDispute(note){
     }).filter(Boolean).join('');
     return '<aside class="study-dispute" aria-label="争议提示"><h3 class="study-dispute-title"><span aria-hidden="true">⚠️</span><strong>'+escapeContentHtml(note.headline)+'</strong></h3><p>'+escapeContentHtml(note.body)+'</p>'+(links?'<div class="study-dispute-sources">'+links+'</div>':'')+'</aside>';
 }
-function renderStudyAnalysis(q,hasExplanation,hasDetail,explanationBody,detailBody){
+// The bank may include a second copy of A–D in the long explanation.
+function normalizedStudyReason(text){
+    return String(text??'').normalize('NFKC').toLowerCase().replace(/[\s\p{P}*]/gu,'');
+}
+function uniqueStudyDetail(q){
+    const seen=new Set(Object.values(q.optionAnalysis||{}).map(normalizedStudyReason).filter(Boolean));
+    if(q.dispute?.body)seen.add(normalizedStudyReason(q.dispute.body));
+    if(!q.optionAnalysis){
+        const summary=Array.isArray(q.explanationContent)&&q.explanationContent.length
+            ?q.explanationContent.filter(b=>b?.type==='text').map(b=>b.text):[q.explanation];
+        for(const text of summary)for(const line of String(text??'').split(/\r?\n/))seen.add(normalizedStudyReason(line));
+    }
+    function prune(text){
+        if(seen.has(normalizedStudyReason(text)))return '';
+        return String(text??'').split(/\r?\n/).filter(line=>{
+            const value=normalizedStudyReason(line.replace(/^\s*(?:\*\*)?[A-EＡ-Ｅ][.．、:：)）]\s*(?:\*\*)?\s*/u,''));
+            if(!value)return true;
+            if(seen.has(value))return false;
+            seen.add(value);
+            return true;
+        }).join('\n').trim();
+    }
+    // Keep every meaningful note and all media. Never alter question-bank data.
+    const source=Array.isArray(q.detailContent)&&q.detailContent.length?q.detailContent:
+        [{type:'text',text:q.detail||(q.optionAnalysis&&!q.explanationContent?.length?q.explanation:'')}];
+    const supplemental=q.optionAnalysis&&Array.isArray(q.explanationContent)?q.explanationContent:[];
+    const blocks=[];
+    for(const block of [...source,...supplemental]){
+        if(!block)continue;
+        if(block.type==='text'){const text=prune(block.text);if(text)blocks.push({...block,text});}
+        else if(block.type==='image')blocks.push(block);
+    }
+    return blocks;
+}
+function renderStudyAnalysis(q,hasExplanation,explanationBody){
     const separate=q.optionAnalysis&&Object.keys(q.options||{}).length;
-    const blocks=Array.isArray(q.explanationContent)&&q.explanationContent.length;
     const first=separate?renderStudyOptions(q):(hasExplanation?explanationBody:'');
-    const second=hasDetail?detailBody:(separate&&q.explanation?formatExplanation(q.explanation):'');
+    const detail=uniqueStudyDetail(q);
+    const second=detail.length&&detail.every(b=>b.type==='text')
+        ? renderStudyDetail(detail.map(b=>b.text).join('\n'))
+        : detail.length?renderContentBlocks(detail):'';
     return '<section class="study-c-analysis" aria-label="题目解析">'+
       (first?'<div><h3>'+(separate?'逐项解析':'解析')+'</h3>'+first+'</div>':'')+
       renderStudyDispute(q.dispute)+
-      (separate&&blocks?'<div class="study-c-detail"><h3>补充解析</h3>'+explanationBody+'</div>':'')+
       (second?'<div class="study-c-detail"><h3>详细解析</h3>'+second+'</div>':'')+
       renderQuizLawSource(q)+'</section>';
 }
@@ -2627,7 +2688,7 @@ function renderQuiz() {
                     else if (k === ua && !isCorrect) cls = 'border-red-500 bg-red-50 text-red-700';
                     else cls = 'border-gray-200 text-gray-300';
                 }
-                return `<div class="relative"><button onclick="submitAnswer('${q.id}','${k}')" class="option-btn quiz-c-option w-full text-left p-3.5 rounded-xl border-2 ${cls}"><div class="flex items-start gap-2"><span class="quiz-c-letter">${k}</span><div class="flex-1 min-w-0">${optionBody(k,v)}</div></div></button>${optionHasImage(k)?'<button type="button" class="option-image-zoom" onclick="event.stopPropagation();openImageViewer(this.parentElement.querySelector(\'.content-image img\'))" aria-label="放大查看选项'+k+'">⌕</button>':''}</div>`;
+                return `<div class="relative"><button onclick="submitAnswer('${q.id}','${k}')" class="option-btn quiz-c-option w-full text-left p-3.5 rounded-xl border-2 ${cls}"><div class="flex items-start gap-2"><span class="quiz-c-letter">${k}</span><div class="flex-1 min-w-0">${optionBody(k,v)}</div>${isAns&&(k===q.answer||k===ua)?`<svg class="quiz-c-result" role="img" aria-label="${k===q.answer?'正确答案':'所选答案错误'}" viewBox="0 0 24 24"><path d="${k===q.answer?'M4 12.5Q7 15 9 18L20 5':'m6 6 12 12M18 6 6 18'}"/></svg>`:''}</div></button>${optionHasImage(k)?'<button type="button" class="option-image-zoom" onclick="event.stopPropagation();openImageViewer(this.parentElement.querySelector(\'.content-image img\'))" aria-label="放大查看选项'+k+'">⌕</button>':''}</div>`;
             }).join('')}
         </div>`;
     } else if (q.type === 'multiple') {
@@ -2643,7 +2704,7 @@ function renderQuiz() {
                 } else {
                     cls = sel ? 'border-green-500 bg-green-50 text-green-700' : 'border-gray-200';
                 }
-                return `<div class="relative"><button data-multi-key="${escapeContentHtml(k)}" aria-pressed="${sel}" onclick="toggleMultipleOption('${q.id}','${k}')" class="option-btn quiz-c-option w-full text-left p-3.5 rounded-xl border-2 ${cls}" ${isAns?'disabled':''}><div class="flex items-start gap-2"><span class="quiz-c-letter">${k}</span><div class="flex-1 min-w-0">${optionBody(k,v)}</div><span class="shrink-0" data-multi-mark aria-hidden="true"><svg class="quiz-multi-check" viewBox="0 0 24 24"><path d="M4.2 12.5 Q6.7 14.6 9.1 18.1 Q13.8 11.2 20.5 5.2"/></svg></span></div></button>${optionHasImage(k)?'<button type="button" class="option-image-zoom" onclick="event.stopPropagation();openImageViewer(this.parentElement.querySelector(\'.content-image img\'))" aria-label="放大查看选项'+k+'">⌕</button>':''}</div>`;
+                return `<div class="relative"><button data-multi-key="${escapeContentHtml(k)}" aria-pressed="${sel}" onclick="toggleMultipleOption('${q.id}','${k}')" class="option-btn quiz-c-option w-full text-left p-3.5 rounded-xl border-2 ${cls}" ${isAns?'disabled':''}><div class="flex items-start gap-2"><span class="quiz-c-letter">${k}</span><div class="flex-1 min-w-0">${optionBody(k,v)}</div><span class="shrink-0" data-multi-mark aria-hidden="true"><svg class="quiz-multi-check" viewBox="0 0 24 24"><path d="M4.2 12.5 Q6.7 14.6 9.1 18.1 Q13.8 11.2 20.5 5.2"/></svg></span>${isAns&&(q.answer.includes(k)||sel)?`<svg class="quiz-c-result" role="img" aria-label="${q.answer.includes(k)?'正确答案':'所选答案错误'}" viewBox="0 0 24 24"><path d="${q.answer.includes(k)?'M4 12.5Q7 15 9 18L20 5':'m6 6 12 12M18 6 6 18'}"/></svg>`:''}</div></button>${optionHasImage(k)?'<button type="button" class="option-image-zoom" onclick="event.stopPropagation();openImageViewer(this.parentElement.querySelector(\'.content-image img\'))" aria-label="放大查看选项'+k+'">⌕</button>':''}</div>`;
             }).join('')}
         </div>
         ${!isAns ? `<button id="quiz-multi-confirm" onclick="confirmMultipleAnswer('${q.id}')" ${Object.values(currentMultipleSelections).some(Boolean)?'':'disabled'} class="w-full py-3 bg-green-500 text-white rounded-xl font-bold text-sm hover:bg-green-600 transition-colors disabled:opacity-50">确认答案</button>` : `<button onclick="resetAnswer('${q.id}')" class="w-full py-2.5 bg-blue-500 text-white rounded-xl text-sm font-medium hover:bg-blue-600 transition-all">重新答题</button>`}`;
@@ -2692,7 +2753,7 @@ function renderQuiz() {
                 <div id="quiz-answer-feedback" class="mt-5 p-4 rounded-xl ${isCorrect?'bg-green-50 border border-green-200':'bg-red-50 border border-red-200'}">
                     <div class="font-bold text-sm ${isCorrect?'text-green-700':'text-red-700'} mb-1">${isCorrect?'✅ 回答正确！':'❌ 回答错误'}</div>
                     <div class="text-xs ${isCorrect?'text-green-600':'text-red-600'} mb-2">${q.answerSource==='platform'?'学习通判分答案':'正确答案'}：${escHtml(String(q.answer).replace(/\d+分\s*$/,''))}</div>
-                    ${renderStudyAnalysis(q,hasExplanation,hasDetail,explanationBody,detailBody)}
+                    ${renderStudyAnalysis(q,hasExplanation,explanationBody)}
                     <div class="quiz-answer-actions">
                         <button id="quiz-favorite-button" aria-pressed="${isFav}" onclick="toggleFavorite('${q.id}')" class="text-xs font-medium ${isFav?'text-amber-500':'text-gray-400'} hover:text-amber-500 transition-colors">
                             ${isFav ? '⭐ 已收藏' : '☆ 收藏此题'}
@@ -2932,7 +2993,6 @@ function openAiSettings(){
  '<div class="ai-setting-row"><div class="ai-setting-label">模型</div><div data-model data-label="模型"></div></div>'+
  '<label>API Key<input data-key type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="输入自己的 API Key"></label>'+
  '<p class="ai-settings-note" data-key-note>个人 Key 仅保存在当前设备。</p>'+
- '<button type="button" class="ai-share-config" data-own-key hidden>使用个人 Key</button>'+
  '<p data-status role="status" aria-live="polite" class="ai-settings-status"></p>'+
  '<button class="ai-share-config" type="button" data-share>复制 Agnes 配置链接</button>'+
  '<input data-share-fallback readonly hidden aria-label="私密配置链接">'+
@@ -2947,12 +3007,11 @@ function openAiSettings(){
  const reg=choice('[data-region]',[['international','国际站'],['china','中国站（独立账户）']],cfg.region,()=>populate());
  const route=choice('[data-route]',[['auto','自动 · 主线失败切备用'],['primary','仅国际主线'],['alternate','备用优先']],cfg.route);
  const model=choice('[data-model]',[],cfg.model);
- const own=$('[data-own-key]'),note=$('[data-key-note]');
+ const note=$('[data-key-note]');
  let lastScope='',classCheck=0;
- own.onclick=()=>{key.readOnly=false;key.placeholder='输入自己的 API Key';key.removeAttribute('aria-label');own.hidden=true;share.hidden=false;note.textContent='留空则使用班级 Agnes AI。';key.focus()};
  function populate(){
   const seq=++classCheck,ag=p.value==='agnes',cn=reg.value==='china',scope=ag?'agnes:'+reg.value:'deepseek';
-  key.readOnly=false;key.placeholder='输入自己的 API Key';key.removeAttribute('aria-label');own.hidden=true;note.textContent='个人 Key 仅保存在当前设备。';
+  key.readOnly=false;key.placeholder='输入自己的 API Key';key.removeAttribute('aria-label');note.textContent='个人 Key 仅保存在当前设备。';
   if(lastScope)drafts.set(lastScope,{key:key.value,model:model.value});
   lastScope=scope;const draft=drafts.get(scope);
   $('[data-region-row]').hidden=!ag;$('[data-route-row]').hidden=!ag||cn;share.hidden=!ag;
@@ -2963,7 +3022,7 @@ function openAiSettings(){
   $('[data-share-fallback]').hidden=true;$('[data-share-fallback]').value='';status.textContent='';
   if(ag&&!key.value)StudyHubAiClient.classConfigured({provider:p.value,apiKey:key.value}).then(configured=>{
    if(!configured||seq!==classCheck||!sheet.isConnected||key.value||document.activeElement===key)return;
-   key.readOnly=true;key.placeholder='••••••••';key.setAttribute('aria-label','班级 Agnes AI 已配置');own.hidden=false;share.hidden=true;
+   key.readOnly=true;key.placeholder='••••••••';key.setAttribute('aria-label','班级 Agnes AI 已配置');share.hidden=true;
    note.textContent='班级 Agnes AI 已配置，无需填 Key。';
   });
  }
@@ -3345,6 +3404,6 @@ function render(options={}) {
 })();
 </script>
 <script src="/study-hub/src/unified-study-agent.js"></script>
-<script src="/study-hub/mindmap/engine/agent-ui.js?v=class-ai-1"></script>
+<script src="/study-hub/mindmap/engine/agent-ui.js?v=c-motion-r2"></script>
 </body>
 </html>

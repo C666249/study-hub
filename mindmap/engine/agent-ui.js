@@ -381,17 +381,15 @@ function showSettings(){
  const mD=choice('DeepSeek 模型',[['deepseek-chat','Chat'],['deepseek-reasoner','Reasoner']],client.modelFor('deepseek',storageGet('studyhub_deepseek_model')));
  const keyLabel=el('label','map-agent-field','API Key'),key=el('input','map-agent-key');key.type='password';key.autocomplete='off';key.placeholder='本设备保存';keyLabel.append(key);sheet.append(keyLabel);
  const status=el('p','map-agent-config-status','与刷题答疑共用本设备配置，不会上传仓库。');sheet.append(status);
- const ownKey=el('button','map-agent-save','使用个人 Key');ownKey.type='button';ownKey.hidden=true;sheet.append(ownKey);
  let classCheck=0;
- ownKey.onclick=()=>{key.readOnly=false;key.placeholder='本设备保存';key.setAttribute('aria-label','API Key');ownKey.hidden=true;status.textContent='不填个人 Key 则默认使用班级 Agnes AI。';key.focus()};
  const save=el('button','map-agent-save','保存');save.type='button';sheet.append(save);
  function populate(){
   const seq=++classCheck,ag=p.value==='agnes';reg.row.hidden=!ag;route.row.hidden=!ag||reg.value==='china';mA.row.hidden=!ag;mD.row.hidden=ag;
-  key.readOnly=false;key.placeholder='本设备保存';key.removeAttribute('aria-label');ownKey.hidden=true;status.textContent='与刷题答疑共用本设备配置，不会上传仓库。';
+  key.readOnly=false;key.placeholder='本设备保存';key.removeAttribute('aria-label');status.textContent='与刷题答疑共用本设备配置，不会上传仓库。';
   key.value=storageGet(ag?(reg.value==='china'?'studyhub_agnes_key_cn':'studyhub_agnes_key'):'studyhub_deepseek_key');
   if(ag&&!key.value&&client.classConfigured)client.classConfigured({provider:p.value,apiKey:key.value}).then(configured=>{
    if(!configured||seq!==classCheck||settingsSheet!==layer||key.value||document.activeElement===key)return;
-   key.readOnly=true;key.placeholder='••••••••';key.setAttribute('aria-label','班级 Agnes AI 已配置');ownKey.hidden=false;
+   key.readOnly=true;key.placeholder='••••••••';key.setAttribute('aria-label','班级 Agnes AI 已配置');
    status.textContent='班级 Agnes AI 已配置，无需填 Key。';
   });
  }
