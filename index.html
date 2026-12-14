@@ -9,7 +9,7 @@
 <link rel="manifest" href="/study-hub/manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="/study-hub/pwa/icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/study-hub/pwa/icon-180.png">
-<meta name="theme-color" content="#f15b51">
+<meta name="theme-color" content="#edf8fc">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Study Hub">
 <script src="/study-hub/pwa/install.js"></script>
@@ -564,6 +564,30 @@ body.hub-dark.hub-knowledge-screen{background:#080c14!important}
 .study-key {color:#3158a5;font-weight:750}
 .study-right .study-key {color:#087c54}
 .study-wrong .study-key {color:#be4050}
+/* Shared study surfaces: solid paper, delicate edge shadows, no rainbow fills. */
+body.hub-home-screen:not(.hub-dark) #app .glass-card,
+body.hub-home-screen:not(.hub-dark) #app .tag-card,
+body.hub-knowledge-screen:not(.hub-dark) #app .knowledge-chapter{
+ background:#fff;backdrop-filter:none;border:1px solid rgba(71,95,111,.055);
+ box-shadow:0 2px 6px rgba(38,69,82,.045),0 7px 22px rgba(38,69,82,.055);
+}
+body.hub-home-screen #app .tag-card{min-height:64px;border-radius:15px;color:#263b48;transition:transform 180ms cubic-bezier(.22,.8,.25,1);font-weight:500}
+body.hub-home-screen #app .tag-card:active{transform:scale(.982)}
+body.hub-home-screen #app .kp-index{font-size:13px;font-weight:650;color:#6d8390;font-variant-numeric:tabular-nums;background:transparent}
+body.hub-home-screen #app .kp-title{font-weight:600;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+body.hub-home-screen #app .kp-meta{display:flex;align-items:center;gap:5px;color:#788b96;font-size:12px;font-weight:500}
+body.hub-home-screen #app .kp-meta svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+body.hub-dark.hub-home-screen #app .tag-card{background:#222b37;color:#e4ebf3;border:1px solid #ffffff0d;box-shadow:0 3px 14px #0003}
+body.hub-dark #app .kp-index,body.hub-dark #app .kp-meta{color:#a4b4c3}
+body.hub-home-screen #app .section-title{color:#657a88;font-weight:600}
+body.hub-dark.hub-home-screen #app .section-title{color:#a5b5c5}
+.hub-section-control{width:100%;text-align:left;border:0;background:none;color:inherit}
+.hub-section-control .section-symbol{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hub-section-control .section-chevron{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform 360ms cubic-bezier(.18,.82,.22,1)}
+.hub-section-control:focus:not(:focus-visible),.tag-card:focus:not(:focus-visible){outline:none}
+.hub-section-animating{overflow:hidden;padding:4px 5px 14px;margin:-4px -5px -14px}
+.hub-section-animating [data-hub-reveal].hub-waiting{opacity:1!important}
+@media(prefers-reduced-motion:reduce){.hub-section-control .section-chevron,.tag-card{transition:none!important}}
 </style>
 <script src="/study-hub/src/ai-history-stable-v2.js"></script>
 <script src="/study-hub/src/ai-client-stable.js"></script>
@@ -916,11 +940,11 @@ let isExamMode = false;
 let searchQuery = '';
 let sessionWrongIds = [];  // 本轮答题中的错题ID
 let currentMultipleSelections = {};
-let currentSubject = '马原';
-let collapsedSections = new Set();  // 折叠的节
+let currentSubject = '刑事诉讼法学';
+let collapsedSections = new Set(['kp-section']);  // 折叠的节
 let savedScrollY = 0;              // 离开首页时的滚动位置
-let currentTheme = localStorage.getItem('studyhub_theme') || 'light';
-if(!['light','ice','dark'].includes(currentTheme))currentTheme='light';
+let currentTheme = localStorage.getItem('studyhub_theme') || 'ice';
+if(!['light','ice','dark'].includes(currentTheme))currentTheme='ice';
 
 // FMV radial reveal + Lily portfolio independent viewport entrances.
 const hubMotionReduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -1196,7 +1220,7 @@ const SUBJECT_BANKS = {
   "治安管理学": "/study-hub/data/public-security-hukou.json",
   "刑事诉讼法学": "/study-hub/v1.2/data/刑事诉讼法学.json"
 };
-const SUBJECT_LIST = Object.keys(SUBJECT_BANKS);
+const SUBJECT_LIST = [...new Set(['刑事诉讼法学','治安管理学','管理学','马原','行政法','行测'].filter(s=>Object.hasOwn(SUBJECT_BANKS,s)).concat(Object.keys(SUBJECT_BANKS)))];
 
 // 所有科目通过 fetch JSON 动态加载
 const SUBJECT_DATA = Object.fromEntries(SUBJECT_LIST.map(s => [s, null]));
@@ -1303,6 +1327,7 @@ new ResizeObserver(()=>{
 }).observe(subjectRail);
 
 function showSubject(subject, questions) {
+    if(currentSubject!==subject)collapsedSections=new Set(['kp-section']);
     currentSubject = subject;
     STORAGE_KEY = 'studyhub_progress_' + subject;
     WRONG_KEY = 'studyhub_wrong_' + subject;
@@ -1528,14 +1553,43 @@ function toggleHwActionDrawer(head){
         animations.forEach(a=>a.cancel());hwActionMotion.delete(shell);
     });
 }
-function toggleSection(id) {
-    if (collapsedSections.has(id)) collapsedSections.delete(id);
-    else collapsedSections.add(id);
-    const el = document.getElementById(id);
-    if (el) el.classList.toggle('hidden');
-    // 翻转三角
-    const arrow = document.getElementById(id + '_arrow');
-    if (arrow) arrow.style.transform = collapsedSections.has(id) ? 'rotate(-90deg)' : 'rotate(0deg)';
+// FMV vertical cascade: measured curtain, interruptible item reveal and reverse exit.
+const sectionMotion=new WeakMap();
+function sectionItems(el){
+    return [...el.querySelectorAll('.glass-card,.tag-card,.hub-group-control')].filter(item=>item.getClientRects().length&&!item.closest('.hidden'));
+}
+function toggleSection(id){
+    const el=document.getElementById(id);if(!el)return;
+    const open=collapsedSections.has(id),prior=sectionMotion.get(el);
+    const height=el.classList.contains('hidden')?0:el.getBoundingClientRect().height;
+    const oldStates=new Map(sectionItems(el).map(x=>[x,{opacity:getComputedStyle(x).opacity,transform:getComputedStyle(x).transform}]));
+    if(prior){prior.animations.forEach(a=>a.cancel());sectionMotion.delete(el);}
+    if(open)collapsedSections.delete(id);else collapsedSections.add(id);
+    const control=document.querySelector('[aria-controls="'+id+'"]');
+    control?.setAttribute('aria-expanded',String(open));
+    const arrow=document.getElementById(id+'_arrow');if(arrow)arrow.style.transform=open?'rotate(90deg)':'rotate(0deg)';
+    el.classList.remove('hidden');el.classList.add('hub-section-animating');
+    el.inert=!open;el.style.height='auto';
+    const items=sectionItems(el);
+    // Disarm independent viewport entrances during the explicit cascade.
+    for(const item of items){const state=hubRevealStates.get(item);if(state){state.animation?.cancel();state.animation=null;state.phase='shown';item.classList.remove('hub-waiting');}}
+    const target=el.getBoundingClientRect().height;
+    const finish=()=>{el.style.height='';el.classList.remove('hub-section-animating');el.classList.toggle('hidden',!open);el.inert=!open;scheduleHubReveals();};
+    if(hubMotionReduced.matches||typeof el.animate!=='function'){finish();return;}
+    el.style.height=height+'px';
+    const ordered=open?items:items.slice().reverse();
+    const stagger=Math.min(64,Math.max(8,340/Math.max(1,ordered.length-1))),lead=open?35:0,itemDuration=open?310:190;
+    const last=lead+stagger*Math.max(0,ordered.length-1)+itemDuration;
+    const duration=open?Math.max(440,last):last+190;
+    const frames=open?[{height:height+'px'},{height:target+'px'}]:[{height:height+'px',offset:0},{height:height+'px',offset:last/duration},{height:'0px',offset:1}];
+    const animations=[el.animate(frames,{duration,easing:open?'cubic-bezier(.18,.82,.22,1)':'linear',fill:'both'})];
+    ordered.forEach((item,i)=>{
+        const from=height===0?{opacity:0,transform:'translateY(-10px) scale(.98)'}:(oldStates.get(item)||{opacity:1,transform:'none'});
+        const to=open?{opacity:1,transform:'none'}:{opacity:0,transform:'translateY(-7px) scale(.985)'};
+        animations.push(item.animate([from,to],{duration:itemDuration,delay:lead+i*stagger,easing:'cubic-bezier(.22,.75,.25,1)',fill:'both'}));
+    });
+    const run={animations};sectionMotion.set(el,run);
+    Promise.allSettled(animations.map(a=>a.finished)).then(()=>{if(sectionMotion.get(el)!==run)return;finish();animations.forEach(a=>a.cancel());sectionMotion.delete(el);});
 }
 // Browser history stores real page levels; question sessions remain in memory and
 // durable answer data continues to use the existing localStorage keys.
@@ -1543,7 +1597,7 @@ const routeSnapshots = new Map();
 let routeSerial = 0, routeId = 0, routeDepth = 0;
 const routeToken = 'studyhub-v12-' + Date.now() + '-' + Math.random().toString(36).slice(2);
 function snapshotRoute(){
-    return {view:currentView,subject:currentSubject,bankQuestions:[...ALL_QUESTIONS],bankMedia:activeBankMedia,questionList,userAnswers,currentQuestionIndex,currentHomework,currentType,currentTag,currentShuffleMode,currentWrongOnlyMode,currentFavoritesOnlyMode,currentFavReviewMode,isExamMode,sessionWrongIds,currentMultipleSelections,searchQuery,savedScrollY,scroll:window.scrollY};
+    return {view:currentView,subject:currentSubject,bankQuestions:[...ALL_QUESTIONS],bankMedia:activeBankMedia,questionList,userAnswers,currentQuestionIndex,currentHomework,currentType,currentTag,currentShuffleMode,currentWrongOnlyMode,currentFavoritesOnlyMode,currentFavReviewMode,isExamMode,sessionWrongIds,currentMultipleSelections,searchQuery,savedScrollY,collapsed:[...collapsedSections],scroll:window.scrollY};
 }
 function rememberRoute(){routeSnapshots.set(routeId,snapshotRoute());}
 function routeState(modal){return {studyHub:routeToken,id:routeId,depth:routeDepth,view:currentView,modal:modal||null};}
@@ -1577,6 +1631,7 @@ function restoreRoute(s){
                 localStorage.setItem("studyhub_last_subject",currentSubject);
             }
             ({view:currentView,questionList,userAnswers,currentQuestionIndex,currentHomework,currentType,currentTag,currentShuffleMode,currentWrongOnlyMode,currentFavoritesOnlyMode,currentFavReviewMode,isExamMode,sessionWrongIds,currentMultipleSelections,searchQuery,savedScrollY}=snap);
+            collapsedSections=new Set(snap.collapsed||['kp-section']);
             if(currentView==='home')savedScrollY=snap.scroll;
         }else currentView=s.view;
         render();
@@ -1603,7 +1658,8 @@ function closeRouteOverlay(kind){
     if(history.state?.studyHub===routeToken&&history.state.modal===kind)history.back();
 }
 function goBack(){
-    if(history.state?.studyHub===routeToken&&(history.state.modal||routeDepth>0))history.back();
+    if(history.state?.studyHub===routeToken&&(history.state.modal||routeDepth>0)){history.back();return true;}
+    if(currentView!=='home'){currentView='home';render();return true;}return false;
 }
 function goHome(){
     if(routeDepth>0){history.go(-routeDepth-(history.state?.modal?1:0));return;}
@@ -1618,7 +1674,7 @@ let selectedHubTab;
 function chooseHubTab(tab,event) {
     if(tab===currentView)return;
     hubNavOrigin=hubPoint(event,event?.currentTarget||document.getElementById('hub-'+tab));
-    if(tab==='home'){goHome();return;}
+    if(tab==='home'){enterRoute('home');render();return;}
     if(tab==='knowledge'||tab==='mine'){enterRoute(tab);render();}
 }
 hubRail.addEventListener('keydown', event => {
@@ -2291,10 +2347,9 @@ function renderHome() {
         ${currentSubject==='行测'?personalFigureImportHtml():''}
         <!-- Homework (most important, first) -->
         <div>
-            <div class="section-title flex items-center gap-1 cursor-pointer select-none" onclick="toggleSection('hw-section')">
-                <span>📝 作业练习</span>
-                <span id="hw-section_arrow" class="text-xs transition-transform duration-200" style="display:inline-block;transform:rotate(${collapsedSections.has('hw-section')?'-90deg':'0deg'})">▼</span>
-            </div>
+            <button type="button" class="section-title hub-section-control flex items-center gap-1.5 cursor-pointer select-none" aria-controls="hw-section" aria-expanded="${!collapsedSections.has('hw-section')}" onclick="toggleSection('hw-section')">
+                <svg class="section-symbol" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span>作业练习</span><svg id="hw-section_arrow" class="section-chevron" viewBox="0 0 16 16" aria-hidden="true" style="transform:rotate(${collapsedSections.has('hw-section')?'0deg':'90deg'})"><path d="m6 3 5 5-5 5"/></svg>
+            </button>
             <div id="hw-section" class="space-y-2.5 ${collapsedSections.has('hw-section')?'hidden':''}">
                 ${hwGroups.map((group, gi) => {
                     const gkSafe = Array.from(group.key, character => character.codePointAt(0).toString(16)).join('_');
@@ -2302,11 +2357,10 @@ function renderHome() {
                     const isLast = gi === hwGroups.length - 1;
                     return `
                     <!-- Group header -->
-                    <div class="flex items-center gap-1.5 cursor-pointer select-none pt-1" onclick="toggleSection('hwgroup-${gkSafe}')">
-                        <span id="hwgroup-${gkSafe}_arrow" class="text-xs transition-transform duration-200" style="display:inline-block;transform:rotate(${gCollapsed?'-90deg':'0deg'})">▼</span>
-                        <span class="text-xs font-bold text-gray-500 tracking-wide">${escapeContentHtml(group.label)}</span>
-                        <span class="text-xs text-gray-400">(${group.items.length})</span>
-                    </div>
+                    <button type="button" class="hub-section-control hub-group-control flex items-center gap-1.5 cursor-pointer select-none pt-1" aria-controls="hwgroup-${gkSafe}" aria-expanded="${!gCollapsed}" onclick="toggleSection('hwgroup-${gkSafe}')">
+                        <svg id="hwgroup-${gkSafe}_arrow" class="section-chevron" viewBox="0 0 16 16" aria-hidden="true" style="transform:rotate(${gCollapsed?'0deg':'90deg'})"><path d="m6 3 5 5-5 5"/></svg>
+                        <span class="text-xs font-bold text-gray-500 tracking-wide">${escapeContentHtml(group.label)}</span><span class="text-xs text-gray-400">(${group.items.length})</span>
+                    </button>
                     <div id="hwgroup-${gkSafe}" class="space-y-2 ${gCollapsed?'hidden':''}">
                         ${group.items.map((hw, i) => {
                             const s = hwStats[hw];
@@ -2323,7 +2377,7 @@ function renderHome() {
                                     </div>
                                     ${hasQ ? `
                                     <div class="flex items-center gap-2">
-                                        <span class="text-xs font-bold ${c.text}">${pct}%</span>
+                                        <span class="text-xs font-semibold" style="color:var(--ice-ink,#687c88)">${pct}%</span>
                                         <svg class="hw-action-chevron text-gray-400" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
                                     </div>` : ''}
                                 </div>
@@ -2351,21 +2405,20 @@ function renderHome() {
         ${Object.keys(kpStats).length > 0 ? `
         <!-- Knowledge Points -->
         <div>
-            <div class="section-title flex items-center gap-1 cursor-pointer select-none" onclick="toggleSection('kp-section')">
-                <span>📚 按知识点练习</span>
-                <span id="kp-section_arrow" class="text-xs transition-transform duration-200" style="display:inline-block;transform:rotate(${collapsedSections.has('kp-section')?'-90deg':'0deg'})">▼</span>
-            </div>
+            <button type="button" class="section-title hub-section-control flex items-center gap-1.5 cursor-pointer select-none" aria-controls="kp-section" aria-expanded="${!collapsedSections.has('kp-section')}" onclick="toggleSection('kp-section')">
+                <svg class="section-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v15m0-15c-3-2-6-2-9-1v14c3-1 6-1 9 2m0-15c3-2 6-2 9-1v14c-3-1-6-1-9 2"/></svg><span>按知识点练习</span><svg id="kp-section_arrow" class="section-chevron" viewBox="0 0 16 16" aria-hidden="true" style="transform:rotate(${collapsedSections.has('kp-section')?'0deg':'90deg'})"><path d="m6 3 5 5-5 5"/></svg>
+            </button>
             <div id="kp-section" class="space-y-2 ${collapsedSections.has('kp-section')?'hidden':''}">
                 ${Object.entries(kpStats).sort((a,b) => extractSortNum(a[0]) - extractSortNum(b[0])).map(([name, cnt], i) => {
                     const c = KP_COLORS[i % KP_COLORS.length];
                     return `
                     <button onclick="startPractice({tag:${escapeContentHtml(JSON.stringify(name))}})"
-                        class="tag-card w-full ${c.bg} ${c.text} border ${c.border} rounded-2xl p-3.5 flex items-center gap-3 text-left">
-                        <span class="text-lg shrink-0 w-8 h-8 rounded-lg ${c.bg} ${c.text} flex items-center justify-center font-bold">${i+1}</span>
+                        class="tag-card w-full p-3.5 flex items-center gap-3 text-left">
+                        <span class="kp-index shrink-0 w-8 h-8 flex items-center justify-center">${String(i+1).padStart(2,'0')}</span>
                         <div class="flex-1 min-w-0">
-                            <div class="font-bold text-sm">${escapeContentHtml(name)}</div>
+                            <div class="kp-title">${escapeContentHtml(name)}</div>
                         </div>
-                        <span class="text-xs font-bold opacity-50 shrink-0">${cnt} 题 ›</span>
+                        <span class="kp-meta shrink-0">${cnt} 题 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></span>
                     </button>`;
                 }).join('')}
             </div>
@@ -2533,7 +2586,7 @@ function renderQuiz() {
         return `<div class="max-w-md mx-auto p-6 text-center pt-20">
             <div class="text-5xl mb-4">📭</div>
             <div class="text-gray-500 mb-4">当前筛选条件下没有题目</div>
-            <button onclick="goHome()" class="px-6 py-3 bg-red-500 text-white rounded-xl hover:bg-red-600 transition-all">返回首页</button>
+            <button onclick="goBack()" class="px-6 py-3 bg-red-500 text-white rounded-xl hover:bg-red-600 transition-all">返回上一层</button>
         </div>`;
     }
 
@@ -2749,7 +2802,7 @@ function renderResult() {
                 ? `<button onclick="startPractice({searchIds:'${sessionWrongIds.join(',')}',resetWrong:true})" class="w-full py-3 bg-red-500 text-white rounded-xl font-bold text-sm hover:bg-red-600 transition-all mb-3">🔄 重做本轮错题</button>`
                 : `<div class="text-center text-green-500 font-bold text-sm mb-3">🎉 太棒了！本轮全部正确！</div>`}
 
-            <button onclick="goHome()" class="w-full py-3 bg-red-500 text-white rounded-xl font-bold text-sm hover:bg-red-600 transition-all">返回首页</button>
+            <button onclick="goBack()" class="w-full py-3 bg-red-500 text-white rounded-xl font-bold text-sm hover:bg-red-600 transition-all">返回上一层</button>
         </div>
     </div>`;
 }
