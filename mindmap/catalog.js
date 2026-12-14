@@ -82,7 +82,8 @@ window.KnowledgeCatalog={
           "nodes": 23,
           "href": "chapters/criminal-procedure/book-p003/v1/index.html",
           "sourceVersion": "2026背诵卷 V1",
-          "sourceType": "book"
+          "sourceType": "book",
+          "uiRevision": "dock-horizontal-20261214"
         },
         {
           "id": "book-p009",
@@ -93,7 +94,8 @@ window.KnowledgeCatalog={
           "nodes": 26,
           "href": "chapters/criminal-procedure/book-p009/v1/index.html",
           "sourceVersion": "2026背诵卷 V1",
-          "sourceType": "book"
+          "sourceType": "book",
+          "uiRevision": "dock-horizontal-20261214"
         },
         {
           "id": "book-p023",
@@ -104,7 +106,8 @@ window.KnowledgeCatalog={
           "nodes": 28,
           "href": "chapters/criminal-procedure/book-p023/v1/index.html",
           "sourceVersion": "2026背诵卷 V1",
-          "sourceType": "book"
+          "sourceType": "book",
+          "uiRevision": "dock-horizontal-20261214"
         },
         {
           "id": "book-p034",
@@ -115,7 +118,8 @@ window.KnowledgeCatalog={
           "nodes": 27,
           "href": "chapters/criminal-procedure/book-p034/v1/index.html",
           "sourceVersion": "2026背诵卷 V1",
-          "sourceType": "book"
+          "sourceType": "book",
+          "uiRevision": "dock-horizontal-20261214"
         },
         {
           "id": "book-p045",
@@ -126,7 +130,32 @@ window.KnowledgeCatalog={
           "nodes": 20,
           "href": "chapters/criminal-procedure/book-p045/v1/index.html",
           "sourceVersion": "2026背诵卷 V1",
-          "sourceType": "book"
+          "sourceType": "book",
+          "uiRevision": "dock-horizontal-20261214"
+        },
+        {
+          "id": "book-p050",
+          "number": 50,
+          "label": "背诵卷 · 第二编专题四",
+          "title": "辩护与代理",
+          "pages": 15,
+          "nodes": 39,
+          "href": "chapters/criminal-procedure/book-p050/v1/index.html",
+          "sourceVersion": "2026背诵卷 V1",
+          "sourceType": "book",
+          "uiRevision": "dock-horizontal-20261214"
+        },
+        {
+          "id": "book-p065",
+          "number": 65,
+          "label": "背诵卷 · 第二编专题五",
+          "title": "刑事证据与证明",
+          "pages": 17,
+          "nodes": 47,
+          "href": "chapters/criminal-procedure/book-p065/v1/index.html",
+          "sourceVersion": "2026背诵卷 V1",
+          "sourceType": "book",
+          "uiRevision": "dock-horizontal-20261214"
         }
       ]
     },
