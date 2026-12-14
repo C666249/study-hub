@@ -1,0 +1,19 @@
+/* R15: borderless choices use Study Hub's agent composer elevation. */
+#quiz-screen {
+  --q15-option-shadow: 0 2px 12px #242a3410, 0 1px 3px #242a340d;
+}
+.hub-dark #quiz-screen {
+  --q15-option-shadow: 0 3px 12px #0004, 0 1px 3px #0003;
+}
+#quiz-screen #quiz-question-area .quiz-c-option {
+  border: 0 !important;
+  /* Offset the removed 1px border so the content stays put. */
+  padding: 12px 11px;
+  box-shadow: var(--q15-option-shadow) !important;
+}
+#quiz-screen #quiz-question-area .quiz-c-option .quiz-c-letter {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
