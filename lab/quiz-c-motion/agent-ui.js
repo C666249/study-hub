@@ -356,8 +356,57 @@ send.onclick=e=>{if(busy){e.preventDefault();controller?.abort()}};
 for(const event of ['pointerdown','mousedown'])send.addEventListener(event,e=>{if(document.activeElement===input)e.preventDefault()});
 input.addEventListener('input',syncComposer);input.addEventListener('focus',scheduleViewport);input.addEventListener('blur',scheduleViewport);
 syncComposer();
-function show(){opened=true;viewportBase=0;panel.inert=false;host.classList.add('is-open');launch.setAttribute('aria-expanded','true');viewport();refresh();scroll()}
-function hide(fromRoute=false){if(!opened)return;window.StudyHubChatActions?.close();closeReader();opened=false;closeEffort(true);toggleShortcuts(false);hideHistory(true);dismissSettings();input.blur();panel.inert=true;host.classList.remove('is-open');launch.setAttribute('aria-expanded','false');if(!fromRoute)adapter?.onClose?.()}
+// An actual shared letter, tracked against the final title in the mounted panel.
+const quizHeroMotion=matchMedia('(prefers-reduced-motion: reduce)');
+let quizHero=null;
+function finishQuizHero(record){
+ if(quizHero!==record)return;
+ quizHero=null;
+ if(!opened)host.classList.remove('is-open');
+ // Commit the matching resting layout before revealing either end of the glyph.
+ void panel.offsetWidth;
+ for(const a of record.animations)a.cancel();
+ record.from.removeAttribute('data-quiz-hero-hidden');
+ record.to.removeAttribute('data-quiz-hero-hidden');
+ record.glyph.remove();
+ delete host.dataset.quizHero;
+}
+function runQuizHero(from,initial){
+ const to=title.querySelector('.quiz-ai-title-mark');
+ if(!to||!from?.isConnected||!initial?.width||!panel.animate){delete host.dataset.quizHero;return}
+ const end=to.getBoundingClientRect();
+ if(!end.width||!end.height){delete host.dataset.quizHero;return}
+ const glyph=el('span','quiz-ai-hero-glyph','AI');glyph.setAttribute('aria-hidden','true');
+ const suffix=title.querySelector('.quiz-ai-title-suffix'),target=getComputedStyle(to);
+ Object.assign(glyph.style,{left:end.left+'px',top:end.top+'px',width:end.width+'px',height:end.height+'px',fontFamily:target.fontFamily,fontWeight:target.fontWeight,fontSize:target.fontSize});
+ document.body.append(glyph);
+ from.setAttribute('data-quiz-hero-hidden','');to.setAttribute('data-quiz-hero-hidden','');
+ const timing={duration:380,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'};
+ const animations=[
+  panel.animate([{transform:'translateY(20px)',opacity:0},{transform:'translateY(0px)',opacity:1}],timing),
+  glyph.animate([
+    {color:getComputedStyle(from).fill,transform:`translate(${initial.left-end.left}px,${initial.top-end.top}px) scale(${initial.width/end.width},${initial.height/end.height}) skewX(-13deg)`},
+    {color:target.color,transform:'translate(0px,0px) scale(1,1) skewX(0deg)'}
+  ],timing),
+  suffix.animate([{opacity:0,offset:0},{opacity:0,offset:.58},{opacity:1,offset:1}],timing)
+ ];
+ const start=document.timeline.currentTime;
+ if(start!=null)for(const a of animations)a.startTime=start;
+ const record=quizHero={from,to,glyph,animations};
+ animations[0].onfinish=()=>finishQuizHero(record);
+}
+function show(origin){
+ if(quizHero)finishQuizHero(quizHero);
+ const initial=scene?.kind==='quiz'&&origin?.isConnected&&!quizHeroMotion.matches?origin.getBoundingClientRect():null;
+ if(initial?.width){host.dataset.quizHero='';void panel.offsetWidth;}
+ opened=true;viewportBase=0;panel.inert=false;host.classList.add('is-open');
+ launch.setAttribute('aria-expanded','true');viewport();refresh();scroll();
+ if(initial?.width)runQuizHero(origin,initial);
+}
+function settleInterruptedQuizHero(){if(quizHero)finishQuizHero(quizHero)}
+window.addEventListener('resize',settleInterruptedQuizHero,{passive:true});
+quizHeroMotion.addEventListener?.('change',settleInterruptedQuizHero);
+function hide(fromRoute=false){if(!opened)return;window.StudyHubChatActions?.close();closeReader();opened=false;closeEffort(true);toggleShortcuts(false);hideHistory(true);dismissSettings();input.blur();panel.inert=true;if(quizHero){for(const a of quizHero.animations)a.reverse()}else host.classList.remove('is-open');launch.setAttribute('aria-expanded','false');if(!fromRoute)adapter?.onClose?.()}
 function locate(id){if(!tools?.get(id))return false;const ref=makeRef(id);return openRef(ref)}
 function scroll(){if(followLatest){log.scrollTop=log.scrollHeight;jump.hidden=true}else jump.hidden=distance()<22}
 function appendMessage(text,user){const b=el('div','map-agent-msg '+(user?'is-user':'is-ai'));b.append(el('div','map-agent-copy',text));log.append(b);scroll();return b}
@@ -425,7 +474,7 @@ async function submit(question){
 
 }
 function paintShortcuts(){shortcuts.replaceChildren();const pairs=scene?.kind==='quiz'?[['解释本题','详细解释本题答案与各选项。'],['知识拓展','结合本题整理相关知识点。']]:[['总结本章','总结本章核心知识和复习重点，给出相关节点。'],['关联对比','找出本章不同主分支中有联系或容易混淆的知识点，比较异同并列出节点。']];for(const [label,q] of pairs){const b=el('button','',label);b.type='button';b.onclick=()=>{input.value=q;input.dispatchEvent(new Event('input'));toggleShortcuts(false)};shortcuts.append(b)}}paintShortcuts();
-function setContext(next,nextTools){if(busy)return false;scene=next;tools=nextTools;title.textContent=scene.kind==='quiz'?'AI 答疑':'知图 AI 助手';subtitle.textContent=scene.label;input.placeholder=scene.kind==='quiz'?'问这道题，或拓展知识点…':'问知识点，或让我定位…';paintShortcuts();return true}
+function setContext(next,nextTools){if(busy)return false;scene=next;tools=nextTools;if(scene.kind==='quiz'){title.replaceChildren(el('span','quiz-ai-title-mark','AI'),el('span','quiz-ai-title-suffix',' 答疑'))}else title.textContent='知图 AI 助手';subtitle.textContent=scene.label;input.placeholder=scene.kind==='quiz'?'问这道题，或拓展知识点…':'问知识点，或让我定位…';paintShortcuts();return true}
 
 form.onsubmit=e=>{e.preventDefault();submit(input.value)};input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit(input.value)}};
 window.StudyHubChatActions?.bind(log,{selector:'.map-agent-msg',resolve:b=>busy&&b===log.lastElementChild&&!b.classList.contains('is-user')?null:({text:b.querySelector('.map-agent-copy')?.dataset.rawMessage||b.querySelector('.map-agent-copy')?.textContent||'',role:b.classList.contains('is-user')?'user':'assistant'}),onEdit:text=>{input.value=text;input.dispatchEvent(new Event('input'));input.focus();input.setSelectionRange(text.length,text.length)}});
