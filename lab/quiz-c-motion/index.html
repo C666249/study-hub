@@ -731,6 +731,11 @@ html.quiz-answer-in-place{overflow-anchor:none}
  body:has(.map-agent-host[data-quiz-genie]) .quiz-dock-shell{visibility:hidden;backdrop-filter:none;-webkit-backdrop-filter:none}
 }
 </style>
+<script>
+if(new URLSearchParams(location.search).get('rev')==='13'){
+ const link=document.createElement('link');link.rel='stylesheet';link.href='/study-hub/lab/quiz-c-motion/solid-cards-r13.css';document.head.append(link);
+}
+</script>
 </head>
 <body class="min-h-dvh" style="background: linear-gradient(180deg, #fef2f2 0%, #fff7ed 50%, #fffbeb 100%);">
 <div id="subject-shell" hidden><div id="subject-rail" role="group" aria-label="科目切换"></div><div id="local-bank-picker"></div><div id="subject-load-status" role="status" aria-live="polite"></div></div>

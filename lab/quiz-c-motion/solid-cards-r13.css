@@ -1,0 +1,29 @@
+/* Lab only: the advancing edge reveals a flat color field, never a gradient. */
+#quiz-screen{--q13-card:#f7f9fc;--q13-edge:#e3e9f0;--q13-blue:#548fdf;--q13-ink:#14263c;--q13-shadow:0 1px 2px #243f6010,0 5px 12px -6px #2748624d}
+.hub-dark #quiz-screen{--q13-card:#233044;--q13-edge:#35475e;--q13-shadow:0 2px 5px #0003,0 7px 13px -7px #0008}
+#quiz-screen #quiz-question-area .quiz-c-option{position:relative;isolation:isolate;display:block;overflow:hidden;border:1px solid var(--q13-edge)!important;border-radius:13px;padding:11px 10px;background:var(--q13-card);color:var(--q-ink);box-shadow:var(--q13-shadow)!important;transition:box-shadow 160ms}
+#quiz-screen #quiz-question-area .quiz-c-option.quiz-c-boolean .quiz-c-letter{flex:none}
+#quiz-screen #quiz-question-area .quiz-c-option:is(.bg-green-50,.bg-red-50){--q13-color:var(--quiz-verdict-mark);color:var(--q13-ink)}
+#quiz-screen #quiz-question-area .quiz-c-option[data-multi-key]:not(:disabled){--q13-color:var(--q13-blue)}
+#quiz-screen #quiz-question-area .quiz-c-option[data-multi-key][aria-pressed=true]:not(:disabled){color:var(--q13-ink)}
+#quiz-screen #quiz-question-area .quiz-c-option:is(.bg-green-50,.bg-red-50,[data-multi-key][aria-pressed=true]:not(:disabled)) .quiz-c-letter{color:var(--q13-ink);border-color:#14263c85;background:none}
+#quiz-screen #quiz-question-area .quiz-c-option.is-inking .quiz-c-letter::after{content:none}
+#quiz-screen #quiz-question-area .quiz-c-option.is-inking>div>div{color:inherit;background:none;background-clip:border-box}
+#quiz-screen #quiz-question-area .quiz-c-option::before,
+#quiz-screen #quiz-question-area .quiz-c-option::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--q13-color,transparent);clip-path:inset(0 100% 0 0)}
+#quiz-screen #quiz-question-area .quiz-c-option[data-multi-key]:not(:disabled)::before{transition:clip-path 440ms cubic-bezier(.22,.68,.24,1)}
+#quiz-screen #quiz-question-area .quiz-c-option[data-multi-key][aria-pressed=true]:not(:disabled)::before,
+#quiz-screen #quiz-question-area .quiz-c-option:is(.bg-green-50,.bg-red-50)::before{clip-path:inset(0)}
+#quiz-screen #quiz-question-area .quiz-c-option:is(.bg-green-50,.bg-red-50).is-inking::before{clip-path:inset(0 var(--quiz-ink-front) 0 0)}
+#quiz-screen #quiz-question-area .quiz-c-option:is(.bg-green-50,.bg-red-50)[data-multi-key][aria-pressed=true].is-inking::after{z-index:-2;background:var(--q13-blue);clip-path:inset(0)}
+#quiz-screen #quiz-question-area .quiz-c-option.is-inking:is(.bg-green-50,.bg-red-50){animation:quiz-ink-sweep 460ms cubic-bezier(.22,.68,.24,1) both}
+#quiz-screen #quiz-question-area .quiz-c-option[data-multi-key][aria-pressed=true]:not(:disabled).is-inking{animation:none}
+#quiz-screen #quiz-question-area .quiz-c-option .quiz-c-result{width:22px;height:22px;padding:3px;border-radius:50%;background:#fff;color:var(--q13-ink)}
+#quiz-screen #quiz-question-area .quiz-c-option[data-multi-key][aria-pressed=true]:not(:disabled) [data-multi-mark]{color:var(--q13-ink)}
+#quiz-screen #quiz-question-area [data-quiz-turn=options][class~="space-y-2.5"]:has(.quiz-c-option)>div+div{margin-top:9px}
+@keyframes quiz-ink-sweep{from{--quiz-ink-front:100%}to{--quiz-ink-front:0%}}
+@media(prefers-reduced-motion:reduce){
+ #quiz-screen #quiz-question-area .quiz-c-option::before{transition:none!important}
+ #quiz-screen #quiz-question-area .quiz-c-option.is-inking:is(.bg-green-50,.bg-red-50){animation:none}
+ #quiz-screen #quiz-question-area .quiz-c-option:is(.bg-green-50,.bg-red-50).is-inking::before{clip-path:inset(0)}
+}
