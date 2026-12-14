@@ -74,6 +74,24 @@ window.KnowledgeCatalog={
           "sourceVersion": "V1"
         }
       ]
+    },
+    {
+      "id": "public-security-administration",
+      "name": "治安管理学",
+      "color": "#527c6c",
+      "chapters": [
+        {
+          "id": "administrative-case-procedure",
+          "number": 1,
+          "label": "法律法规 · 2020年修正版",
+          "title": "公安机关办理行政案件程序规定",
+          "pages": 53,
+          "nodes": 308,
+          "href": "chapters/public-security-administration/administrative-case-procedure/v1/index.html",
+          "sourceVersion": "2020年第三次修正",
+          "sourceType": "pdf"
+        }
+      ]
     }
   ]
 };
