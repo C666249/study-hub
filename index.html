@@ -582,12 +582,8 @@ body.hub-dark #app .kp-index,body.hub-dark #app .kp-meta{color:#a4b4c3}
 body.hub-home-screen #app .section-title{color:#657a88;font-weight:600}
 body.hub-dark.hub-home-screen #app .section-title{color:#a5b5c5}
 .hub-section-control{width:100%;text-align:left;border:0;background:none;color:inherit}
-.hub-section-control .section-symbol{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.hub-section-control .section-chevron{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform 360ms cubic-bezier(.18,.82,.22,1)}
 .hub-section-control:focus:not(:focus-visible),.tag-card:focus:not(:focus-visible){outline:none}
-.hub-section-animating{overflow:hidden;padding:4px 5px 14px;margin:-4px -5px -14px}
-.hub-section-animating [data-hub-reveal].hub-waiting{opacity:1!important}
-@media(prefers-reduced-motion:reduce){.hub-section-control .section-chevron,.tag-card{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.hub-section-control span[id$='_arrow'],.tag-card{transition:none!important}}
 </style>
 <script src="/study-hub/src/ai-history-stable-v2.js"></script>
 <script src="/study-hub/src/ai-client-stable.js"></script>
@@ -1553,43 +1549,17 @@ function toggleHwActionDrawer(head){
         animations.forEach(a=>a.cancel());hwActionMotion.delete(shell);
     });
 }
-// FMV vertical cascade: measured curtain, interruptible item reveal and reverse exit.
-const sectionMotion=new WeakMap();
-function sectionItems(el){
-    return [...el.querySelectorAll('.glass-card,.tag-card,.hub-group-control')].filter(item=>item.getClientRects().length&&!item.closest('.hidden'));
-}
-function toggleSection(id){
-    const el=document.getElementById(id);if(!el)return;
-    const open=collapsedSections.has(id),prior=sectionMotion.get(el);
-    const height=el.classList.contains('hidden')?0:el.getBoundingClientRect().height;
-    const oldStates=new Map(sectionItems(el).map(x=>[x,{opacity:getComputedStyle(x).opacity,transform:getComputedStyle(x).transform}]));
-    if(prior){prior.animations.forEach(a=>a.cancel());sectionMotion.delete(el);}
-    if(open)collapsedSections.delete(id);else collapsedSections.add(id);
-    const control=document.querySelector('[aria-controls="'+id+'"]');
-    control?.setAttribute('aria-expanded',String(open));
-    const arrow=document.getElementById(id+'_arrow');if(arrow)arrow.style.transform=open?'rotate(90deg)':'rotate(0deg)';
-    el.classList.remove('hidden');el.classList.add('hub-section-animating');
-    el.inert=!open;el.style.height='auto';
-    const items=sectionItems(el);
-    // Disarm independent viewport entrances during the explicit cascade.
-    for(const item of items){const state=hubRevealStates.get(item);if(state){state.animation?.cancel();state.animation=null;state.phase='shown';item.classList.remove('hub-waiting');}}
-    const target=el.getBoundingClientRect().height;
-    const finish=()=>{el.style.height='';el.classList.remove('hub-section-animating');el.classList.toggle('hidden',!open);el.inert=!open;scheduleHubReveals();};
-    if(hubMotionReduced.matches||typeof el.animate!=='function'){finish();return;}
-    el.style.height=height+'px';
-    const ordered=open?items:items.slice().reverse();
-    const stagger=Math.min(64,Math.max(8,340/Math.max(1,ordered.length-1))),lead=open?35:0,itemDuration=open?310:190;
-    const last=lead+stagger*Math.max(0,ordered.length-1)+itemDuration;
-    const duration=open?Math.max(440,last):last+190;
-    const frames=open?[{height:height+'px'},{height:target+'px'}]:[{height:height+'px',offset:0},{height:height+'px',offset:last/duration},{height:'0px',offset:1}];
-    const animations=[el.animate(frames,{duration,easing:open?'cubic-bezier(.18,.82,.22,1)':'linear',fill:'both'})];
-    ordered.forEach((item,i)=>{
-        const from=height===0?{opacity:0,transform:'translateY(-10px) scale(.98)'}:(oldStates.get(item)||{opacity:1,transform:'none'});
-        const to=open?{opacity:1,transform:'none'}:{opacity:0,transform:'translateY(-7px) scale(.985)'};
-        animations.push(item.animate([from,to],{duration:itemDuration,delay:lead+i*stagger,easing:'cubic-bezier(.22,.75,.25,1)',fill:'both'}));
-    });
-    const run={animations};sectionMotion.set(el,run);
-    Promise.allSettled(animations.map(a=>a.finished)).then(()=>{if(sectionMotion.get(el)!==run)return;finish();animations.forEach(a=>a.cancel());sectionMotion.delete(el);});
+// Restore the lightweight disclosure used before the measured cascade.
+function toggleSection(id) {
+    if (collapsedSections.has(id)) collapsedSections.delete(id);
+    else collapsedSections.add(id);
+    const closed=collapsedSections.has(id);
+    const el=document.getElementById(id);
+    if(el)el.classList.toggle('hidden',closed);
+    document.querySelector('[aria-controls="'+id+'"]')?.setAttribute('aria-expanded',String(!closed));
+    const arrow=document.getElementById(id+'_arrow');
+    if(arrow)arrow.style.transform=closed?'rotate(-90deg)':'rotate(0deg)';
+    scheduleHubReveals();
 }
 // Browser history stores real page levels; question sessions remain in memory and
 // durable answer data continues to use the existing localStorage keys.
@@ -2350,7 +2320,8 @@ function renderHome() {
         <!-- Homework (most important, first) -->
         <div>
             <button type="button" class="section-title hub-section-control flex items-center gap-1.5 cursor-pointer select-none" aria-controls="hw-section" aria-expanded="${!collapsedSections.has('hw-section')}" onclick="toggleSection('hw-section')">
-                <svg class="section-symbol" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span>作业练习</span><svg id="hw-section_arrow" class="section-chevron" viewBox="0 0 16 16" aria-hidden="true" style="transform:rotate(${collapsedSections.has('hw-section')?'0deg':'90deg'})"><path d="m6 3 5 5-5 5"/></svg>
+                <span>📝 作业练习</span>
+                <span id="hw-section_arrow" class="text-xs transition-transform duration-200" style="display:inline-block;transform:rotate(${collapsedSections.has('hw-section')?'-90deg':'0deg'})" aria-hidden="true">▼</span>
             </button>
             <div id="hw-section" class="space-y-2.5 ${collapsedSections.has('hw-section')?'hidden':''}">
                 ${hwGroups.map((group, gi) => {
@@ -2360,7 +2331,7 @@ function renderHome() {
                     return `
                     <!-- Group header -->
                     <button type="button" class="hub-section-control hub-group-control flex items-center gap-1.5 cursor-pointer select-none pt-1" aria-controls="hwgroup-${gkSafe}" aria-expanded="${!gCollapsed}" onclick="toggleSection('hwgroup-${gkSafe}')">
-                        <svg id="hwgroup-${gkSafe}_arrow" class="section-chevron" viewBox="0 0 16 16" aria-hidden="true" style="transform:rotate(${gCollapsed?'0deg':'90deg'})"><path d="m6 3 5 5-5 5"/></svg>
+                        <span id="hwgroup-${gkSafe}_arrow" class="text-xs transition-transform duration-200" style="display:inline-block;transform:rotate(${gCollapsed?'-90deg':'0deg'})" aria-hidden="true">▼</span>
                         <span class="text-xs font-bold text-gray-500 tracking-wide">${escapeContentHtml(group.label)}</span><span class="text-xs text-gray-400">(${group.items.length})</span>
                     </button>
                     <div id="hwgroup-${gkSafe}" class="space-y-2 ${gCollapsed?'hidden':''}">
@@ -2408,7 +2379,8 @@ function renderHome() {
         <!-- Knowledge Points -->
         <div>
             <button type="button" class="section-title hub-section-control flex items-center gap-1.5 cursor-pointer select-none" aria-controls="kp-section" aria-expanded="${!collapsedSections.has('kp-section')}" onclick="toggleSection('kp-section')">
-                <svg class="section-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v15m0-15c-3-2-6-2-9-1v14c3-1 6-1 9 2m0-15c3-2 6-2 9-1v14c-3-1-6-1-9 2"/></svg><span>按知识点练习</span><svg id="kp-section_arrow" class="section-chevron" viewBox="0 0 16 16" aria-hidden="true" style="transform:rotate(${collapsedSections.has('kp-section')?'0deg':'90deg'})"><path d="m6 3 5 5-5 5"/></svg>
+                <span>📚 按知识点练习</span>
+                <span id="kp-section_arrow" class="text-xs transition-transform duration-200" style="display:inline-block;transform:rotate(${collapsedSections.has('kp-section')?'-90deg':'0deg'})" aria-hidden="true">▼</span>
             </button>
             <div id="kp-section" class="space-y-2 ${collapsedSections.has('kp-section')?'hidden':''}">
                 ${Object.entries(kpStats).sort((a,b) => extractSortNum(a[0]) - extractSortNum(b[0])).map(([name, cnt], i) => {
