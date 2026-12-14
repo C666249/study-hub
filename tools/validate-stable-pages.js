@@ -39,6 +39,25 @@ for(const s of catalog.subjects){
   console.log(key+': '+nodes.size+' nodes');
  }
 }
+// Flowcharts are distinct from tree maps: validate their own stage data and page.
+let flowCount=0;
+for(const s of catalog.subjects){
+ const seen=new Set(s.chapters.map(c=>c.id));
+ for(const c of s.flows||[]){
+  assert.ok(!seen.has(c.id),'Duplicate graphic '+s.id+'/'+c.id);seen.add(c.id);
+  assert.equal(c.kind,'flowchart');
+  assert.match(c.href,/^flows\/[a-z0-9_-]+\/[a-z0-9_-]+\/[a-z0-9_.-]+\/index\.html$/i);
+  const p='mindmap/'+c.href;pages.add(p);checkPageAssets(p);
+  const html=read(p),match=html.match(/const S=(.*?);const flow=/s);
+  assert.ok(match,'Missing flow data '+p);
+  const stages=JSON.parse(match[1]);assert.equal(stages.length,c.stages);
+  let count=stages.length;
+  for(const stage of stages){assert.ok(stage.t&&stage.start&&Array.isArray(stage.notes),'Malformed flow stage');assert.ok(stage.branches==null||Array.isArray(stage.branches));count+=(stage.branches||[]).length+stage.notes.length;}
+  assert.equal(count,c.nodes,'Flow node count '+c.id);
+  assert.ok(html.includes('id="flow"')&&html.includes('id="q"'),'Missing flow UI');
+  console.log(s.id+'/'+c.id+': '+count+' flow nodes');flowCount++;
+ }
+}
 for(const [id,link] of Object.entries(links)){
  const subject=subjects.get(link.subject);assert.ok(subject,'Unknown link subject '+id);
  assert.ok(bySubject.get(subject.name)?.has(id),'Question ID missing in correct subject '+id);
@@ -65,6 +84,6 @@ if(process.argv[2]==='--prepare'){
   });
   write(p,html);
  }
- write('stable-release.json',JSON.stringify({revision:rev,banks:Object.fromEntries([...bySubject].map(([k,v])=>[k,v.size])),chapters:nodesByChapter.size,links:Object.keys(links).length},null,2)+'\n');
+ write('stable-release.json',JSON.stringify({revision:rev,banks:Object.fromEntries([...bySubject].map(([k,v])=>[k,v.size])),chapters:nodesByChapter.size,flowcharts:flowCount,links:Object.keys(links).length},null,2)+'\n');
  console.log('Stamped active Stable and Knowledge pages at '+rev);
 }
