@@ -586,7 +586,7 @@ body.hub-dark.hub-home-screen #app .section-title{color:#a5b5c5}
 @media(prefers-reduced-motion:reduce){.hub-section-control span[id$='_arrow'],.tag-card{transition:none!important}}
 </style>
 <script src="/study-hub/src/ai-history-stable-v2.js"></script>
-<script src="/study-hub/src/ai-client-stable.js"></script>
+<script src="/study-hub/src/ai-client-stable.js?v=class-ai-1"></script>
 <link rel="stylesheet" href="/study-hub/mindmap/engine/agent.css">
 <script src="/study-hub/mindmap/engine/agent-core.js"></script>
 <script src="/study-hub/mindmap/engine/agent-presentation.js"></script>
@@ -2930,7 +2930,8 @@ function openAiSettings(){
  '<div class="ai-setting-row" data-route-row><div class="ai-setting-label">访问线路</div><div data-route data-label="访问线路"></div></div>'+
  '<div class="ai-setting-row"><div class="ai-setting-label">模型</div><div data-model data-label="模型"></div></div>'+
  '<label>API Key<input data-key type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="输入自己的 API Key"></label>'+
- '<p class="ai-settings-note">Agnes 默认使用国际站、自动线路。Key 保存于当前设备。可为同学生成一次性配置入口链接（链接包含 Key，请私下分享；并非限制使用次数的凭证）。</p>'+
+ '<p class="ai-settings-note" data-key-note>个人 Key 仅保存在当前设备。</p>'+
+ '<button type="button" class="ai-share-config" data-own-key hidden>使用个人 Key</button>'+
  '<p data-status role="status" aria-live="polite" class="ai-settings-status"></p>'+
  '<button class="ai-share-config" type="button" data-share>复制 Agnes 配置链接</button>'+
  '<input data-share-fallback readonly hidden aria-label="私密配置链接">'+
@@ -2945,9 +2946,12 @@ function openAiSettings(){
  const reg=choice('[data-region]',[['international','国际站'],['china','中国站（独立账户）']],cfg.region,()=>populate());
  const route=choice('[data-route]',[['auto','自动 · 主线失败切备用'],['primary','仅国际主线'],['alternate','备用优先']],cfg.route);
  const model=choice('[data-model]',[],cfg.model);
- let lastScope='';
+ const own=$('[data-own-key]'),note=$('[data-key-note]');
+ let lastScope='',classCheck=0;
+ own.onclick=()=>{key.readOnly=false;key.placeholder='输入自己的 API Key';key.removeAttribute('aria-label');own.hidden=true;share.hidden=false;note.textContent='留空则使用班级 Agnes AI。';key.focus()};
  function populate(){
-  const ag=p.value==='agnes',cn=reg.value==='china',scope=ag?'agnes:'+reg.value:'deepseek';
+  const seq=++classCheck,ag=p.value==='agnes',cn=reg.value==='china',scope=ag?'agnes:'+reg.value:'deepseek';
+  key.readOnly=false;key.placeholder='输入自己的 API Key';key.removeAttribute('aria-label');own.hidden=true;note.textContent='个人 Key 仅保存在当前设备。';
   if(lastScope)drafts.set(lastScope,{key:key.value,model:model.value});
   lastScope=scope;const draft=drafts.get(scope);
   $('[data-region-row]').hidden=!ag;$('[data-route-row]').hidden=!ag||cn;share.hidden=!ag;
@@ -2956,6 +2960,11 @@ function openAiSettings(){
   key.value=draft?.key??(ag?getAgnesKey(reg.value):getDeepseekKey());
   $('[data-platform]').href=ag?(cn?'https://platform.agnes-ai.cn/':'https://platform.agnes-ai.com/'):'https://platform.deepseek.com/';
   $('[data-share-fallback]').hidden=true;$('[data-share-fallback]').value='';status.textContent='';
+  if(ag&&!key.value)StudyHubAiClient.classConfigured({provider:p.value,apiKey:key.value}).then(configured=>{
+   if(!configured||seq!==classCheck||!sheet.isConnected||key.value||document.activeElement===key)return;
+   key.readOnly=true;key.placeholder='••••••••';key.setAttribute('aria-label','班级 Agnes AI 已配置');own.hidden=false;share.hidden=true;
+   note.textContent='班级 Agnes AI 已配置，无需填 Key。';
+  });
  }
  populate();
  const reveal=[...sheet.querySelector('.ai-settings-scroll').children];
@@ -2965,8 +2974,8 @@ function openAiSettings(){
  requestAnimationFrame(()=>{if(aiSettingsMotion.get(panel)?.sheet===sheet&&!aiSettingsMotion.get(panel).closing)sheet.classList.add('is-revealed')});
  const values=()=>({provider:p.value,region:reg.value,route:route.value,model:model.value,apiKey:key.value.trim()});
  $('[data-close]').onclick=()=>closeAiSettings();
- save.onclick=()=>{const v=values();try{if(v.provider==='agnes'){setAgnesKey(v.region,v.apiKey);localStorage.setItem('studyhub_agnes_region',v.region);localStorage.setItem('studyhub_agnes_route',v.route);localStorage.setItem('studyhub_agnes_model',v.model)}else{setDeepseekKey(v.apiKey);localStorage.setItem('studyhub_deepseek_model',v.model)}setAiProvider(v.provider);closeAiSettings();refreshAiProviderBtn();showToast(v.apiKey?'AI 设置已保存':'Key 已清除','info')}catch(_){status.textContent='本地存储失败，请检查浏览器权限'}};
- test.onclick=async()=>{const v=values();if(!v.apiKey){status.textContent='请先输入 API Key';return;}const locked=[...controls,key,test,save,share];locked.forEach(e=>e.disabled=true);try{const out=await StudyHubAiClient.request(v,{probe:true,maxTokens:16,messages:[{role:'user',content:'请只回复 OK'}],onRoute:(url,backup)=>{status.textContent=(backup?'正在测试备用线路：':'正在测试：')+new URL(url).hostname}});status.textContent='连接成功 · '+new URL(out.route).hostname+' · '+out.model}catch(e){status.textContent=(e.status?'HTTP '+e.status+' · ':'')+e.message}finally{locked.forEach(e=>e.disabled=false)}};
+ save.onclick=()=>{const v=values();try{if(v.provider==='agnes'){setAgnesKey(v.region,v.apiKey);localStorage.setItem('studyhub_agnes_region',v.region);localStorage.setItem('studyhub_agnes_route',v.route);localStorage.setItem('studyhub_agnes_model',v.model)}else{setDeepseekKey(v.apiKey);localStorage.setItem('studyhub_deepseek_model',v.model)}setAiProvider(v.provider);closeAiSettings();refreshAiProviderBtn();showToast(StudyHubAiClient.canRequest(v)?'AI 设置已保存':'Key 已清除','info')}catch(_){status.textContent='本地存储失败，请检查浏览器权限'}};
+ test.onclick=async()=>{const v=values();if(!StudyHubAiClient.canRequest(v)){status.textContent='请先输入 API Key';return;}const locked=[...controls,key,test,save,share];locked.forEach(e=>e.disabled=true);try{const out=await StudyHubAiClient.request(v,{probe:true,maxTokens:16,messages:[{role:'user',content:'请只回复 OK'}],onRoute:(url,backup)=>{status.textContent=(backup?'正在测试备用线路：':'正在测试：')+new URL(url).hostname}});status.textContent='连接成功 · '+new URL(out.route).hostname+' · '+out.model}catch(e){status.textContent=(e.status?'HTTP '+e.status+' · ':'')+e.message}finally{locked.forEach(e=>e.disabled=false)}};
  share.onclick=async()=>{try{const link=StudyHubAiControls.makeInvite(values(),location.origin);try{await navigator.clipboard.writeText(link);status.textContent='已复制，请仅私下发送给同学'}catch(_){const field=$('[data-share-fallback]');field.hidden=false;field.value=link;field.focus();field.select();status.textContent='请手动复制选中的私密链接'}}catch(e){status.textContent=e.message}};
 }
 function importAiInvite(){
@@ -3114,7 +3123,7 @@ async function sendAiMsg() {
     const text = input.value.trim();
     if (!text) return;
     const aiCfg=getAiConfig();
-    if(!aiCfg.apiKey){openAiSettings();return;}
+    if(!StudyHubAiClient.canRequest(aiCfg)){openAiSettings();return;}
     if(!questionList[currentQuestionIndex])return;
     input.value = '';
     aiLoading = true;
@@ -3335,6 +3344,6 @@ function render(options={}) {
 })();
 </script>
 <script src="/study-hub/src/unified-study-agent.js"></script>
-<script src="/study-hub/mindmap/engine/agent-ui.js"></script>
+<script src="/study-hub/mindmap/engine/agent-ui.js?v=class-ai-1"></script>
 </body>
 </html>
