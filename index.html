@@ -674,7 +674,8 @@ body.hub-dark.hub-home-screen #app .section-title{color:#a5b5c5}
 #quiz-c-dock svg,.quiz-c-source svg{display:block;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
 #quiz-c-dock .quiz-c-ai svg{width:43px;height:36px}
 .quiz-c-ai svg text{fill:currentColor;stroke:none;font:italic bold 16px Georgia,serif;letter-spacing:-.7px}
-#quiz-screen #quiz-answer-feedback{background:var(--q-paper);border:1px solid var(--q-line);color:var(--q-ink);padding:15px 12px}
+#quiz-screen #quiz-answer-feedback{background:transparent;border:0;border-top:1px solid var(--q-line);border-radius:0;color:var(--q-ink);padding:16px 0 0}
+#quiz-screen .study-c-analysis .study-dispute{border:0;background:transparent;border-radius:0;padding:0;color:var(--q-ink)}
 .study-c-analysis h3{font-size:14px;font-weight:700;color:var(--q-ink);margin:0 0 6px}
 .study-c-analysis .study-option{display:grid;grid-template-columns:16px 18px minmax(0,1fr);align-items:start;gap:6px;padding:6px 0;margin:0;border:0;background:none}
 .study-c-analysis .study-letter{display:block;background:none;border:0;padding:0;color:var(--q-ink);font:650 14px/1.65 system-ui;text-align:left}
@@ -691,7 +692,7 @@ body.hub-dark.hub-home-screen #app .section-title{color:#a5b5c5}
 .quiz-c-source blockquote{background:var(--q-row);padding:8px 10px;border-radius:8px;color:var(--q-ink);scroll-margin-top:80px}
 .quiz-c-source mark{background:#ffedaa;color:#362800;border-radius:3px;padding:0 2px}
 .quiz-c-source a{display:inline-flex;align-items:center;min-height:40px;font-weight:650}
-#quiz-screen .quiz-answer-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:5px;border-top:1px solid var(--q-line)}
+#quiz-screen .quiz-answer-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;padding-top:5px;border-top:1px solid var(--q-line)}
 #quiz-screen .quiz-answer-actions>a,#quiz-screen .quiz-answer-actions>button{min-height:42px}
 @media(prefers-reduced-motion:reduce){#quiz-screen .quiz-c-option,#quiz-c-dock button{transition:none!important}}
 
@@ -2847,7 +2848,7 @@ function renderQuiz() {
                 ${answerSection}
 
                 ${isAns && q.type !== 'short' ? `
-                <div id="quiz-answer-feedback" class="mt-5 p-4 rounded-xl ${isCorrect?'bg-green-50 border border-green-200':'bg-red-50 border border-red-200'}">
+                <div id="quiz-answer-feedback" class="mt-5">
                     <div class="quiz-verdict-caption font-bold text-sm mb-1 ${isCorrect?'is-correct':'is-wrong'}">${quizVerdictGlyph(isCorrect)}${isCorrect?'回答正确！':'回答错误'}</div>
                     <div class="text-xs ${isCorrect?'text-green-600':'text-red-600'} mb-2">${q.answerSource==='platform'?'学习通判分答案':'正确答案'}：${escHtml(String(q.answer).replace(/\d+分\s*$/,''))}</div>
                     ${renderStudyAnalysis(q,hasExplanation,explanationBody)}
