@@ -1690,30 +1690,30 @@ hubRail.addEventListener('keydown', event => {
 // Knowledge Hub: reuse the existing catalog/graph engine, and keep the originating
 // page mounted. A graph is a different visual object, so use lightweight navigation,
 // not a forced shared-element morph (FMV transfer / identity-continuity contract).
-let knowledgeSubject='all',knowledgeQuery='',knowledgeOverlay=null;
+let knowledgeSubject='all',knowledgeQuery='',knowledgeKind='all',knowledgeOverlay=null;
 const knowledgeIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="6" height="6" rx="1.5"/><rect x="16" y="3" width="5" height="5" rx="1.4"/><rect x="16" y="16" width="5" height="5" rx="1.4"/><path d="M9 12h3m0 0c2 0 1-6 4-6m-4 6c2 0 1 6 4 6"/></svg>';
 function knowledgeSubjects(){return window.KnowledgeCatalog?.subjects||[];}
 function knowledgeChapter(subject,chapter){
     const s=knowledgeSubjects().find(x=>x.id===subject);
-    const c=s?.chapters.find(x=>x.id===chapter);
+    const c=s?[...s.chapters,...(s.flows||[])].find(x=>x.id===chapter):null;
     return c&&s?{s,c}:null;
 }
 function knowledgeHref(s,c,link=null,embed=false){
     const url=new URL(versionStudyUrl('/study-hub/mindmap/'+c.href));
-    if(url.origin!==location.origin||!url.pathname.startsWith(new URL('../mindmap/chapters/',document.baseURI).pathname))return '';
+    if(url.origin!==location.origin||!['chapters/','flows/'].some(folder=>url.pathname.startsWith(new URL('../mindmap/'+folder,document.baseURI).pathname)))return '';
     if(link?.node){url.searchParams.set('node',link.node);url.searchParams.set('title',link.title);}
     if(embed){url.searchParams.set('hub','1');url.searchParams.set('theme',currentTheme==='dark'?'dark':'light');}
     return url.href;
 }
 function knowledgeCards(){
     const term=knowledgeQuery.trim().toLowerCase();
-    const entries=knowledgeSubjects().filter(s=>knowledgeSubject==='all'||s.id===knowledgeSubject).flatMap(s=>s.chapters.filter(c=>(s.name+' '+c.label+' '+c.title).toLowerCase().includes(term)).map(c=>({s,c})));
-    return entries.map(({s,c})=>'<a class="glass-card knowledge-chapter" href="'+escapeContentHtml(knowledgeHref(s,c))+'" data-knowledge-subject="'+escapeContentHtml(s.id)+'" data-knowledge-chapter="'+escapeContentHtml(c.id)+'"><div class="min-w-0 flex-1"><small>'+escapeContentHtml(s.name+' · '+c.label)+'</small><strong>'+escapeContentHtml(c.title)+'</strong><span class="knowledge-meta">'+escapeContentHtml(c.pages)+' 页课件 · '+escapeContentHtml(c.nodes)+' 个知识节点</span></div><span class="knowledge-chevron" aria-hidden="true">›</span></a>').join('')||'<p class="knowledge-empty">暂无匹配章节。</p>';
+    const entries=knowledgeSubjects().filter(s=>knowledgeSubject==='all'||s.id===knowledgeSubject).flatMap(s=>[...s.chapters,...(s.flows||[])].filter(c=>(knowledgeKind==='all'||knowledgeKind===(c.kind||'mindmap'))&&(s.name+' '+c.label+' '+c.title+' '+(c.kind==='flowchart'?'流程图':'思维导图')).toLowerCase().includes(term)).map(c=>({s,c})));
+    return entries.map(({s,c})=>'<a class="glass-card knowledge-chapter" href="'+escapeContentHtml(knowledgeHref(s,c))+'" data-knowledge-subject="'+escapeContentHtml(s.id)+'" data-knowledge-chapter="'+escapeContentHtml(c.id)+'"><div class="min-w-0 flex-1"><small>'+escapeContentHtml(s.name+' · '+c.label+' · '+(c.kind==='flowchart'?'流程图':'思维导图'))+'</small><strong>'+escapeContentHtml(c.title)+'</strong><span class="knowledge-meta">'+escapeContentHtml(c.pages)+(c.kind==='flowchart'?' 页流程原图 · ':c.sourceType==='pdf'?' 页法规原文 · ':' 页原文 · ')+escapeContentHtml(c.kind==='flowchart'?c.stages:c.nodes)+(c.kind==='flowchart'?' 个流程阶段':' 个知识节点')+'</span></div><span class="knowledge-chevron" aria-hidden="true">›</span></a>').join('')||'<p class="knowledge-empty">暂无匹配章节。</p>';
 }
 function renderKnowledge(){
     const subjects=knowledgeSubjects();
     if(!subjects.some(s=>s.id===knowledgeSubject))knowledgeSubject='all';
-    return '<main class="knowledge-home"><h1>知图</h1><p class="knowledge-subtitle">学科知识地图</p><label class="knowledge-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input type="search" aria-label="搜索科目、章节" placeholder="搜索科目、章节…" value="'+escapeContentHtml(knowledgeQuery)+'" oninput="filterKnowledge(this.value)"></label><div class="knowledge-subjects" role="group" aria-label="科目筛选">'+[{id:'all',name:'全部科目'},...subjects].map(s=>'<button type="button" data-knowledge-filter="'+escapeContentHtml(s.id)+'" aria-pressed="'+(s.id===knowledgeSubject)+'">'+escapeContentHtml(s.name)+'</button>').join('')+'</div><p class="knowledge-section-label">章节导图</p><div class="knowledge-chapters" id="knowledge-chapters">'+knowledgeCards()+'</div><a class="knowledge-empty" style="display:block" href="'+escapeContentHtml(versionStudyUrl('/study-hub/mindmap/'))+'">独立知图入口 ↗</a></main>';
+    return '<main class="knowledge-home"><h1>知图</h1><p class="knowledge-subtitle">学科知识地图</p><label class="knowledge-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input type="search" aria-label="搜索科目、章节" placeholder="搜索科目、章节…" value="'+escapeContentHtml(knowledgeQuery)+'" oninput="filterKnowledge(this.value)"></label><div class="knowledge-subjects" role="group" aria-label="科目筛选">'+[{id:'all',name:'全部科目'},...subjects].map(s=>'<button type="button" data-knowledge-filter="'+escapeContentHtml(s.id)+'" aria-pressed="'+(s.id===knowledgeSubject)+'">'+escapeContentHtml(s.name)+'</button>').join('')+'</div><div class="knowledge-subjects" role="group" aria-label="图形类型">'+[['all','全部图形'],['mindmap','思维导图'],['flowchart','流程图']].map(([id,label])=>'<button type="button" data-knowledge-kind="'+id+'" aria-pressed="'+(id===knowledgeKind)+'">'+label+'</button>').join('')+'</div><p class="knowledge-section-label">知识图形</p><div class="knowledge-chapters" id="knowledge-chapters">'+knowledgeCards()+'</div><a class="knowledge-empty" style="display:block" href="'+escapeContentHtml(versionStudyUrl('/study-hub/mindmap/'))+'">独立知图入口 ↗</a></main>';
 }
 function filterKnowledge(value){
     knowledgeQuery=value;const host=document.getElementById('knowledge-chapters');if(!host)return;
@@ -1775,6 +1775,8 @@ window.addEventListener('message',event=>{
     if(!hubMotionReduced.matches&&record.frame.animate)record.frame.animate([{opacity:.55},{opacity:1}],{duration:180,easing:'ease-out'});
 });
 document.addEventListener('click',event=>{
+    const kind=event.target.closest?.('[data-knowledge-kind]');
+    if(kind&&currentView==='knowledge'){knowledgeKind=kind.dataset.knowledgeKind;document.querySelectorAll('[data-knowledge-kind]').forEach(b=>b.setAttribute('aria-pressed',String(b===kind)));filterKnowledge(knowledgeQuery);return;}
     const filter=event.target.closest?.('[data-knowledge-filter]');
     if(filter&&currentView==='knowledge'){
         knowledgeSubject=filter.dataset.knowledgeFilter;document.querySelectorAll('[data-knowledge-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===filter)));filterKnowledge(knowledgeQuery);return;
