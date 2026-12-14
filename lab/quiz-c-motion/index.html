@@ -605,7 +605,7 @@ body.hub-dark.hub-home-screen #app .section-title{color:#a5b5c5}
 <script>window.mermaid?.initialize({startOnLoad:false,theme:"neutral",securityLevel:"loose"});</script>
 
 <style id="study-c-style">
-#quiz-screen{--q-blue:#245fae;--q-row:#eef5ff;--q-line:#e8edf4;--q-paper:#fff;--q-ink:#213248;--q-muted:#50657e;--quiz-ok:#064631;--quiz-wrong:#681414;--quiz-mark-ok:#29c792;--quiz-mark-wrong:#ff554d}
+#quiz-screen{--q-blue:#245fae;--q-row:#eef5ff;--q-line:#e8edf4;--q-paper:#fff;--q-ink:#213248;--q-muted:#50657e;--quiz-ok:#087d55;--quiz-wrong:#bd3028;--quiz-mark-ok:#29c792;--quiz-mark-wrong:#ff554d}
 .hub-dark #quiz-screen{--q-blue:#9dc9ff;--q-row:#23384f;--q-line:#344154;--q-paper:#171f2b;--q-ink:#eaf1fa;--q-muted:#b8c9de;--quiz-ok:#91daba;--quiz-wrong:#ffa9b5;--quiz-mark-ok:#29c792;--quiz-mark-wrong:#ff554d}
 #quiz-question-card{background:var(--q-paper)}
 #quiz-screen .quiz-c-option{display:block;border:0!important;padding:11px 8px;min-height:52px;border-radius:10px;background:transparent;color:var(--q-ink);transition:none;box-shadow:none!important}
@@ -623,13 +623,9 @@ body.hub-dark.hub-home-screen #app .section-title{color:#a5b5c5}
 @property --quiz-ink-front{syntax:"<percentage>";inherits:true;initial-value:120%}
 #quiz-screen .quiz-c-option:is(.bg-green-50,.is-multi-selected),#quiz-screen .quiz-verdict-caption.is-correct{--quiz-verdict:var(--quiz-ok);--quiz-verdict-mark:var(--quiz-mark-ok)}
 #quiz-screen .quiz-c-option.bg-red-50,#quiz-screen .quiz-verdict-caption.is-wrong{--quiz-verdict:var(--quiz-wrong);--quiz-verdict-mark:var(--quiz-mark-wrong)}
-.hub-dark #quiz-screen .quiz-c-option:is(.bg-green-50,.is-multi-selected){--quiz-verdict:#064631}
-.hub-dark #quiz-screen .quiz-c-option.bg-red-50{--quiz-verdict:#681414}
 #quiz-screen .quiz-c-option:is(.is-multi-selected,.bg-green-50,.bg-red-50){
- /* One continuous interpolation: exact verdict color to true white. */
- --quiz-verdict-fill:linear-gradient(to right,var(--quiz-verdict-mark) 0%,#fff 100%);
  position:relative;color:var(--quiz-verdict);border-radius:11px;transition:none;
- background:var(--quiz-verdict-fill);
+ background:none;
 }
 #quiz-screen .quiz-c-option:is(.is-multi-selected,.bg-green-50,.bg-red-50) .quiz-c-letter{
  border-color:currentColor;color:var(--quiz-verdict);transition:none
@@ -641,24 +637,24 @@ body.hub-dark.hub-home-screen #app .section-title{color:#a5b5c5}
 }
 #quiz-screen .quiz-verdict-caption{display:flex;align-items:center;gap:6px;color:var(--quiz-verdict)}
 #quiz-screen .quiz-verdict-caption .quiz-c-result{margin:0}
-#quiz-screen .quiz-c-option.is-inking:is(.bg-green-50,.bg-red-50){
+#quiz-screen .quiz-c-option.is-inking:is(.bg-green-50,.bg-red-50,.is-multi-selected){
  --quiz-ink:linear-gradient(128deg,var(--quiz-verdict) calc(var(--quiz-ink-front) - 12%),var(--q-ink) calc(var(--quiz-ink-front) + 12%));
- border-color:transparent;color:transparent;transition:none;
- isolation:isolate;background:none;
  animation:quiz-ink-sweep 500ms linear both;
 }
-#quiz-screen .quiz-c-option.is-inking:is(.bg-green-50,.bg-red-50)::before{
- content:"";pointer-events:none;position:absolute;inset:0;border-radius:inherit;
- background:var(--quiz-verdict-fill);
- mask-image:linear-gradient(128deg,#000 calc(var(--quiz-ink-front) - 12%),transparent calc(var(--quiz-ink-front) + 12%));
- z-index:-1;
-}
-#quiz-screen .quiz-c-option.is-inking:is(.bg-green-50,.bg-red-50)>div{
- background:var(--quiz-ink);background-size:calc(100% + 16px) calc(100% + 22px);background-position:center;
+/* Color travels through glyph pixels only; there is no colored row underlay. */
+#quiz-screen .quiz-c-option.is-inking>div>div{
+ color:transparent;background:var(--quiz-ink);
  background-clip:text;-webkit-background-clip:text;
 }
-#quiz-screen .quiz-c-option.is-inking:is(.bg-green-50,.bg-red-50) .quiz-c-letter{
- color:transparent;border-color:color-mix(in srgb,var(--q-blue),var(--quiz-verdict) clamp(0%,var(--quiz-ink-front),100%));
+#quiz-screen .quiz-c-option.is-inking .quiz-c-letter{
+ --badge-front:calc(var(--quiz-ink-front) * 2.8);
+ position:relative;color:transparent;border-color:var(--q-blue);
+ background:linear-gradient(128deg,var(--quiz-verdict) calc(var(--badge-front) - 10%),var(--q-blue) calc(var(--badge-front) + 10%));
+ background-clip:text;-webkit-background-clip:text;
+}
+#quiz-screen .quiz-c-option.is-inking .quiz-c-letter::after{
+ content:"";position:absolute;inset:-1px;border:1px solid var(--quiz-verdict);border-radius:inherit;pointer-events:none;
+ mask-image:linear-gradient(128deg,#000 calc(var(--badge-front) - 10%),transparent calc(var(--badge-front) + 10%));
 }
 @keyframes quiz-ink-sweep{from{--quiz-ink-front:-12%}to{--quiz-ink-front:112%}}
 #quiz-screen [data-quiz-turn=options]:has(.quiz-c-option)>div+div{margin-top:0}
@@ -719,6 +715,9 @@ body.hub-dark.hub-home-screen #app .section-title{color:#a5b5c5}
 .map-agent-head .quiz-ai-title-mark{display:inline-block;line-height:1;font-family:system-ui;font-weight:700}
 .quiz-ai-hero-glyph{position:fixed;display:grid;place-items:center;z-index:2147480000;pointer-events:none;line-height:1;white-space:nowrap;transform-origin:0 0;will-change:transform}
 .map-agent-host[data-quiz-hero] .map-agent-panel{transition:none!important}
+.map-agent-host[data-quiz-dot] .map-agent-panel{transform-origin:50% 46%}
+.map-agent-host[data-quiz-dot] .agent-workspace-shade{backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.map-agent-host[data-quiz-dot][data-quiz-hero] .agent-workspace-shade{transition:none!important}
 .quiz-genie-paper{position:absolute;pointer-events:none;background:var(--agent-surface);border-radius:24px 24px 0 0;will-change:transform,clip-path}
 @media(max-width:480px){
  .map-agent-host[data-quiz-genie]::before{content:"";position:absolute;left:0;right:0;bottom:0;height:60px;background:var(--agent-surface);pointer-events:none}
@@ -2144,6 +2143,7 @@ function toggleMultipleOption(qid, key) {
     const b=[...document.querySelectorAll('#quiz-question-area [data-multi-key]')].find(el=>el.dataset.multiKey===key);
     if(!b)return;
     b.classList.toggle('is-multi-selected',selected);
+    if(selected)drawQuizInk(b);else b.classList.remove('is-inking');
     drawQuizMultiCheck(b,selected);
     const submit=document.getElementById('quiz-multi-confirm');
     if(submit)submit.disabled=!Object.values(currentMultipleSelections).some(Boolean);
@@ -2605,15 +2605,18 @@ function quizVerdictGlyph(ok,label,cls='quiz-c-result'){
     return '<svg class="'+cls+'" viewBox="0 0 24 24" '+(label?'role="img" aria-label="'+label+'"':'aria-hidden="true"')+'>'+
         paths.map(d=>'<path d="'+d+'"/>').join('')+'</svg>';
 }
+function drawQuizInk(option){
+    if(!option||hubMotionReduced.matches)return;
+    option.classList.add('is-inking');
+    option.onanimationend=e=>{
+        if(e.target===option&&e.animationName==='quiz-ink-sweep'){
+            option.classList.remove('is-inking');option.onanimationend=null;
+        }
+    };
+}
 function drawQuizVerdict(card){
     if(!card||hubMotionReduced.matches)return;
-    for(const option of card.querySelectorAll('.quiz-c-option:has(.quiz-c-result)')){
-        option.classList.add('is-inking');
-        const finish=e=>{if(e.target===option&&e.animationName==='quiz-ink-sweep'){
-            option.classList.remove('is-inking');option.removeEventListener('animationend',finish);
-        }};
-        option.addEventListener('animationend',finish);
-    }
+    for(const option of card.querySelectorAll('.quiz-c-option:has(.quiz-c-result)'))drawQuizInk(option);
     card.querySelectorAll('.quiz-c-result').forEach(mark=>mark.querySelectorAll('path').forEach((path,i,paths)=>{
         const length=path.getTotalLength();
         path.animate([{strokeDasharray:length+' '+(length+6),strokeDashoffset:length,opacity:0,offset:0},
@@ -2821,7 +2824,7 @@ function renderQuiz() {
 
     return `
     <div id="quiz-screen" class="max-w-md mx-auto min-h-dvh flex flex-col">
-        <!-- Sticky top bar + progress --><span id="quiz-lab-label" data-preview-revision="c-motion-r10" style="position:fixed;z-index:25;right:8px;top:57px;background:#e7f1fc;color:#245ca4;padding:0 5px;border-radius:4px;font-size:9px;pointer-events:none">LAB</span>
+        <!-- Sticky top bar + progress --><span id="quiz-lab-label" data-preview-revision="c-motion-r11" style="position:fixed;z-index:25;right:8px;top:57px;background:#e7f1fc;color:#245ca4;padding:0 5px;border-radius:4px;font-size:9px;pointer-events:none">LAB</span>
         <div id="quiz-sticky-header" class="sticky top-0 z-20 px-4 pt-4 pb-2 bg-white/90 backdrop-blur-sm border-b border-gray-100">
             <div class="flex items-center justify-between mb-2">
                 <button onclick="goBack()" class="text-sm text-gray-500 hover:text-gray-700 px-3 py-1.5 bg-white/60 rounded-lg">← 返回</button>
@@ -3504,6 +3507,6 @@ function render(options={}) {
 })();
 </script>
 <script src="/study-hub/lab/quiz-c-motion/unified-study-agent.js?v=c-motion-r6"></script>
-<script src="/study-hub/lab/quiz-c-motion/agent-ui.js?v=c-motion-r10"></script>
+<script src="/study-hub/lab/quiz-c-motion/agent-ui.js?v=c-motion-r11"></script>
 </body>
 </html>

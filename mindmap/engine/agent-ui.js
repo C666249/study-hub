@@ -362,7 +362,7 @@ let quizHero=null,quizHeroOrigin=null;
 function finishQuizHero(record){
  if(quizHero!==record)return;
  quizHero=null;
- if(!opened)host.classList.remove('is-open');
+ if(!opened){host.classList.remove('is-open');delete host.dataset.quizDot;}
  // Commit the matching resting layout before revealing either end of the glyph.
  void panel.offsetWidth;
  for(const a of record.animations)a.cancel();
@@ -414,8 +414,11 @@ function runQuizHero(from,initial,closing=false){
  from.setAttribute('data-quiz-hero-hidden','');to.setAttribute('data-quiz-hero-hidden','');
  const shear=Math.tan(13*Math.PI/180)*initial.height;
  const startWidth=Math.max(1,initial.width-shear);
- const genie=new URLSearchParams(location.search).get('motion')==='genie'&&CSS.supports('clip-path','path("M0 0 L1 0 L0 1 Z")');
- const timing={duration:500,easing:genie?'cubic-bezier(.20,.65,.30,1)':'cubic-bezier(.32,0,.18,1)',fill:'both',direction:closing?'reverse':'normal'};
+ const style=new URLSearchParams(location.search).get('motion');
+ const genie=style==='genie'&&CSS.supports('clip-path','path("M0 0 L1 0 L0 1 Z")');
+ const dot=style==='dot';
+ if(dot)host.dataset.quizDot='';
+ const timing={duration:500,easing:genie?'cubic-bezier(.20,.65,.30,1)':dot?'cubic-bezier(.35,0,.18,1)':'cubic-bezier(.32,0,.18,1)',fill:'both',direction:closing?'reverse':'normal'};
  // Slide the actual sheet through the visible bottom edge, at constant opacity.
  const visibleBottom=(window.visualViewport?.offsetTop||0)+(window.visualViewport?.height||document.documentElement.clientHeight);
  const panelRect=panel.getBoundingClientRect();
@@ -438,6 +441,16 @@ function runQuizHero(from,initial,closing=false){
    {offset:.998,opacity:1},
    {offset:1,opacity:1}
   ],timing));
+ }else if(dot){
+  // Dot-like return: the intact sheet recedes around its own center, revealing
+  // the mounted page around all four edges. The background stays in place.
+  const radius=getComputedStyle(panel).borderRadius;
+  effects.push(panel.animate([
+   {offset:0,transform:'translateY(19px) scale(.68)',borderRadius:'34px',opacity:0},
+   {offset:.16,transform:'translateY(16px) scale(.75)',borderRadius:'31px',opacity:1},
+   {offset:1,transform:'translateY(0px) scale(1)',borderRadius:radius,opacity:1}
+  ],timing));
+  effects.push(shade.animate([{opacity:0},{opacity:1}],timing));
  }else effects.push(panel.animate([{transform:`translateY(${rise}px)`},{transform:'translateY(0px)'}],timing));
  const animations=[
   ...effects,
@@ -445,7 +458,7 @@ function runQuizHero(from,initial,closing=false){
     {color:getComputedStyle(from).fill,transform:`translate(${initial.left-end.left+shear}px,${initial.top-end.top}px) skewX(-13deg) scale(${startWidth/end.width},${initial.height/end.height})`},
     {color:target.color,transform:'translate(0px,0px) scale(1,1) skewX(0deg)'}
   ],timing),
-  suffix.animate([{opacity:0,offset:0},{opacity:0,offset:genie?.985:.58},{opacity:1,offset:1}],timing)
+  suffix.animate([{opacity:0,offset:0},{opacity:0,offset:genie?.985:dot?.92:.58},{opacity:1,offset:1}],timing)
  ];
  const start=document.timeline.currentTime;
  if(start!=null)for(const a of animations)a.startTime=start;
@@ -480,7 +493,7 @@ function retractQuizHero(){
   host.dataset.quizHero='';void panel.offsetWidth;runQuizHero(from,initial,true);
   if(quizHero)return;
  }
- from?.removeAttribute('data-quiz-hero-hidden');host.classList.remove('is-open');
+ from?.removeAttribute('data-quiz-hero-hidden');host.classList.remove('is-open');delete host.dataset.quizDot;
 }
 window.addEventListener('resize',settleInterruptedQuizHero,{passive:true});
 quizHeroMotion.addEventListener?.('change',settleInterruptedQuizHero);
