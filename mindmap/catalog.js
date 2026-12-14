@@ -174,7 +174,9 @@ window.KnowledgeCatalog={
           "href": "chapters/public-security-administration/administrative-case-procedure/v1/index.html",
           "sourceVersion": "2020年第三次修正",
           "sourceType": "pdf"
-        },
+        }
+      ],
+      "flows": [
         {
           "id": "security-case-procedure-flow",
           "number": 11,
