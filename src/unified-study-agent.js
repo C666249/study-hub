@@ -32,9 +32,13 @@ async function loadChapter(link){
  if(!match)throw Error('chapter format');
  const chapter=JSON.parse(match[1]);if(chapter.id!==link.subject+'/'+link.chapter)throw Error('chapter identity');return chapter;
 }
+function backAgent(steps=1){
+ if(typeof requestRouteBack==='function')return requestRouteBack(steps);
+ if(steps===1)history.back();else history.go(-steps);
+}
 function routeClosed(){modal=null;agentLayer=null;aiChatOpen=false;ui()?.hide()}
 function onLayerOpen(kind){
- if(!modal||!ui()?.isOpen()||routeBackPending)return;
+ if(!modal||!ui()?.isOpen()||(typeof routeBackPending!=='undefined'&&routeBackPending))return;
  const s=history.state;
  if(s?.studyHub!==routeToken||(s.modal!==modal&&s.modal!=='agent-child'))return;
  agentLayer=kind;
@@ -44,7 +48,7 @@ function onLayerClose(kind){
  if(agentLayer!==kind)return;
  agentLayer=null;
  // When one subpanel replaces another in the same frame, reuse its level.
- queueMicrotask(()=>{if(!agentLayer&&modal&&history.state?.modal==='agent-child')requestRouteBack()});
+ queueMicrotask(()=>{if(!agentLayer&&modal&&history.state?.modal==='agent-child')backAgent()});
 }
 function restoreParentLayer(parent){
  if(!modal||parent!==modal||!ui()?.isOpen())return false;
@@ -55,8 +59,8 @@ function restoreParentLayer(parent){
 function onClose(){
  const kind=modal;aiChatOpen=false;
  // Keep the nested-map marker until popstate consumes the agent route.
- if(kind&&history.state?.modal===kind)requestRouteBack();
- else if(kind&&history.state?.modal==='agent-child')requestRouteBack(2);
+ if(kind&&history.state?.modal===kind)backAgent();
+ else if(kind&&history.state?.modal==='agent-child')backAgent(2);
  else modal=null;
 }
 function openScene(scene,chapter,q,origin){
