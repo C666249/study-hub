@@ -344,3 +344,7 @@ body.dark .map-agent-host,.map-agent-host.agent-dark{--agent-emphasis:#c4b5fd;--
 .map-agent-host .agent-effort-rail:has(.agent-effort-slider:focus-visible){outline:none}
 .map-agent-host .agent-effort-rail:has(.agent-effort-slider:focus-visible) .agent-effort-thumb{border-color:var(--agent-accent)}
 .map-agent-host .agent-composer-capsule:focus-within{box-shadow:0 2px 12px #242a3410,0 1px 3px #242a340d}
+
+/* Quiz AI composer colors; keep the map and dark theme palettes unchanged. */
+.map-agent-host.is-hub-workspace:not(.agent-map-mode,.agent-dark) .agent-composer-capsule .map-agent-send:not(:disabled){background:#2563eb}
+.map-agent-host.is-hub-workspace:not(.agent-map-mode,.agent-dark) .agent-composer-plus{color:#000}
