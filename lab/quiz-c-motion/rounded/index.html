@@ -1,0 +1,82 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>圆角卡片染色</title><style>
+*{box-sizing:border-box}html,body{margin:0;color:#202d3b;background:#eaf4f5;font-family:"Noto Sans CJK SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+body{--ok:#13825e;--wrong:#bd3935;--blue:#275fa6;--line:#e5edf1;--muted:#627486}
+.frame{max-width:440px;margin:auto;min-height:100vh;display:flex;flex-direction:column;background:linear-gradient(158deg,#edf7fb,#e9f6f2)}
+.header{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;padding:12px 18px 8px;background:#fbfdfe;color:var(--muted);font-size:12px}
+.header strong{text-align:center;font-size:14px;color:#334c60}.header span:last-child{text-align:right}
+.progress{height:4px;background:#e4edf1;margin:0 16px 12px;border-radius:6px;overflow:hidden}.progress i{display:block;width:65%;height:100%;background:linear-gradient(90deg,#2486a4,#38a38d)}
+.badge{align-self:flex-start;margin:0 15px 7px;padding:4px 8px;color:#31586d;font-weight:650;font-size:11px;letter-spacing:.06em;background:#f7fbfc;border:1px solid #dae9ed;border-radius:14px}
+.card{background:#fff;border-radius:16px;margin:0 12px;padding:15px 17px 10px;box-shadow:0 4px 15px #22526709;flex:1}
+.tags{display:flex;align-items:center;gap:8px;margin:0 0 7px;font-size:10px;color:#6e7e8b}.tags b{font-weight:700;background:#edf4fa;color:#426f94;padding:2px 6px;border-radius:4px}
+h2{margin:0 0 8px;font-size:15.5px;font-weight:650;line-height:1.65;letter-spacing:.005em}
+.row{display:grid;grid-template-columns:26px minmax(0,1fr) 47px;align-items:center;column-gap:9px;min-height:51px;padding:8px 0}
+.letter{width:25px;height:25px;display:grid;place-items:center;border:1px solid #9badb9;border-radius:5px;color:#526776;font-size:12px;font-weight:700;line-height:1}
+.copy{font-size:14px;line-height:1.62}
+.mark{display:inline-flex;align-items:center;justify-content:flex-end;gap:2px;font-size:10px;white-space:nowrap}.mark svg{width:15px;height:15px}.mark:not(:empty){min-height:22px}
+svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.miss .mark,.right-text,.right .mark{color:var(--ok)}.wrong .mark,.wrong-text{color:var(--wrong)}
+.A .miss .letter{border:1px dashed var(--ok);color:var(--ok)}.A .wrong .letter{border-color:var(--wrong);color:var(--wrong)}
+.B .row{grid-template-columns:26px minmax(0,1fr);padding-right:3px}.B .mark{display:none}
+.C .row{grid-template-columns:26px minmax(0,1fr) 20px}.C .row.miss,.C .row.wrong{position:relative}
+.C .row.miss::before,.C .row.wrong::before{position:absolute;content:"";left:-9px;top:calc(50% - 9px);height:18px;border-left:2px solid var(--ok);border-radius:2px}.C .row.wrong::before{border-color:var(--wrong)}
+.C .row.miss .mark,.C .row.wrong .mark{opacity:.88}
+.summary{margin-top:7px;padding-top:12px;border-top:1px solid var(--line)}
+.std{display:grid;grid-template-columns:max-content 1fr;gap:4px 1px;margin:0 0 9px;font-size:13px}
+.std dd{margin:0;font-weight:750;font-size:14px;letter-spacing:.05em}.std .wrong{color:var(--wrong)}.std .right{color:var(--ok)}
+.matrix{display:grid;grid-template-columns:5.1em repeat(4,minmax(0,1fr));gap:4px 6px;align-items:center;font-size:12px}.matrix span{font-size:12px}.matrix small{text-align:center;color:#708192;font-size:10px}
+.matrix b{height:25px;display:grid;place-items:center;color:#286c59;font-size:12px;border-radius:6px;background:#eff8f4;font-weight:700}
+.matrix .none{background:#f7f9fb;color:#91a1af}.matrix .bad{background:#fcf1ee;color:var(--wrong)}.matrix .good{outline:1px solid #7ebba5;outline-offset:-1px;color:#157455}
+.hint{display:flex;gap:9px;align-items:center;margin:8px 0;font-size:11px}.hint span,.sep{display:inline-block;height:11px;border-left:1px solid #dbe5ea}
+.strip{display:flex;align-items:center;gap:8px;min-height:33px;border:1px solid #e3ebef;border-radius:7px;padding:4px 7px;margin:0 0 9px;font-size:11px}.strip small{color:#657885;font-size:10px;margin-right:auto}.strip strong{display:inline-flex;align-items:center;gap:2px;white-space:nowrap}
+.strip svg{width:13px;height:13px}.strip-good{color:var(--ok)}.strip-bad{color:var(--wrong)}
+.explain{border-top:1px solid var(--line);padding-top:8px;margin-top:6px;font-size:11px;color:#53687a;line-height:1.65}.explain b{display:block;color:#243a4a;font-size:12px;margin-bottom:3px}
+.meta{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);margin-top:8px;padding-top:6px;color:#567282;font-size:11px}.meta span{display:flex;gap:3px;align-items:center}.meta svg{width:13px;height:13px}
+nav{margin-top:8px;min-height:46px;background:#fbfdfe;border-top:1px solid #e4edf1;display:grid;grid-template-columns:1fr 58px 1fr;align-items:center;justify-items:center;color:var(--blue);font-size:12px}nav span{display:flex;gap:4px;align-items:center}nav svg{height:12px;width:12px}
+.ai{font:bold italic 18px Georgia;color:var(--blue);border:1.6px solid;border-radius:7px;padding:2px 7px;position:relative}.ai::after{content:"";width:6px;height:4px;border-left:1.5px solid;border-bottom:1.5px solid;background:#fbfdfe;position:absolute;bottom:-3px;left:8px;transform:skewY(-34deg)}
+
+.frame{background:#f2f7f9}.card{padding-top:16px}.tags{margin-bottom:8px}h2{margin-bottom:14px}
+.rows{display:grid;gap:8px}.row{appearance:none;font-family:inherit;text-align:left;color:inherit;width:100%;border:1px solid #e0e9f1;border-radius:12px;background:#f4f7fb;position:relative;isolation:isolate;overflow:hidden;cursor:pointer;padding:9px;min-height:51px;grid-template-columns:25px minmax(0,1fr) 43px;transition:border-color 180ms,background-color 180ms}
+.row:focus-visible{outline:2px solid #4286c6;outline-offset:1px}.copy{position:relative;color:#263849}.letter{position:relative;border-color:#a6b9ce;background:#ffffffa3;border-radius:6px}.mark{position:relative;font-weight:650;padding-right:1px}
+.row[data-picked="1"]{background:#ebf3fc;border-color:#aac8e7}.row[data-picked="1"] .letter{background:#ddeafa;color:#235d99;border-color:#759ecd}.draft .mark{color:#285e95}
+.graded .row.right .letter{background:#f3faf6;border-color:#89c0ab;color:#17694e}.graded .row.wrong .letter{background:#fff5f5;border-color:#d9a09f;color:#a63836}.graded .row.miss .letter{background:#f4faf6;border-color:#9dc3b4;color:#416b59}.graded .row{cursor:default;--tint:#e9f6f0;--tint2:#f3faf6;--rim:#cae6d8}.graded .row.wrong{--tint:#fcebed;--tint2:#fff5f5;--rim:#f0cdd0}.graded .row.miss{--tint:#f0f8f4;--tint2:#f7fcfa;--rim:#c2dfd2;border-style:dashed}
+.graded .row{background:#fdfefe;border-color:var(--rim)}
+.graded .row::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 16% 4%,#ffffffb0,transparent 66%),linear-gradient(108deg,var(--tint),var(--tint2));box-shadow:inset 0 1px 0 #fff;clip-path:polygon(0 0,0 0,0 100%,0 100%);animation:tint-in 460ms cubic-bezier(.19,.72,.22,1) forwards}
+.graded .row::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.76' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");opacity:.33;mix-blend-mode:multiply}
+@keyframes tint-in{from{clip-path:polygon(0 0,0 0,0 100%,0 100%)}to{clip-path:polygon(0 0,122% 0,100% 100%,0 100%)}}
+.graded .mark path{stroke-dasharray:1;stroke-dashoffset:1;animation:ink 310ms 105ms cubic-bezier(.2,.8,.3,1) forwards}.graded .mark svg{flex:none;width:15px;height:15px;stroke-width:2.9}
+@keyframes ink{to{stroke-dashoffset:0}}
+.action{display:flex;justify-content:center;margin-top:15px}.action button,.reset{font:inherit;cursor:pointer}.action button{font-size:13px;font-weight:700;color:#fff;background:#296cae;border:0;border-radius:10px;padding:9px 30px}.action button:disabled{opacity:.5;cursor:default}.reset{border:0;background:none;color:inherit;font-size:11px;padding:4px}
+[hidden]{display:none!important}.std{margin-bottom:4px}.meta{min-height:32px}.explain{margin-top:7px}
+@media(prefers-reduced-motion:reduce){.graded .row::before{animation:none;clip-path:none}.graded .mark path{animation:none;stroke-dashoffset:0}.row{transition:none}}
+
+body{--ok:#087c56;--wrong:#b83029;--exact-green:#29C792;--exact-red:#FF554D;--selection:#4891db}
+.mode{margin-left:auto;padding:4px 7px;border:1px solid #d9e5ef;background:#f7fafc;color:#335c80;border-radius:6px;font:inherit;font-weight:700;cursor:pointer}
+.rows{gap:10px}.row{border:1px solid #e3eaf2;background:#f8fafc;border-radius:13px;box-shadow:0 1px 2px #172b4d08,0 4px 9px -4px #365c7d38;transition:border-color 200ms,box-shadow 200ms;--state:transparent;--wash-opacity:0;--wipe:0%}
+.row:not([aria-disabled=true]):active{box-shadow:0 1px 2px #172b4d0d}
+.row[data-picked="1"]{background:#f8fafc;border-color:#a5c9ed;--state:var(--selection);--wash-opacity:1;--wipe:104%}
+.row::before,.graded .row::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(90deg,color-mix(in srgb,var(--state) 22%,#fff),#fff);opacity:var(--wash-opacity);clip-path:inset(0 calc(104% - var(--wipe)) 0 0);box-shadow:none;animation:none;transition:clip-path 420ms cubic-bezier(.23,.67,.3,1),opacity 90ms}
+.graded .row::after{content:none}.graded .row{background:#f8fafc;--rim:#e3eaf2}.graded .row.right,.graded .row.miss,.graded .row.wrong{--wipe:104%;--wash-opacity:1}
+.graded .row.right,.graded .row.miss{--state:var(--exact-green);--rim:color-mix(in srgb,var(--exact-green) 52%,#fff)}
+.graded .row.wrong{--state:var(--exact-red);--rim:color-mix(in srgb,var(--exact-red) 49%,#fff)}
+.graded .row[data-picked="1"]{border-color:var(--rim)}
+.graded .row.right .mark svg,.graded .row.miss .mark svg{color:var(--exact-green)}
+.graded .row.wrong .mark svg{color:var(--exact-red)}
+.graded .row.right::before,.graded .row.miss::before,.graded .row.wrong::before{animation:grade-wipe 440ms cubic-bezier(.23,.67,.3,1) both}
+.grade-was-picked::after{content:""!important;z-index:-2!important;background:linear-gradient(90deg,#d7e7f7,#fff)!important;opacity:1!important;mix-blend-mode:normal!important}
+@keyframes grade-wipe{0%{clip-path:inset(0 100% 0 0)}100%{clip-path:inset(0 0 0 0)}}
+@media(prefers-reduced-motion:reduce){.graded .row::before,.graded .row.right::before,.graded .row.miss::before,.graded .row.wrong::before{animation:none;clip-path:inset(0 calc(104% - var(--wipe)) 0 0)}.row::before{transition:none}}
+</style><body><main class="frame draft"><div class="header"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg> 返回</span><strong>13 / 20</strong><span>统计 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div><div class="progress"><i></i></div><div class="badge">圆角卡片染色 · 效果预览</div><section class="card"><div class="tags"><b>多选题</b><span>演示题</span><button type="button" class="mode">试试单选</button></div><h2>复习一门新课时，以下哪些做法有助于把学到的知识记得更牢？</h2><div class="rows"><button class="row" type="button" data-letter="A" aria-pressed="false"><span class="letter">A</span><span class="copy">合上笔记，试着复述刚学的概念</span><span class="mark" aria-hidden="true"></span></button><button class="row" type="button" data-letter="B" aria-pressed="false"><span class="letter">B</span><span class="copy">只看已经理解的例题，不做任何练习，也不检查自己是否真的掌握了</span><span class="mark" aria-hidden="true"></span></button><button class="row" type="button" data-letter="C" aria-pressed="false"><span class="letter">C</span><span class="copy">隔几天重新做一道相关练习</span><span class="mark" aria-hidden="true"></span></button><button class="row" type="button" data-letter="D" aria-pressed="false"><span class="letter">D</span><span class="copy">记录为什么答错，而不只抄正确选项</span><span class="mark" aria-hidden="true"></span></button></div><div class="action"><button type="button" id="submit">提交答案</button></div><div class="summary" hidden aria-live="polite"><dl class="std"><dt>我的答案：</dt><dd class="wrong">BCD</dd><dt>正确答案：</dt><dd class="right">ACD</dd></dl></div><section class="explain" hidden><b>逐项解析</b>正确与错选使用原采样绿、红；漏选保留独立标记。</section><div class="meta"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.6 6.2.9-4.5 4.4 1 6.1-5.5-2.9-5.5 2.9 1-6.1L3 9.5l6.2-.9z"/></svg> 收藏</span><button type="button" class="reset" hidden>重新答题</button><span>查看知图 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></div></section><nav><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg> 上一题</span><span class="ai">AI</span><span>下一题 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span></nav></main><script>
+const m=document.querySelector('main'),R=[...document.querySelectorAll('.row')],picked=new Set(),action=document.querySelector('.action'),summary=document.querySelector('.summary'),exp=document.querySelector('.explain'),reset=document.querySelector('.reset'),submit=document.querySelector('#submit');
+const icon=(d)=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="'+d+'"/></svg>';
+const tick=icon('M4 12 Q7 14 9 18 Q15 11 20 5'), cross=icon('M6 6 Q13 12 18 18 M18 6 Q11 12 6 18'), plus=icon('M6 12h12 M12 6v12');
+let single=false;const mode=document.querySelector('.mode'), tag=document.querySelector('.tags b'), title=document.querySelector('h2'), originals=R.map(r=>r.querySelector('.copy').textContent), singleItems=['合上笔记，试着用自己的话复述概念','只看一遍目录，不检查有没有记住','把重点全部标红，但不复述也不练习','把答案抄下来，之后不再回顾'];
+function draw(graded){const correct=single?'A':'ACD';
+ m.classList.toggle('graded',graded);m.classList.toggle('draft',!graded);reset.hidden=exp.hidden=summary.hidden=!graded;action.hidden=graded||single;submit.disabled=!picked.size;
+ const answer=[...picked].sort().join('');const dd=summary.querySelector('dd');dd.textContent=answer;summary.querySelectorAll('dd')[1].textContent=correct;dd.className=answer===correct?'right':'wrong';
+ for(const row of R){const l=row.dataset.letter,on=picked.has(l),ok=correct.includes(l),mark=row.querySelector('.mark');row.dataset.picked=on?'1':'0';row.setAttribute('aria-pressed',String(on));row.setAttribute('aria-disabled',String(graded));row.classList.remove('right','wrong','miss','grade-was-picked');if(graded&&on&&!single)row.classList.add('grade-was-picked');mark.innerHTML=on?tick:'';
+ if(graded){mark.innerHTML='';let label='';if(ok&&on){row.classList.add('right');mark.innerHTML=tick;label='选对';}else if(ok){row.classList.add('miss');mark.innerHTML=single?tick:plus+'漏选';label=single?'正确答案':'漏选';}else if(on){row.classList.add('wrong');mark.innerHTML=cross+'错选';label='错选';} row.setAttribute('aria-label',l+' '+row.querySelector('.copy').textContent+' '+label);}else{row.removeAttribute('aria-label');}
+ }
+}
+R.forEach(r=>r.onclick=()=>{if(m.classList.contains('graded'))return;const l=r.dataset.letter;if(single){picked.add(l);draw(true);return;}picked.has(l)?picked.delete(l):picked.add(l);draw(false)});
+submit.onclick=()=>draw(true);reset.onclick=()=>{picked.clear();draw(false);R[0].focus({preventScroll:true});};mode.onclick=()=>{single=!single;mode.textContent=single?'试试多选':'试试单选';tag.textContent=single?'单选题':'多选题';title.textContent=single?'读完一个概念后，下面哪一项最适合用来检验自己是否真的理解？':'复习一门新课时，以下哪些做法有助于把学到的知识记得更牢？';R.forEach((r,i)=>r.querySelector('.copy').textContent=(single?singleItems:originals)[i]);picked.clear();draw(false);};draw(false);
+</script></body></html>
