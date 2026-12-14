@@ -376,7 +376,9 @@ function finishQuizHero(record){
 function quizGenieFrames(rect,origin){
  const mix=(a,b,t)=>a+(b-a)*t;
  const smooth=(a,b,t)=>{const u=Math.min(1,Math.max(0,(t-a)/(b-a)));return u*u*(3-2*u);};
- const w=rect.width,h=rect.height,ax=origin.left+origin.width*.5-rect.left,ay=origin.top+origin.height*.5;
+ const w=rect.width,h=rect.height,sourceX=origin.left+origin.width*.5-rect.left,ay=origin.top+origin.height*.5;
+ // Wide layouts anchor the button near the center but dock the panel on the right.
+ const ax=Math.max(6,Math.min(w-6,sourceX)),shift=sourceX-ax;
  const reach=ay-rect.top-4,spread=12;
  return [0,.08,.16,.25,.36,.49,.61,.73,.85,.94,1].map(t=>{
   const cap=smooth(0,.78,t),tail=smooth(.20,.96,t),overscan=smooth(.88,1,t)*44;
@@ -395,7 +397,7 @@ function quizGenieFrames(rect,origin){
    'C',pair(bl+tight,cy+height*.58),pair(tl,cy+height*.48),pair(tl,cy+rr),
    'Q',pair(tl,cy),pair(tl+rr,cy),'Z'
   ].join(' ');
-  return {offset:t,transform:`translateY(${n(reach*(1-t))}px)`,clipPath:`path("${path}")`};
+  return {offset:t,transform:`translate(${n(shift*(1-t))}px,${n(reach*(1-t))}px)`,clipPath:`path("${path}")`};
  });
 }
 function runQuizHero(from,initial,closing=false){
