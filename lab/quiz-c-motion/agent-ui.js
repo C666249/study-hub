@@ -384,8 +384,11 @@ function runQuizHero(from,initial,closing=false){
  const shear=Math.tan(13*Math.PI/180)*initial.height;
  const startWidth=Math.max(1,initial.width-shear);
  const timing={duration:500,easing:'cubic-bezier(.32,0,.18,1)',fill:'both',direction:closing?'reverse':'normal'};
+ // Slide the actual sheet through the visible bottom edge, at constant opacity.
+ const visibleBottom=(window.visualViewport?.offsetTop||0)+(window.visualViewport?.height||document.documentElement.clientHeight);
+ const rise=Math.max(1,Math.ceil(visibleBottom-panel.getBoundingClientRect().top)+8);
  const animations=[
-  panel.animate([{transform:'translateY(20px)',opacity:0},{transform:'translateY(0px)',opacity:1}],timing),
+  panel.animate([{transform:`translateY(${rise}px)`},{transform:'translateY(0px)'}],timing),
   glyph.animate([
     {color:getComputedStyle(from).fill,transform:`translate(${initial.left-end.left+shear}px,${initial.top-end.top}px) skewX(-13deg) scale(${startWidth/end.width},${initial.height/end.height})`},
     {color:target.color,transform:'translate(0px,0px) scale(1,1) skewX(0deg)'}
