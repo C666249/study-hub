@@ -28,9 +28,10 @@ const load=(p,k)=>{const w={};new Function('window',fs.readFileSync(path.join(ro
  const actualLinks=load('mindmap/question-links.js','StudyHubKnowledgeLinks');
  const q={id:'mgmt2026-ch3-single-1',question:'测试题干',options:['甲','乙'],answer:'A',explanation:'测试解析'};
  const entry={s:catalog.subjects.find(x=>x.id==='management'),c:catalog.subjects.find(x=>x.id==='management').chapters.find(x=>x.id==='chapter-03')};
- const calls=[],listeners=[];
+ const calls=[],listeners=[],classes=new Set();
+ const classList={contains:k=>classes.has(k),add:k=>classes.add(k),toggle(k,on){if(on)classes.add(k);else classes.delete(k);return on;}};
  const ctx={console,currentView:'quiz',currentSubject:'管理学',currentTheme:'light',currentQuestionIndex:0,questionList:[q],ALL_QUESTIONS:[q],knowledgeOverlay:null,aiChatOpen:false,
-  StudyHubMapAgent:agent,StudyHubKnowledgeLinks:actualLinks,document:{querySelector:()=>({classList:{toggle(){}}})},
+  StudyHubMapAgent:agent,StudyHubKnowledgeLinks:actualLinks,document:{querySelector:()=>({classList})},
   versionStudyUrl:x=>x,knowledgeChapter:(a,b)=>a==='management'&&b==='chapter-03'?entry:null,
   fetch:async u=>({ok:true,text:async()=>fs.readFileSync(path.join(root,u.replace('/study-hub/','')),'utf8')}),
   history:{state:{modal:null},pushState(s){this.state=s},back(){calls.push('back')}},
@@ -51,7 +52,7 @@ const load=(p,k)=>{const w={};new Function('window',fs.readFileSync(path.join(ro
  const frame={KnowledgeChapter:actual,StudyHubMapNavigation:{focus(id){calls.push(['focus',id]);return true}}};
  ctx.knowledgeOverlay={frame:{contentWindow:frame},shell:{dataset:{theme:'light'}}};ctx.history.state={modal:'knowledge'};
  assert.equal(ctx.StudyHubUnifiedAgent.openMap({}),false);
- assert.equal(ctx.StudyHubUnifiedAgent.openMap(frame),true);assert.ok(shown);assert.equal(activeScene.kind,'map');assert.equal(JSON.parse(activeTools.context).currentQuestion,null);assert.ok(activeTools.get('question:'+q.id));
+ assert.equal(ctx.StudyHubUnifiedAgent.openMap(frame),true);assert.ok(shown);assert.ok(classes.has('agent-map-mode')&&classes.has('agent-map-arming'));assert.equal(activeScene.kind,'map');assert.equal(JSON.parse(activeTools.context).currentQuestion,null);assert.ok(activeTools.get('question:'+q.id));
  assert.ok(ctx.StudyHubAgentHost.openReference({id:realNode.id,title:realNode.title,context:{chapterId:actual.id,subject:'管理学'}}));assert.ok(calls.some(x=>Array.isArray(x)&&x[0]==='focus'));
  ctx.StudyHubAgentHost.onClose();assert.equal(ctx.StudyHubUnifiedAgent.isMapOpen(),true,'nested map marker must survive until popstate');
  ctx.history.state={modal:'knowledge'};ctx.StudyHubUnifiedAgent.routeClosed();assert.equal(shown,false);assert.equal(ctx.StudyHubUnifiedAgent.isMapOpen(),false);assert.ok(ctx.knowledgeOverlay);
