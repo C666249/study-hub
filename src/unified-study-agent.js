@@ -75,7 +75,11 @@ function openScene(scene,chapter,q,origin){
   openRouteOverlay('ai');modal='ai';
  }
  aiChatOpen=true;
- const host=document.querySelector('.is-hub-workspace');host?.classList.toggle('agent-map-mode',scene.kind==='map');
+ const host=document.querySelector('.is-hub-workspace');
+ const enteringMap=scene.kind==='map'&&host&&!host.classList.contains('agent-map-mode');
+ // On the first quiz-to-map handoff, park the hidden sheet before enabling motion.
+ if(enteringMap)host.classList.add('agent-map-arming');
+ host?.classList.toggle('agent-map-mode',scene.kind==='map');
  host?.classList.toggle('agent-dark',scene.kind==='map'?knowledgeOverlay?.shell.dataset.theme==='dark':currentTheme==='dark');
  ui().show(origin);return true;
 }

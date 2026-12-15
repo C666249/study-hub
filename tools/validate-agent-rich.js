@@ -1,4 +1,4 @@
-const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),{pathToFileURL}=require('node:url'),{spawn}=require('node:child_process');
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),{pathToFileURL}=require('node:url'),{spawn,execFileSync}=require('node:child_process');
 const root=path.resolve(__dirname,'..'),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'map-agent-rich-'));
 const src=p=>fs.readFileSync(path.join(root,p),'utf8');
 const scripts=['src/ai-client-stable.js','mindmap/engine/agent-core.js','mindmap/engine/agent-presentation.js','mindmap/engine/agent-rich.js','mindmap/engine/agent-trace.js','mindmap/engine/agent-ui.js'];
@@ -341,6 +341,7 @@ try{
  const file=path.join(tmp,'fixture.html');fs.writeFileSync(file,'<!doctype html><meta charset="utf-8"><style>'+src('mindmap/engine/agent.css')+'\n'+html.split('\n').filter(line=>line.startsWith('[data-quiz-hero-hidden]')||line.startsWith('.quiz-ai-hero-glyph')||line.startsWith('.map-agent-host[data-quiz-hero]')||line.startsWith('.map-agent-head .quiz-ai-title-mark')).join('\n')+'</style><body><script>'+setup+'</script>'+scripts.map(p=>'<script>'+src(p)+'</script>').join('')+'<script>'+verify+'</script>');
  // Use wall time so actual RAF and production watchdog timers advance together.
  await evaluateFixture(file);
+ execFileSync(process.execPath,[path.join(__dirname,'validate-map-agent-motion.js')],{stdio:'inherit',timeout:65000});
  console.log('Real SSE deltas via mocked fetch, rich Markdown/table/cards/chart, tool buffering, trace disclosure and safe DOM passed');
 }finally{fs.rmSync(tmp,{recursive:true,force:true})}
 }

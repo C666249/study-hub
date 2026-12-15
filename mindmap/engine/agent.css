@@ -332,15 +332,38 @@ body.dark .map-agent-host,.map-agent-host.agent-dark{--agent-emphasis:#c4b5fd;--
    and composer padding identical before/during/after IME motion. */
 .map-agent-host .agent-ime-dock{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--agent-surface);pointer-events:none;visibility:hidden;transition:none}
 .map-agent-host.is-open .agent-ime-dock{height:var(--agent-keyboard);visibility:visible}
-.map-agent-host.is-open .map-agent-panel,.map-agent-host.is-hub-workspace.is-open .map-agent-panel{bottom:calc(var(--agent-keyboard) + var(--agent-dock-gap,0px));max-height:var(--agent-visible-height,100%);height:var(--agent-height);padding-bottom:0;transition:transform 340ms cubic-bezier(.22,1,.36,1),opacity 180ms ease}
-.map-agent-host.is-open .map-agent-panel.is-full{bottom:var(--agent-keyboard);border-radius:0}
+.map-agent-host:is(.is-open,.agent-map-mode) .map-agent-panel,.map-agent-host.is-hub-workspace:is(.is-open,.agent-map-mode) .map-agent-panel{bottom:calc(var(--agent-keyboard) + var(--agent-dock-gap,0px));max-height:var(--agent-visible-height,100%);height:var(--agent-height);padding-bottom:0;transition:transform 340ms cubic-bezier(.22,1,.36,1),opacity 180ms ease}
+.map-agent-host:is(.is-open,.agent-map-mode) .map-agent-panel.is-full{bottom:var(--agent-keyboard);border-radius:0}
 .map-agent-host.agent-ime-tracking.is-open .map-agent-panel,.map-agent-host.is-open .map-agent-panel.is-resizing{transition:none!important}
 .map-agent-host .map-agent-form,.map-agent-host.agent-ime .map-agent-form{padding-bottom:max(10px,env(safe-area-inset-bottom,0px))}
 .map-agent-host .map-agent-head,.map-agent-host .map-agent-subtitle,.map-agent-host .agent-panel-grab{flex-shrink:0;transition:none;transform:none}
 @media(max-width:480px){
- .map-agent-host.is-open .map-agent-panel:not(.is-full),.map-agent-host.is-hub-workspace.is-open .map-agent-panel:not(.is-full){width:100%;right:0;bottom:var(--agent-keyboard);max-height:var(--agent-visible-height,100%);border-radius:25px 25px 0 0;padding-bottom:0}
+ .map-agent-host:is(.is-open,.agent-map-mode) .map-agent-panel:not(.is-full),.map-agent-host.is-hub-workspace:is(.is-open,.agent-map-mode) .map-agent-panel:not(.is-full){width:100%;right:0;bottom:var(--agent-keyboard);max-height:var(--agent-visible-height,100%);border-radius:25px 25px 0 0;padding-bottom:0}
 }
 @media(prefers-reduced-motion:reduce){.map-agent-host.is-open .map-agent-panel{transition:none!important}}
+
+/* Map-only entrance: identical geometry on both sides of the transition.
+   Translate the opaque sheet below the viewport instead of fading it over
+   the map. Keep compositor surfaces through the resting handoff, including
+   in chapter iframes. The quiz's shared-letter animation is independent. */
+.map-agent-host.agent-map-mode{overflow:clip}
+.map-agent-host.agent-map-mode .agent-workspace-shade{transform:translate3d(0,0,0);will-change:opacity}
+.map-agent-host.agent-map-mode .map-agent-panel,
+.map-agent-host.agent-map-mode.is-open.agent-ime-tracking .map-agent-panel:not(.is-resizing){
+  --map-agent-motion:340ms;
+  opacity:1;visibility:hidden;will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  transform:translate3d(0,calc(100% + 44px + var(--agent-keyboard)),0);
+  transition:transform var(--map-agent-motion) cubic-bezier(.22,1,.36,1),visibility 0s linear var(--map-agent-motion)!important;
+}
+.map-agent-host.agent-map-mode.is-open .map-agent-panel,
+.map-agent-host.agent-map-mode.is-open.agent-ime-tracking .map-agent-panel:not(.is-resizing){
+  visibility:visible;transform:translate3d(0,0,0);transition-delay:0s!important;
+}
+.map-agent-host.agent-map-mode.agent-map-arming .map-agent-panel{transition:none!important}
+@media(prefers-reduced-motion:reduce){
+  .map-agent-host.agent-map-mode .map-agent-panel,
+  .map-agent-host.agent-map-mode.is-open.agent-ime-tracking .map-agent-panel:not(.is-resizing){--map-agent-motion:0s}
+}
 
 /* Mobile toolbar presses are not text editing. Avoid WebView tap rectangles
    and stale focus/hover backgrounds; retain keyboard-only text indication. */

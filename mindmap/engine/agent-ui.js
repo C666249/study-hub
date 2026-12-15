@@ -18,7 +18,7 @@ const shortcuts=el('div','map-agent-shortcuts'),form=el('form','map-agent-form')
 const send=el('button','map-agent-send');send.type='submit';send.setAttribute('aria-label','发送');send.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="agent-composer-ink"/></svg>';
 const plus=el('button','agent-composer-plus');plus.type='button';plus.setAttribute('aria-label','学习快捷操作');plus.setAttribute('aria-expanded','false');plus.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 const capsule=el('div','agent-composer-capsule');capsule.append(plus,input,send);form.append(capsule);shortcuts.hidden=true;
-panel.append(head,subtitle,log,shortcuts,form);const shade=el('div','agent-workspace-shade');shade.setAttribute('aria-hidden','true');const imeDock=el('div','agent-ime-dock');imeDock.setAttribute('aria-hidden','true');host.append(launch,shade,imeDock,panel);document.body.append(host);if(adapter){host.classList.add('is-hub-workspace');launch.hidden=true;}
+panel.append(head,subtitle,log,shortcuts,form);const shade=el('div','agent-workspace-shade');shade.setAttribute('aria-hidden','true');const imeDock=el('div','agent-ime-dock');imeDock.setAttribute('aria-hidden','true');host.append(launch,shade,imeDock,panel);document.body.append(host);if(adapter){host.classList.add('is-hub-workspace');launch.hidden=true;}else host.classList.add('agent-map-mode');
 let opened=false,busy=false,generation=0,history=[],settingsSheet=null,followLatest=true,activeTrace=null;
 const rich=window.StudyHubAgentRich,traceUI=window.StudyHubAgentTrace;
 if(!rich||!traceUI)return;
@@ -416,8 +416,18 @@ function show(origin){
  quizHeroOrigin?.removeAttribute('data-quiz-hero-hidden');quizHeroOrigin=origin;
  const initial=scene?.kind==='quiz'&&origin?.isConnected&&!quizHeroMotion.matches?origin.getBoundingClientRect():null;
  if(initial?.width){host.dataset.quizHero='';void panel.offsetWidth;}
- opened=true;viewportBase=0;panel.inert=false;host.classList.add('is-open');
- launch.setAttribute('aria-expanded','true');viewport();refresh();scroll();
+ viewportBase=0;
+ const mapMotion=host.classList.contains('agent-map-mode');
+ // Resolve the dock, viewport and IME geometry before the first moving frame.
+ if(mapMotion){
+  viewport();
+  if(host.classList.contains('agent-map-arming')){
+   void panel.offsetWidth;
+   host.classList.remove('agent-map-arming');
+  }
+ }
+ opened=true;panel.inert=false;host.classList.add('is-open');
+ launch.setAttribute('aria-expanded','true');if(!mapMotion)viewport();refresh();scroll();
  if(initial?.width)runQuizHero(origin,initial);
 }
 function settleInterruptedQuizHero(){
