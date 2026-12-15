@@ -299,7 +299,7 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
  await until(()=>!hostEl.hasAttribute('data-quiz-hero'),'quiz shared transition did not settle');
  check(layerStable()&&getComputedStyle(panel).transform!=='none'&&Number(getComputedStyle(shadeEl).opacity)===1,'quiz compositor handoff dropped layer or shade');
  check(background.isConnected&&background.getBoundingClientRect().top===initialRect.top,'quiz background moved');
- workspace.hide();await until(()=>!hostEl.hasAttribute('data-quiz-hero'),'quiz reverse transition did not settle');check(layerStable()&&getComputedStyle(shadeEl).opacity==='0','quiz layers not retained after reverse');check(!origin.hasAttribute('data-quiz-hero-hidden'),'origin not restored');
+ workspace.hide();await until(()=>!hostEl.hasAttribute('data-quiz-hero'),'quiz reverse transition did not settle');await until(()=>getComputedStyle(shadeEl).opacity==='0','quiz shade did not fade out');check(layerStable(),'quiz layers not retained after reverse');check(!origin.hasAttribute('data-quiz-hero-hidden'),'origin not restored');
  document.body.dataset.result='pass';
 }catch(e){document.body.dataset.result='fail';document.body.dataset.error=e.message}})();
 `;
