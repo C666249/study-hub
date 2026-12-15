@@ -1065,6 +1065,8 @@ function getHwGroupKey(hw) {
     // "平时作业（一）" → "平时作业（#）"
     // "马克思主义哲学练习题二" → "马克思主义哲学练习#" (normalize 题)
     const s = String(hw);
+    // The book is one group; chapter order follows the source bank.
+    if(s.startsWith("温云云真题｜"))return "温云云真题";
     let numStr = '', idx = -1;
     let am = s.match(/(\d+)/);
     if (am) { numStr = am[0]; idx = am.index; }
@@ -1096,13 +1098,13 @@ function getHwGroups(hwList) {
     const result = [...groups.entries()].map(([key, items]) => ({
         key, items,
         label: getGroupLabel(key),
-        minNum: Math.min(...items.map(h => extractSortNum(h)))
+        minNum: key==="温云云真题"?10000:Math.min(...items.map(h => extractSortNum(h)))
     }));
     result.sort((a, b) =>
         a.minNum !== b.minNum ? a.minNum - b.minNum :
         a.key.length !== b.key.length ? a.key.length - b.key.length :
         (a.key < b.key ? -1 : 1));
-    result.forEach(g => g.items.sort((a, b) => extractSortNum(a) - extractSortNum(b)));
+    result.forEach(g => {if(g.key!=="温云云真题")g.items.sort((a, b) => extractSortNum(a) - extractSortNum(b));});
     return result;
 }
 function shuffleArray(arr) { const r=[...arr]; for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];} return r; }
@@ -1975,7 +1977,6 @@ window.addEventListener('pageshow',()=>{if(knowledgeOverlay)syncStudyNativeChrom
 function renderMine() {
     return `<main class="hub-mine">
         <h1>我的</h1>
-        <section aria-labelledby="mine-import"><h2 id="mine-import">题库</h2>${questionBankControls()}</section>
         <section aria-labelledby="mine-data"><h2 id="mine-data">学习记录</h2>
             <button type="button" onclick="exportData()">备份学习记录</button>
             <button type="button" onclick="document.getElementById('import-file').click()">恢复学习记录</button>
@@ -2463,7 +2464,7 @@ function renderHome() {
             <div class="text-center py-12">
                 <div class="text-5xl mb-4">📦</div>
                 <div class="text-gray-400 text-sm mb-2">题库数据准备中</div>
-                <div class="text-gray-500 text-xs">可导入本地 Study Hub 题库 JSON</div>
+                <div class="text-gray-500 text-xs">正式题库更新后，刷新网页即可查看</div>
             </div>
         </div>`;
         if (isDark) return `<div class="home-dark"><div class="aurora aurora-1"></div><div class="aurora aurora-2"></div><div class="aurora aurora-3"></div><div class="stars" id="home-stars"></div>${emptyBody}</div>`;
@@ -2897,7 +2898,7 @@ function renderQuiz() {
                 <div id="quiz-answer-feedback" class="mt-5">
                     <dl class="quiz-answer-comparison" aria-label="答题结果：${isCorrect?'正确':'错误'}">
                         <dt>我的答案：</dt><dd class="${isCorrect?'is-correct':'is-wrong'}">${escHtml(quizAnswerLetters(ua,q))}</dd>
-                        <dt title="${q.answerSource==='platform'?'学习通判分答案':'正确答案'}">正确答案：</dt><dd class="is-correct">${escHtml(quizAnswerLetters(q.answer,q))}</dd>
+                        <dt title="${q.answerSource==='platform'?'学习通判分答案':q.answerSource==='book'?'题册参考答案（未逐题复核）':'正确答案'}">正确答案：</dt><dd class="is-correct">${escHtml(quizAnswerLetters(q.answer,q))}</dd>
                     </dl>
                     ${renderStudyAnalysis(q,hasExplanation,explanationBody)}
                     <div class="quiz-answer-actions">
