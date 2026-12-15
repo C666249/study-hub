@@ -1066,7 +1066,7 @@ function getHwGroupKey(hw) {
     // "马克思主义哲学练习题二" → "马克思主义哲学练习#" (normalize 题)
     const s = String(hw);
     // The book is one group; chapter order follows the source bank.
-    if(s.startsWith("温云云真题｜"))return "温云云真题";
+    for(const book of ["温云云真题","向高甲真题","众合真金题"])if(s.startsWith(book+"｜"))return book;
     let numStr = '', idx = -1;
     let am = s.match(/(\d+)/);
     if (am) { numStr = am[0]; idx = am.index; }
@@ -1098,13 +1098,13 @@ function getHwGroups(hwList) {
     const result = [...groups.entries()].map(([key, items]) => ({
         key, items,
         label: getGroupLabel(key),
-        minNum: key==="温云云真题"?10000:Math.min(...items.map(h => extractSortNum(h)))
+        minNum: ["温云云真题","向高甲真题","众合真金题"].includes(key)?10000+["温云云真题","向高甲真题","众合真金题"].indexOf(key):Math.min(...items.map(h => extractSortNum(h)))
     }));
     result.sort((a, b) =>
         a.minNum !== b.minNum ? a.minNum - b.minNum :
         a.key.length !== b.key.length ? a.key.length - b.key.length :
         (a.key < b.key ? -1 : 1));
-    result.forEach(g => {if(g.key!=="温云云真题")g.items.sort((a, b) => extractSortNum(a) - extractSortNum(b));});
+    result.forEach(g => {if(!["温云云真题","向高甲真题","众合真金题"].includes(g.key))g.items.sort((a, b) => extractSortNum(a) - extractSortNum(b));});
     return result;
 }
 function shuffleArray(arr) { const r=[...arr]; for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];} return r; }
