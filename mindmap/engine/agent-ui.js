@@ -363,7 +363,8 @@ function finishQuizHero(record){
  if(quizHero!==record)return;
  quizHero=null;
  if(!opened){host.classList.remove('is-open');}
- // Commit the matching resting layout before revealing either end of the glyph.
+ // Commit the resting layout while the panel and shade retain their layers.
+ // Only then remove the animation effect; its open endpoint matches the 3D CSS transform.
  void panel.offsetWidth;
  for(const a of record.animations)a.cancel();
  if(!opened||quizHeroMotion.matches||record.from!==quizHeroOrigin)record.from.removeAttribute('data-quiz-hero-hidden');
@@ -389,7 +390,7 @@ function runQuizHero(from,initial,closing=false){
  const panelRect=panel.getBoundingClientRect();
  const rise=Math.max(1,Math.ceil(visibleBottom-panelRect.top)+8);
  const animations=[
-  panel.animate([{transform:`translateY(${rise}px)`},{transform:'translateY(0px)'}],timing),
+  panel.animate([{transform:`translate3d(0,${rise}px,0)`},{transform:'translate3d(0,0,0)'}],timing),
   glyph.animate([
     {color:getComputedStyle(from).fill,transform:`translate(${initial.left-end.left+shear}px,${initial.top-end.top}px) skewX(-13deg) scale(${startWidth/end.width},${initial.height/end.height})`},
     {color:target.color,transform:'translate(0px,0px) scale(1,1) skewX(0deg)'}

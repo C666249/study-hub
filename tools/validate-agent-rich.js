@@ -286,6 +286,20 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
  document.querySelector('.map-agent-history-button').click();document.querySelector('.agent-session-new').click();await until(()=>!drawer(),'new chat drawer did not close');check(!chatLog.querySelector('.map-agent-msg'),'explicit new retained old messages');check(JSON.parse(localStorage.getItem(key)).sessions.length===before,'empty new chat created a session');
  let release;window.fetch=async()=>{await new Promise(r=>{release=r});return new Response(JSON.stringify({choices:[{message:{content:'收起后生成完成'}}]}),{headers:{'Content-Type':'application/json'}})};
  submit('后台恢复测试');await until(()=>typeof release==='function','request did not start');workspace.hide();check(workspace.isBusy()&&!workspace.isOpen(),'hide cancelled active request');workspace.show();check(workspace.isOpen()&&workspace.isBusy()&&chatLog.textContent.includes('后台恢复测试'),'busy reopen lost session');release();await until(()=>!workspace.isBusy(),'background request never completed');check(chatLog.textContent.includes('收起后生成完成'),'background answer lost');workspace.hide();workspace.show();check(chatLog.textContent.includes('收起后生成完成'),'idle reopen lost completed answer');check(JSON.parse(localStorage.getItem(key)).sessions.length===before+1,'session count incorrect');
+ // Exercise the same quiz hero handoff in Chromium without changing the quiz DOM.
+ const hostEl=document.querySelector('.map-agent-host'),shadeEl=hostEl.querySelector('.agent-workspace-shade');
+ workspace.hide();await delay(360);hostEl.classList.add('is-hub-workspace');
+ const background=document.createElement('div');background.id='quiz-question-card';background.textContent='题目保持不动';background.style.cssText='position:fixed;top:30px;left:10px;width:220px;height:60px';document.body.append(background);
+ const origin=document.createElement('span');origin.textContent='AI';origin.style.cssText='position:fixed;bottom:12px;left:45%;font:700 16px system-ui';document.body.append(origin);
+ const tools=StudyHubMapAgent.createTools(window.KnowledgeChapter,()=>false);workspace.setContext({kind:'quiz',id:'fixture-quiz',label:'测试题目'},tools);
+ const initialRect=background.getBoundingClientRect(),layerStable=()=>getComputedStyle(panel).willChange.includes('transform')&&getComputedStyle(shadeEl).willChange.includes('opacity')&&getComputedStyle(shadeEl).transform!=='none';
+ check(layerStable(),'quiz layers not retained when closed');workspace.show(origin);
+ await until(()=>hostEl.hasAttribute('data-quiz-hero'),'quiz shared transition did not start');
+ check(layerStable(),'quiz layers dropped during animation');
+ await until(()=>!hostEl.hasAttribute('data-quiz-hero'),'quiz shared transition did not settle');
+ check(layerStable()&&getComputedStyle(panel).transform!=='none'&&Number(getComputedStyle(shadeEl).opacity)===1,'quiz compositor handoff dropped layer or shade');
+ check(background.isConnected&&background.getBoundingClientRect().top===initialRect.top,'quiz background moved');
+ workspace.hide();await until(()=>!hostEl.hasAttribute('data-quiz-hero'),'quiz reverse transition did not settle');check(layerStable()&&getComputedStyle(shadeEl).opacity==='0','quiz layers not retained after reverse');check(!origin.hasAttribute('data-quiz-hero-hidden'),'origin not restored');
  document.body.dataset.result='pass';
 }catch(e){document.body.dataset.result='fail';document.body.dataset.error=e.message}})();
 `;
@@ -324,7 +338,7 @@ try{
  const tags=['单元测验：治安勤务',' 单元测验: 治安勤务 ','学习通公布答案','学习通公布答案','知识点'];
  const q={homework:'单元测验：治安勤务',tags};const result=new Function('q',html.slice(start,end)+'return {hwLabel,displayTags}')(q);
  if(result.hwLabel!==q.homework||JSON.stringify(result.displayTags)!==JSON.stringify(['学习通公布答案','知识点'])||q.tags.length!==5)throw Error('quiz badges not deduplicated for display only');
- const file=path.join(tmp,'fixture.html');fs.writeFileSync(file,'<!doctype html><meta charset="utf-8"><style>'+src('mindmap/engine/agent.css')+'</style><body><script>'+setup+'</script>'+scripts.map(p=>'<script>'+src(p)+'</script>').join('')+'<script>'+verify+'</script>');
+ const file=path.join(tmp,'fixture.html');fs.writeFileSync(file,'<!doctype html><meta charset="utf-8"><style>'+src('mindmap/engine/agent.css')+'\n'+html.split('\n').filter(line=>line.startsWith('[data-quiz-hero-hidden]')||line.startsWith('.quiz-ai-hero-glyph')||line.startsWith('.map-agent-host[data-quiz-hero]')||line.startsWith('.map-agent-head .quiz-ai-title-mark')).join('\n')+'</style><body><script>'+setup+'</script>'+scripts.map(p=>'<script>'+src(p)+'</script>').join('')+'<script>'+verify+'</script>');
  // Use wall time so actual RAF and production watchdog timers advance together.
  await evaluateFixture(file);
  console.log('Real SSE deltas via mocked fetch, rich Markdown/table/cards/chart, tool buffering, trace disclosure and safe DOM passed');

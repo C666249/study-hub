@@ -178,6 +178,12 @@ body.dark .map-agent-host{--agent-surface:#20283a;--agent-ink:#f1f4fc;--agent-su
    accidental touches while the agent is open. */
 .agent-workspace-shade{position:absolute;inset:0;background:#20203314;opacity:0;pointer-events:none;transition:opacity 260ms ease}
 .map-agent-host.is-open .agent-workspace-shade{opacity:1;pointer-events:auto}
+/* Quiz-only compositor continuity: the shade and rounded sheet keep their
+   own layers before, during and after the shared-letter WAAPI handoff.
+   The underlying opaque question card is never a backdrop-filter surface. */
+.map-agent-host.is-hub-workspace:not(.agent-map-mode) .agent-workspace-shade{transform:translate3d(0,0,0);will-change:opacity}
+.map-agent-host.is-hub-workspace:not(.agent-map-mode) .map-agent-panel{transform:translate3d(0,20px,0);will-change:transform,opacity;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.map-agent-host.is-hub-workspace:not(.agent-map-mode).is-open .map-agent-panel{transform:translate3d(0,0,0)}
 .map-agent-host .map-agent-panel.is-full{width:100%;max-width:none;right:0;bottom:var(--agent-keyboard);height:var(--agent-height);max-height:calc(100% - var(--agent-keyboard));border-radius:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 .map-agent-host .map-agent-msg.is-ai{width:100%;max-width:100%;background:transparent;padding:5px 1px 9px}
 .map-agent-host .map-agent-log{mask-image:linear-gradient(to bottom,transparent,black 16px,black calc(100% - 16px),transparent);-webkit-mask-image:linear-gradient(to bottom,transparent,black 16px,black calc(100% - 16px),transparent);padding-top:18px;padding-bottom:18px}
