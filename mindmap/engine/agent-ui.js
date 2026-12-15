@@ -402,9 +402,8 @@ function runQuizHero(from,initial,closing=false){
  animations[0].onfinish=()=>finishQuizHero(record);
 }
 function show(origin){
- // An idle entry always starts a fresh draft; only submit creates a session.
- // A running turn keeps its original scene, history, trace and abort controller.
- if(!opened&&!busy){sessionId=null;input.value='';input.dispatchEvent(new Event('input'));restoreSession();syncComposer();}
+ // Reopening preserves the active conversation and draft, including a running turn.
+ // The history drawer's explicit new-chat action remains the only reset.
  if(quizHero){
   if(!opened&&origin===quizHeroOrigin&&quizHero.to.isConnected&&!quizHeroMotion.matches){
    opened=true;panel.inert=false;launch.setAttribute('aria-expanded','true');
