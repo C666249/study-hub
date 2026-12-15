@@ -978,7 +978,7 @@ function renderContentBlocks(blocks, fallbackText = '', options = {}) {
     const compactClass = options.compact ? ' content-blocks-compact' : '';
     return `<div class="content-blocks${compactClass}">` + content.map(block => {
         if (!block || typeof block !== 'object') return '';
-        if (block.type === 'text') return `<div class="content-text">${escapeContentHtml(block.text || '').replace(/\r?\n/g,'<br>')}</div>`;
+        if (block.type === 'text') return `<div class="content-text">${(options.studyHighlight?studyInline(block.text||'',options.studyTerms||[]):escapeContentHtml(block.text || '')).replace(/\r?\n/g,'<br>')}</div>`;
         if (block.type !== 'image') return '';
         const src = sanitizeMediaSrc(block.src);
         if (!src) return '<div class="content-image-error" role="status">⚠ 图片路径无效</div>';
@@ -2636,8 +2636,27 @@ function renderHome() {
 // ============================================================
 // RENDER QUIZ
 // ============================================================
-function studyInline(s){
-    return escapeContentHtml(String(s||'')).replace(/\*\*([^*\n]+)\*\*/g,'<strong class="study-key">$1</strong>');
+// Lab-only: explicit source marks first; conservative factual highlights otherwise.
+const labStudyTerms=Object.freeze({
+    'mgmt2026-ch1-single-2':['1911年至2026约115年','1911年泰勒《科学管理原理》','独立成科','晚于科学管理的创立','超出这一时间跨度','早期管理思想与独立学科']
+});
+function studyInline(s,terms=[]){
+    const raw=String(s||''),parts=raw.split(/(\*\*[^*\n]+\*\*)/g);
+    const marked=parts.some(x=>/^\*\*[^*\n]+\*\*$/.test(x));
+    let remaining=terms.length?1:marked?0:2;
+    const strong=t=>'<strong class="study-key">'+escapeContentHtml(t)+'</strong>';
+    return parts.map(part=>{
+        if(/^\*\*[^*\n]+\*\*$/.test(part))return strong(part.slice(2,-2));
+        let html='',tail=part;
+        while(remaining){
+            let hits=terms.map(t=>({text:t,index:tail.indexOf(t)})).filter(x=>x.index>=0).sort((a,b)=>a.index-b.index||b.text.length-a.text.length);
+            if(!terms.length){const m=tail.match(/《[^《》\n]{2,30}》|(?:18|19|20)\d{2}年/);if(m)hits=[{text:m[0],index:m.index}];}
+            const hit=hits[0];if(!hit)break;
+            html+=escapeContentHtml(tail.slice(0,hit.index))+strong(hit.text);
+            tail=tail.slice(hit.index+hit.text.length);remaining--;
+        }
+        return html+escapeContentHtml(tail);
+    }).join('');
 }
 function quizVerdictGlyph(ok,label,cls='quiz-c-result'){
     const paths=ok?['M4.4 12.4Q6.8 14 9.2 17.7Q14 11.2 20.2 5.3']:
@@ -2678,7 +2697,7 @@ function renderStudyOptions(q){
         const selected=keys.includes(k);
         const mark=quizVerdictGlyph(selected,selected?'正确':'错误','study-hand-mark');
         const reason=q.optionAnalysis[k];
-        return '<div class="study-option '+(selected?'study-right':'study-wrong')+'"><span class="study-letter">'+escapeContentHtml(k)+'</span>'+mark+'<div class="study-reason">'+studyInline(reason||'未提供该项的单独理由。')+'</div></div>';
+        return '<div class="study-option '+(selected?'study-right':'study-wrong')+'"><span class="study-letter">'+escapeContentHtml(k)+'</span>'+mark+'<div class="study-reason">'+studyInline(reason||'未提供该项的单独理由。',labStudyTerms[q.id]||[])+'</div></div>';
     }).join('')+'</div>';
 }
 function drawStudyAnalysisMarks(root){
@@ -2703,8 +2722,8 @@ function renderQuizLawSource(q){
 }
 const quizChevron=(right)=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(right?'m10 5 7 7-7 7':'m14 5-7 7 7 7')+'"/></svg>';
 const quizAiBubble='<svg viewBox="0 0 44 37" aria-hidden="true"><path d="M9 4.5h26c3 0 5.5 2.6 5.5 5.5v13c0 3-2.5 5.5-5.5 5.5H21L14.5 33v-4.5H9A5.5 5.5 0 0 1 3.5 23V10c0-3 2.5-5.5 5.5-5.5Z"/><text text-anchor="middle" x="21.6" y="22">AI</text></svg>';
-function renderStudyDetail(detail){
-    return '<div class="study-detail">'+String(detail).split(/\n+/).filter(Boolean).map(line=>'<p>'+studyInline(line)+'</p>').join('')+'</div>';
+function renderStudyDetail(detail,terms=[]){
+    return '<div class="study-detail">'+String(detail).split(/\n+/).filter(Boolean).map(line=>'<p>'+studyInline(line,terms)+'</p>').join('')+'</div>';
 }
 
 function renderStudyDispute(note){
@@ -2761,8 +2780,8 @@ function renderStudyAnalysis(q,hasExplanation,explanationBody){
     const first=separate?renderStudyOptions(q):(hasExplanation&&!redundant?explanationBody:'');
     const detail=uniqueStudyDetail(q).filter(b=>q.type!=='judge'||b.type!=='text'||!onlyVerdict(b.text));
     const second=detail.length&&detail.every(b=>b.type==='text')
-        ? renderStudyDetail(detail.map(b=>b.text).join('\n'))
-        : detail.length?renderContentBlocks(detail):'';
+        ? renderStudyDetail(detail.map(b=>b.text).join('\n'),labStudyTerms[q.id]||[])
+        : detail.length?renderContentBlocks(detail,'',{studyHighlight:true,studyTerms:labStudyTerms[q.id]||[]}):'';
     return '<section class="study-c-analysis" aria-label="题目解析">'+
       (first?'<div><h3>'+(separate?'逐项解析':'解析')+'</h3>'+first+'</div>':'')+
       renderStudyDispute(q.dispute)+
@@ -2805,7 +2824,7 @@ function renderQuiz() {
     const hasExplanation = !!q.explanation || (Array.isArray(q.explanationContent) && q.explanationContent.length > 0);
     const hasDetail = !!q.detail || (Array.isArray(q.detailContent) && q.detailContent.length > 0);
     const explanationBody = Array.isArray(q.explanationContent) && q.explanationContent.length > 0
-        ? renderContentBlocks(q.explanationContent, q.explanation || '')
+        ? renderContentBlocks(q.explanationContent, q.explanation || '',{studyHighlight:true,studyTerms:labStudyTerms[q.id]||[]})
         : q.optionAnalysis ? renderStudyOptions(q) : formatExplanation(q.explanation || '');
     const detailBody = q.detail && !q.detailContent && q.optionAnalysis ? renderStudyDetail(q.detail) : renderContentBlocks(q.detailContent, q.detail || q.explanation || '');
     const optionBody = (key, legacyText) => renderContentBlocks(
