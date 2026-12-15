@@ -64,8 +64,9 @@ function onClose(){
  else modal=null;
 }
 function openScene(scene,chapter,q,origin){
- if(!ui()||ui().isBusy()||modal)return false;
- if(!ui().setContext(scene,makeTools(chapter,scene,q)))return false;
+ if(!ui()||modal)return false;
+ // Resume the running turn without replacing its scene or conversation.
+ if(!ui().isBusy()&&!ui().setContext(scene,makeTools(chapter,scene,q)))return false;
  if(scene.kind==='map'){
   if(history.state?.modal!=='knowledge')return false;
   history.pushState(routeState('agent-map'),'');modal='agent-map';
@@ -80,8 +81,9 @@ function openScene(scene,chapter,q,origin){
 }
 async function toggleQuiz(origin){
  if(ui()?.isOpen()){ui().close();return}
- if(opening||modal||ui()?.isBusy())return;
- const q=question();if(!q)return;const qid=q.id,subject=currentSubject;opening=true;
+ if(opening||modal)return;
+ const q=question();if(!q)return;
+ if(ui()?.isBusy()){openScene({kind:'quiz'},null,null,origin);return;}const qid=q.id,subject=currentSubject;opening=true;
  try{
   const link=links()[qid];let chapter=null;
   try{chapter=await loadChapter(link)}catch(_){}
@@ -95,7 +97,8 @@ function openMap(source){
  if(!knowledgeOverlay||knowledgeOverlay.frame.contentWindow!==source||!ui())return false;
  try{
   if(ui().isOpen()){ui().close();return true}
-  if(ui().isBusy()||modal)return true;
+  if(modal)return true;
+  if(ui().isBusy())return openScene({kind:'map'},null,null);
   const chapter=source.KnowledgeChapter;if(!chapter?.id||!chapter.data)return false;
   const [subject,id]=chapter.id.split('/'),entry=knowledgeChapter(subject,id);
   if(!entry||entry.c.title!==chapter.title)return false;

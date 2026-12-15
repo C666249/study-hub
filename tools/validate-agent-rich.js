@@ -280,6 +280,11 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
  await until(()=>!drawer(),'left swipe did not close history');
  check(!chatLog.inert&&!form.inert,'history close did not restore reading surface');
 
+ // Verify hide/reopen during generation and fresh, lazily persisted idle entries.
+ const before=JSON.parse(localStorage.getItem(key)).sessions.length;
+ const workspace=window.StudyHubMapAgentUI;workspace.hide();workspace.show();check(!chatLog.querySelector('.map-agent-msg'),'idle entry inherited history');check(JSON.parse(localStorage.getItem(key)).sessions.length===before,'empty entry saved a session');
+ let release;window.fetch=async()=>{await new Promise(r=>{release=r});return new Response(JSON.stringify({choices:[{message:{content:'收起后生成完成'}}]}),{headers:{'Content-Type':'application/json'}})};
+ submit('后台恢复测试');await until(()=>typeof release==='function','request did not start');workspace.hide();check(workspace.isBusy()&&!workspace.isOpen(),'hide cancelled active request');workspace.show();check(workspace.isOpen()&&workspace.isBusy()&&chatLog.textContent.includes('后台恢复测试'),'busy reopen lost session');release();await until(()=>!workspace.isBusy(),'background request never completed');check(chatLog.textContent.includes('收起后生成完成'),'background answer lost');workspace.hide();workspace.show();check(!chatLog.querySelector('.map-agent-msg'),'new entry retained completed turn');check(JSON.parse(localStorage.getItem(key)).sessions.length===before+1,'session count incorrect');
  document.body.dataset.result='pass';
 }catch(e){document.body.dataset.result='fail';document.body.dataset.error=e.message}})();
 `;

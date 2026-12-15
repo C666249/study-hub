@@ -39,11 +39,12 @@ const load=(p,k)=>{const w={};new Function('window',fs.readFileSync(path.join(ro
   openKnowledgeMap(e,l){calls.push(['map',l.node])},closeRouteOverlay(){calls.push('close-map')},
   addEventListener(t,f){if(t==='popstate')listeners.push(f)}
  };
- let shown=false,activeScene,activeTools;
- ctx.StudyHubMapAgentUI={isOpen:()=>shown,isBusy:()=>false,setContext(s,t){activeScene=s;activeTools=t;return true},show(){shown=true},hide(){shown=false},close(){shown=false;ctx.StudyHubAgentHost.onClose()}};
+ let shown=false,busy=false,activeScene,activeTools;
+ ctx.StudyHubMapAgentUI={isOpen:()=>shown,isBusy:()=>busy,setContext(s,t){activeScene=s;activeTools=t;return true},show(){shown=true},hide(){shown=false},close(){shown=false;ctx.StudyHubAgentHost.onClose()}};
  ctx.window=ctx;vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(root,'src/unified-study-agent.js'),'utf8'),ctx);
  await ctx.StudyHubUnifiedAgent.toggleQuiz();
  assert.ok(shown);assert.equal(activeScene.kind,'quiz');assert.equal(JSON.parse(activeTools.context).currentQuestion.id,q.id);assert.ok(activeTools.get('question:'+q.id));assert.ok(activeTools.get(actualLinks[q.id].node));
+ const retained=activeTools;busy=true;ctx.StudyHubMapAgentUI.close();ctx.history.state={modal:null};ctx.StudyHubUnifiedAgent.routeClosed();await ctx.StudyHubUnifiedAgent.toggleQuiz();assert.ok(shown,'busy quiz must reopen');assert.equal(activeTools,retained,'busy reopen replaced context');busy=false;
  const realNode=activeTools.get(actualLinks[q.id].node);
  assert.ok(ctx.StudyHubAgentHost.openReference({id:realNode.id,title:realNode.title,context:{chapterId:actual.id,subject:'管理学'}}));
  ctx.StudyHubAgentHost.onClose();ctx.history.state={modal:null};ctx.StudyHubUnifiedAgent.routeClosed();listeners.splice(0).forEach(f=>f());assert.ok(calls.some(x=>Array.isArray(x)&&x[0]==='map'));

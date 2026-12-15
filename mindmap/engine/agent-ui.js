@@ -181,7 +181,7 @@ function ensureSession(question){
 }
 function restoreSession(){
  const session=currentSession();history=[];followLatest=true;log.replaceChildren();
- if(!session?.turns.length){log.append(el('p','map-agent-welcome','可问整章知识点、比较不同分支，或让我定位到具体知识点。'));scroll();return}
+ if(!session?.turns.length){log.append(el('p','map-agent-welcome',scene?.kind==='quiz'?'可以问这道题、各选项的理由，或拓展相关知识点。':'可问整章知识点、比较不同分支，或让我定位到具体知识点。'));scroll();return}
  for(const t of session.turns){
   const user=appendMessage(t.question,true);if(t.context?.label)user.prepend(el('small','agent-context-label',t.context.label));
   if(t.answer){const b=appendMessage('',false),copy=b.firstChild;copy.dataset.rawMessage=t.answer;rich.render(copy,t.answer,true);if(Array.isArray(t.references))references(b,t.references,t.context,t.legacyReferences)}
@@ -402,6 +402,9 @@ function runQuizHero(from,initial,closing=false){
  animations[0].onfinish=()=>finishQuizHero(record);
 }
 function show(origin){
+ // An idle entry always starts a fresh draft; only submit creates a session.
+ // A running turn keeps its original scene, history, trace and abort controller.
+ if(!opened&&!busy){sessionId=null;input.value='';input.dispatchEvent(new Event('input'));restoreSession();syncComposer();}
  if(quizHero){
   if(!opened&&origin===quizHeroOrigin&&quizHero.to.isConnected&&!quizHeroMotion.matches){
    opened=true;panel.inert=false;launch.setAttribute('aria-expanded','true');
