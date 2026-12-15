@@ -7,6 +7,28 @@ const source=read('index.html');
 const bankMatch=source.match(/const SUBJECT_BANKS = (\{[\s\S]*?\});/);
 assert.ok(bankMatch,'Missing canonical subject registry');
 const banks=JSON.parse(bankMatch[1]),bySubject=new Map(),pages=new Set(['index.html','mindmap/index.html']);
+// Test production explanation rendering with the real screenshot regression question.
+function sourceBetween(start,end){
+ const from=source.indexOf('function '+start+'('),to=source.indexOf('function '+end+'(',from+1);
+ assert.ok(from>=0&&to>from,start+' missing from quiz renderer');return source.slice(from,to);
+}
+const {studyInline,studyExplanationLine,renderStudyDetail}=new Function(
+ sourceBetween('escapeContentHtml','sanitizeMediaSrc')+
+ sourceBetween('studyInline','quizVerdictGlyph')+
+ sourceBetween('renderStudyDetail','renderStudyDispute')+
+ 'return {studyInline,studyExplanationLine,renderStudyDetail};'
+)();
+const regressionQuestion=JSON.parse(read(banks['刑事诉讼法学'].slice('/study-hub/'.length))).find(q=>q.id==='zhonghe2026-005');
+assert.ok(regressionQuestion,'Missing live highlight regression question');
+const highlighted=renderStudyDetail(regressionQuestion.detail);
+assert.match(highlighted,/<strong class="study-key">诉讼效率<\/strong>/);
+assert.match(highlighted,/<strong class="study-key is-study-answer">BC<\/strong>/);
+assert.match(highlighted,/<strong class="study-key is-study-warning">⚠ 核对提示<\/strong>/);
+assert.match(highlighted,/<strong class="study-key is-study-source">来源<\/strong>/);
+assert.equal(studyExplanationLine('没有标注的正文。'),'没有标注的正文。');
+assert.match(studyInline('**<img src=x>**'),/&lt;img src=x&gt;/);
+assert.doesNotMatch(studyExplanationLine('来源：<script>bad</script>'),/<script>/);
+
 function local(url){assert.ok(url.startsWith('/study-hub/'),'Stable bank must use an explicit site path: '+url);const p=url.slice('/study-hub/'.length);assert.ok(!p.split('/').includes('..'));return p;}
 for(const [subject,url] of Object.entries(banks)){
  const q=JSON.parse(read(local(url)));assert.ok(Array.isArray(q)&&q.length,'Empty bank '+subject);

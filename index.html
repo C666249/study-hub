@@ -690,7 +690,13 @@ html.quiz-answer-in-place{overflow-anchor:none}
 .study-c-analysis .study-c-detail{margin-top:20px;color:var(--q-ink)}
 .study-c-analysis .study-detail,.study-c-analysis .content-text{color:var(--q-ink);font-size:15px;line-height:1.72;overflow-wrap:anywhere}
 .study-c-analysis .study-detail{background:none;padding:0;border-radius:0;margin-top:0}
-.study-c-analysis .study-key{color:inherit;font-weight:750}
+/* Only annotated keywords and semantic labels, never the whole explanation. */
+#quiz-screen .study-c-analysis .study-key{color:var(--q-blue);font-weight:750}
+#quiz-screen .study-c-analysis .study-right .study-key{color:var(--quiz-ok)}
+#quiz-screen .study-c-analysis .study-wrong .study-key{color:var(--quiz-wrong)}
+#quiz-screen .study-c-analysis .study-key.is-study-answer{color:var(--quiz-ok)}
+#quiz-screen .study-c-analysis .study-key.is-study-warning{color:var(--quiz-wrong)}
+#quiz-screen .study-c-analysis .study-key.is-study-source{color:var(--q-muted)}
 .study-c-analysis :first-child.study-c-detail{margin-top:0}
 .quiz-c-source{margin-top:6px;font-size:12px;color:var(--q-blue)}.quiz-c-source summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;min-height:39px}.quiz-c-source summary::-webkit-details-marker{display:none}
 .quiz-c-source blockquote{background:var(--q-row);padding:8px 10px;border-radius:8px;color:var(--q-ink);scroll-margin-top:80px}
@@ -972,7 +978,10 @@ function renderContentBlocks(blocks, fallbackText = '', options = {}) {
     const compactClass = options.compact ? ' content-blocks-compact' : '';
     return `<div class="content-blocks${compactClass}">` + content.map(block => {
         if (!block || typeof block !== 'object') return '';
-        if (block.type === 'text') return `<div class="content-text">${escapeContentHtml(block.text || '').replace(/\r?\n/g,'<br>')}</div>`;
+        if (block.type === 'text') {
+            const lines=String(block.text??'').split(/\r?\n/);
+            return `<div class="content-text">${lines.map(options.analysis?studyExplanationLine:escapeContentHtml).join('<br>')}</div>`;
+        }
         if (block.type !== 'image') return '';
         const src = sanitizeMediaSrc(block.src);
         if (!src) return '<div class="content-image-error" role="status">⚠ 图片路径无效</div>';
@@ -2634,6 +2643,20 @@ function renderHome() {
 function studyInline(s){
     return escapeContentHtml(String(s||'')).replace(/\*\*([^*\n]+)\*\*/g,'<strong class="study-key">$1</strong>');
 }
+// Preserve source text and only accent explicit markup, known labels and compact values.
+function studyExplanationLine(value){
+    const line=String(value??'');
+    const fields=line.match(/^(\s*)(?:\*\*)?(⚠[\uFE0F]?\s*)?(考点与原理|核心考点|考点|参考答案|正确答案|核对提示|争议提示|易错提示|来源)(?:\*\*)?(\s*[：:]\s*)(.*)$/u);
+    if(!fields)return studyInline(line);
+    const [,indent,warning='',label,separator,body]=fields;
+    const key=(text,kind='')=>'<strong class="study-key'+(kind?' is-study-'+kind:'')+'">'+escapeContentHtml(text)+'</strong>';
+    const kind=warning||/提示$/.test(label)?'warning':label==='来源'?'source':/答案$/.test(label)?'answer':'';
+    const answer=kind==='answer'&&body.match(/^([A-E]{1,5}|正确|错误|对|错)(?=$|[\s（(。；;、，,.])/u);
+    const topic=!kind&&body.match(/^([^*，,:：；;。！？（）()]{1,18})([。.]?)$/u);
+    const content=answer?key(answer[1],'answer')+studyInline(body.slice(answer[1].length))
+        :topic?key(topic[1])+escapeContentHtml(topic[2]):studyInline(body);
+    return escapeContentHtml(indent)+key(warning+label,kind)+escapeContentHtml(separator)+content;
+}
 function quizVerdictGlyph(ok,label,cls='quiz-c-result'){
     const paths=ok?['M4.4 12.4Q6.8 14 9.2 17.7Q14 11.2 20.2 5.3']:
         ['M5.4 5.2Q12.4 11.4 18.7 18.6','M18.5 5.4Q11.6 11.7 5.2 18.3'];
@@ -2699,7 +2722,7 @@ function renderQuizLawSource(q){
 const quizChevron=(right)=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(right?'m10 5 7 7-7 7':'m14 5-7 7 7 7')+'"/></svg>';
 const quizAiBubble='<svg viewBox="0 0 44 37" aria-hidden="true"><path d="M9 4.5h26c3 0 5.5 2.6 5.5 5.5v13c0 3-2.5 5.5-5.5 5.5H21L14.5 33v-4.5H9A5.5 5.5 0 0 1 3.5 23V10c0-3 2.5-5.5 5.5-5.5Z"/><text text-anchor="middle" x="21.6" y="22">AI</text></svg>';
 function renderStudyDetail(detail){
-    return '<div class="study-detail">'+String(detail).split(/\n+/).filter(Boolean).map(line=>'<p>'+studyInline(line)+'</p>').join('')+'</div>';
+    return '<div class="study-detail">'+String(detail).split(/\r?\n+/).filter(Boolean).map(line=>'<p>'+studyExplanationLine(line)+'</p>').join('')+'</div>';
 }
 
 function renderStudyDispute(note){
@@ -2757,7 +2780,7 @@ function renderStudyAnalysis(q,hasExplanation,explanationBody){
     const detail=uniqueStudyDetail(q).filter(b=>q.type!=='judge'||b.type!=='text'||!onlyVerdict(b.text));
     const second=detail.length&&detail.every(b=>b.type==='text')
         ? renderStudyDetail(detail.map(b=>b.text).join('\n'))
-        : detail.length?renderContentBlocks(detail):'';
+        : detail.length?renderContentBlocks(detail,'',{analysis:true}):'';
     return '<section class="study-c-analysis" aria-label="题目解析">'+
       (first?'<div><h3>'+(separate?'逐项解析':'解析')+'</h3>'+first+'</div>':'')+
       renderStudyDispute(q.dispute)+
@@ -2800,7 +2823,7 @@ function renderQuiz() {
     const hasExplanation = !!q.explanation || (Array.isArray(q.explanationContent) && q.explanationContent.length > 0);
     const hasDetail = !!q.detail || (Array.isArray(q.detailContent) && q.detailContent.length > 0);
     const explanationBody = Array.isArray(q.explanationContent) && q.explanationContent.length > 0
-        ? renderContentBlocks(q.explanationContent, q.explanation || '')
+        ? renderContentBlocks(q.explanationContent, q.explanation || '',{analysis:true})
         : q.optionAnalysis ? renderStudyOptions(q) : formatExplanation(q.explanation || '');
     const detailBody = q.detail && !q.detailContent && q.optionAnalysis ? renderStudyDetail(q.detail) : renderContentBlocks(q.detailContent, q.detail || q.explanation || '');
     const optionBody = (key, legacyText) => renderContentBlocks(
@@ -3046,10 +3069,10 @@ function formatExplanation(expl) {
     const parts = expl.split(/(?=[A-E][.．]\s*(?:正确|错误))/);
     return parts.map(p => {
         const m = p.match(/^([A-E])[.．]\s*(正确|错误)[.。]\s*(.+)/);
-        if (!m) return escapeContentHtml(p.trim());
+        if (!m) return p.trim().split(/\r?\n/).map(studyExplanationLine).join('<br>');
         const icon = m[2] === '正确' ? '✓' : '✗';
         const cls = m[2] === '正确' ? 'text-emerald-600' : 'text-rose-500';
-        return '<span class="inline-block mr-3 mb-1"><b class="'+cls+'">'+icon+' '+m[1]+'</b> '+escHtml(m[3].trim())+'</span>';
+        return '<span class="inline-block mr-3 mb-1"><b class="'+cls+'">'+icon+' '+m[1]+'</b> '+studyInline(m[3].trim())+'</span>';
     }).join('');
 }
 // ── AI 答疑 ──
