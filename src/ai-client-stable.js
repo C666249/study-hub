@@ -32,6 +32,7 @@ function statusError(status){
  const messages={400:'请求参数不兼容，请检查模型',401:'API Key 无效或已过期，请重新设置',402:'账户余额不足或套餐受限',403:'密钥或模型访问权限不足',404:'接口或模型不可用，请检查模型设置',408:'服务器请求超时，请稍后重试',422:'模型或请求参数不受支持',429:'请求限流或额度不足，请查看服务商控制台'};
  return error('http',messages[status]||(status>=500?'服务商暂时异常，请稍后重试':'请求失败'),status);
 }
+function regionFor(region){return region==='international'?'international':'china';}
 function modelFor(provider,model){
  if(provider==='deepseek')return model==='deepseek-reasoner'?model:'deepseek-chat';
  return ['agnes-3.0-flash','agnes-2.0-flash','agnes-2.5-flash'].includes(model)?model:'agnes-3.0-flash';
@@ -39,7 +40,7 @@ function modelFor(provider,model){
 async function request(cfg,options){
  const key=personalKey(cfg),shared=classRoute(cfg);if(!key&&!shared)throw error('key','请先配置自己的 API Key');
  const model=shared?CLASS_AGNES_MODEL:modelFor(cfg.provider,cfg.model);
- const service=cfg.provider==='deepseek'?'deepseek':cfg.region==='china'?'agnesChina':'agnes';
+ const service=cfg.provider==='deepseek'?'deepseek':regionFor(cfg.region)==='china'?'agnesChina':'agnes';
  const list=shared?[shared+'/v1']:routes[service],order=cfg.route==='alternate'&&list.length===2?[list[1],list[0]]:cfg.route==='primary'?[list[0]]:list;
  const fetcher=options.fetcher||root.fetch.bind(root),timeout=options.timeout||18000,idle=options.idle||45000;
  let last;
@@ -93,6 +94,6 @@ async function request(cfg,options){
  }
  throw last||error('network','无法连接服务商');
 }
-const api={routes,request,modelFor,canRequest,classConfigured};
+const api={routes,request,modelFor,regionFor,canRequest,classConfigured};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.StudyHubAiClient=api;
 })(globalThis);

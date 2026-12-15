@@ -12,16 +12,17 @@ async function copy(text){
 }
 function open(bubble,opts){
  close();const text=String(opts.text||'');if(!text.trim())return;
- const layer=document.createElement('div');layer.className='chat-action-layer';const box=document.createElement('div');box.className='chat-action-menu';box.setAttribute('role','group');box.setAttribute('aria-label','消息操作');layer.append(box);
+ const layer=document.createElement('div');layer.className='chat-action-layer';const box=document.createElement('div');box.className='chat-action-menu';if(bubble.closest('.agent-dark'))box.classList.add('is-dark');box.setAttribute('role','group');box.setAttribute('aria-label','消息操作');layer.append(box);
  const make=(label,path,fn)=>{const b=document.createElement('button');b.type='button';b.append(svg(path),document.createTextNode(label));b.onclick=()=>{close();fn()};box.append(b)};
  make('复制','M8 8h12v12H8z M16 8V4H4v12h4',async()=>notice(await copy(text)?'已复制':'复制失败，请检查浏览器权限'));
  if(opts.edit)make('编辑','M4 20h4L20 8l-4-4L4 16z M14 6l4 4',()=>opts.edit(text));
  document.body.append(layer);
  const rect=bubble.getBoundingClientRect(),b={width:box.offsetWidth,height:box.offsetHeight},vv=root.visualViewport,left=vv?.offsetLeft||0,top=vv?.offsetTop||0,width=vv?.width||innerWidth,height=vv?.height||innerHeight;
  const above=rect.top-top>b.height+12;
- box.style.left=Math.max(left+8,Math.min(left+width-b.width-8,rect.left+(rect.width-b.width)/2))+'px';
+ box.style.left=Math.max(left+8,Math.min(left+width-b.width-8,opts.edit?rect.right-b.width:rect.left+(rect.width-b.width)/2))+'px';
  box.style.top=Math.max(top+8,Math.min(top+height-b.height-8,above?rect.top-b.height-8:rect.bottom+8))+'px';
- box.style.transformOrigin=above?'bottom center':'top center';
+ box.style.setProperty('--chat-action-rise',above?'8px':'-8px');
+ box.style.setProperty('--chat-action-origin',above?'bottom':'top');
  layer.onclick=e=>{if(e.target===layer)close()};activeMenu={layer};
  // Commit the collapsed style first, then start the transition in the same task.
  // Avoid relying on a second animation frame (which a background WebView may throttle).

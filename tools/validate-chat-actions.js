@@ -14,6 +14,10 @@ const event=(node,type,x=20)=>node.dispatchEvent(new PointerEvent(type,{bubbles:
  event(user,'pointerdown');event(user,'pointermove',45);await wait(550);check(!document.querySelector('.chat-action-layer'),'drag opened menu');event(user,'pointerup');
  event(user,'pointerdown');await wait(550);event(user,'pointerup');await wait(40);
  let m=await menuWith(2);
+ const menu=m.querySelector('.chat-action-menu'),buttons=[...menu.querySelectorAll('button')];
+ check(getComputedStyle(menu).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(menu).boxShadow==='none','shared menu surface returned');
+ check(buttons.every(b=>getComputedStyle(b).borderRadius==='999px'&&getComputedStyle(b).backgroundImage.includes('linear-gradient')&&getComputedStyle(b).boxShadow!=='none'),'capsule material missing');
+ check(getComputedStyle(buttons[1]).transitionDelay.includes('0.07s'),'second capsule not staggered');
  m.querySelectorAll('button')[1].click();check(edited==='泰勒 法约尔 韦伯'&&document.getElementById('draft').value===edited,'edit failed');await wait(340);
  event(assistant,'pointerdown');await wait(550);event(assistant,'pointerup');await wait(40);
  m=await menuWith(1);m.querySelector('button').click();await wait(30);check(copied==='科学管理理论','copy failed');

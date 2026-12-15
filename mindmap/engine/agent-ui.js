@@ -270,7 +270,7 @@ panel.addEventListener('pointerup',e=>{
 panel.addEventListener('click',e=>{if(e.detail&&performance.now()<suppressHistoryClick){suppressHistoryClick=0;e.preventDefault();e.stopImmediatePropagation()}},true);
 
 function config(){
- const provider=storageGet('studyhub_ai_provider')==='deepseek'?'deepseek':'agnes',region=storageGet('studyhub_agnes_region')==='china'?'china':'international';
+ const provider=storageGet('studyhub_ai_provider')==='deepseek'?'deepseek':'agnes',region=client.regionFor(storageGet('studyhub_agnes_region'));
  return {provider,region,route:storageGet('studyhub_agnes_route')||'auto',model:client.modelFor(provider,storageGet(provider==='agnes'?'studyhub_agnes_model':'studyhub_deepseek_model')),apiKey:storageGet(provider==='deepseek'?'studyhub_deepseek_key':region==='china'?'studyhub_agnes_key_cn':'studyhub_agnes_key')};
 }
 function refresh(){provider.textContent=config().provider==='agnes'?'Agnes AI':'DeepSeek';provider.title='单击切换 · 长按设置'}

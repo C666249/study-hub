@@ -670,6 +670,9 @@ html.quiz-answer-in-place{overflow-anchor:none}
 #quiz-c-dock{display:grid;grid-template-columns:1fr 54px 1fr;gap:6px;padding-block:7px}
 #quiz-c-dock button{min-height:46px;display:flex;align-items:center;justify-content:center;gap:5px;color:var(--q-blue);background:none;border:none;font-size:13px;border-radius:9px}
 #quiz-c-dock button:active:not(:disabled){background:var(--q-row)}
+/* Only the central AI trigger: no rectangular touch press/focus fill. */
+#quiz-c-dock button.quiz-c-ai{background:transparent;box-shadow:none;-webkit-tap-highlight-color:transparent}
+#quiz-c-dock button.quiz-c-ai:active:not(:disabled),#quiz-c-dock button.quiz-c-ai:focus:not(:focus-visible){background:transparent;box-shadow:none;outline:none}
 #quiz-c-dock svg,.quiz-c-source svg{display:block;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
 #quiz-c-dock .quiz-c-ai svg{width:43px;height:36px}
 .quiz-c-ai svg text{fill:currentColor;stroke:none;font:italic bold 16px Georgia,serif;letter-spacing:-.7px}
@@ -3057,7 +3060,7 @@ function setDeepseekKey(k){if(k)localStorage.setItem('studyhub_deepseek_key',k);
 function getAgnesKey(region){return localStorage.getItem(region==='china'?'studyhub_agnes_key_cn':'studyhub_agnes_key')||''}
 function setAgnesKey(region,k){const name=region==='china'?'studyhub_agnes_key_cn':'studyhub_agnes_key';if(k)localStorage.setItem(name,k);else localStorage.removeItem(name)}
 function getAiSystemPrompt(){ var tk=getAiTokens(); var base='你是一个学习答疑助手。根据题目和知识点信息，用中文回答。\n\n使用 markdown 让输出清晰：\n- **重点概念**用粗体\n- 分点用 - 列表\n- 关键词用 `代码块` 突出\n- 引用原文用 > 引用块'; if(tk===400) return base+'\n\n**当前为快速模式：请简洁回答，控制在3句话以内，直击要点。**'; if(tk===1000) return base+'\n\n**当前为深度模式：可以展开详细分析，逐项推理，引用原文或法条。**'; return base+'\n\n简单问题简洁答，复杂问题结构化答。'; }
-function getAiConfig(){const provider=getAiProvider(),region=localStorage.getItem('studyhub_agnes_region')==='china'?'china':'international';return {provider,region,route:localStorage.getItem('studyhub_agnes_route')||'auto',model:StudyHubAiClient.modelFor(provider,localStorage.getItem(provider==='agnes'?'studyhub_agnes_model':'studyhub_deepseek_model')),apiKey:provider==='deepseek'?getDeepseekKey():getAgnesKey(region)}}
+function getAiConfig(){const provider=getAiProvider(),region=StudyHubAiClient.regionFor(localStorage.getItem('studyhub_agnes_region'));return {provider,region,route:localStorage.getItem('studyhub_agnes_route')||'auto',model:StudyHubAiClient.modelFor(provider,localStorage.getItem(provider==='agnes'?'studyhub_agnes_model':'studyhub_deepseek_model')),apiKey:provider==='deepseek'?getDeepseekKey():getAgnesKey(region)}}
 const AI_TOKEN_LEVELS = [{v:400,label:'⚡ 快速'},{v:600,label:'📖 普通'},{v:1000,label:'🔬 深度'}];
 function getAiTokens() { var v=parseInt(localStorage.getItem('studyhub_ai_tokens')); return v===400||v===600||v===1000?v:600; }
 function setAiTokens(v) { localStorage.setItem('studyhub_ai_tokens',v+''); var labels={400:'⚡ 快速模式',600:'📖 普通模式',1000:'🔬 深度模式'}; showToast('已切换至 '+labels[v],'info'); }
