@@ -105,6 +105,40 @@ const criminalLinks=criminal.map(q=>{
 });
 assert.equal(criminalLinks.length,bySubject.get('刑事诉讼法学').size);
 console.log(criminalLinks.length+' / '+criminal.length+' criminal questions link to exact non-root knowledge nodes');
+// The textbook topic list is a curated, complete, stable ID partition, not a tag cloud.
+const topics=load('src/criminal-procedure-topics.js','StudyHubCriminalTopics');
+assert.equal(topics.schema,1);assert.equal(topics.bankSubject,'刑事诉讼法学');
+assert.ok(source.includes('/study-hub/src/criminal-procedure-topics.js'),'Canonical site must load the verified topic partition');
+const exactLabels=[
+ '刑事诉讼法概述','刑事诉讼法的基本原则','刑事诉讼中的专门机关和诉讼参与人','管辖','回避','辩护与代理','刑事证据与证明','强制措施','附带民事诉讼','期间、送达',
+ '立案','侦查','起诉','刑事审判概述','第一审程序','第二审程序','死刑复核程序','审判监督程序','执行','未成年人刑事案件诉讼程序',
+ '当事人和解的公诉案件诉讼程序','缺席审判程序','逃匿、死亡案件违法所得的没收程序','依法不负刑事责任的精神病人的强制医疗程序','附录：监察法易考知识点'
+];
+assert.deepEqual(topics.chapters.map(ch=>ch.label),exactLabels,'Match the 25 textbook labels and order, no additional chapters');
+const fullSet=new Set(criminal.map(q=>q.id)),assigned=new Map();
+const guided=['003','009','023','034','045','050','065','082','099','105','111','116','133','143','152','182','194','199','207','221','231','235','240','243','249'];
+for(const [i,ch] of topics.chapters.entries()){
+ assert.equal(ch.id,String(i+1).padStart(2,'0'),'Stable topic number');
+ assert.equal(ch.guide,'book-p'+guided[i],'Topic must correspond to its real textbook guide chapter');
+ assert.ok(nodesByChapter.has('criminal-procedure/'+ch.guide),'Missing guide '+ch.guide);
+ assert.ok(Array.isArray(ch.questionIds),'Missing topic list '+ch.id);
+ for(const id of ch.questionIds){
+  assert.ok(fullSet.has(id),'Unknown criminal question in topic '+id);
+  assert.ok(!assigned.has(id),'Question assigned more than once '+id);
+  assigned.set(id,ch.id);
+ }
+}
+assert.deepEqual([...fullSet].filter(id=>!assigned.has(id)),[],'Every question must have one reviewed textbook topic');
+const normalize=s=>String(s??'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
+const duplicateTopics=new Map();
+for(const q of criminal){
+ const form=JSON.stringify([normalize(q.question),Object.values(q.options??{}).map(normalize).sort()]);
+ const current=assigned.get(q.id),prior=duplicateTopics.get(form);
+ if(prior)assert.equal(current,prior.topic,'Same normalized question + options split between topics: '+prior.id+' and '+q.id);
+ duplicateTopics.set(form,{id:q.id,topic:current});
+}
+console.log('25 exact textbook topics · '+assigned.size+' one-topic IDs · '+duplicateTopics.size+' unique normalized question/option texts');
+
 // Imported historical papers remain separate, complete, and linked by actual ID.
 const archives=criminal.filter(q=>q.id.startsWith('cpl-finals-p'));
 assert.equal(archives.length,295,'Expected five complete historical papers');

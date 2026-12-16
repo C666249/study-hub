@@ -577,6 +577,27 @@ body.hub-dark.hub-home-screen #app .tag-card{background:#222b37;color:#e4ebf3;bo
 body.hub-dark #app .kp-index,body.hub-dark #app .kp-meta{color:#a4b4c3}
 body.hub-home-screen #app .section-title{color:#657a88;font-weight:600}
 body.hub-dark.hub-home-screen #app .section-title{color:#a5b5c5}
+/* The twenty-five textbook topics use one compact vertical list and the existing measured disclosure. */
+body.hub-home-screen #app .criminal-topic-card{min-height:0}
+.criminal-topic-trigger{display:flex;align-items:center;gap:10px;min-height:57px;padding:9px 12px 9px 7px}
+.criminal-topic-trigger .kp-index{width:32px;flex:0 0 32px;display:grid;place-items:center}
+.criminal-topic-trigger .kp-title{flex:1;min-width:0}
+.criminal-topic-trigger .kp-meta{white-space:nowrap;flex:none}
+.criminal-topic-trigger:focus-visible{outline-offset:1px}
+.criminal-topic-trigger[disabled]{opacity:.62;cursor:not-allowed}
+.criminal-topic-caption{margin:1px 4px 10px;font-size:12px;line-height:1.65;color:#526875}
+body.hub-dark .criminal-topic-caption{color:#a4b4c3}
+.criminal-topic-caption span{display:block}
+.criminal-topic-pools .hw-action-inner{padding:0 12px 10px}
+.criminal-topic-pools .hw-action-row{padding-top:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.criminal-topic-pools button{background:#eef5fc;color:#21507f}
+.criminal-topic-pools button[data-archived='true']{background:#f5f1e9;color:#634b2b}
+.criminal-topic-pools button:disabled{background:transparent;color:#647783;opacity:.68}
+.criminal-topic-pools .study-archive-note{margin:7px 1px 0;line-height:1.5}
+body.hub-dark .criminal-topic-pools button{background:#2b4158;color:#d4e9ff}
+body.hub-dark .criminal-topic-pools button[data-archived='true']{background:#43392e;color:#f1dfc2}
+body.hub-dark .criminal-topic-pools button:disabled{background:transparent;color:#a4b4c3}
+
 .hub-section-control{width:100%;text-align:left;border:0;background:none;color:inherit}
 .hub-section-control:focus:not(:focus-visible),.tag-card:focus:not(:focus-visible){outline:none}
 @media(prefers-reduced-motion:reduce){.hub-section-control span[id$='_arrow'],.tag-card{transition:none!important}}
@@ -598,6 +619,7 @@ body.hub-dark.hub-home-screen #app .section-title{color:#a5b5c5}
 <script src="src/elastic-tabs.js"></script>
 <script src="../mindmap/catalog.js"></script>
 <script src="../mindmap/question-links.js"></script>
+<script src="/study-hub/src/criminal-procedure-topics.js"></script>
 <link rel="stylesheet" href="src/navigation.css">
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
 <script>mermaid.initialize({startOnLoad:false,theme:"neutral",securityLevel:"loose"});</script>
@@ -1442,6 +1464,48 @@ async function loadBuiltInQuestions(subject){
 const isArchive=q=>q?.answerSource==='archived-paper';
 const reviewOnly=q=>isArchive(q)&&(q.type==='short'||q.reviewOnly===true);
 const regularQuestions=()=>ALL_QUESTIONS.filter(q=>!isArchive(q));
+// The canonical criminal-procedure subject gets one curated textbook category per ID.
+// Keep all existing tag/search, grading and persistence behavior for other entry points.
+const criminalTopicData=window.StudyHubCriminalTopics;
+const criminalChapters=criminalTopicData?.schema===1?criminalTopicData.chapters:[];
+const criminalTopicById=new Map(criminalChapters.map(ch=>[ch.id,ch]));
+const criminalQuestionTopic=new Map(criminalChapters.flatMap(ch=>ch.questionIds.map(id=>[id,ch.id])));
+let criminalOpenTopic='';
+function isCriminalTopicBank(){
+    return currentSubject==='刑事诉讼法学';
+}
+function openCriminalTopic(button){
+    if(!isCriminalTopicBank()||currentView!=='home')return;
+    const id=button.dataset.criminalTopic;
+    if(!criminalTopicById.has(id))return;
+    const opening=button.getAttribute('aria-expanded')!=='true';
+    const previous=criminalOpenTopic&&document.querySelector('[data-criminal-topic="'+criminalOpenTopic+'"]');
+    if(opening&&previous&&previous!==button&&previous.getAttribute('aria-expanded')==='true')toggleHwActionDrawer(previous);
+    toggleHwActionDrawer(button);
+    criminalOpenTopic=opening?id:'';
+}
+function renderCriminalTopicRows(){
+    if(!criminalChapters.length)return '<p class="criminal-topic-caption" role="status">专题目录未加载，请刷新网页。</p>';
+    const counts=new Map(criminalChapters.map(ch=>[ch.id,{regular:0,archive:0}]));
+    let total=0, archived=0;
+    for(const q of ALL_QUESTIONS){
+        const c=counts.get(criminalQuestionTopic.get(q.id));
+        if(!c)continue;
+        if(isArchive(q)){c.archive++;archived++;}else c.regular++;
+        total++;
+    }
+    const heading='<p class="criminal-topic-caption"><b>25 个专题 · '+total+' 题</b><span>常规练习 '+(total-archived)+' · 历年卷 '+archived+'。点专题选题源。</span></p>';
+    const missing=total<ALL_QUESTIONS.length?'<p class="criminal-topic-caption" role="status">有新增题暂未同步专题，可在作业练习找到。</p>':'';
+    return heading+missing+criminalChapters.map(ch=>{
+        const n=counts.get(ch.id), sum=n.regular+n.archive, open=criminalOpenTopic===ch.id, drawer='criminal-topic-'+ch.id;
+        // Only show sources this section really has; its headline always shows the combined count.
+        const source=(archived,name,count)=>count?
+            '<button type="button" data-topic-source="'+(archived?'archive':'regular')+'" data-archived="'+archived+'" onclick="startPractice({topic:\''+ch.id+'\',archive:'+archived+'})">'+name+' '+count+' 题</button>':
+            '<button type="button" disabled>'+name+'暂无</button>';
+        return '<div class="tag-card criminal-topic-card" data-topic-card="'+ch.id+'"><button type="button" class="hw-action-head criminal-topic-trigger" data-criminal-topic="'+ch.id+'" aria-expanded="'+open+'" aria-controls="'+drawer+'" '+(sum?'onclick="openCriminalTopic(this)"':'disabled')+'><span class="kp-index">'+ch.id+'</span><span class="kp-title">'+escapeContentHtml(ch.label)+'</span><span class="kp-meta">'+(sum?sum+' 题':'暂无题目')+'<svg class="hw-action-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></span></button><div id="'+drawer+'" class="hw-action-drawer criminal-topic-pools" aria-hidden="'+(!open)+'" '+(open?'style="height:auto"':'inert')+'><div class="hw-action-inner"><div class="hw-action-row">'+source(false,'常规练习',n.regular)+source(true,'历年卷',n.archive)+'</div>'+(n.archive?'<p class="study-archive-note">历年卷按原卷核对，争议题和主观题不计分。</p>':'')+'</div></div></div>';
+    }).join('');
+}
+
 function refreshStudyContent(){
     // Explicit fresh HTML load; keep current hash and all device-local data.
     const url=new URL(location.href);url.pathname='/study-hub/';url.searchParams.set('refresh',Date.now().toString());location.replace(url.href);
@@ -1643,12 +1707,15 @@ function startPractice(opts = {}, replaceLevel=false) {
     }
     if(currentView==='quiz')replaceLevel=true;
     if(requestedSubject && requestedSubject!==currentSubject){document.getElementById("subject-load-status").textContent="正在加载所选科目，请稍候再开始练习";return;}
+    const spec=opts.topic==null?null:(isCriminalTopicBank()?criminalTopicById.get(opts.topic):null);
+    if(opts.topic!=null&&!spec)return;
+    if(spec&&!ALL_QUESTIONS.some(q=>criminalQuestionTopic.get(q.id)===spec.id&&isArchive(q)===!!opts.archive))return;
     rememberRoute();
     isExamMode = false;
     sessionWrongIds = [];
     currentHomework = opts.hw || 'all';
     currentType = opts.type || 'all';
-    currentTag = opts.tag || null;
+    currentTag = spec?.label || opts.tag || null;
     currentShuffleMode = opts.shuffle || false;
     currentWrongOnlyMode = opts.wrongOnly || false;
     currentFavoritesOnlyMode = opts.favOnly || false;
@@ -1660,6 +1727,7 @@ function startPractice(opts = {}, replaceLevel=false) {
     const explicit=(opts.hw&&opts.hw!=='all')||opts.wrongOnly||opts.favOnly||opts.searchIds||opts.archive;
     let pool = explicit ? [...ALL_QUESTIONS] : regularQuestions();
     if (opts.archive) pool=pool.filter(isArchive);
+    if (spec) pool=pool.filter(q=>criminalQuestionTopic.get(q.id)===spec.id&&isArchive(q)===!!opts.archive);
     if (opts.choiceOnly) pool=pool.filter(q=>q.type==='single'||q.type==='multiple');
     if (opts.hw && opts.hw !== 'all') pool = pool.filter(q => String(q.homework) === String(opts.hw));
     if (opts.type && opts.type !== 'all') pool = pool.filter(q => q.type === opts.type);
@@ -2469,7 +2537,8 @@ function renderHome() {
     const allFav = favs.length;
     const total = ALL_QUESTIONS.length;
     const regular = regularQuestions();
-    const kpStats = getKnowledgePointStats(regular);
+    const criminalTopics=isCriminalTopicBank();
+    const kpStats = criminalTopics?{}:getKnowledgePointStats(regular);
     const isDark = currentTheme === 'dark';
 
     // 动态作业列表
@@ -2595,7 +2664,7 @@ function renderHome() {
             </div>
         </div>
 
-        ${Object.keys(kpStats).length > 0 ? `
+        ${criminalTopics||Object.keys(kpStats).length > 0 ? `
         <!-- Knowledge Points -->
         <div>
             <button type="button" class="section-title hub-section-control flex items-center gap-1.5 cursor-pointer select-none" aria-controls="kp-section" aria-expanded="${!collapsedSections.has('kp-section')}" onclick="toggleSection('kp-section')">
@@ -2603,7 +2672,7 @@ function renderHome() {
                 <span id="kp-section_arrow" class="text-xs transition-transform duration-200" style="display:inline-block;transform:rotate(${collapsedSections.has('kp-section')?'-90deg':'0deg'})" aria-hidden="true">▼</span>
             </button>
             <div id="kp-section" class="space-y-2 ${collapsedSections.has('kp-section')?'hidden':''}">
-                ${Object.entries(kpStats).sort((a,b) => extractSortNum(a[0]) - extractSortNum(b[0])).map(([name, cnt], i) => {
+                ${criminalTopics?renderCriminalTopicRows():Object.entries(kpStats).sort((a,b) => extractSortNum(a[0]) - extractSortNum(b[0])).map(([name, cnt], i) => {
                     const c = KP_COLORS[i % KP_COLORS.length];
                     return `
                     <button onclick="startPractice({tag:${escapeContentHtml(JSON.stringify(name))}})"
