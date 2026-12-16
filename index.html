@@ -663,6 +663,13 @@ body.hub-dark.hub-home-screen #app .section-title{color:#a5b5c5}
 #quiz-screen #quiz-multi-confirm:focus-visible{outline:2px solid var(--q-blue);outline-offset:2px}
 #quiz-screen .quiz-retry{color:var(--q-muted);font-size:12px;padding-inline:4px;white-space:nowrap}
 html.quiz-answer-in-place{overflow-anchor:none}
+.study-archive-note{font-size:13px;line-height:1.65;margin:4px 0 12px;color:#825127}
+.hub-dark .study-archive-note,.home-dark .study-archive-note{color:#f0c996}
+.archive-drills{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding-bottom:4px}
+.archive-drills button{padding:8px 11px;min-height:40px;border-radius:12px;background:#e1edff;color:#164b9e;font-size:14px;font-weight:600}
+.archive-drills button:first-child{background:#2563eb;color:white}
+.study-archive-answer{padding-top:14px;border-top:1px solid var(--q13-edge)}
+#quiz-screen #quiz-question-area .quiz-c-option.study-selected-neutral{box-shadow:inset 0 0 0 1.5px var(--q-blue),var(--q13-shadow)!important}
 .quiz-answer-comparison{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 0;margin:0 0 14px;font-size:14px;line-height:1.65;align-items:baseline}
 .quiz-answer-comparison dt{font-weight:500}.quiz-answer-comparison dd{margin:0;font-weight:720;letter-spacing:.055em;overflow-wrap:anywhere}
 .quiz-answer-comparison .is-wrong{color:var(--quiz-wrong)}.quiz-answer-comparison .is-correct{color:var(--quiz-ok)}
@@ -1408,7 +1415,7 @@ const SUBJECT_BANKS = {
   "行测": "/study-hub/data/stable-xingce-image.json",
   "管理学": "/study-hub/v1.2/data/管理学.json",
   "治安管理学": "/study-hub/data/public-security-hukou.json",
-  "刑事诉讼法学": "/study-hub/v1.2/data/刑事诉讼法学.json"
+  "刑事诉讼法学": ["/study-hub/v1.2/data/刑事诉讼法学.json", "/study-hub/data/criminal-procedure-finals.json"]
 };
 const SUBJECT_LIST = [...new Set(['刑事诉讼法学','治安管理学','管理学','马原','行政法','行测'].filter(s=>Object.hasOwn(SUBJECT_BANKS,s)).concat(Object.keys(SUBJECT_BANKS)))];
 
@@ -1421,7 +1428,20 @@ function versionStudyUrl(value,base=document.baseURI){
     if(studyHubRevision&&url.origin===location.origin)url.searchParams.set('rev',studyHubRevision);
     return url.href;
 }
-function subjectBankUrl(subject){return versionStudyUrl(SUBJECT_BANKS[subject]);}
+// Load all parts atomically: never prune saved IDs against a half-loaded bank.
+async function loadBuiltInQuestions(subject){
+    const parts=await Promise.all([].concat(SUBJECT_BANKS[subject]).map(async path=>{
+        const response=await fetch(versionStudyUrl(path),{cache:'no-cache'});
+        if(!response.ok)throw new Error('HTTP '+response.status);
+        const rows=await response.json();
+        if(!Array.isArray(rows)||!rows.length)throw new Error('题库内容不完整');
+        return rows;
+    }));
+    return parts.flat();
+}
+const isArchive=q=>q?.answerSource==='archived-paper';
+const reviewOnly=q=>isArchive(q)&&(q.type==='short'||q.reviewOnly===true);
+const regularQuestions=()=>ALL_QUESTIONS.filter(q=>!isArchive(q));
 function refreshStudyContent(){
     // Explicit fresh HTML load; keep current hash and all device-local data.
     const url=new URL(location.href);url.pathname='/study-hub/';url.searchParams.set('refresh',Date.now().toString());location.replace(url.href);
@@ -1550,9 +1570,7 @@ async function switchSubject(subject,origin=null) {
         }
         if (!SUBJECT_LIST.includes(subject)) return;
         if (!SUBJECT_DATA[subject]) {
-            const response = await fetch(subjectBankUrl(subject),{cache:'no-cache'});
-            if (!response.ok) throw new Error('HTTP '+response.status);
-            SUBJECT_DATA[subject] = await response.json();
+            SUBJECT_DATA[subject] = await loadBuiltInQuestions(subject);
         }
         if (request !== subjectRequest) return;
         if(subject==='行测'){try{await loadPersonalFigureBank();}catch(e){console.warn('个人图推读取失败',e);}}
@@ -1638,7 +1656,11 @@ function startPractice(opts = {}, replaceLevel=false) {
     currentQuestionIndex = 0;
     currentMultipleSelections = {};
 
-    let pool = [...ALL_QUESTIONS];
+    // Historical answer sheets only enter an explicit drill or saved review.
+    const explicit=(opts.hw&&opts.hw!=='all')||opts.wrongOnly||opts.favOnly||opts.searchIds||opts.archive;
+    let pool = explicit ? [...ALL_QUESTIONS] : regularQuestions();
+    if (opts.archive) pool=pool.filter(isArchive);
+    if (opts.choiceOnly) pool=pool.filter(q=>q.type==='single'||q.type==='multiple');
     if (opts.hw && opts.hw !== 'all') pool = pool.filter(q => String(q.homework) === String(opts.hw));
     if (opts.type && opts.type !== 'all') pool = pool.filter(q => q.type === opts.type);
     if (opts.tag) pool = getQuestionsByTag(opts.tag, pool);
@@ -1697,7 +1719,7 @@ function startExam() {
     sessionWrongIds = [];
     currentQuestionIndex = 0;
     currentMultipleSelections = {};
-    questionList = shuffleArray([...ALL_QUESTIONS]);
+    questionList = shuffleArray(regularQuestions());
     userAnswers = {};
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
     questionList.forEach(q => { userAnswers[q.id] = saved[q.id] || null; });
@@ -1900,7 +1922,7 @@ function knowledgeHref(s,c,link=null,embed=false){
 function knowledgeCards(){
     const term=knowledgeQuery.trim().toLowerCase();
     const entries=knowledgeSubjects().filter(s=>knowledgeSubject==='all'||s.id===knowledgeSubject).flatMap(s=>[...s.chapters,...(s.flows||[])].filter(c=>(knowledgeKind==='all'||knowledgeKind===(c.kind||'mindmap'))&&(s.name+' '+c.label+' '+c.title+' '+(c.kind==='flowchart'?'流程图':'思维导图')).toLowerCase().includes(term)).map(c=>({s,c})));
-    return entries.map(({s,c})=>'<a class="glass-card knowledge-chapter" href="'+escapeContentHtml(knowledgeHref(s,c))+'" data-knowledge-subject="'+escapeContentHtml(s.id)+'" data-knowledge-chapter="'+escapeContentHtml(c.id)+'"><div class="min-w-0 flex-1"><small>'+escapeContentHtml(s.name+' · '+c.label+' · '+(c.kind==='flowchart'?'流程图':'思维导图'))+'</small><strong>'+escapeContentHtml(c.title)+'</strong><span class="knowledge-meta">'+escapeContentHtml(c.pages)+(c.kind==='flowchart'?' 页流程原图 · ':c.sourceType==='pdf'?' 页法规原文 · ':' 页原文 · ')+escapeContentHtml(c.kind==='flowchart'?c.stages:c.nodes)+(c.kind==='flowchart'?' 个流程阶段':' 个知识节点')+'</span></div><span class="knowledge-chevron" aria-hidden="true">›</span></a>').join('')||'<p class="knowledge-empty">暂无匹配章节。</p>';
+    return entries.map(({s,c})=>'<a class="glass-card knowledge-chapter" href="'+escapeContentHtml(knowledgeHref(s,c))+'" data-knowledge-subject="'+escapeContentHtml(s.id)+'" data-knowledge-chapter="'+escapeContentHtml(c.id)+'"><div class="min-w-0 flex-1"><small>'+escapeContentHtml(s.name+' · '+c.label+' · '+(c.kind==='flowchart'?'流程图':'思维导图'))+'</small><strong>'+escapeContentHtml(c.title)+'</strong><span class="knowledge-meta">'+escapeContentHtml(c.pages)+(c.kind==='flowchart'?' 页流程原图 · ':c.sourceType==='exam-review'?' 套历史卷 · ':c.sourceType==='pdf'?' 页法规原文 · ':' 页原文 · ')+escapeContentHtml(c.kind==='flowchart'?c.stages:c.nodes)+(c.kind==='flowchart'?' 个流程阶段':' 个知识节点')+'</span></div><span class="knowledge-chevron" aria-hidden="true">›</span></a>').join('')||'<p class="knowledge-empty">暂无匹配章节。</p>';
 }
 function renderKnowledge(){
     const subjects=knowledgeSubjects();
@@ -1915,7 +1937,7 @@ function filterKnowledge(value){
 function knowledgeQuestionLink(q){
     if(!q)return '';
     const link=window.StudyHubKnowledgeLinks?.[q.id];if(!link)return '';
-    const entry=knowledgeChapter(link.subject,link.chapter);if(!entry||entry.s.name!==currentSubject)return '';
+    const entry=knowledgeChapter(link.subject,link.chapter);if(!entry||(entry.s.bankSubject??entry.s.name)!==currentSubject)return '';
     const href=knowledgeHref(entry.s,entry.c,link);
     return '<a class="knowledge-link" href="'+escapeContentHtml(href)+'" data-knowledge-question="'+escapeContentHtml(q.id)+'" aria-label="查看知图：'+escapeContentHtml(link.title)+'" title="'+escapeContentHtml(link.title)+'">'+knowledgeIcon+'<span>查看知图</span></a>';
 }
@@ -2105,14 +2127,15 @@ function submitAnswer(qid, answer) {
         return;
     }
 
-    const correct = isAnswerCorrect(answer, q.answer, q.type);
+    const correct = !reviewOnly(q)&&isAnswerCorrect(answer, q.answer, q.type);
     // 收藏巩固模式：不操作错题列表，答对不移除
-    if (!currentFavReviewMode) {
+    // A historical discrepancy is progress only, never a new wrong answer.
+    if (!reviewOnly(q) && !currentFavReviewMode) {
         const wrongIds = getWrongQuestions();
         if (correct) { const idx = wrongIds.indexOf(qid); if (idx >= 0) wrongIds.splice(idx, 1); }
         else { if (!wrongIds.includes(qid)) wrongIds.push(qid); if (!sessionWrongIds.includes(qid)) sessionWrongIds.push(qid); }
         saveWrongQuestions(wrongIds);
-    } else {
+    } else if (!reviewOnly(q)) {
         // 收藏巩固模式：只记录 session 错题（用于结果页「重做本轮错题」）
         if (!correct && !sessionWrongIds.includes(qid)) sessionWrongIds.push(qid);
     }
@@ -2428,7 +2451,7 @@ function handleSearchInput(val) {
 function getAnsweredCount() { return questionList.filter(q => userAnswers[q.id]).length; }
 function getCorrectCount() {
     return questionList.filter(q => {
-        const ua = userAnswers[q.id]; if (!ua) return false;
+        const ua = userAnswers[q.id]; if (!ua||reviewOnly(q)) return false;
         if (q.type === 'short') return true; // 简答题标记已复习即算完成
         return isAnswerCorrect(ua, q.answer, q.type);
     }).length;
@@ -2445,7 +2468,8 @@ function renderHome() {
     const allWrong = wrong.length;
     const allFav = favs.length;
     const total = ALL_QUESTIONS.length;
-    const kpStats = getKnowledgePointStats(ALL_QUESTIONS);
+    const regular = regularQuestions();
+    const kpStats = getKnowledgePointStats(regular);
     const isDark = currentTheme === 'dark';
 
     // 动态作业列表
@@ -2461,7 +2485,7 @@ function renderHome() {
         const qs = ALL_QUESTIONS.filter(q => q.homework === hw);
         const ans = qs.filter(q => saved[q.id]).length;
         const wr = qs.filter(q => wrong.includes(q.id)).length;
-        hwStats[hw] = { total: qs.length, answered: ans, wrong: wr, label: Object.hasOwn(hwLabels, hw) ? hwLabels[hw] : (typeof hw === 'number' ? '作业'+hw : String(hw)) };
+        hwStats[hw] = { archive:isArchive(qs[0]), total: qs.length, answered: ans, wrong: wr, label: Object.hasOwn(hwLabels, hw) ? hwLabels[hw] : (typeof hw === 'number' ? '作业'+hw : String(hw)) };
     }));
 
     // 暂无数据的科目显示占位
@@ -2529,6 +2553,8 @@ function renderHome() {
                         <span class="text-xs font-bold text-gray-500 tracking-wide">${escapeContentHtml(group.label)}</span><span class="text-xs text-gray-400">(${group.items.length})</span>
                     </button>
                     <div id="hwgroup-${gkSafe}" class="space-y-2 ${gCollapsed?'hidden':''}">
+                        ${hwStats[group.items[0]].archive?`<p class="study-archive-note">选择题含单选、多选。按原卷核对，带提示的题和主观题不计分。历年卷单独练，不混入全局练习与模考。</p>
+                        <div class="archive-drills"><button onclick="startPractice({archive:true,choiceOnly:true})">只练选择 · ${ALL_QUESTIONS.filter(q=>isArchive(q)&&(q.type==='single'||q.type==='multiple')).length} 题</button><button onclick="startPractice({archive:true,type:'judge'})">判断</button><button onclick="startPractice({archive:true,type:'short'})">主观自查</button></div>`:''}
                         ${group.items.map((hw, i) => {
                             const s = hwStats[hw];
                             const hasQ = s.total > 0;
@@ -2625,7 +2651,7 @@ function renderHome() {
                 <button onclick="startPractice({shuffle:true})" class="py-3 bg-blue-500 text-white rounded-xl text-sm font-medium hover:bg-blue-600 transition-all">随机挑战</button>
             </div>
             <button onclick="startExam()" class="w-full py-3 bg-gradient-to-r from-rose-500 to-amber-500 text-white rounded-xl font-bold text-sm hover:from-rose-600 hover:to-amber-600 transition-all">
-                🎯 模拟考试（${total}题）
+                🎯 模拟考试（${regular.length}题）
             </button>
         </div>
 
@@ -2694,9 +2720,9 @@ function renderStudyOptions(q){
     const keys=Array.isArray(q.answer)?q.answer:String(q.answer||'').match(/[A-Z]|对|错/g)||[];
     return '<div class="study-option-list">'+Object.keys(q.options||{}).map(k=>{
         const selected=keys.includes(k);
-        const mark=quizVerdictGlyph(selected,selected?'正确':'错误','study-hand-mark');
+        const mark=reviewOnly(q)?'<span aria-hidden="true"></span>':quizVerdictGlyph(selected,selected?'正确':'错误','study-hand-mark');
         const reason=q.optionAnalysis[k];
-        return '<div class="study-option '+(selected?'study-right':'study-wrong')+'"><span class="study-letter">'+escapeContentHtml(k)+'</span>'+mark+'<div class="study-reason">'+studyInline(reason||'未提供该项的单独理由。')+'</div></div>';
+        return '<div class="study-option '+(reviewOnly(q)?'study-review':selected?'study-right':'study-wrong')+'"><span class="study-letter">'+escapeContentHtml(k)+'</span>'+mark+'<div class="study-reason">'+studyInline(reason||'未提供该项的单独理由。')+'</div></div>';
     }).join('')+'</div>';
 }
 function drawStudyAnalysisMarks(root){
@@ -2805,9 +2831,13 @@ function renderQuiz() {
     const ua = userAnswers[q.id];
     const isAns = !!ua;
     let isCorrect = false;
-    if (isAns) isCorrect = isAnswerCorrect(ua, q.answer, q.type);
+    const neutral=reviewOnly(q);
+    const graded=isAns&&!neutral;
+    if (graded) isCorrect = isAnswerCorrect(ua, q.answer, q.type);
     const isFav = getFavorites().includes(q.id);
 
+    const archiveNote = isArchive(q) ? '<p class="study-archive-note">'+escapeContentHtml(q.paperPosition)+' · '+
+        (q.type==='short'?'自查题，不计分':neutral?'有核对提示，仅供自查，不计分':'按原卷参考答案核对')+'</p>':'';
     const hwLabels = {1:'作业一',2:'作业二'};
     function getHwLabel(hw) { return hwLabels[hw] || (typeof hw === 'number' ? '作业'+hw : String(hw)); }
     // Homework badge already represents its label. Keep source/knowledge tags
@@ -2840,13 +2870,14 @@ function renderQuiz() {
         <div data-quiz-turn="options" class="grid grid-cols-2 gap-3">
             ${['对','错'].map(opt => {
                 let cls = 'border-gray-200 hover:border-green-400 hover:bg-green-50';
-                if (isAns) {
+                if (isAns&&neutral) cls=opt===ua?'study-selected-neutral':'';
+                else if (graded) {
                     if (opt === q.answer) cls = 'border-green-500 bg-green-50 text-green-700';
                     else if (opt === ua && !isCorrect) cls = 'border-red-500 bg-red-50 text-red-700';
                     else cls = 'border-gray-200 text-gray-300';
                 }
                 return `<button onclick="submitAnswer('${q.id}','${opt}')" class="option-btn quiz-c-option quiz-c-boolean p-4 rounded-xl border-2 transition-all font-bold text-center ${cls}">
-                    <div><span class="quiz-c-letter">${opt}</span>${isAns&&(opt===q.answer||opt===ua)?quizVerdictGlyph(opt===q.answer,opt===q.answer?'正确答案':'所选答案错误'):''}</div></button>`;
+                    <div><span class="quiz-c-letter">${opt}</span>${graded&&(opt===q.answer||opt===ua)?quizVerdictGlyph(opt===q.answer,opt===q.answer?'正确答案':'所选答案错误'):''}</div></button>`;
             }).join('')}
         </div>`;
     } else if (q.type === 'single') {
@@ -2854,12 +2885,13 @@ function renderQuiz() {
         <div data-quiz-turn="options" class="space-y-2.5">
             ${Object.entries(q.options||{}).map(([k,v]) => {
                 let cls = 'border-gray-200 hover:border-red-400 hover:bg-red-50';
-                if (isAns) {
+                if (isAns&&neutral) cls=k===ua?'study-selected-neutral':'';
+                else if (graded) {
                     if (k === q.answer) cls = 'border-green-500 bg-green-50 text-green-700';
                     else if (k === ua && !isCorrect) cls = 'border-red-500 bg-red-50 text-red-700';
                     else cls = 'border-gray-200 text-gray-300';
                 }
-                return `<div class="relative"><button onclick="submitAnswer('${q.id}','${k}')" class="option-btn quiz-c-option w-full text-left p-3.5 rounded-xl border-2 ${cls}"><div class="flex items-start gap-2"><span class="quiz-c-letter">${k}</span><div class="flex-1 min-w-0">${optionBody(k,v)}</div>${isAns&&(k===q.answer||k===ua)?quizVerdictGlyph(k===q.answer,k===q.answer?'正确答案':'所选答案错误'):''}</div></button>${optionHasImage(k)?'<button type="button" class="option-image-zoom" onclick="event.stopPropagation();openImageViewer(this.parentElement.querySelector(\'.content-image img\'))" aria-label="放大查看选项'+k+'">⌕</button>':''}</div>`;
+                return `<div class="relative"><button onclick="submitAnswer('${q.id}','${k}')" class="option-btn quiz-c-option w-full text-left p-3.5 rounded-xl border-2 ${cls}"><div class="flex items-start gap-2"><span class="quiz-c-letter">${k}</span><div class="flex-1 min-w-0">${optionBody(k,v)}</div>${graded&&(k===q.answer||k===ua)?quizVerdictGlyph(k===q.answer,k===q.answer?'正确答案':'所选答案错误'):''}</div></button>${optionHasImage(k)?'<button type="button" class="option-image-zoom" onclick="event.stopPropagation();openImageViewer(this.parentElement.querySelector(\'.content-image img\'))" aria-label="放大查看选项'+k+'">⌕</button>':''}</div>`;
             }).join('')}
         </div>`;
     } else if (q.type === 'multiple') {
@@ -2868,14 +2900,28 @@ function renderQuiz() {
             ${Object.entries(q.options||{}).map(([k,v]) => {
                 const sel = isAns ? ua.includes(k) : (currentMultipleSelections[k]||false);
                 let cls = '';
-                if (isAns) {
+                if (isAns&&neutral) cls=sel?'study-selected-neutral':'';
+                else if (graded) {
                     if (q.answer.includes(k)) cls = 'border-green-500 bg-green-50 text-green-700';
                     else if (sel && !q.answer.includes(k)) cls = 'border-red-500 bg-red-50 text-red-700';
                 }
-                return `<div class="relative"><button data-multi-key="${escapeContentHtml(k)}" aria-pressed="${sel}" onclick="toggleMultipleOption('${q.id}','${k}')" class="option-btn quiz-c-option w-full text-left p-3.5 rounded-xl border-2 ${cls}" ${isAns?'disabled':''}><div class="flex items-start gap-2"><span class="quiz-c-letter">${k}</span><div class="flex-1 min-w-0">${optionBody(k,v)}</div>${isAns?(q.answer.includes(k)||sel?quizVerdictGlyph(q.answer.includes(k),q.answer.includes(k)?'正确答案':'所选答案错误'):''):'<span class="shrink-0" data-multi-mark aria-hidden="true">'+quizVerdictGlyph(true,'','quiz-multi-check')+'</span>'}</div></button>${optionHasImage(k)?'<button type="button" class="option-image-zoom" onclick="event.stopPropagation();openImageViewer(this.parentElement.querySelector(\'.content-image img\'))" aria-label="放大查看选项'+k+'">⌕</button>':''}</div>`;
+                return `<div class="relative"><button data-multi-key="${escapeContentHtml(k)}" aria-pressed="${sel}" onclick="toggleMultipleOption('${q.id}','${k}')" class="option-btn quiz-c-option w-full text-left p-3.5 rounded-xl border-2 ${cls}" ${isAns?'disabled':''}><div class="flex items-start gap-2"><span class="quiz-c-letter">${k}</span><div class="flex-1 min-w-0">${optionBody(k,v)}</div>${isAns?(graded&&(q.answer.includes(k)||sel)?quizVerdictGlyph(q.answer.includes(k),q.answer.includes(k)?'正确答案':'所选答案错误'):''):'<span class="shrink-0" data-multi-mark aria-hidden="true">'+quizVerdictGlyph(true,'','quiz-multi-check')+'</span>'}</div></button>${optionHasImage(k)?'<button type="button" class="option-image-zoom" onclick="event.stopPropagation();openImageViewer(this.parentElement.querySelector(\'.content-image img\'))" aria-label="放大查看选项'+k+'">⌕</button>':''}</div>`;
             }).join('')}
         </div>
         ${!isAns ? `<div class="quiz-submit-slot"><button type="button" id="quiz-multi-confirm" onclick="confirmMultipleAnswer('${q.id}')" ${Object.values(currentMultipleSelections).some(Boolean)?'':'disabled'}>确认答案</button></div>` : ''}`;
+    } else if (q.type === 'short'&&isArchive(q)) {
+        answerSection = `
+        <section class="study-c-analysis study-archive-answer">
+            <div><h3>${q.referenceStatus==='inferred'?'补充参考答案':q.legacyBasis?'原卷参考要点（旧法，仅作核对）':'原卷参考要点'}</h3>${renderContentBlocks(null,q.answer,{analysis:true})}</div>
+            ${renderStudyDispute(q.dispute)}
+            <div class="study-c-detail"><h3>${q.legacyBasis?'现行规则与解题思路':'解题思路'}</h3>${explanationBody}</div>
+            ${hasDetail?renderStudyDetail(q.detail):''}
+        </section>
+        <div class="quiz-answer-actions">
+            <button id="quiz-favorite-button" aria-pressed="${isFav}" onclick="toggleFavorite('${q.id}')" class="text-xs font-medium ${isFav?'text-amber-500':'text-gray-400'}">${isFav?'⭐ 已收藏':'☆ 收藏此题'}</button>
+            ${!isAns?`<button class="quiz-retry" type="button" onclick="submitAnswer('${q.id}','已复习')">标记已复习</button>`:`<button class="quiz-retry" type="button" onclick="resetAnswer('${q.id}')">已复习 · 重看</button>`}
+            ${knowledgeQuestionLink(q)}
+        </div>`;
     } else if (q.type === 'short') {
         answerSection = `
         <div class="p-4 bg-orange-50 rounded-xl border border-orange-200">
@@ -2914,14 +2960,14 @@ function renderQuiz() {
                     ${displayTags.map(t => '<span class="px-2 py-0.5 bg-red-50 text-red-400 rounded-full text-xs">'+escapeContentHtml(t)+'</span>').join('')}
                 </div>
 
-                <div data-quiz-turn="stem" class="text-base text-gray-800 leading-relaxed mb-5">${questionBody}</div>
+                ${archiveNote}<div data-quiz-turn="stem" class="text-base text-gray-800 leading-relaxed mb-5">${questionBody}</div>
                 ${answerSection}
 
                 ${isAns && q.type !== 'short' ? `
                 <div id="quiz-answer-feedback" class="mt-5">
-                    <dl class="quiz-answer-comparison" aria-label="答题结果：${isCorrect?'正确':'错误'}">
-                        <dt>我的答案：</dt><dd class="${isCorrect?'is-correct':'is-wrong'}">${escHtml(quizAnswerLetters(ua,q))}</dd>
-                        <dt title="${q.answerSource==='platform'?'学习通判分答案':q.answerSource==='book'?'题册参考答案（未逐题复核）':'正确答案'}">正确答案：</dt><dd class="is-correct">${escHtml(quizAnswerLetters(q.answer,q))}</dd>
+                    <dl class="quiz-answer-comparison" aria-label="${neutral?'原卷对照，不计分':'答题结果：'+(isCorrect?'正确':'错误')}">
+                        <dt>我的答案：</dt><dd class="${neutral?'':isCorrect?'is-correct':'is-wrong'}">${escHtml(quizAnswerLetters(ua,q))}</dd>
+                        <dt title="${isArchive(q)?'历史试卷参考答案':q.answerSource==='platform'?'学习通判分答案':q.answerSource==='book'?'题册参考答案（未逐题复核）':'正确答案'}">${isArchive(q)?'原卷答案':'正确答案'}：</dt><dd class="${neutral?'':'is-correct'}">${escHtml(quizAnswerLetters(q.answer,q))}</dd>
                     </dl>
                     ${renderStudyAnalysis(q,hasExplanation,explanationBody)}
                     <div class="quiz-answer-actions">
@@ -2979,6 +3025,8 @@ function renderResult() {
     const answered = getAnsweredCount();
     const correct = getCorrectCount();
     const wrongInList = sessionWrongIds.length;
+    const archived=questionList.some(isArchive);
+    const scored=answered-questionList.filter(q=>reviewOnly(q)&&userAnswers[q.id]).length;
 
     return `
     <div class="max-w-md mx-auto px-4 py-6">
@@ -3003,11 +3051,12 @@ function renderResult() {
                 <div class="text-xs text-gray-400 mt-1">正确率 ${answered>0?Math.round(correct/answered*100):0}%</div>
             </div>` : ''}
 
-            <div class="text-center text-gray-400 text-sm mb-4">正确率：${answered>0?Math.round(correct/answered*100):0}%</div>
+            <div class="text-center text-gray-400 text-sm mb-4">${archived?'已判分 '+scored+' 题 · ':''}正确率：${scored>0?Math.round(correct/scored*100)+'%':archived?'暂无':'0%'}</div>
+            ${archived?'<p class="study-archive-note">历年卷按原卷参考答案核对。主观题、旧法或疑误题只记录进度，不计入正确率和错题本。</p>':''}
 
             ${wrongInList>0
                 ? `<button onclick="startPractice({searchIds:'${sessionWrongIds.join(',')}',resetWrong:true})" class="w-full py-3 bg-red-500 text-white rounded-xl font-bold text-sm hover:bg-red-600 transition-all mb-3">🔄 重做本轮错题</button>`
-                : `<div class="text-center text-green-500 font-bold text-sm mb-3">🎉 太棒了！本轮全部正确！</div>`}
+                : archived?'':`<div class="text-center text-green-500 font-bold text-sm mb-3">🎉 太棒了！本轮全部正确！</div>`}
 
             <button onclick="goBack()" class="w-full py-3 bg-red-500 text-white rounded-xl font-bold text-sm hover:bg-red-600 transition-all">返回上一层</button>
         </div>
@@ -3382,7 +3431,8 @@ async function sendAiMsg() {
             qCtx += '选项：\n';
             for (const [k,v] of Object.entries(q.options)) qCtx += k+'. '+v+'\n';
         }
-        if (q.answer) qCtx += '正确答案：'+q.answer+'\n';
+        if (isArchive(q)) qCtx += '历年卷，不等同于现行法。'+(q.dispute?.body||'')+'\n';
+        if (q.answer) qCtx += (isArchive(q)?(q.referenceStatus==='inferred'?'补充答案（原卷缺失）：':'原卷参考答案：'):'正确答案：')+q.answer+'\n';
         if (q.explanation) qCtx += '解析：'+q.explanation.substring(0, 300)+'\n';
         if (q.detail) qCtx += '知识点：'+q.detail+'\n';
         qCtx += '\n【科目】'+currentSubject;
@@ -3441,7 +3491,7 @@ function showQuestionNav() {
         var ua = userAnswers[q.id], isAns = !!ua, bg = 'bg-gray-100 text-gray-500';
         if (isAns) {
             var correct = isAnswerCorrect(ua, q.answer, q.type);
-            bg = correct ? 'bg-emerald-100 text-emerald-600' : 'bg-rose-100 text-rose-500';
+            bg = reviewOnly(q)?'bg-blue-100 text-blue-600':correct ? 'bg-emerald-100 text-emerald-600' : 'bg-rose-100 text-rose-500';
         }
         if (i === currentQuestionIndex) bg += ' ring-2 ring-indigo-400';
         h += '<button onclick="jumpToQuestion('+i+')"';
@@ -3561,14 +3611,11 @@ function render(options={}) {
     }
     for (const subj of SUBJECT_LIST) {
         try {
-            const resp = await fetch(subjectBankUrl(subj),{cache:'no-cache'});
-            if (resp.ok) {
-                const data = await resp.json();
-                SUBJECT_DATA[subj] = data;
-                if(subj==='行测'){try{await loadPersonalFigureBank();}catch(e){console.warn('个人图推读取失败',e);}}
-                if (subjectRequest === 0) showSubject(subj, subj==='行测'?mergePersonalFigureBank(data):data);
-                return;
-            }
+            const data = await loadBuiltInQuestions(subj);
+            SUBJECT_DATA[subj] = data;
+            if(subj==='行测'){try{await loadPersonalFigureBank();}catch(e){console.warn('个人图推读取失败',e);}}
+            if (subjectRequest === 0) showSubject(subj, subj==='行测'?mergePersonalFigureBank(data):data);
+            return;
         } catch(e) { /* 继续尝试下一个科目 */ }
     }
     // 所有科目加载失败，显示空状态

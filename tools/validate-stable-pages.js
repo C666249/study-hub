@@ -18,7 +18,12 @@ const {studyInline,studyExplanationLine,renderStudyDetail}=new Function(
  sourceBetween('renderStudyDetail','renderStudyDispute')+
  'return {studyInline,studyExplanationLine,renderStudyDetail};'
 )();
-const regressionQuestion=JSON.parse(read(banks['刑事诉讼法学'].slice('/study-hub/'.length))).find(q=>q.id==='zhonghe2026-005');
+function readBank(url){
+ return [].concat(url).flatMap(part=>{
+  const rows=JSON.parse(read(local(part)));assert.ok(Array.isArray(rows)&&rows.length,'Empty bank file '+part);return rows;
+ });
+}
+const regressionQuestion=readBank(banks['刑事诉讼法学']).find(q=>q.id==='zhonghe2026-005');
 assert.ok(regressionQuestion,'Missing live highlight regression question');
 const highlighted=renderStudyDetail(regressionQuestion.detail);
 assert.match(highlighted,/<strong class="study-key">诉讼效率<\/strong>/);
@@ -31,7 +36,7 @@ assert.doesNotMatch(studyExplanationLine('来源：<script>bad</script>'),/<scri
 
 function local(url){assert.ok(url.startsWith('/study-hub/'),'Stable bank must use an explicit site path: '+url);const p=url.slice('/study-hub/'.length);assert.ok(!p.split('/').includes('..'));return p;}
 for(const [subject,url] of Object.entries(banks)){
- const q=JSON.parse(read(local(url)));assert.ok(Array.isArray(q)&&q.length,'Empty bank '+subject);
+ const q=readBank(url);assert.ok(Array.isArray(q)&&q.length,'Empty bank '+subject);
  const ids=new Set();for(const item of q){assert.ok(typeof item.id==='string'&&item.id,'Missing question ID '+subject);assert.ok(!ids.has(item.id),'Duplicate question ID '+subject+' '+item.id);ids.add(item.id);}
  bySubject.set(subject,ids);console.log(subject+': '+q.length+' questions');
 }
@@ -82,14 +87,35 @@ for(const s of catalog.subjects){
 }
 for(const [id,link] of Object.entries(links)){
  const subject=subjects.get(link.subject);assert.ok(subject,'Unknown link subject '+id);
- assert.ok(bySubject.get(subject.name)?.has(id),'Question ID missing in correct subject '+id);
+ assert.ok(bySubject.get(subject.bankSubject??subject.name)?.has(id),'Question ID missing in correct subject '+id);
  const title=nodesByChapter.get(link.subject+'/'+link.chapter)?.get(link.node);
  assert.equal(title,link.title,'Broken node/title link '+id);
+}
+// Imported historical papers remain separate, complete, and linked by actual ID.
+const archives=readBank(banks['刑事诉讼法学']).filter(q=>q.id.startsWith('cpl-finals-p'));
+assert.equal(archives.length,295,'Expected five complete historical papers');
+for(let i=1;i<=5;i++){
+ const paper=archives.filter(q=>q.id.startsWith('cpl-finals-p'+i+'-'));
+ for(const [type,count] of Object.entries({judge:15,single:25,multiple:10,short:9})){
+  assert.equal(paper.filter(q=>q.type===type).length,count,'Paper '+i+' missing '+type);
+ }
+}
+for(const q of archives){
+ assert.equal(q.answerSource,'archived-paper',q.id);
+ assert.ok(q.answer?.trim()&&q.explanation?.trim()&&q.detail?.trim(),'Missing answer or rationale '+q.id);
+ assert.ok(links[q.id]?.subject==='criminal-procedure'&&links[q.id].node!=='root','Missing map focus '+q.id);
+ if(q.type==='short'||q.dispute)assert.ok(q.reviewOnly,'Do not grade historical disagreements or self-review: '+q.id);
+ if(q.type==='judge')assert.ok(['对','错'].includes(q.answer),q.id);
+ if(q.type==='multiple'||q.type==='single'){
+  assert.ok((q.type==='single'?/^[A-D]$/:/^[A-D]{2,4}$/).test(q.answer),q.id);
+  assert.equal([...new Set(q.answer)].sort().join(''),q.answer,q.id);
+  for(const letter of 'ABCD')assert.ok(q.options?.[letter]?.trim()&&q.optionAnalysis?.[letter]?.trim(),'Incomplete option '+q.id+' '+letter);
+ }
 }
 assert.match(read('v1.2/index.html'),/location\.replace\('\/study-hub\/'\+location\.search\+location\.hash\)/);
 assert.equal(JSON.parse(read('manifest.webmanifest')).start_url,'/study-hub/');
 assert.match(read('android/app/src/main/java/io/github/c666249/studyhub/MainActivity.kt'),/STUDY_HUB_URL = "https:\/\/c666249\.github\.io\/study-hub\/"/);
-assert.match(source,/entry\.s\.name!==currentSubject/);
+assert.match(source,/\(entry\.s\.bankSubject\?\?entry\.s\.name\)!==currentSubject/);
 assert.match(source,/function refreshStudyContent\(/);
 assert.match(source,/cache:'no-cache'/);
 console.log('Validated '+Object.keys(links).length+' precise question-to-node links and canonical entries');

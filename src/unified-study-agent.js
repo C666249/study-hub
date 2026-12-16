@@ -8,12 +8,14 @@ const links=()=>window.StudyHubKnowledgeLinks||{};
 const question=()=>currentView==='quiz'?questionList[currentQuestionIndex]:null;
 const text=x=>typeof x==='string'?x:Array.isArray(x)?x.join('、'):x==null?'':JSON.stringify(x);
 function questionContext(q){
- return {id:q.id,subject:currentSubject,question:text(q.question),options:q.options,answer:q.answer,explanation:text(q.explanation),detail:text(q.detail)};
+ return {id:q.id,subject:currentSubject,question:text(q.question),options:q.options,...(q.answerSource==='archived-paper'
+  ?{archivedAnswer:q.answer,answerBasis:q.sourceNote+' 仅作历史试卷参考，不作为现行法结论',reviewNote:q.dispute?.body,optionAnalysis:q.optionAnalysis}
+  :{answer:q.answer}),explanation:text(q.explanation),detail:text(q.detail)};
 }
 function questionRows(chapterId){
  if(!chapterId)return [];
  const [subject,chapter]=chapterId.split('/');const entry=knowledgeChapter(subject,chapter);
- if(!entry||entry.s.name!==currentSubject)return [];
+ if(!entry||(entry.s.bankSubject??entry.s.name)!==currentSubject)return [];
  return ALL_QUESTIONS.filter(q=>{const l=links()[q.id];return l?.subject===subject&&l.chapter===chapter}).slice(0,80).map(q=>({id:q.id,question:text(q.question).slice(0,350),node:links()[q.id].node}));
 }
 function makeTools(chapter,scene,q){
@@ -25,7 +27,7 @@ function makeTools(chapter,scene,q){
 }
 async function loadChapter(link){
  if(!link)return null;
- const entry=knowledgeChapter(link.subject,link.chapter);if(!entry||entry.s.name!==currentSubject)return null;
+ const entry=knowledgeChapter(link.subject,link.chapter);if(!entry||(entry.s.bankSubject??entry.s.name)!==currentSubject)return null;
  const url=versionStudyUrl('/study-hub/mindmap/chapters/'+entry.s.id+'/'+entry.c.id+'/chapter.js');
  const response=await fetch(url,{cache:'no-cache'});if(!response.ok)throw Error('chapter fetch');
  const source=(await response.text()).trim(),match=source.match(/^window\.KnowledgeChapter\s*=\s*(\{[\s\S]*\})\s*;?$/);
@@ -106,7 +108,7 @@ function openMap(source){
   const chapter=source.KnowledgeChapter;if(!chapter?.id||!chapter.data)return false;
   const [subject,id]=chapter.id.split('/'),entry=knowledgeChapter(subject,id);
   if(!entry||entry.c.title!==chapter.title)return false;
-  return openScene({kind:'map',id:chapter.id,chapterId:chapter.id,subject:entry.s.name,label:entry.s.name+' · '+chapter.title},chapter,null);
+  return openScene({kind:'map',id:chapter.id,chapterId:chapter.id,subject:entry.s.bankSubject??entry.s.name,label:entry.s.name+' · '+chapter.title},chapter,null);
  }catch(_){return false}
 }
 function afterClose(action){

@@ -5,6 +5,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Tab'||e.key.startsWith('Arro
 document.addEventListener('click',e=>{if(e.detail===0||document.documentElement.dataset.inputMode==='keyboard')return;const control=e.target.closest('button,a[href]');if(control&&document.activeElement===control)control.blur()},true);
 
 const data=structuredClone(window.KnowledgeChapter.data);
+const isPastPaperMap=window.KnowledgeChapter.sourceType==='exam-review';
+const pageRef=d=>isPastPaperMap?d.p:'P'+d.p;
 const $=id=>document.getElementById(id),stage=$('stage'),world=$('world'),nodes=$('nodes'),edges=$('edges'),NS='http://www.w3.org/2000/svg',palette=['#526F94','#527C6C','#906F4D','#796985','#4E7480','#68735F'].map((fallback,i)=>getComputedStyle(document.documentElement).getPropertyValue('--map-branch-'+i).trim()||fallback);const index=new Map(),open=new Set(['root']),els=new Map(),lines=new Map();let searchTarget=null,searchAncestors=new Set(),searchHits=new Set(),cameraFrame=0,searchSeq=0,rootText=false,current=new Map(),selected=null,pan={x:0,y:0,z:1},raf=0,animation=0,pointers=new Map(),gesture=null,swallow=false;
 const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function assign(d,id='root',parent=null,depth=0,side=0,color='#192c51'){
@@ -23,7 +25,7 @@ const formalTags=new Map([...index.values()].filter(d=>d.tag==='重点'||d.tag==
 const reviewIds=new Set(window.KnowledgeChapter.reviewIds||[]);
 function importance(d){return formalTags.get(d.id)||(reviewIds.has(d.id)?'复习提示':'')}
 function highlighted(body,text,words){let at=0;const sorted=[...new Set(words||[])].sort((a,b)=>b.length-a.length);while(at<text.length){let best=null,pos=text.length;for(const w of sorted){const i=text.indexOf(w,at);if(i>=0&&i<pos){pos=i;best=w}}if(!best){body.append(document.createTextNode(text.slice(at)));break}if(pos>at)body.append(document.createTextNode(text.slice(at,pos)));body.append(el('mark','study-mark',best));at=pos+best.length}}
-function populateText(box,d){const body=el('span','text-body');highlighted(body,d.t,studyTerms[d.parent.id]);if(role(d)==='overview'){box.append(el('span','note-caption','概述 · P'+d.p),body)}else box.append(body)}
+function populateText(box,d){const body=el('span','text-body');highlighted(body,d.t,studyTerms[d.parent.id]);if(role(d)==='overview'){box.append(el('span','note-caption','概述 · '+pageRef(d)),body)}else box.append(body)}
 function emphasizeTitle(label,d){
  const terms=[...new Set(titleTerms[d.id]||[])].filter(Boolean).sort((a,b)=>b.length-a.length);
  let at=0;
@@ -36,7 +38,7 @@ function fillTitle(c,d){
  star.setAttribute('role','img');star.setAttribute('aria-label','课件'+tag);star.title='课件'+tag;title.append(star);
  }
  const label=el('span','title-ink');emphasizeTitle(label,d);title.append(label);c.append(title);
- const meta=el('small','node-meta');meta.append(el('span','meta-info','P'+d.p));c.append(meta)
+ const meta=el('small','node-meta');meta.append(el('span','meta-info',pageRef(d)));c.append(meta)
 }
 
 
@@ -170,12 +172,12 @@ const query=$('query'),results=$('results'),status=$('searchcount'),clearBtn=$('
 let matches=[];
 function hideResults(){results.hidden=true;query.setAttribute('aria-expanded','false')}
 function clearSearch(focus=true){query.value='';matches=[];results.replaceChildren();hideResults();status.textContent='';clearBtn.hidden=true;clearHighlight();if(focus)query.focus()}
-function matchPage(d,q){const m=q.match(/^(?:p\.?\s*|第\s*)?(\d+)(?:\s*页)?$/i);if(!m)return false;const page=Number(m[1]);return d.p.split(/[、,，]/).some(part=>{const a=part.match(/\d+/g);return a&&page>=Number(a[0])&&page<=Number(a[a.length-1])})}
+function matchPage(d,q){if(isPastPaperMap)return false;const m=q.match(/^(?:p\.?\s*|第\s*)?(\d+)(?:\s*页)?$/i);if(!m)return false;const page=Number(m[1]);return d.p.split(/[、,，]/).some(part=>{const a=part.match(/\d+/g);return a&&page>=Number(a[0])&&page<=Number(a[a.length-1])})}
 function markText(parent,t,q){const start=t.toLowerCase().indexOf(q);if(start<0){parent.textContent=t;return}parent.append(document.createTextNode(t.slice(0,start)),el('mark','',t.slice(start,start+q.length)),document.createTextNode(t.slice(start+q.length)))}
 function search(){const q=query.value.trim().toLowerCase();results.replaceChildren();clearBtn.hidden=!query.value&&!searchTarget;matches=[];if(!q){hideResults();status.textContent='';return}
-matches=[...index.values()].map(d=>{const t=d.t.toLowerCase(),desc=d.d.toLowerCase();return {d,score:t===q?5:t.startsWith(q)?4:t.includes(q)?3:desc.includes(q)?2:matchPage(d,q)?1:0}}).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).map(x=>x.d);
+matches=[...index.values()].map(d=>{const t=d.t.toLowerCase(),desc=d.d.toLowerCase();return {d,score:t===q?5:t.startsWith(q)?4:t.includes(q)?3:(desc.includes(q)||(isPastPaperMap&&d.p.includes(q)))?2:matchPage(d,q)?1:0}}).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).map(x=>x.d);
 status.textContent=matches.length+' 项结果';results.hidden=false;query.setAttribute('aria-expanded','true');if(!matches.length){results.append(el('span','empty','未找到匹配知识点'));return}
-matches.forEach(d=>{const b=el('button','fmv-press fmv-clean-focus');b.style.setProperty('--result-branch',d.color);const t=el('strong');markText(t,d.t,q);b.append(t,el('small','',(d.parent?.t||'第三章')+' · P'+d.p));b.onclick=()=>choose(d);results.append(b)});results.scrollLeft=0}
+matches.forEach(d=>{const b=el('button','fmv-press fmv-clean-focus');b.style.setProperty('--result-branch',d.color);const t=el('strong');markText(t,d.t,q);b.append(t,el('small','',(d.parent?.t||'第三章')+' · '+pageRef(d)));b.onclick=()=>choose(d);results.append(b)});results.scrollLeft=0}
 function choose(d){hideResults();query.blur();status.textContent='已定位 · '+d.t;clearBtn.hidden=false;reveal(d)}
 query.addEventListener('input',()=>{clearHighlight();search()});query.addEventListener('focus',()=>{if(query.value.trim())search()});query.addEventListener('keydown',e=>{if(e.key==='Enter'&&matches.length){e.preventDefault();choose(matches[0])}if(e.key==='Escape'){hideResults();query.blur()}});clearBtn.onclick=()=>clearSearch();document.addEventListener('keydown',e=>{if(e.key==='Escape')hideResults()});document.addEventListener('pointerdown',e=>{if(!e.target.closest('.searchbar')&&!results.hidden)hideResults()});
 
