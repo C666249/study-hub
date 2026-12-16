@@ -10,11 +10,14 @@ L.views.quiz=function(){
    let cls=a?(q.answer.includes(k)?"right":a.choices.includes(k)?"wrong":""):chosen.includes(k)?"selected":"";
    return `<button class="option ${cls}" data-action="pick" data-id="${q.id}" data-letter="${k}" ${a?"disabled":""} aria-pressed="${chosen.includes(k)}"><span class="option-letter">${k}</span><span>${L.h(v)}</span></button>`;
  }).join("");
+ const linked=window.LEXFLOW_KNOWLEDGE_LINKS?.[q.id];
+ const mapHref=linked?'../mindmap/chapters/criminal-procedure/'+linked.chapter+'/v1/?'+new URLSearchParams({node:linked.node,title:linked.title}).toString():'';
  const explain=a?`<section class="explain"><div class="result-line ${a.correct?"result-ok":"result-no"}">${L.icon(a.correct?"check":"close")} ${a.correct?"回答正确":"回答有误"} <span class="answer-key">正确答案 ${q.answer.join("")}</span></div>
  <div class="explain-brief">${L.h(q.analysis)}</div>
  <details class="explain-expand" open><summary><span>完整逐项解析</span>${L.icon("down")}</summary><div class="explain-rows">
  ${Object.entries(q.reasons).map(([k,v])=>`<div class="explain-item ${q.answer.includes(k)?"correct":""}"><span class="exp-letter">${k}</span><span>${L.h(v)}</span></div>`).join("")}
  <div class="source">题目来源：${L.h(q.source)}</div><div class="quiz-actions"><button class="btn outline" data-action="openunit" data-unit="${q.unit}">${L.icon("book")} 回看知识点</button>
+ ${mapHref?`<a class="btn outline" href="${L.h(mapHref)}" target="_blank" rel="noopener" title="${L.h(linked.title)}（打开知图，不离开当前题）">查看知图</a>`:''}
  <div class="actions-right">${L.P.mistakes[q.id]?`<button class="btn good" data-action="mastered" data-id="${q.id}">已掌握</button>`:""}<button class="btn soft" data-action="redo" data-id="${q.id}">${L.icon("refresh")} 重做</button></div></div></div></details></section>`:
  isMulti?`<div class="multi-submit"><button class="btn primary" data-action="submit" ${chosen.length?"":"disabled"}>${L.icon("check")} 提交答案 <span class="multi-count">已选 ${chosen.length} 项</span></button><span>多选题选完后确认答案</span></div>`:
  `<p class="auto-answer-hint">选择一个选项，立即揭晓答案与详细解析</p>`;

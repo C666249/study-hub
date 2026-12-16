@@ -1,0 +1,80 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>刑诉法全书总图 · 知图</title><link rel="stylesheet" href="../../../../engine/v3/map.css"><link rel="stylesheet" href="../../../../engine/stable-palette.css"><style>.home-link{display:inline-flex;align-items:center;justify-content:center;flex:0 0 36px;height:36px;border-radius:10px;color:var(--ink);text-decoration:none}.home-link svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}</style><link rel="stylesheet" href="../../../../engine/agent.css"><link rel="stylesheet" href="../../../../engine/map-chrome.css"><link rel="stylesheet" href="../../../../../src/chat-message-actions.css"><style>*{-webkit-tap-highlight-color:transparent} .read-source{position:fixed;box-sizing:border-box;bottom:calc(var(--map-safe-bottom,0px) + var(--map-dock-gap,4px));right:calc(var(--map-safe-right,0px) + var(--map-dock-side,8px) + var(--map-dock-height,40px) + 10px);z-index:12;display:grid;place-items:center;width:var(--map-dock-height,40px);height:var(--map-dock-height,40px);padding:0;border:1px solid var(--line,#e2e6e9);border-radius:14px;background:var(--glass,#fff);color:var(--ink,#26364a);box-shadow:0 3px 10px #24364d10;transition:opacity 180ms ease,transform 240ms cubic-bezier(.22,1,.36,1);-webkit-tap-highlight-color:transparent}body.map-immersive .read-source,body:has(.map-agent-host.is-open) .read-source{opacity:0;pointer-events:none;transform:translateY(6px);visibility:hidden}@media(prefers-reduced-motion:reduce){.read-source{transition:none}}.read-source svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}</style><link rel="stylesheet" href="../course.css">
+</head><body class="course-mode"><div class="map-chrome"><div class="map-chrome-inner"><header><a class="home-link" href="../../../../" aria-label="返回科目与章节"><svg viewBox="0 0 24 24"><path d="m14 5-7 7 7 7M7 12h13"/></svg></a><div class="brand"><small>全书概览 · 25 篇细图</small><strong>刑诉法全书总图</strong></div><div class="tools"><button id="map-search-toggle" type="button" class="tool fmv-press map-search-toggle" aria-label="展开搜索" aria-expanded="false" aria-controls="map-search-drawer"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><button id="reset" class="tool fmv-press" aria-label="回到章节总览"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg><span>总览</span></button><button id="all" class="tool fmv-press" aria-label="全部展开"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16M7 3v4m0 3v4m0 3v4"/></svg><span class="wide">全展开</span></button><button id="theme" class="tool fmv-press" aria-label="切换主题"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg></button></div></header><section id="map-search-drawer" class="searchbar" aria-label="知识点搜索"><div class="searchline"><label class="search" for="query"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="query" type="search" autocomplete="off" placeholder="搜索概念、关键词、原书页码…" aria-label="搜索知识点" aria-controls="results" aria-expanded="false"></label><span id="searchcount" role="status" aria-live="polite"></span><button id="clearsearch" class="search-clear fmv-press fmv-clean-focus" aria-label="清空搜索和高亮" hidden><svg viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div><div id="results" class="results" aria-label="搜索结果，横向滑动查看更多" hidden></div></section></div></div><aside id="course-guide" class="course-guide" aria-label="分章精读">
+ <p class="course-guide__label"><strong>分章精读</strong><small>25 篇细图</small></p>
+ <nav id="course-routes" class="course-guide__routes" aria-label="当前节点的精读入口"></nav>
+ <span id="course-hint" class="course-guide__hint">点开主线，再选专题或知识点直达细图。</span>
+</aside>
+<main id="stage" class="stage"><div id="world" class="world"><svg id="edges" class="edges" aria-hidden="true"></svg><div id="nodes" class="nodes"></div></div><div class="rotatehint">可横屏浏览 · 点主线展开</div><div class="hud"><button id="minus" class="fmv-press" aria-label="缩小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><output id="scale">100%</output><button id="plus" class="fmv-press" aria-label="放大"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button><button id="fit" class="fmv-press" aria-label="适屏"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button></div><div class="hint">93 个提炼节点 · 6 条主线<br>拖动画布 / 双指缩放 / 点击展开文字</div><noscript><p>请开启 JavaScript 查看互动导图。</p></noscript></main><script src="../chapter.js"></script><script src="../../../../engine/v3/map.js"></script><script src="../../../../engine/hub-bridge.js"></script><script src="../../../../../src/ai-client-stable.js"></script><script src="../../../../../src/ai-controls-stable.js"></script><script src="../../../../engine/agent-core.js"></script><script src="../../../../../src/chat-message-actions.js"></script><script src="../../../../engine/agent-presentation.js"></script><script src="../../../../engine/agent-rich.js"></script><script src="../../../../engine/agent-trace.js"></script><script src="../../../../engine/agent-ui.js"></script><script src="../../../../engine/map-chrome.js"></script><button class="read-source fmv-press" id="read-source" aria-label="返回教材原文" title="返回教材原文"><svg viewBox="0 0 24 24"><path d="M12 5.8C9.1 4.1 6.1 3.8 3.8 5v14c2.9-1.2 5.8-.8 8.2.8 2.4-1.6 5.3-2 8.2-.8V5c-2.3-1.2-5.3-.9-8.2.8Zm0 0v14"/></svg></button><dialog id="course-detail" class="course-detail" aria-labelledby="course-detail-title">
+ <div class="course-detail__bar"><button type="button" id="course-back" class="fmv-press fmv-clean-focus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7M7 12h13"/></svg>返回全书总图</button><strong id="course-detail-title">专题细图</strong></div>
+ <div id="course-viewport" class="course-detail__viewport"><div id="course-waiting" class="course-detail__loading"><span id="course-waiting-text" role="status">正在打开专题细图…</span><a id="course-fallback" target="_blank" rel="noopener" hidden>在独立网页打开</a></div></div>
+</dialog>
+<article class="course-print"><h1>刑诉法全书总图</h1><p>2026年刑事诉讼法背诵卷 · 原书 3–254 页（PDF 1–260 页中的正文专题，依现有 25 篇教材知图重新组织）</p><p>先理解主体和原则，把证据、强制措施和权利保障带入立案、侦查、起诉、审判、救济与执行。需要特别程序或监察规则时另行分流。点击专题或细目，可在“分章精读”查看真实细图。</p>
+<section><h2>1. 全局骨架与管辖</h2><p>先看程序为何存在、基本原则如何约束公检法，再看谁参加诉讼、谁接手案件，别先背具体期限。</p>
+<h3>1.1 刑事诉讼法概述 <small>原书 P3–8</small></h3><p>用诉讼构造串起控诉、辩护、审判，理解独立程序价值；实体处理正确不等于程序合法。</p>
+<ul><li><b>控辩审的关系：</b>识别职责和程序构造，再比较我国控辩式与典型当事人主义、职权主义。</li></ul>
+<h3>1.2 刑事诉讼法的基本原则 <small>原书 P9–19</small></h3><p>从职权分工、定罪权、辩护权到追诉例外，提取处理题目时应先检查的底线。</p>
+<ul><li><b>认罪认罚从宽：</b>认罪、认罚、从宽分别判断；有具结书不等于自动定罪，也不等于当然适用速裁。</li><li><b>法定不追诉：</b>认出法定情形后还要分阶段：不立案、撤案、不起诉、终止审理与宣告无罪不是一个结论。</li></ul>
+<h3>1.3 刑事诉讼中的专门机关和诉讼参与人 <small>原书 P23–33</small></h3><p>把公检法、当事人和其他诉讼参与人归位，再判断谁可以委托、申请、上诉或接受询问。</p>
+<ul><li><b>法定代理、诉讼代理与辩护：</b>先识别被代理人的身份和权限来源，再看委托时间、能否独立行使权利。</li></ul>
+<h3>1.4 管辖 <small>原书 P34–44</small></h3><p>先找立案管辖机关，再找审判级别、地域，最后处理竞合、指定移送和特殊连接点。</p>
+<ul><li><b>公检监分工与自侦：</b>侦查、监察调查和检察自侦分别有案件范围，不能把案件级别当作唯一条件。</li><li><b>级别、移送和指定管辖：</b>中院一审的法定案件不能仅按预计宣判刑期降级；结合地域与特殊管辖找有权法院。</li></ul>
+</section>
+<section><h2>2. 权利保障、证据与期间</h2><p>贯穿各阶段：人要公正、辩护要有效、证据要合法可靠；财物、限制人身措施和期限分别核对。</p>
+<h3>2.1 回避 <small>原书 P45–49</small></h3><p>用“适用谁、为何回避、如何启动、由谁决定、怎样救济”五步顺推。</p>
+<ul><li><b>回避理由与特殊关系：</b>身份、利害关系、违规接触、跨阶段或跨身份分别审查，不是认识当事人就当然回避。</li><li><b>自行、申请和指令回避：</b>先找启动者，再回到决定主体；提出申请与作出决定是两件事。</li><li><b>驳回回避后的复议：</b>区分法定理由被驳回与非法定理由被退回，主体、机关和次数随之变化。</li></ul>
+<h3>2.2 辩护与代理 <small>原书 P50–64</small></h3><p>区分自行、委托、法律援助和诉讼代理，再按侦查、起诉、审判检查辩护保障。</p>
+<ul><li><b>委托、法援与值班律师：</b>辨明委托时点、应通知法援、可通知法援及值班律师法律帮助，不把三者混同。</li><li><b>会见、阅卷和取证：</b>主体和阶段决定权限；不能将危害国家安全、恐怖活动等案件的会见限制类推到一般案件。</li><li><b>拒绝辩护后的处理：</b>区分第一次拒绝与再次拒绝，依法应提供法律援助的，不能借拒绝排除保障。</li></ul>
+<h3>2.3 刑事证据与证明 <small>原书 P65–81</small></h3><p>先判断证据种类和属性，再过证据能力、证明力、全案证明标准三个关口。</p>
+<ul><li><b>八类法定证据与四组分类：</b>法定种类按材料的形成、表现方式判断；同一证据还可从原始／传来、直接／间接、实物／言词、有罪／无罪四角度分类。</li><li><b>非法证据、瑕疵和排非：</b>先分违法取得的言词证据和物证书证，再看排除、补正或解释；核对启动线索和合法性证明责任。</li><li><b>谁来证明、证明到何种程度：</b>公诉由检方承担被告人有罪的证明责任；自诉另论。单项证据可信不等于全案已经排除合理怀疑。</li></ul>
+<h3>2.4 强制措施 <small>原书 P82–98</small></h3><p>先区分拘传、取保、监居、拘留、逮捕，再按适用条件、决定和执行、期限、变更逐项核对。</p>
+<ul><li><b>取保候审：条件、两种保证、义务：</b>比较保证人与保证金，区分必守义务和附加限制；审查违规、解除及期限，不将取保当作免追责。</li><li><b>监视居住：适用、地点与折抵：</b>先判断是否适用及何处执行；指定居所的通知、监督和折抵不同于普通住处执行。</li><li><b>刑事拘留：对象与提捕时钟：</b>侦查机关先行拘留依不同法定条件，之后看送押、通知、讯问、提捕和批准时点。</li><li><b>逮捕：批捕与羁押必要性：</b>有犯罪事实证据还要对照刑罚可能和社会危险性；批准逮捕后仍可审查是否继续羁押。</li></ul>
+<h3>2.5 附带民事诉讼 <small>原书 P99–104</small></h3><p>判断是犯罪直接造成的物质损失，还是追缴退赔、国家赔偿等另一路径；再确定当事人、保全和调解规则。</p>
+<ul><li><b>附民赔偿、追缴退赔与例外：</b>用损失来源和请求性质分流，不能把精神损害或被非法占有财产一概列入附民赔偿。</li></ul>
+<h3>2.6 期间、送达 <small>原书 P105–108</small></h3><p>起算、届满、重算和不计入分别判断；送达时分通常方式、留置和法定例外。</p>
+<ul><li><b>期间起算、假日和重算：</b>先找起算事件并排除起算日，再看羁押、上诉、交邮、延期或重算的特殊规则。</li><li><b>六种送达路径：</b>先用直接，遇拒签、异地、羁押等情形依法分流；不能对所有诉讼文书一律电子送达。</li></ul>
+</section>
+<section><h2>3. 立案、侦查与起诉</h2><p>线索受理后决定是否立案，立案后依法取证；证据不足看补侦，审查起诉终点按事实和证据分流。</p>
+<h3>3.1 立案 <small>原书 P111–115</small></h3><p>线索先接收，核实有无犯罪事实、是否需追责及管辖；应立不立与不应立而立均可能受监督。</p>
+<ul><li><b>立案前初查不得越界：</b>初查可以做不限制人身、财产权的核实，不能把立案后的强制性侦查搬到立案前。</li><li><b>不立案、复议复核与监督：</b>根据控告人、行政执法机关或被害人等身份，区分公安救济、检察监督和自诉。</li></ul>
+<h3>3.2 侦查 <small>原书 P116–132</small></h3><p>依主体、对象、批准、在场与记录要求辨别侦查措施，终结前再核对羁押期限和证据补足。</p>
+<ul><li><b>讯问嫌疑人与询问证人：</b>先分对象，再检查地点、人员、个别进行、笔录和录音录像；不能用拘传规范套证人。</li><li><b>实物、财产和电子数据：</b>勘验、检查、搜查、查扣冻和提取电子数据看对象区别；程序缺陷与真实性缺陷处理不同。</li><li><b>鉴定与技术侦查：</b>鉴定意见由专业人员出具，技术侦查须严格审批；两类材料进庭审都要依法审查。</li><li><b>通缉与辨认：到案和认人：</b>通缉关涉在逃与逮捕条件；辨认核对混杂数量、主持程序及能否补正解释。</li><li><b>逮捕后的侦查羁押期限：</b>按2、3、5、7个月的延长条件逐步判断。另罪重算、身份不明和特殊延期分开记。</li><li><b>三阶段补充侦查：</b>批捕、审查起诉、审判的补侦主体和期间不同；退补、自行侦查要分开，庭审和起诉退补次数不合并。</li></ul>
+<h3>3.3 起诉 <small>原书 P133–142</small></h3><p>能诉才进入法院审判。先查在案、管辖与期限，再看认罪认罚、证据充足、起诉或不起诉的处理。</p>
+<ul><li><b>监察移送与审查起诉时限：</b>是否已留置决定先行拘留；再区分普通期、速裁期、强制措施特别期间和重算。</li><li><b>具结书的签署与反悔：</b>核对自愿性、律师见证、免签和反悔后的证据审查；具结书不代替证明犯罪的证据。</li><li><b>法定、酌定与存疑不起诉：</b>不构罪或不追责、构罪免刑、证据不足分别判断；一次与两次退补后的处理不同。</li><li><b>不服不起诉的四条路径：</b>公安是同级复议、再上级复核；监察、被害人、被酌定不起诉人的救济各有条件和受理机关。</li></ul>
+</section>
+<section><h2>4. 审判、裁判救济与执行</h2><p>已起诉不等于有罪。先掌握审判组织与一审，再读二审、死刑复核、再审，最后看执行分工。</p>
+<h3>4.1 刑事审判概述 <small>原书 P143–151</small></h3><p>公开审理与公开宣判分开，比较审判组织、两审终审例外、陪审表决和审委会程序。</p>
+<ul><li><b>三人庭与七人庭的表决：</b>三人庭事实、法律均表决，七人庭陪审员只就事实表决，可就法律发表意见。</li></ul>
+<h3>4.2 第一审程序 <small>原书 P152–181</small></h3><p>公诉从庭前审查到裁判，自诉另看告诉与受理；普通、简易、速裁程序都要保证基本诉权。</p>
+<ul><li><b>庭前审查、庭前会议与排非：</b>法院形式审查后决定是否开庭；庭前会议组织争议，不替代庭审证据调查。</li><li><b>最后陈述、恢复调查和辩论：</b>最后陈述不可省略；新事实或证据可能影响裁判，回到调查；新辩解理由回到辩论。</li><li><b>自诉受理、和解与反诉：</b>先辨哪类自诉及立案前后，再看处分权限与证据门槛；第三类的限制不能类推。</li><li><b>普通、简易、速裁的边界：</b>对照基层管辖、门槛、程序同意、独任或合议、审限及退出方式；简易不等于速裁。</li></ul>
+<h3>4.3 第二审程序 <small>原书 P182–193</small></h3><p>先看上诉、抗诉主体和期限，再处理全案审查、是否开庭、是否能加刑与如何裁判。</p>
+<ul><li><b>上诉抗诉与10日、5日：</b>独立与代为上诉不同；公诉被害人通过请求抗诉，民事当事人限于民事部分。</li><li><b>全面审查不等于可以加刑：</b>先确定上诉方、抗诉针对谁，再判断主刑、附加刑和实际执行后果是否更不利。</li><li><b>事实不清与程序违法发回：</b>前者可查清改判，也可发回且受次数限制；法定严重程序违法应依规则发回。</li></ul>
+<h3>4.4 死刑复核程序 <small>原书 P194–198</small></h3><p>案件层级、上诉抗诉状态、死立执还是死缓，分别决定报核路线及能否直接改判。</p>
+<ul><li><b>死立执的高院、最高法权限：</b>区分高院作为复核或二审，最高法作为核准或二审；程序身份决定如何处理不同意见。</li><li><b>死缓复核与禁止加刑：</b>高院复核死缓，二审维持时二审兼复核；无抗诉不能借复核将死缓加为立即执行。</li></ul>
+<h3>4.5 审判监督程序 <small>原书 P199–206</small></h3><p>生效后申诉是纠错入口，不当然再审。判断生效法院、启动主体、审理程序和例外停止执行。</p>
+<ul><li><b>谁启动再审、向谁抗诉：</b>法院依法决定再审；上级检察院对下级生效裁判向同级法院提出审判监督抗诉。</li></ul>
+<h3>4.6 执行 <small>原书 P207–218</small></h3><p>按刑种、余刑及执行方式厘清交付、决定、执行与监督，再看财产执行和刑罚执行变更。</p>
+<ul><li><b>交付执行与机关分工：</b>法院交付，监狱、公安、社区矫正机构按刑种和余刑执行；死刑执行另有命令和临场监督。</li><li><b>暂予监外执行与收监：</b>按刑种、健康等条件和交付前后分流；复核适用对象、决定机关及刑期计算。</li><li><b>减刑、假释与书面纠正：</b>由服刑或执行地相应法院合议审理。纠正裁定走检方书面意见，不简单套二审抗诉。</li></ul>
+</section>
+<section><h2>5. 五类特别程序</h2><p>普通程序之外，先问特殊机制要解决的是保护未成年人、恢复关系、人在缺席、财产追缴，还是强制医疗。</p>
+<h3>5.1 未成年人刑事案件诉讼程序 <small>原书 P221–230</small></h3><p>分清犯罪时、法院立案时、审判时三个年龄节点，联系办案保护、考察及记录封存。</p>
+<ul><li><b>附条件不起诉：准入、考验、结果：</b>达起诉条件后可考察；听取意见，分别处理异议和违规；期满不起诉不等于先前没达到起诉条件。</li><li><b>未成年人犯罪记录封存：</b>以犯罪时年龄与结案结果为条件；封存不是删除，依法查询和特定报告义务另论。</li></ul>
+<h3>5.2 当事人和解的公诉案件诉讼程序 <small>原书 P231–234</small></h3><p>民间纠纷引发的特定故意犯罪与部分过失犯罪分别看3年、7年门槛；审查自愿、合法，不用和解直接免刑。</p>
+<ul><li><b>公诉和解两类入口与前科排除：</b>先辨犯罪类别和刑罚门槛，再查被害人自愿及五年内曾故意犯罪等排除项。</li></ul>
+<h3>5.3 缺席审判程序 <small>原书 P235–239</small></h3><p>境外、重病与死亡入口分别判断；合法送达、辩护保障和到案后果随入口变化。</p>
+<ul><li><b>缺席裁判前后到案：</b>以裁判是否生效分界，生效后还看本人是否提出异议；不能一概直接执行。</li></ul>
+<h3>5.4 违法所得没收 <small>原书 P240–242</small></h3><p>不是缺席给人定罪。区分逃匿、死亡两类入口，核对申请、公告、财产权利主张和裁定。</p>
+<ul><li><b>公告、参加诉讼与证明：</b>利害关系人参诉与检方证明追缴基础分开；公告期、出庭要求和举证程序分别判断。</li></ul>
+<h3>5.5 强制医疗 <small>原书 P243–248</small></h3><p>不能只凭疾病诊断。核对暴力行为、危害、无刑事责任能力及继续危害风险，再辨申请或审判转入。</p>
+<ul><li><b>强制医疗复议、解除和监督：</b>异议找上一级法院，危险消失申请解除找原决定法院，检方纠错采用书面意见。</li></ul>
+</section>
+<section><h2>6. 监察衔接与跨章对照</h2><p>监察附录和刑诉分开复习。最后用四条跨章线索，把同一术语放回不同阶段、不同机关和不同法律后果中。</p>
+<h3>6.1 监察法参考知识点 <small>原书 P249–254</small></h3><p>监察调查不是刑事侦查；从立案、调查措施、移送起诉和不起诉复议整理。</p>
+<ul><li><b>强制到案、责令候查与管护：</b>按对象、安全风险、必要性和各自限期选择；不套刑诉的拘传或监居名称。</li><li><b>留置：首次、延期与另罪重算：</b>各类延长、批准层级、重新计算、保障和折抵分开，不能用一般侦查羁押期限代替。</li><li><b>留置转先行拘留：</b>以公安执行检方决定的先行拘留为衔接点，不把案件移送或仅作决定视为自动解除。</li></ul>
+<h3>6.2 认罪认罚能改变哪些程序 <small>原书 P12–15、135–136、176–179、225–228</small></h3><p>比较基本原则、起诉具结、速裁和未成年人考察。认罪认罚、同意速裁和未成年人悔罪表现不是同一条件；具结也不当然决定程序或量刑。</p>
+<h3>6.3 有期限就先找起算点 <small>原书 P105–107、129–131、134–136、182–184</small></h3><p>逮捕后侦查羁押、退补后重算起诉、收到裁判后上诉是不同事件；区别重新起算、期间不计入与到期能否延长。</p>
+<h3>6.4 先找有权救济的人与机关 <small>原书 P48–49、113–115、140–141、182–184、199–203</small></h3><p>回避复议、不立案复议复核、不起诉申诉、二审上诉抗诉、再审申诉各有门槛。复议不总找原机关，申诉不当然启动再审。</p>
+<h3>6.5 同一财物如何分流 <small>原书 P100–101、121–123、209–211、240–242</small></h3><p>侦查查扣冻只保全证据与财物；审判区分损失赔偿、违法所得追缴和财产刑；财产特别没收又有独立入口。</p>
+</section>
+</article>
+<script src="../course.js"></script>
+</body></html>

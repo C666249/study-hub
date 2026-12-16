@@ -21,7 +21,10 @@
  }
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
    let d=id?index.get(id):null;
-   if(d&&expected&&d.t!==expected)d=null;
+   if(d&&expected&&d.t!==expected){
+     const aliases=window.KnowledgeChapter?.nodeTitleAliases?.[id];
+     if(!Array.isArray(aliases)||!aliases.includes(expected))d=null;
+   }
    if(!d&&id&&expected){const exact=[...index.values()].filter(x=>x.t===expected);if(exact.length===1)d=exact[0];}
    ready(!id||!!d);
    if(d){choose(d);}

@@ -64,6 +64,18 @@ window.KnowledgeCatalog={
       "color": "#b45055",
       "chapters": [
         {
+          "id": "whole-course",
+          "number": 0,
+          "label": "全书总图 · 25 篇教材",
+          "title": "刑诉法全书总图",
+          "pages": 245,
+          "nodes": 93,
+          "href": "chapters/criminal-procedure/whole-course/v1/index.html",
+          "sourceVersion": "2026背诵卷 V1",
+          "sourceType": "book",
+          "uiRevision": "dock-horizontal-20261214"
+        },
+        {
           "id": "chapter-05",
           "number": 5,
           "label": "第五章",
@@ -384,6 +396,17 @@ window.KnowledgeCatalog={
           "sourceVersion": "历史卷考点 V1",
           "sourceType": "exam-review",
           "uiRevision": "dock-horizontal-20261214"
+        },
+        {
+          "id": "quiz-concept-review",
+          "number": 28,
+          "label": "专题补充 · 刷题精读",
+          "title": "刑诉刷题 · 精准考点补充",
+          "pages": 0,
+          "nodes": 87,
+          "href": "chapters/criminal-procedure/quiz-concept-review/v1/index.html",
+          "sourceVersion": "V1",
+          "sourceType": "quiz-review"
         }
       ],
       "bankSubject": "刑事诉讼法学"

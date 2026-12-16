@@ -41,7 +41,7 @@ for(const [subject,url] of Object.entries(banks)){
  bySubject.set(subject,ids);console.log(subject+': '+q.length+' questions');
 }
 function load(p,name){const w={};new Function('window',read(p))(w);assert.ok(w[name],p+' missing '+name);return w[name];}
-const catalog=load('mindmap/catalog.js','KnowledgeCatalog'),links=load('mindmap/question-links.js','StudyHubKnowledgeLinks'),nodesByChapter=new Map(),subjects=new Map();
+const catalog=load('mindmap/catalog.js','KnowledgeCatalog'),links=load('mindmap/question-links.js','StudyHubKnowledgeLinks'),nodesByChapter=new Map(),metaByChapter=new Map(),subjects=new Map();
 assert.equal(catalog.schema,1);
 function checkPageAssets(p){const html=read(p);for(const m of html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="([^"]+)"/g)){
  const url=m[1];if(/^(?:https?:|\/\/|data:|#)/.test(url))continue;
@@ -60,9 +60,12 @@ for(const s of catalog.subjects){
   assert.match(read(p),/engine\/map-chrome\.js/,'Missing map chrome '+p);
   const chapter=load(path.posix.join(path.posix.dirname(p),'../chapter.js'),'KnowledgeChapter');
   assert.equal(chapter.id,key,'Chapter ID mismatch');assert.equal(chapter.title,c.title,'Chapter title mismatch');
-  const nodes=new Map();
-  function walk(n,id){assert.ok(typeof n.t==='string'&&n.t.trim()&&Array.isArray(n.c),'Malformed map node '+key+' '+id);nodes.set(id,n.t);n.c.forEach((v,i)=>walk(v,id+'-'+i));}
-  walk(chapter.data,'root');assert.equal(nodes.size,c.nodes,'Chapter node count '+key);nodesByChapter.set(key,nodes);
+  if(read(p).includes('/engine/v3/map.js'))for(const field of ['titleTerms','studyTerms']){
+   assert.ok(chapter[field]&&typeof chapter[field]==='object'&&!Array.isArray(chapter[field]),'Missing V3 '+field+' '+key);
+  }
+  const nodes=new Map(),meta=new Map();
+  function walk(n,id){assert.ok(typeof n.t==='string'&&n.t.trim()&&Array.isArray(n.c),'Malformed map node '+key+' '+id);nodes.set(id,n.t);meta.set(id,n.p);n.c.forEach((v,i)=>walk(v,id+'-'+i));}
+  walk(chapter.data,'root');assert.equal(nodes.size,c.nodes,'Chapter node count '+key);nodesByChapter.set(key,nodes);metaByChapter.set(key,meta);
   console.log(key+': '+nodes.size+' nodes');
  }
 }
@@ -91,8 +94,19 @@ for(const [id,link] of Object.entries(links)){
  const title=nodesByChapter.get(link.subject+'/'+link.chapter)?.get(link.node);
  assert.equal(title,link.title,'Broken node/title link '+id);
 }
+// Require an exact node for every criminal-procedure question in the production registry.
+const criminal=readBank(banks['刑事诉讼法学']);
+const criminalLinks=criminal.map(q=>{
+ const l=links[q.id];assert.equal(l?.subject,'criminal-procedure','Missing criminal map link '+q.id);
+ assert.match(l.node,/^root(?:-\d+)+$/,'Do not send a question to a chapter root '+q.id);
+ const key=l.subject+'/'+l.chapter;
+ assert.equal(metaByChapter.get(key)?.get(l.node),l.pages,'Broken focus citation '+q.id);
+ return l;
+});
+assert.equal(criminalLinks.length,bySubject.get('刑事诉讼法学').size);
+console.log(criminalLinks.length+' / '+criminal.length+' criminal questions link to exact non-root knowledge nodes');
 // Imported historical papers remain separate, complete, and linked by actual ID.
-const archives=readBank(banks['刑事诉讼法学']).filter(q=>q.id.startsWith('cpl-finals-p'));
+const archives=criminal.filter(q=>q.id.startsWith('cpl-finals-p'));
 assert.equal(archives.length,295,'Expected five complete historical papers');
 for(let i=1;i<=5;i++){
  const paper=archives.filter(q=>q.id.startsWith('cpl-finals-p'+i+'-'));
@@ -118,6 +132,9 @@ assert.match(read('android/app/src/main/java/io/github/c666249/studyhub/MainActi
 assert.match(source,/\(entry\.s\.bankSubject\?\?entry\.s\.name\)!==currentSubject/);
 assert.match(source,/function refreshStudyContent\(/);
 assert.match(source,/cache:'no-cache'/);
+const legalCorrection=load('mindmap/chapters/criminal-procedure/book-p221/chapter.js','KnowledgeChapter');
+assert.equal(nodesByChapter.get('criminal-procedure/book-p221').get('root-3-4'),'撤销附条件不起诉并起诉，或期满不起诉');
+assert.ok(legalCorrection.nodeTitleAliases?.['root-3-4']?.includes('撤销起诉还是期满不起诉'),'Preserve bookmarked deep link to the exact corrected node');
 console.log('Validated '+Object.keys(links).length+' precise question-to-node links and canonical entries');
 if(process.argv[2]==='--prepare'){
  const rev=process.argv[3];assert.match(rev,/^[a-f0-9]{40}$/);
