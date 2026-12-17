@@ -2883,6 +2883,39 @@ function renderStudyAnalysis(q,hasExplanation,explanationBody){
       renderQuizLawSource(q)+'</section>';
 }
 
+// Presentation-only: a historical key can be compared without grading the question.
+function quizOptionFeedback(q, userAnswer) {
+    if (!userAnswer || q.type === 'short') return null;
+    const referenceOnly = reviewOnly(q);
+    const rawKey = String(q.answer ?? '').trim();
+    const keys = q.type === 'judge' ? ['对','错'] : Object.keys(q.options || {});
+    const validReference = rawKey && (q.type === 'multiple'
+        ? [...rawKey].every(k => keys.includes(k)) && new Set(rawKey).size === rawKey.length
+        : keys.includes(rawKey));
+    if (referenceOnly && !validReference) return null;
+    const answerKey = referenceOnly ? rawKey : q.answer;
+    return {
+        referenceOnly,
+        matches: isAnswerCorrect(userAnswer, answerKey, q.type),
+        option(k, selected) {
+            if (q.type === 'multiple' ? (answerKey || '').includes(k) : k === answerKey) return 'key';
+            return selected ? 'extra' : '';
+        },
+        mark(state) {
+            if (!state) return '';
+            const inKey = state === 'key';
+            const label = referenceOnly
+                ? (inKey ? '原卷参考选项' : '所选不在原卷参考答案中')
+                : (inKey ? '正确答案' : '所选答案错误');
+            return quizVerdictGlyph(inKey,label);
+        }
+    };
+}
+function quizOptionFeedbackClass(state, fallback='') {
+    return state === 'key' ? 'border-green-500 bg-green-50 text-green-700'
+        : state === 'extra' ? 'border-red-500 bg-red-50 text-red-700' : fallback;
+}
+
 function renderQuiz() {
     if (!questionList.length) {
         return `<div class="max-w-md mx-auto p-6 text-center pt-20">
@@ -2899,14 +2932,13 @@ function renderQuiz() {
     const progress = total > 0 ? Math.round((currentQuestionIndex+1)/total*100) : 0;
     const ua = userAnswers[q.id];
     const isAns = !!ua;
-    let isCorrect = false;
     const neutral=reviewOnly(q);
-    const graded=isAns&&!neutral;
-    if (graded) isCorrect = isAnswerCorrect(ua, q.answer, q.type);
+    const feedback=quizOptionFeedback(q,ua);
+    const compareClass=feedback ? (feedback.matches?'is-correct':'is-wrong') : '';
     const isFav = getFavorites().includes(q.id);
 
     const archiveNote = isArchive(q) ? '<p class="study-archive-note">'+escapeContentHtml(q.paperPosition)+' · '+
-        (q.type==='short'?'自查题，不计分':neutral?'有核对提示，仅供自查，不计分':'按原卷参考答案核对')+'</p>':'';
+        (q.type==='short'?'自查题，不计分':neutral?'颜色仅对照原卷参考答案，不计分':'按原卷参考答案核对')+'</p>':'';
     const hwLabels = {1:'作业一',2:'作业二'};
     function getHwLabel(hw) { return hwLabels[hw] || (typeof hw === 'number' ? '作业'+hw : String(hw)); }
     // Homework badge already represents its label. Keep source/knowledge tags
@@ -2938,29 +2970,21 @@ function renderQuiz() {
         answerSection = `
         <div data-quiz-turn="options" class="grid grid-cols-2 gap-3">
             ${['对','错'].map(opt => {
-                let cls = 'border-gray-200 hover:border-green-400 hover:bg-green-50';
-                if (isAns&&neutral) cls=opt===ua?'study-selected-neutral':'';
-                else if (graded) {
-                    if (opt === q.answer) cls = 'border-green-500 bg-green-50 text-green-700';
-                    else if (opt === ua && !isCorrect) cls = 'border-red-500 bg-red-50 text-red-700';
-                    else cls = 'border-gray-200 text-gray-300';
-                }
+                const outcome=feedback?.option(opt,opt===ua);
+                const cls=quizOptionFeedbackClass(outcome,feedback?'border-gray-200 text-gray-300'
+                    :isAns?(opt===ua?'study-selected-neutral':''):'border-gray-200 hover:border-green-400 hover:bg-green-50');
                 return `<button onclick="submitAnswer('${q.id}','${opt}')" class="option-btn quiz-c-option quiz-c-boolean p-4 rounded-xl border-2 transition-all font-bold text-center ${cls}">
-                    <div><span class="quiz-c-letter">${opt}</span>${graded&&(opt===q.answer||opt===ua)?quizVerdictGlyph(opt===q.answer,opt===q.answer?'正确答案':'所选答案错误'):''}</div></button>`;
+                    <div><span class="quiz-c-letter">${opt}</span>${feedback?.mark(outcome)||''}</div></button>`;
             }).join('')}
         </div>`;
     } else if (q.type === 'single') {
         answerSection = `
         <div data-quiz-turn="options" class="space-y-2.5">
             ${Object.entries(q.options||{}).map(([k,v]) => {
-                let cls = 'border-gray-200 hover:border-red-400 hover:bg-red-50';
-                if (isAns&&neutral) cls=k===ua?'study-selected-neutral':'';
-                else if (graded) {
-                    if (k === q.answer) cls = 'border-green-500 bg-green-50 text-green-700';
-                    else if (k === ua && !isCorrect) cls = 'border-red-500 bg-red-50 text-red-700';
-                    else cls = 'border-gray-200 text-gray-300';
-                }
-                return `<div class="relative"><button onclick="submitAnswer('${q.id}','${k}')" class="option-btn quiz-c-option w-full text-left p-3.5 rounded-xl border-2 ${cls}"><div class="flex items-start gap-2"><span class="quiz-c-letter">${k}</span><div class="flex-1 min-w-0">${optionBody(k,v)}</div>${graded&&(k===q.answer||k===ua)?quizVerdictGlyph(k===q.answer,k===q.answer?'正确答案':'所选答案错误'):''}</div></button>${optionHasImage(k)?'<button type="button" class="option-image-zoom" onclick="event.stopPropagation();openImageViewer(this.parentElement.querySelector(\'.content-image img\'))" aria-label="放大查看选项'+k+'">⌕</button>':''}</div>`;
+                const outcome=feedback?.option(k,k===ua);
+                const cls=quizOptionFeedbackClass(outcome,feedback?'border-gray-200 text-gray-300'
+                    :isAns?(k===ua?'study-selected-neutral':''):'border-gray-200 hover:border-red-400 hover:bg-red-50');
+                return `<div class="relative"><button onclick="submitAnswer('${q.id}','${k}')" class="option-btn quiz-c-option w-full text-left p-3.5 rounded-xl border-2 ${cls}"><div class="flex items-start gap-2"><span class="quiz-c-letter">${k}</span><div class="flex-1 min-w-0">${optionBody(k,v)}</div>${feedback?.mark(outcome)||''}</div></button>${optionHasImage(k)?'<button type="button" class="option-image-zoom" onclick="event.stopPropagation();openImageViewer(this.parentElement.querySelector(\'.content-image img\'))" aria-label="放大查看选项'+k+'">⌕</button>':''}</div>`;
             }).join('')}
         </div>`;
     } else if (q.type === 'multiple') {
@@ -2968,13 +2992,9 @@ function renderQuiz() {
         <div data-quiz-turn="options" class="space-y-2.5 mb-3">
             ${Object.entries(q.options||{}).map(([k,v]) => {
                 const sel = isAns ? ua.includes(k) : (currentMultipleSelections[k]||false);
-                let cls = '';
-                if (isAns&&neutral) cls=sel?'study-selected-neutral':'';
-                else if (graded) {
-                    if (q.answer.includes(k)) cls = 'border-green-500 bg-green-50 text-green-700';
-                    else if (sel && !q.answer.includes(k)) cls = 'border-red-500 bg-red-50 text-red-700';
-                }
-                return `<div class="relative"><button data-multi-key="${escapeContentHtml(k)}" aria-pressed="${sel}" onclick="toggleMultipleOption('${q.id}','${k}')" class="option-btn quiz-c-option w-full text-left p-3.5 rounded-xl border-2 ${cls}" ${isAns?'disabled':''}><div class="flex items-start gap-2"><span class="quiz-c-letter">${k}</span><div class="flex-1 min-w-0">${optionBody(k,v)}</div>${isAns?(graded&&(q.answer.includes(k)||sel)?quizVerdictGlyph(q.answer.includes(k),q.answer.includes(k)?'正确答案':'所选答案错误'):''):'<span class="shrink-0" data-multi-mark aria-hidden="true">'+quizVerdictGlyph(true,'','quiz-multi-check')+'</span>'}</div></button>${optionHasImage(k)?'<button type="button" class="option-image-zoom" onclick="event.stopPropagation();openImageViewer(this.parentElement.querySelector(\'.content-image img\'))" aria-label="放大查看选项'+k+'">⌕</button>':''}</div>`;
+                const outcome=feedback?.option(k,sel);
+                const cls=quizOptionFeedbackClass(outcome,isAns&&!feedback&&sel?'study-selected-neutral':'');
+                return `<div class="relative"><button data-multi-key="${escapeContentHtml(k)}" aria-pressed="${sel}" onclick="toggleMultipleOption('${q.id}','${k}')" class="option-btn quiz-c-option w-full text-left p-3.5 rounded-xl border-2 ${cls}" ${isAns?'disabled':''}><div class="flex items-start gap-2"><span class="quiz-c-letter">${k}</span><div class="flex-1 min-w-0">${optionBody(k,v)}</div>${isAns?(feedback?.mark(outcome)||''):'<span class="shrink-0" data-multi-mark aria-hidden="true">'+quizVerdictGlyph(true,'','quiz-multi-check')+'</span>'}</div></button>${optionHasImage(k)?'<button type="button" class="option-image-zoom" onclick="event.stopPropagation();openImageViewer(this.parentElement.querySelector(\'.content-image img\'))" aria-label="放大查看选项'+k+'">⌕</button>':''}</div>`;
             }).join('')}
         </div>
         ${!isAns ? `<div class="quiz-submit-slot"><button type="button" id="quiz-multi-confirm" onclick="confirmMultipleAnswer('${q.id}')" ${Object.values(currentMultipleSelections).some(Boolean)?'':'disabled'}>确认答案</button></div>` : ''}`;
@@ -3034,9 +3054,9 @@ function renderQuiz() {
 
                 ${isAns && q.type !== 'short' ? `
                 <div id="quiz-answer-feedback" class="mt-5">
-                    <dl class="quiz-answer-comparison" aria-label="${neutral?'原卷对照，不计分':'答题结果：'+(isCorrect?'正确':'错误')}">
-                        <dt>我的答案：</dt><dd class="${neutral?'':isCorrect?'is-correct':'is-wrong'}">${escHtml(quizAnswerLetters(ua,q))}</dd>
-                        <dt title="${isArchive(q)?'历史试卷参考答案':q.answerSource==='platform'?'学习通判分答案':q.answerSource==='book'?'题册参考答案（未逐题复核）':'正确答案'}">${isArchive(q)?'原卷答案':'正确答案'}：</dt><dd class="${neutral?'':'is-correct'}">${escHtml(quizAnswerLetters(q.answer,q))}</dd>
+                    <dl class="quiz-answer-comparison" aria-label="${neutral?'原卷对照，不计分':'答题结果：'+(feedback?.matches?'正确':'错误')}">
+                        <dt>我的答案：</dt><dd class="${compareClass}">${escHtml(quizAnswerLetters(ua,q))}</dd>
+                        <dt title="${isArchive(q)?'历史试卷参考答案':q.answerSource==='platform'?'学习通判分答案':q.answerSource==='book'?'题册参考答案（未逐题复核）':'正确答案'}">${isArchive(q)?'原卷答案':'正确答案'}：</dt><dd class="${feedback?'is-correct':''}">${escHtml(quizAnswerLetters(q.answer,q))}</dd>
                     </dl>
                     ${renderStudyAnalysis(q,hasExplanation,explanationBody)}
                     <div class="quiz-answer-actions">
