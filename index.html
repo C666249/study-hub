@@ -897,7 +897,7 @@ function saveFavorites(ids) { localStorage.setItem(FAVORITES_KEY, JSON.stringify
 // CORE LOGIC (from src/core.js — tested)
 // ============================================================
 function isAnswerCorrect(userAnswer, correctAnswer, type) {
-    if (type === 'short') return userAnswer === '已复习';
+    if (type === 'short') return false; // Reviewed, not graded.
     if (!userAnswer || !correctAnswer) return false;
     if (type === 'multiple') return userAnswer.split('').sort().join('') === correctAnswer.split('').sort().join('');
     return userAnswer === correctAnswer;
@@ -1462,7 +1462,8 @@ async function loadBuiltInQuestions(subject){
     return parts.flat();
 }
 const isArchive=q=>q?.answerSource==='archived-paper';
-const reviewOnly=q=>isArchive(q)&&(q.type==='short'||q.reviewOnly===true);
+// Only subjective answers are self-review; historical notes never override the answer key.
+const reviewOnly=q=>q.type==='short';
 const regularQuestions=()=>ALL_QUESTIONS.filter(q=>!isArchive(q));
 // The canonical criminal-procedure subject gets one curated textbook category per ID.
 // Keep all existing tag/search, grading and persistence behavior for other entry points.
@@ -1502,7 +1503,7 @@ function renderCriminalTopicRows(){
         const source=(archived,name,count)=>count?
             '<button type="button" data-topic-source="'+(archived?'archive':'regular')+'" data-archived="'+archived+'" onclick="startPractice({topic:\''+ch.id+'\',archive:'+archived+'})">'+name+' '+count+' 题</button>':
             '<button type="button" disabled>'+name+'暂无</button>';
-        return '<div class="tag-card criminal-topic-card" data-topic-card="'+ch.id+'"><button type="button" class="hw-action-head criminal-topic-trigger" data-criminal-topic="'+ch.id+'" aria-expanded="'+open+'" aria-controls="'+drawer+'" '+(sum?'onclick="openCriminalTopic(this)"':'disabled')+'><span class="kp-index">'+ch.id+'</span><span class="kp-title">'+escapeContentHtml(ch.label)+'</span><span class="kp-meta">'+(sum?sum+' 题':'暂无题目')+'<svg class="hw-action-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></span></button><div id="'+drawer+'" class="hw-action-drawer criminal-topic-pools" aria-hidden="'+(!open)+'" '+(open?'style="height:auto"':'inert')+'><div class="hw-action-inner"><div class="hw-action-row">'+source(false,'常规练习',n.regular)+source(true,'历年卷',n.archive)+'</div>'+(n.archive?'<p class="study-archive-note">历年卷按原卷核对，争议题和主观题不计分。</p>':'')+'</div></div></div>';
+        return '<div class="tag-card criminal-topic-card" data-topic-card="'+ch.id+'"><button type="button" class="hw-action-head criminal-topic-trigger" data-criminal-topic="'+ch.id+'" aria-expanded="'+open+'" aria-controls="'+drawer+'" '+(sum?'onclick="openCriminalTopic(this)"':'disabled')+'><span class="kp-index">'+ch.id+'</span><span class="kp-title">'+escapeContentHtml(ch.label)+'</span><span class="kp-meta">'+(sum?sum+' 题':'暂无题目')+'<svg class="hw-action-chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></span></button><div id="'+drawer+'" class="hw-action-drawer criminal-topic-pools" aria-hidden="'+(!open)+'" '+(open?'style="height:auto"':'inert')+'><div class="hw-action-inner"><div class="hw-action-row">'+source(false,'常规练习',n.regular)+source(true,'历年卷',n.archive)+'</div>'+(n.archive?'<p class="study-archive-note">历年卷客观题按原卷答案计分，主观题仅记录复习。</p>':'')+'</div></div></div>';
     }).join('');
 }
 
@@ -2195,15 +2196,15 @@ function submitAnswer(qid, answer) {
         return;
     }
 
-    const correct = !reviewOnly(q)&&isAnswerCorrect(answer, q.answer, q.type);
+    const correct = isAnswerCorrect(answer, q.answer, q.type);
     // 收藏巩固模式：不操作错题列表，答对不移除
-    // A historical discrepancy is progress only, never a new wrong answer.
-    if (!reviewOnly(q) && !currentFavReviewMode) {
+    // Objective answers use the supplied key, including historical papers.
+    if (!currentFavReviewMode) {
         const wrongIds = getWrongQuestions();
         if (correct) { const idx = wrongIds.indexOf(qid); if (idx >= 0) wrongIds.splice(idx, 1); }
         else { if (!wrongIds.includes(qid)) wrongIds.push(qid); if (!sessionWrongIds.includes(qid)) sessionWrongIds.push(qid); }
         saveWrongQuestions(wrongIds);
-    } else if (!reviewOnly(q)) {
+    } else {
         // 收藏巩固模式：只记录 session 错题（用于结果页「重做本轮错题」）
         if (!correct && !sessionWrongIds.includes(qid)) sessionWrongIds.push(qid);
     }
@@ -2520,7 +2521,6 @@ function getAnsweredCount() { return questionList.filter(q => userAnswers[q.id])
 function getCorrectCount() {
     return questionList.filter(q => {
         const ua = userAnswers[q.id]; if (!ua||reviewOnly(q)) return false;
-        if (q.type === 'short') return true; // 简答题标记已复习即算完成
         return isAnswerCorrect(ua, q.answer, q.type);
     }).length;
 }
@@ -2622,7 +2622,7 @@ function renderHome() {
                         <span class="text-xs font-bold text-gray-500 tracking-wide">${escapeContentHtml(group.label)}</span><span class="text-xs text-gray-400">(${group.items.length})</span>
                     </button>
                     <div id="hwgroup-${gkSafe}" class="space-y-2 ${gCollapsed?'hidden':''}">
-                        ${hwStats[group.items[0]].archive?`<p class="study-archive-note">选择题含单选、多选。按原卷核对，带提示的题和主观题不计分。历年卷单独练，不混入全局练习与模考。</p>
+                        ${hwStats[group.items[0]].archive?`<p class="study-archive-note">选择题含单选、多选。客观题按原卷答案计分；简答、论述只记录复习。历年卷单独练，不混入全局练习与模考。</p>
                         <div class="archive-drills"><button onclick="startPractice({archive:true,choiceOnly:true})">只练选择 · ${ALL_QUESTIONS.filter(q=>isArchive(q)&&(q.type==='single'||q.type==='multiple')).length} 题</button><button onclick="startPractice({archive:true,type:'judge'})">判断</button><button onclick="startPractice({archive:true,type:'short'})">主观自查</button></div>`:''}
                         ${group.items.map((hw, i) => {
                             const s = hwStats[hw];
@@ -2787,11 +2787,12 @@ function quizAnswerLetters(value,q){
 }
 function renderStudyOptions(q){
     const keys=Array.isArray(q.answer)?q.answer:String(q.answer||'').match(/[A-Z]|对|错/g)||[];
+    const original=isArchive(q);
     return '<div class="study-option-list">'+Object.keys(q.options||{}).map(k=>{
         const selected=keys.includes(k);
-        const mark=reviewOnly(q)?'<span aria-hidden="true"></span>':quizVerdictGlyph(selected,selected?'正确':'错误','study-hand-mark');
+        const mark=quizVerdictGlyph(selected,original?(selected?'原卷答案含本项':'原卷答案不含本项'):(selected?'正确':'错误'),'study-hand-mark');
         const reason=q.optionAnalysis[k];
-        return '<div class="study-option '+(reviewOnly(q)?'study-review':selected?'study-right':'study-wrong')+'"><span class="study-letter">'+escapeContentHtml(k)+'</span>'+mark+'<div class="study-reason">'+studyInline(reason||'未提供该项的单独理由。')+'</div></div>';
+        return '<div class="study-option '+(selected?'study-right':'study-wrong')+'"><span class="study-letter">'+escapeContentHtml(k)+'</span>'+mark+'<div class="study-reason">'+studyInline(reason||'未提供该项的单独理由。')+'</div></div>';
     }).join('')+'</div>';
 }
 function drawStudyAnalysisMarks(root){
@@ -2886,16 +2887,9 @@ function renderStudyAnalysis(q,hasExplanation,explanationBody){
 // Presentation-only: a historical key can be compared without grading the question.
 function quizOptionFeedback(q, userAnswer) {
     if (!userAnswer || q.type === 'short') return null;
-    const referenceOnly = reviewOnly(q);
-    const rawKey = String(q.answer ?? '').trim();
-    const keys = q.type === 'judge' ? ['对','错'] : Object.keys(q.options || {});
-    const validReference = rawKey && (q.type === 'multiple'
-        ? [...rawKey].every(k => keys.includes(k)) && new Set(rawKey).size === rawKey.length
-        : keys.includes(rawKey));
-    if (referenceOnly && !validReference) return null;
-    const answerKey = referenceOnly ? rawKey : q.answer;
+    const original = isArchive(q);
+    const answerKey = q.answer;
     return {
-        referenceOnly,
         matches: isAnswerCorrect(userAnswer, answerKey, q.type),
         option(k, selected) {
             if (q.type === 'multiple' ? (answerKey || '').includes(k) : k === answerKey) return 'key';
@@ -2904,7 +2898,7 @@ function quizOptionFeedback(q, userAnswer) {
         mark(state) {
             if (!state) return '';
             const inKey = state === 'key';
-            const label = referenceOnly
+            const label = original
                 ? (inKey ? '原卷参考选项' : '所选不在原卷参考答案中')
                 : (inKey ? '正确答案' : '所选答案错误');
             return quizVerdictGlyph(inKey,label);
@@ -2932,13 +2926,12 @@ function renderQuiz() {
     const progress = total > 0 ? Math.round((currentQuestionIndex+1)/total*100) : 0;
     const ua = userAnswers[q.id];
     const isAns = !!ua;
-    const neutral=reviewOnly(q);
     const feedback=quizOptionFeedback(q,ua);
     const compareClass=feedback ? (feedback.matches?'is-correct':'is-wrong') : '';
     const isFav = getFavorites().includes(q.id);
 
     const archiveNote = isArchive(q) ? '<p class="study-archive-note">'+escapeContentHtml(q.paperPosition)+' · '+
-        (q.type==='short'?'自查题，不计分':neutral?'颜色仅对照原卷参考答案，不计分':'按原卷参考答案核对')+'</p>':'';
+        (reviewOnly(q)?'自查题，不计分':'按原卷答案计分')+'</p>':'';
     const hwLabels = {1:'作业一',2:'作业二'};
     function getHwLabel(hw) { return hwLabels[hw] || (typeof hw === 'number' ? '作业'+hw : String(hw)); }
     // Homework badge already represents its label. Keep source/knowledge tags
@@ -3054,7 +3047,7 @@ function renderQuiz() {
 
                 ${isAns && q.type !== 'short' ? `
                 <div id="quiz-answer-feedback" class="mt-5">
-                    <dl class="quiz-answer-comparison" aria-label="${neutral?'原卷对照，不计分':'答题结果：'+(feedback?.matches?'正确':'错误')}">
+                    <dl class="quiz-answer-comparison" aria-label="${(isArchive(q)?'原卷判分：':'答题结果：')+(feedback?.matches?'正确':'错误')}">
                         <dt>我的答案：</dt><dd class="${compareClass}">${escHtml(quizAnswerLetters(ua,q))}</dd>
                         <dt title="${isArchive(q)?'历史试卷参考答案':q.answerSource==='platform'?'学习通判分答案':q.answerSource==='book'?'题册参考答案（未逐题复核）':'正确答案'}">${isArchive(q)?'原卷答案':'正确答案'}：</dt><dd class="${feedback?'is-correct':''}">${escHtml(quizAnswerLetters(q.answer,q))}</dd>
                     </dl>
@@ -3115,7 +3108,8 @@ function renderResult() {
     const correct = getCorrectCount();
     const wrongInList = sessionWrongIds.length;
     const archived=questionList.some(isArchive);
-    const scored=answered-questionList.filter(q=>reviewOnly(q)&&userAnswers[q.id]).length;
+    const selfReviewed=questionList.filter(q=>reviewOnly(q)&&userAnswers[q.id]).length;
+    const scored=answered-selfReviewed;
 
     return `
     <div class="max-w-md mx-auto px-4 py-6">
@@ -3137,15 +3131,15 @@ function renderResult() {
             <div class="bg-gradient-to-r from-red-50 to-amber-50 rounded-xl p-4 mb-4 text-center border border-red-200">
                 <div class="text-xs text-red-400 mb-1">模拟考试成绩</div>
                 <div class="text-3xl font-extrabold text-red-500">${correct} <span class="text-lg text-gray-300">/ ${total}</span></div>
-                <div class="text-xs text-gray-400 mt-1">正确率 ${answered>0?Math.round(correct/answered*100):0}%</div>
+                <div class="text-xs text-gray-400 mt-1">正确率 ${scored>0?Math.round(correct/scored*100):0}%</div>
             </div>` : ''}
 
-            <div class="text-center text-gray-400 text-sm mb-4">${archived?'已判分 '+scored+' 题 · ':''}正确率：${scored>0?Math.round(correct/scored*100)+'%':archived?'暂无':'0%'}</div>
-            ${archived?'<p class="study-archive-note">历年卷按原卷参考答案核对。主观题、旧法或疑误题只记录进度，不计入正确率和错题本。</p>':''}
+            <div class="text-center text-gray-400 text-sm mb-4">${archived||selfReviewed?'已判分 '+scored+' 题 · ':''}正确率：${scored>0?Math.round(correct/scored*100)+'%':archived?'暂无':'0%'}</div>
+            ${archived?'<p class="study-archive-note">历年卷客观题按原卷答案计分并进入错题统计；简答、论述仅记录复习进度。</p>':''}
 
             ${wrongInList>0
                 ? `<button onclick="startPractice({searchIds:'${sessionWrongIds.join(',')}',resetWrong:true})" class="w-full py-3 bg-red-500 text-white rounded-xl font-bold text-sm hover:bg-red-600 transition-all mb-3">🔄 重做本轮错题</button>`
-                : archived?'':`<div class="text-center text-green-500 font-bold text-sm mb-3">🎉 太棒了！本轮全部正确！</div>`}
+                : archived||!scored||correct!==scored?'':`<div class="text-center text-green-500 font-bold text-sm mb-3">🎉 太棒了！本轮全部正确！</div>`}
 
             <button onclick="goBack()" class="w-full py-3 bg-red-500 text-white rounded-xl font-bold text-sm hover:bg-red-600 transition-all">返回上一层</button>
         </div>

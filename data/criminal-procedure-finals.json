@@ -192,7 +192,7 @@
     "answer": "对",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "受被告人委托、依法为其辩护，是辩护人产生的一种方式。辩护人凭事实和法律独立提出辩护意见，不是简单转述被告人的说法。",
     "detail": "**考点**：辩护人的产生和责任\n**依据**：刑事诉讼法第33、34、35、37、108条",
@@ -220,7 +220,7 @@
     "answer": "错",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "询问未成年证人也要落实到场保护。原则上应通知法定代理人；无法通知、不能到场或法定代理人是共犯的，可以通知其他合适成年人，并记录情况。",
     "detail": "**考点**：询问未成年证人时的到场通知\n**依据**：刑事诉讼法第281条",
@@ -427,7 +427,7 @@
     "answer": "D",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "高级法院管本辖区内全省、自治区、直辖市性的重大刑事案件。看案件影响范围和重大程度，不看涉案人的头衔。",
     "optionAnalysis": {
@@ -644,7 +644,7 @@
     "answer": "D",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "取保候审最长十二个月，监视居住最长六个月。案件还在办理并不意味着强制措施可以自动无限延长。",
     "optionAnalysis": {
@@ -687,7 +687,7 @@
     "answer": "D",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "通常应在刑事案件立案后及时提起，以便一审合并解决。若一审未提、二审才提，二审可调解，调解不成告知刑事裁判生效后另行民事起诉。",
     "optionAnalysis": {
@@ -730,7 +730,7 @@
     "answer": "B",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "公诉案件看侦查机关第一次讯问或采取强制措施，哪个先发生就从哪天算。侦查期间只能委托律师；被告人则随时有权委托。",
     "optionAnalysis": {
@@ -856,7 +856,7 @@
     "answer": "B",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "要把两个刑罚分开看。管制现在实行社区矫正，剥夺政治权利仍由公安机关执行，不能再套用同一机关的旧表。",
     "optionAnalysis": {
@@ -1069,7 +1069,7 @@
     "answer": "D",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "按现行分工，管制、缓刑由社区矫正机构执行，剥夺政治权利由公安机关执行，死刑立即执行由法院依法组织。",
     "optionAnalysis": {
@@ -1137,7 +1137,7 @@
     "answer": "ABCD",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "判断对象是否可能藏人、藏证，并区分“可以纳入搜查范围”和“仅凭身份即可搜查”。实际搜查还须符合法定手续。",
     "optionAnalysis": {
@@ -1205,7 +1205,7 @@
     "answer": "AB",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "题目只问四个选项中谁能执行。检察院在法定自侦案件中能决定拘留，却须交公安机关执行。国安机关在其职权内行使相同职权。",
     "optionAnalysis": {
@@ -1244,7 +1244,7 @@
     "answer": "ABD",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "先看案件所在阶段，再选对应出口。侦查撤案，审查起诉不起诉，审判时根据原因终止审理或者宣告无罪。",
     "optionAnalysis": {
@@ -1312,7 +1312,7 @@
     "answer": "BC",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "不能因证据不足就延长羁押。需要继续侦查且符合相应条件的，可以改用非羁押措施；检察院不批捕的，公安收到通知后先立即释放。",
     "optionAnalysis": {
@@ -1380,7 +1380,7 @@
     "answer": "ABCD",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "现在先分立即执行和缓期执行，不再按这四个罪名划分。死刑立即执行由最高法院核准，中院判死缓才由高院核准。",
     "optionAnalysis": {
@@ -1861,7 +1861,7 @@
     "answer": "对",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "不起诉是检察机关不把该案提交审判的处理，不是法院定罪。即便是认为情节轻微作出的酌定不起诉，也不会产生有罪判决的效力。",
     "detail": "**考点**：不起诉决定与定罪的区别\n**依据**：刑事诉讼法第12、175、177条",
@@ -2100,7 +2100,7 @@
     "answer": "A",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "应把受理时的保障义务与后来年龄变化分开。法院发现被告人尚未成年、没有委托辩护人时应及时通知法援机构，不能等其成年后才处理。",
     "optionAnalysis": {
@@ -2143,7 +2143,7 @@
     "answer": "B",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "查清事实是适用刑法的前提，惩罚犯罪和保障无辜者都依赖事实认定。题目没有说明考查程序的总体功能还是一项具体任务，不能当成法条原句记忆。",
     "optionAnalysis": {
@@ -2182,7 +2182,7 @@
     "answer": "A",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "证明标准看定罪量刑事实有无证据、证据是否依法查实、全案能否排除合理怀疑。并不要求把所有相关材料一件不落地找齐，也没有统一件数。",
     "optionAnalysis": {
@@ -2341,7 +2341,7 @@
     "answer": "C",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "区分两道边界：取保候审未经批准不得离开居住的市、县，监视居住未经批准不得离开执行监视居住的处所。取保不是足不出户。",
     "optionAnalysis": {
@@ -2413,7 +2413,7 @@
     "answer": "C",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "基层、中级、高级法院都是地方法院，其第一审裁判一般可向上一级法院上诉。最高法院自身作出的判决、裁定则是终审裁判。",
     "optionAnalysis": {
@@ -2452,7 +2452,7 @@
     "answer": "B",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "看交付执行前还剩多久。普通成年罪犯余刑三个月以下的由看守所代为执行，超过三个月一般送监狱。题中“一年以下”可能是两个月，也可能是十个月。",
     "optionAnalysis": {
@@ -2495,7 +2495,7 @@
     "answer": "A",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "不加刑是为保障被告方行使上诉权。自诉人也就刑事部分上诉时，法条明确排除这一限制，但加刑仍须有事实和法律根据。",
     "optionAnalysis": {
@@ -2534,7 +2534,7 @@
     "answer": "A",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "未成年被告人未委托辩护人，法院负有主动通知义务，不以经济困难或本人先申请为条件。具体律师由法援机构指派。",
     "optionAnalysis": {
@@ -2722,7 +2722,7 @@
     "answer": "D",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "普通情形是3日提捕加7日审查，特殊情况可将提捕时间延长1至4日，合计最多14日。对流窜、多次、结伙作案的重大嫌疑分子，提捕可延至30日，再加7日。",
     "optionAnalysis": {
@@ -2761,7 +2761,7 @@
     "answer": "C",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "一般拘传不超过十二小时。只有案情特别重大、复杂且需要采取拘留、逮捕措施时，才可适用二十四小时上限；不得连续拘传变相拘禁。",
     "optionAnalysis": {
@@ -2829,7 +2829,7 @@
     "answer": "ABCD",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "题目按不同阶段可能采取的处理综合设问。死亡通常阻断追责，不能据此直接推导无罪。法院若有证据证明被告人无罪并经缺席审理确认，才是无罪判决的例外。",
     "optionAnalysis": {
@@ -2868,7 +2868,7 @@
     "answer": "ACD",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "先按刑诉法记本人及所在单位、移送的公安机关、有被害人时的被害人，再按检察规则补足相应代理人、辩护人等。",
     "optionAnalysis": {
@@ -2940,7 +2940,7 @@
     "answer": "AD",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "判断标准是是否需要被告人同意。被告人、自诉人及其法定代理人可以独立上诉；附带民事当事人及其法定代理人只就附带民事部分上诉。",
     "optionAnalysis": {
@@ -3066,7 +3066,7 @@
     "answer": "ABC",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "案件被撤销后，原先羁押的依据消失。公安机关应直接办理释放并告知批准逮捕机关，不能等检察院再发一道命令。",
     "optionAnalysis": {
@@ -3429,7 +3429,7 @@
     "answer": "错",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "看的是定罪量刑事实是否都有证据、定案证据是否经法定程序查实、综合证据能否排除合理怀疑。证据种类不是必须集齐的清单。",
     "detail": "**考点**：证据确实、充分\n**依据**：刑事诉讼法第50、55条",
@@ -3673,7 +3673,7 @@
     "answer": "对",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "这里的“未被确定为犯罪”应理解为未经法院判决定罪。检察院决定不起诉，不产生有罪判决的效力；但不起诉的理由可能是情节轻微，也可能是事实或证据问题。",
     "detail": "**考点**：不起诉的效力\n**依据**：刑事诉讼法第12、175、177条",
@@ -3851,7 +3851,7 @@
     "answer": "C",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "对符合法定情形的扭送应先接受。普通盗窃一般由公安机关侦查；接收机关无管辖权时应移送，有急迫需要才先采取紧急措施。",
     "optionAnalysis": {
@@ -3948,7 +3948,7 @@
     "answer": "A",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "通缉要先满足“应当逮捕且在逃”。符合此前提时，县公安机关仅可在本辖区直接发布；范围跨辖区的，应报有权上级发布。",
     "optionAnalysis": {
@@ -4045,7 +4045,7 @@
     "answer": "A",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "搜索可能隐藏的物品属搜查，确定体征、伤情或生理状态属人身检查。前者涉及妇女身体时必须由女工作人员实施，后者另有医师选项。",
     "optionAnalysis": {
@@ -4084,7 +4084,7 @@
     "answer": "C",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "先看谁立案、走哪种程序。原卷按检察院自侦案件旧制计算，通常十日，特殊情形最多延长四日，故给十四日。",
     "optionAnalysis": {
@@ -4156,7 +4156,7 @@
     "answer": "A",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "串供、毁灭证据违反取保义务。已经交纳保证金的，应没收部分或全部，并再看是否重新提供担保、变更强制措施；不能把程序性后果直接换成刑罚。",
     "optionAnalysis": {
@@ -4224,7 +4224,7 @@
     "answer": "A",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "先查是否有禁止情形，再看能否适用监护人、近亲属例外。现职司法人员的限制有例外，但缓刑考验期间的限制不能因亲属关系解除。",
     "optionAnalysis": {
@@ -4267,7 +4267,7 @@
     "answer": "A",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "问的是可以独任时由谁审判，不是简易程序是否一律独任。可能判处三年有期徒刑以下刑罚的，可合议或独任；超过三年的应合议。",
     "optionAnalysis": {
@@ -4364,7 +4364,7 @@
     "answer": "A",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "原卷从刑诉法所列任务中取“查明犯罪事实”作为答案。完整理解还要包括依法判断是否追责、保障无罪者和维护诉讼权利，不能把刑事诉讼只理解为给人定罪。",
     "optionAnalysis": {
@@ -4403,7 +4403,7 @@
     "answer": "A",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "题目按机关分工提问。公安机关承担侦查、拘留、执行逮捕、预审等；概括为侦查职责，不能从执行某项措施推导出独立决定该措施的全部权力。",
     "optionAnalysis": {
@@ -4471,7 +4471,7 @@
     "answer": "C",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "本题是旧条文填空，旧法用“事实”，现行法改用“材料”。前者是原卷的文字依据，后者更容易区分待证明的事实和拿来证明它的材料。",
     "optionAnalysis": {
@@ -4543,7 +4543,7 @@
     "answer": "BD",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "立案时解决“有没有犯罪事实、是否应追责”，移送起诉时要解决“事实是否已经查清、证明是否达到要求”。题干考的是后一阶段。",
     "optionAnalysis": {
@@ -4586,7 +4586,7 @@
     "answer": "ABC",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "普通裁判看是否已终审，或上诉、抗诉期是否届满且无人提出。对须经核准的死刑裁判，还要单独经过法定核准程序。",
     "optionAnalysis": {
@@ -4654,7 +4654,7 @@
     "answer": "ACD",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "取保候审要考察可能判处的刑罚、社会危险性和是否已到羁押期限。年龄、患病、怀孕不是一概可以取保的通行证。",
     "optionAnalysis": {
@@ -4751,7 +4751,7 @@
     "answer": "CD",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "两种触发事由择先适用，不需要等二者都发生。原卷以当时聘请律师提供法律帮助的起点作答；现行法明确侦查阶段律师已有辩护人身份。",
     "optionAnalysis": {
@@ -4823,7 +4823,7 @@
     "answer": "BCD",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "先区分由哪类机关受理，再看由哪家法院审理。原卷这一题按广义审判管辖分类，包括法院级别、地域和专门法院的分工。",
     "optionAnalysis": {
@@ -5313,7 +5313,7 @@
     "answer": "对",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "原卷从国家财产受损时检察院可提附带民事诉讼的一般规则出发。现行解释还要核对损失成因：非法占有、处置国家或集体财产，应先辨别是否属于追缴、退赔的范围。",
     "detail": "**考点**：附带民事诉讼与追缴退赔\n**依据**：刑事诉讼法第101条；最高法刑诉法解释第176、179条",
@@ -5417,7 +5417,7 @@
     "answer": "对",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "普通地方一审有罪裁判在法定上诉、抗诉期未满时通常尚未生效。当事人口头表示不上诉，期满前仍可改变意思，也不能消灭检察机关抗诉的权力。",
     "detail": "**考点**：上诉期与裁判生效\n**依据**：刑事诉讼法第230、259、260条；最高法刑诉法解释第378条",
@@ -5512,7 +5512,7 @@
     "answer": "B",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "原题以涉嫌贪污罪为前提，按当时的贪污贿赂案件检察机关直接侦查制度作答。现行制度必须区分监察调查和检察机关审查起诉，不能仅凭职业及金额确定罪名。",
     "optionAnalysis": {
@@ -5613,7 +5613,7 @@
     "answer": "C",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "原卷把受贿案置于检察院直接侦查背景，普通检察人员的回避由检察长决定。题目一旦换成监察人员，就要转用监察机关内部的决定程序。",
     "optionAnalysis": {
@@ -5681,7 +5681,7 @@
     "answer": "C",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "判断禁任应先查一般资格。律师、监护人和近亲属原则上均可受委托。亲身了解案情、负有作证义务的本案证人，按通常证人优先的角色冲突规则，不宜兼任辩护人。",
     "optionAnalysis": {
@@ -5724,7 +5724,7 @@
     "answer": "A",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "“随时能委托”是被告人自己的权利，“受理后三日内告知”是法院的义务。材料送到法院后尚须审查，收到材料与依法受理不一定是同一天。",
     "optionAnalysis": {
@@ -5829,7 +5829,7 @@
     "answer": "A",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "要把侦查中的刑事拘留与维护法庭秩序的司法拘留分开。法院可以依法决定逮捕，也能制裁扰乱法庭秩序的行为，但不因此取得刑事拘留决定权。",
     "optionAnalysis": {
@@ -5868,7 +5868,7 @@
     "answer": "A",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "适用简易程序不必然独任。只有在法定范围内决定采用独任制时，才由一名审判员负责，其他诉讼角色不能替代。",
     "optionAnalysis": {
@@ -5936,7 +5936,7 @@
     "answer": "D",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "旧卷按当时公安机关承担管制执行、缓刑考察等职责设置唯一答案。现行法要把社区矫正、剥夺政治权利和死刑执行分别判断。",
     "optionAnalysis": {
@@ -5975,7 +5975,7 @@
     "answer": "D",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "题设要找不依赖额外职务身份就能确定的一般侦查管辖实例。普通盗窃属于公安机关；其他选项涉及行使职权、发现渠道等条件，要先查明办案主体。",
     "optionAnalysis": {
@@ -6130,7 +6130,7 @@
     "answer": "D",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "参加合议庭与主持合议庭是两个层次。人民陪审员依法参加审判，但审判长由法官担任。原题还使用了旧制下的“助理审判员”称谓。",
     "optionAnalysis": {
@@ -6169,7 +6169,7 @@
     "answer": "A",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "反诉不是泛指被告人提出不同意见。告诉才处理或有证据证明的轻微刑事案件中，被告人或者其法定代理人可在一审中就与本案有关的行为向本案自诉人反诉。",
     "optionAnalysis": {
@@ -6212,7 +6212,7 @@
     "answer": "D",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "原卷按已立案的自诉案件处理：自诉人缺乏罪证且不能补充，法院应劝其撤回起诉或裁定驳回起诉。若还在立案审查阶段，劝撤未果应裁定不予受理。两类裁定均可上诉。",
     "optionAnalysis": {
@@ -6371,7 +6371,7 @@
     "answer": "ABCD",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "题干问“可以”提起的人，不是四者可以在同一案件里无条件并列起诉。先看是否有可赔物质损失，再看被害人状态、财产类型及受损单位是否主张权利。",
     "optionAnalysis": {
@@ -6414,7 +6414,7 @@
     "answer": "BCD",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "本题混入两个层面：机构能否以自己名义充当鉴定人，以及有鉴定资格的人在具体案件中须否回避。原键主要按第二层筛选，不宜由此反推法人具有自然人资格。",
     "optionAnalysis": {
@@ -6457,7 +6457,7 @@
     "answer": "BC",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "原卷本题只列普通法院按级别、地区的分工。专门法院管辖另有规定；若采用更广义的审判管辖分类，还须把专门管辖纳入。",
     "optionAnalysis": {
@@ -6496,7 +6496,7 @@
     "answer": "ABC",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "区分法定不公开、申请后可以不公开，以及案件名称本身不构成例外。国家秘密、个人隐私属第一类；未成年人要结合适用法律版本和审判时年龄判断。",
     "optionAnalysis": {
@@ -6597,7 +6597,7 @@
     "answer": "ABC",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "题目按一般刑事诉讼的送达分类作答。本人签收、依法代收、符合程序的拒收留置都有相应依据；特殊程序发布公告不能直接推作一般送达方式。",
     "optionAnalysis": {
@@ -6640,7 +6640,7 @@
     "answer": "ACD",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "判断独立性的标准是能否以自己的法定资格提出上诉。被告人、自诉人及其法定代理人可以独立提出；辩护人和近亲属须征得被告人同意。公诉案件被害人的刑事救济通常是请求检察院抗诉。",
     "optionAnalysis": {
@@ -6963,7 +6963,7 @@
     "answer": "对",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "旧制把侦查期间聘请律师提供法律帮助与正式委托辩护人分开。现行法将辩护起点前移：第一次讯问或者采取强制措施之日起即可委托，侦查期间只能委托律师担任辩护人。",
     "detail": "**考点**：侦查阶段的辩护人身份\n**依据**：刑事诉讼法第34、38条",
@@ -7063,7 +7063,7 @@
     "answer": "对",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "反诉针对本案自诉人，而且须与本案有关。告诉才处理和被害人有证据证明的轻微刑事案件可以依法反诉；反诉本身也须落在这两类范围内，不能把公诉转自诉一并套入。",
     "detail": "**考点**：自诉案件反诉\n**依据**：刑事诉讼法第210、213条；最高法刑诉法解释第334条",
@@ -7095,7 +7095,7 @@
     "answer": "对",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "先看损失类型，再看谁起诉。国家、集体财产因犯罪遭受可赔偿的物质损失，受损单位未提起附民时，检察院可随公诉提出。但对被非法占有、处置的财产，要走追缴、退赔程序。",
     "detail": "**考点**：追缴退赔与检察机关提起附民\n**依据**：刑事诉讼法第101条；最高法刑诉法解释第176、179条",
@@ -7181,7 +7181,7 @@
     "answer": "对",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "取保候审并不以公诉或自诉为分界。轻刑、无社会危险等符合条件者可直接取保；已经羁押且期限届满、案件尚未办结的，也可依法转为取保等措施。",
     "detail": "**考点**：取保候审与逮捕的关系\n**依据**：刑事诉讼法第67、81、98条",
@@ -7232,7 +7232,7 @@
     "answer": "D",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "同一个机关可以承担不同职能，关键看案件由谁起诉。自诉人负责提出控诉，检察院若依法对审理过程进行监督，不因此取代自诉人。",
     "optionAnalysis": {
@@ -7445,7 +7445,7 @@
     "answer": "D",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "先看开庭审判时的年龄。若被告人当时不满18周岁，本应不公开审理；违反公开审判规定属于二审应撤销原判、发回重审的法定事由，不是重算刑期即可补救。",
     "optionAnalysis": {
@@ -7571,7 +7571,7 @@
     "answer": "B",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "法定种类和证据理论分类是两套坐标。鉴定人以专门知识提出判断，意见即便固定在报告上，也不因载体是纸张就变成书证。",
     "optionAnalysis": {
@@ -7726,7 +7726,7 @@
     "answer": "D",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "公民可以就正在实行犯罪或犯罪后即时被发觉的人向公检法扭送。接受扭送不等于取得侦查管辖权；对普通盗窃案，检察院应及时移送公安，必须紧急处理的先依法处置。",
     "optionAnalysis": {
@@ -7765,7 +7765,7 @@
     "answer": "C",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "核对两个独立要件：依法应当逮捕，以及人仍在逃。只推测可能判多重的刑罚，无法说明人是否在逃；符合这两个条件的嫌疑人也未必会被判处死刑。",
     "optionAnalysis": {
@@ -7804,7 +7804,7 @@
     "answer": "B",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "旧法把侦查时聘请律师提供帮助和正式委托辩护人分开。现行法看第一次讯问与采取强制措施两个节点，哪个先发生就从哪个节点起算，无需等案件移送。",
     "optionAnalysis": {
@@ -7959,7 +7959,7 @@
     "answer": "B",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "判刑机关与执行机关不必相同。现行制度把管制纳入社区矫正；剥夺政治权利则仍由公安机关执行，执行期满还须书面通知有关人员和单位。",
     "optionAnalysis": {
@@ -8027,7 +8027,7 @@
     "answer": "ABC",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "作证能力须结合待证事实逐项判断。例如看不见颜色，仍可能听到争执；不会口头表达，也可能借助手语表达。对与案件有关的信息能否辨别并正确表达，才是判断核心。",
     "optionAnalysis": {
@@ -8128,7 +8128,7 @@
     "answer": "ABCD",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "本题考的是谁负责启动调查、侦查，不是以后谁审查起诉。监察体制改革后，公职人员贪污贿赂、失职渎职等职务犯罪主要归监察机关调查；检察机关直接侦查有另行限定的范围和程序。",
     "optionAnalysis": {
@@ -8283,7 +8283,7 @@
     "answer": "BD",
     "answerSource": "archived-paper",
     "referenceStatus": "original",
-    "reviewOnly": true,
+    "reviewOnly": false,
     "sourceNote": "按历年期末卷整理，案例作节录与匿名化。参考答案按原卷。",
     "explanation": "按时间分开判断：开庭时，案件涉及个人隐私，应不公开；作为公诉案，检察院应派员支持公诉。裁判作出后，要另查法定抗诉事由；裁判生效后，法定代理人仍可依法申诉。",
     "optionAnalysis": {

@@ -152,7 +152,7 @@ for(const q of archives){
  assert.equal(q.answerSource,'archived-paper',q.id);
  assert.ok(q.answer?.trim()&&q.explanation?.trim()&&q.detail?.trim(),'Missing answer or rationale '+q.id);
  assert.ok(links[q.id]?.subject==='criminal-procedure'&&links[q.id].node!=='root','Missing map focus '+q.id);
- if(q.type==='short'||q.dispute)assert.ok(q.reviewOnly,'Do not grade historical disagreements or self-review: '+q.id);
+ assert.equal(q.reviewOnly, q.type==='short', 'Only subjective questions are self-review: '+q.id);
  if(q.type==='judge')assert.ok(['对','错'].includes(q.answer),q.id);
  if(q.type==='multiple'||q.type==='single'){
   assert.ok((q.type==='single'?/^[A-D]$/:/^[A-D]{2,4}$/).test(q.answer),q.id);
@@ -160,6 +160,17 @@ for(const q of archives){
   for(const letter of 'ABCD')assert.ok(q.options?.[letter]?.trim()&&q.optionAnalysis?.[letter]?.trim(),'Incomplete option '+q.id+' '+letter);
  }
 }
+// Evaluate the production grading predicate against every actual archived question,
+// including stale historical objective flags from a cached bank.
+const gradeScope=new Function(source.slice(source.indexOf('function isAnswerCorrect('),source.indexOf('function escapeContentHtml('))
+    +source.slice(source.indexOf('const reviewOnly='),source.indexOf('const regularQuestions='))
+    +'return {reviewOnly,isAnswerCorrect};')();
+for(const q of archives){
+ const self=q.type==='short';
+ assert.equal(gradeScope.reviewOnly({...q,reviewOnly:true}),self,q.id);
+ assert.equal(gradeScope.isAnswerCorrect(self?'已复习':q.answer,q.answer,q.type),!self,q.id);
+}
+assert.equal(archives.filter(q=>!gradeScope.reviewOnly(q)).length,250);
 assert.match(read('v1.2/index.html'),/location\.replace\('\/study-hub\/'\+location\.search\+location\.hash\)/);
 assert.equal(JSON.parse(read('manifest.webmanifest')).start_url,'/study-hub/');
 assert.match(read('android/app/src/main/java/io/github/c666249/studyhub/MainActivity.kt'),/STUDY_HUB_URL = "https:\/\/c666249\.github\.io\/study-hub\/"/);
