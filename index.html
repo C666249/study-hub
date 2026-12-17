@@ -2089,6 +2089,15 @@ function openQuizTextbook(event,anchor){
     bar.innerHTML='<button type="button" autofocus aria-label="返回原题"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>返回原题</button><span>刑诉教材</span>';
     const frame=document.createElement('iframe');
     frame.title='刑诉教材阅读器';
+    const q=questionList[currentQuestionIndex];
+    const link=window.StudyHubKnowledgeLinks?.[q?.id];
+    if(link?.subject==='criminal-procedure'&&/^book-p\d{3}$/.test(link.chapter)
+        &&knowledgeChapter(link.subject,link.chapter)?.c?.sourceType==='book'){
+        const pages=quizBookPages(link.pages);
+        if(pages.includes(pdf-6))frame.dataset.studyhubTextbook=JSON.stringify({
+            version:1,chapter:link.chapter,node:link.node,title:link.title,pages
+        });
+    }
     frame.src=url.href;
     dialog.append(bar,frame);
     const record={dialog,anchor,scroll:window.scrollY};
