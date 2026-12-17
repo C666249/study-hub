@@ -738,6 +738,14 @@ html.quiz-answer-in-place{overflow-anchor:none}
 .quiz-answer-actions .knowledge-link{grid-column:3;grid-row:1;justify-self:end}
 .quiz-book-trigger{display:inline-flex;align-items:center;gap:5px;color:var(--q-blue);font-size:12px;white-space:nowrap;font-weight:650}
 .quiz-book-trigger svg,.quiz-review-state svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html.quiz-textbook-open{overflow:hidden;overscroll-behavior:none}
+#quiz-textbook-overlay{position:fixed;inset:0;margin:0;border:0;padding:0;width:100%;max-width:none;height:100dvh;max-height:none;background:#f3f7f5;color:#233d3c;overflow:hidden}
+#quiz-textbook-overlay[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+#quiz-textbook-overlay::backdrop{background:#f3f7f5}
+.quiz-textbook-bar{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:env(safe-area-inset-top) 12px 0;border-bottom:1px solid #dce8e4;background:#fcfefd;font-size:13px}
+.quiz-textbook-bar button{display:inline-flex;align-items:center;gap:4px;min-height:44px;font-weight:650;color:#17685f}
+.quiz-textbook-bar svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#quiz-textbook-overlay iframe{display:block;border:0;width:100%;height:100%;min-height:0}
 .quiz-book-panel{grid-column:1/-1;grid-row:2;padding:9px 10px;background:var(--q-row);border-radius:12px;color:var(--q-ink)}
 .quiz-book-panel p{font-size:12px;margin:0 0 3px;color:var(--q-muted)}
 .quiz-book-pages{display:flex;flex-wrap:wrap;gap:4px 8px}
@@ -1935,6 +1943,7 @@ function clearRouteOverlays(instant=false){
     window.StudyHubUnifiedAgent?.routeClosed();
     dismissPersonalFigurePicker(instant);
     dismissKnowledgeMap(instant);
+    dismissQuizTextbook();
     document.getElementById('image-viewer')?.remove();
     document.getElementById('qnav-overlay')?.remove();
     dismissNavPreview();
@@ -2048,7 +2057,7 @@ function quizBookAction(q){
     const pages=quizBookPages(link.pages);
     if(!pages.length)return '';
     const reader=p=>'/pages/criminal-reader/?page='+(p+6);
-    const tab=/\bStudyHubAndroid\//.test(navigator.userAgent)?'':' target="_blank" rel="noopener"';
+    const tab=' target="_blank" rel="noopener" onclick="openQuizTextbook(event,this)"';
     const content=quizBookIcon+'<span>教材</span>';
     if(pages.length===1)return '<a class="quiz-book-trigger" href="'+reader(pages[0])+'"'+tab+' aria-label="教材第 '+pages[0]+' 页">'+content+'</a>';
     return '<button type="button" class="quiz-book-trigger" aria-expanded="false" aria-controls="quiz-book-panel" onclick="toggleQuizBookPages(this)">'+content+'</button>'+
@@ -2060,6 +2069,50 @@ function toggleQuizBookPages(button){
     if(!panel)return;
     panel.hidden=!panel.hidden;
     button.setAttribute('aria-expanded',String(!panel.hidden));
+}
+// Keep the current quiz document alive. A real history entry lets Android WebView
+// and browser back pop just the reader layer, even when bfcache is unavailable.
+let quizTextbook=null;
+function openQuizTextbook(event,anchor){
+    if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    if(typeof HTMLDialogElement==='undefined'||typeof HTMLDialogElement.prototype.showModal!=='function')return;
+    const state=history.state;
+    if(currentView!=='quiz'||state?.studyHub!==routeToken||state.modal||quizTextbook)return;
+    const url=new URL(anchor.href,location.href);
+    const pdf=Number(url.searchParams.get('page'));
+    if(url.origin!==location.origin||url.pathname!=='/pages/criminal-reader/'||!Number.isInteger(pdf)||pdf<7||pdf>260)return;
+    const dialog=document.createElement('dialog');
+    dialog.id='quiz-textbook-overlay';
+    dialog.setAttribute('aria-label','刑诉教材阅读器');
+    const bar=document.createElement('div');
+    bar.className='quiz-textbook-bar';
+    bar.innerHTML='<button type="button" autofocus aria-label="返回原题"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>返回原题</button><span>刑诉教材</span>';
+    const frame=document.createElement('iframe');
+    frame.title='刑诉教材阅读器';
+    frame.src=url.href;
+    dialog.append(bar,frame);
+    const record={dialog,anchor,scroll:window.scrollY};
+    document.body.append(dialog);
+    try{dialog.showModal();}catch(_){dialog.remove();return;}
+    event.preventDefault();
+    quizTextbook=record;
+    openRouteOverlay('textbook');
+    document.documentElement.classList.add('quiz-textbook-open');
+    const close=()=>closeRouteOverlay('textbook');
+    bar.querySelector('button').addEventListener('click',close);
+    dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
+}
+function dismissQuizTextbook(){
+    const record=quizTextbook;
+    if(!record)return;
+    quizTextbook=null;
+    record.dialog.close();
+    record.dialog.remove();
+    document.documentElement.classList.remove('quiz-textbook-open');
+    if(record.anchor.isConnected){
+        record.anchor.focus({preventScroll:true});
+        if(Math.abs(window.scrollY-record.scroll)>1)window.scrollTo({top:record.scroll,behavior:'instant'});
+    }
 }
 function openKnowledgeMap(entry,link=null,origin=null){
     if(!entry||knowledgeOverlay||history.state?.modal)return;
