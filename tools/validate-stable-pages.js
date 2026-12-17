@@ -171,6 +171,19 @@ for(const q of archives){
  assert.equal(gradeScope.isAnswerCorrect(self?'已复习':q.answer,q.answer,q.type),!self,q.id);
 }
 assert.equal(archives.filter(q=>!gradeScope.reviewOnly(q)).length,250);
+// Test the production page-link renderer and guard against treating slide or
+// historical exam positions as printed textbook pages.
+const renderBookTest=new Function('window','knowledgeChapter','escapeContentHtml','navigator','currentSubject',
+ source.slice(source.indexOf('const quizBookIcon='),source.indexOf('function openKnowledgeMap('))+'return {quizBookPages,quizBookAction};'
+)({StudyHubKnowledgeLinks:links},(subject,chapter)=>({c:catalog.subjects.find(s=>s.id===subject)?.chapters.find(c=>c.id===chapter)}),
+ String,{userAgent:'Chromium'},'刑事诉讼法学');
+assert.deepEqual(renderBookTest.quizBookPages('159–161、164–165'),[159,160,161,164,165]);
+assert.deepEqual(renderBookTest.quizBookPages('卷三·单选21'),[]);
+assert.deepEqual(renderBookTest.quizBookPages('256'),[]);
+const textbookLinks=criminal.filter(q=>/^book-p\d{3}$/.test(links[q.id]?.chapter??''));
+for(const q of textbookLinks)assert.ok(renderBookTest.quizBookAction(q),q.id);
+for(const q of criminal)if(!/^book-p\d{3}$/.test(links[q.id]?.chapter??''))assert.equal(renderBookTest.quizBookAction(q),'',q.id);
+assert.match(renderBookTest.quizBookAction({id:'cxlf-hw1-q11'}),/criminal-reader\/\?page=11/);
 assert.match(read('v1.2/index.html'),/location\.replace\('\/study-hub\/'\+location\.search\+location\.hash\)/);
 assert.equal(JSON.parse(read('manifest.webmanifest')).start_url,'/study-hub/');
 assert.match(read('android/app/src/main/java/io/github/c666249/studyhub/MainActivity.kt'),/STUDY_HUB_URL = "https:\/\/c666249\.github\.io\/study-hub\/"/);

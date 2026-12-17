@@ -683,7 +683,6 @@ body.hub-dark .criminal-topic-pools button:disabled{background:transparent;color
 #quiz-screen #quiz-multi-confirm,.quiz-submit-slot.is-retracting button{display:block;width:min(100%,160px);min-height:44px;padding:8px 16px;border-radius:11px;border:1px solid var(--q-blue);background:transparent;color:var(--q-blue);font-size:14px;font-weight:650;transition:none}
 #quiz-screen #quiz-multi-confirm:disabled{border-color:var(--q-line);color:var(--q-muted)}
 #quiz-screen #quiz-multi-confirm:focus-visible{outline:2px solid var(--q-blue);outline-offset:2px}
-#quiz-screen .quiz-retry{color:var(--q-muted);font-size:12px;padding-inline:4px;white-space:nowrap}
 html.quiz-answer-in-place{overflow-anchor:none}
 .study-archive-note{font-size:13px;line-height:1.65;margin:4px 0 12px;color:#825127}
 .hub-dark .study-archive-note,.home-dark .study-archive-note{color:#f0c996}
@@ -733,6 +732,23 @@ html.quiz-answer-in-place{overflow-anchor:none}
 .quiz-c-source a{display:inline-flex;align-items:center;min-height:40px;font-weight:650}
 #quiz-screen .quiz-answer-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;padding-top:5px;border-top:1px solid var(--q-line)}
 #quiz-screen .quiz-answer-actions>a,#quiz-screen .quiz-answer-actions>button{min-height:42px}
+#quiz-screen .quiz-answer-actions{display:grid;grid-template-columns:1fr auto 1fr;column-gap:8px;row-gap:0}
+.quiz-answer-actions #quiz-favorite-button{grid-column:1;grid-row:1;justify-self:start}
+.quiz-answer-actions .quiz-book-trigger{grid-column:2;grid-row:1;justify-self:center}
+.quiz-answer-actions .knowledge-link{grid-column:3;grid-row:1;justify-self:end}
+.quiz-book-trigger{display:inline-flex;align-items:center;gap:5px;color:var(--q-blue);font-size:12px;white-space:nowrap;font-weight:650}
+.quiz-book-trigger svg,.quiz-review-state svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.quiz-book-panel{grid-column:1/-1;grid-row:2;padding:9px 10px;background:var(--q-row);border-radius:12px;color:var(--q-ink)}
+.quiz-book-panel p{font-size:12px;margin:0 0 3px;color:var(--q-muted)}
+.quiz-book-pages{display:flex;flex-wrap:wrap;gap:4px 8px}
+.quiz-book-pages a{color:var(--q-blue);font-weight:650;font-size:13px;min-height:40px;padding:0 6px;display:inline-flex;align-items:center;white-space:nowrap}
+.quiz-review-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:3px 10px;margin-bottom:8px}
+#quiz-screen .study-c-analysis .quiz-review-head h3{margin:0}
+.quiz-review-state{min-height:38px;min-width:91px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:5px 9px;white-space:nowrap;border-radius:10px;background:#eaf2ff;color:#1d4ed8;font-size:12px;font-weight:650}
+.quiz-review-state[aria-disabled="true"]{background:#e6f6ed;color:#16754a;cursor:default}
+.hub-dark .quiz-review-state{background:#243a5d;color:#bfdaff}
+.hub-dark .quiz-review-state[aria-disabled="true"]{background:#1a3e32;color:#a9f1cb}
+
 @media(prefers-reduced-motion:reduce){#quiz-screen .quiz-c-option,#quiz-c-dock button{transition:none!important}}
 
 /* Restore the original chat palette; only user bubbles and configuration use sky blue. */
@@ -2010,6 +2026,41 @@ function knowledgeQuestionLink(q){
     const href=knowledgeHref(entry.s,entry.c,link);
     return '<a class="knowledge-link" href="'+escapeContentHtml(href)+'" data-knowledge-question="'+escapeContentHtml(q.id)+'" aria-label="查看知图：'+escapeContentHtml(link.title)+'" title="'+escapeContentHtml(link.title)+'">'+knowledgeIcon+'<span>查看知图</span></a>';
 }
+const quizBookIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5c-2.5-2-5.7-2.3-9-1v13.7c3.3-1.3 6.5-1 9 1 2.5-2 5.7-2.3 9-1V4.5c-3.3-1.3-6.5-1-9 1Zm0 0v13.7"/></svg>';
+function quizBookPages(text){
+    const pages=new Set();
+    for(const part of String(text??'').trim().split(/[、，,]/)){
+        const m=part.trim().match(/^(\d{1,3})(?:\s*[-–—至]\s*(\d{1,3}))?$/);
+        if(!m)return [];
+        const start=Number(m[1]),end=m[2]?Number(m[2]):start;
+        if(start<1||end>254||end<start)return [];
+        for(let p=start;p<=end;p++)pages.add(p);
+    }
+    return [...pages];
+}
+function quizBookAction(q){
+    if(currentSubject!=='刑事诉讼法学')return '';
+    const link=window.StudyHubKnowledgeLinks?.[q.id];
+    if(!link||link.subject!=='criminal-procedure')return '';
+    const chapter=knowledgeChapter(link.subject,link.chapter)?.c;
+    // Only verified printed pages from the same book; never repurpose slide pages or exam numbers.
+    if(chapter?.sourceType!=='book'||!/^book-p\d{3}$/.test(chapter.id))return '';
+    const pages=quizBookPages(link.pages);
+    if(!pages.length)return '';
+    const reader=p=>'/pages/criminal-reader/?page='+(p+6);
+    const tab=/\bStudyHubAndroid\//.test(navigator.userAgent)?'':' target="_blank" rel="noopener"';
+    const content=quizBookIcon+'<span>教材</span>';
+    if(pages.length===1)return '<a class="quiz-book-trigger" href="'+reader(pages[0])+'"'+tab+' aria-label="教材第 '+pages[0]+' 页">'+content+'</a>';
+    return '<button type="button" class="quiz-book-trigger" aria-expanded="false" aria-controls="quiz-book-panel" onclick="toggleQuizBookPages(this)">'+content+'</button>'+
+        '<section class="quiz-book-panel" id="quiz-book-panel" aria-label="教材页码" hidden><p>'+escapeContentHtml(link.title)+' · 选择教材页</p><div class="quiz-book-pages">'+
+        pages.map(p=>'<a href="'+reader(p)+'"'+tab+'>第 '+p+' 页</a>').join('')+'</div></section>';
+}
+function toggleQuizBookPages(button){
+    const panel=document.getElementById('quiz-book-panel');
+    if(!panel)return;
+    panel.hidden=!panel.hidden;
+    button.setAttribute('aria-expanded',String(!panel.hidden));
+}
 function openKnowledgeMap(entry,link=null,origin=null){
     if(!entry||knowledgeOverlay||history.state?.modal)return;
     const url=knowledgeHref(entry.s,entry.c,link,true);if(!url)return;
@@ -2290,15 +2341,6 @@ function confirmMultipleAnswer(qid) {
     submitAnswer(qid, sel);
     currentMultipleSelections = {};
 }
-function resetAnswer(qid) {
-    userAnswers[qid] = null;
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-    delete saved[qid];
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-    currentMultipleSelections = {};
-    render();
-}
-
 // ============================================================
 // SEARCH
 // ============================================================
@@ -2910,6 +2952,23 @@ function quizOptionFeedbackClass(state, fallback='') {
         : state === 'extra' ? 'border-red-500 bg-red-50 text-red-700' : fallback;
 }
 
+function quizReviewControl(isReviewed){
+    const label=isReviewed?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span>已复习</span>':'标记已复习';
+    return '<button id="quiz-review-state" type="button" class="quiz-review-state" aria-disabled="'+String(isReviewed)+'" onclick="markQuizReviewed(this)">'+label+'</button>';
+}
+function markQuizReviewed(button){
+    const q=questionList[currentQuestionIndex];
+    if(q?.type!=='short'||userAnswers[q.id])return;
+    const keyboard=button.matches(':focus-visible');
+    submitAnswer(q.id,'已复习');
+    const updated=document.getElementById('quiz-review-state');
+    if(keyboard)updated?.focus({preventScroll:true});
+    const path=updated?.querySelector('path');
+    if(path&&!hubMotionReduced.matches&&path.animate){
+        const len=path.getTotalLength();
+        path.animate([{strokeDasharray:len+' '+(len+1),strokeDashoffset:len},{strokeDasharray:len+' '+(len+1),strokeDashoffset:0}],{duration:280,easing:'ease-out'});
+    }
+}
 function renderQuiz() {
     if (!questionList.length) {
         return `<div class="max-w-md mx-auto p-6 text-center pt-20">
@@ -2994,25 +3053,25 @@ function renderQuiz() {
     } else if (q.type === 'short'&&isArchive(q)) {
         answerSection = `
         <section class="study-c-analysis study-archive-answer">
-            <div><h3>${q.referenceStatus==='inferred'?'补充参考答案':q.legacyBasis?'原卷参考要点（旧法，仅作核对）':'原卷参考要点'}</h3>${renderContentBlocks(null,q.answer,{analysis:true})}</div>
+            <div><div class="quiz-review-head"><h3>${q.referenceStatus==='inferred'?'补充参考答案':q.legacyBasis?'原卷参考要点（旧法，仅作核对）':'原卷参考要点'}</h3>${quizReviewControl(isAns)}</div>${renderContentBlocks(null,q.answer,{analysis:true})}</div>
             ${renderStudyDispute(q.dispute)}
             <div class="study-c-detail"><h3>${q.legacyBasis?'现行规则与解题思路':'解题思路'}</h3>${explanationBody}</div>
             ${hasDetail?renderStudyDetail(q.detail):''}
         </section>
         <div class="quiz-answer-actions">
             <button id="quiz-favorite-button" aria-pressed="${isFav}" onclick="toggleFavorite('${q.id}')" class="text-xs font-medium ${isFav?'text-amber-500':'text-gray-400'}">${isFav?'⭐ 已收藏':'☆ 收藏此题'}</button>
-            ${!isAns?`<button class="quiz-retry" type="button" onclick="submitAnswer('${q.id}','已复习')">标记已复习</button>`:`<button class="quiz-retry" type="button" onclick="resetAnswer('${q.id}')">已复习 · 重看</button>`}
+            ${quizBookAction(q)}
             ${knowledgeQuestionLink(q)}
         </div>`;
     } else if (q.type === 'short') {
         answerSection = `
         <div class="p-4 bg-orange-50 rounded-xl border border-orange-200">
-            <div class="font-bold text-orange-700 text-sm mb-2">📝 参考答案：</div>
+            <div class="quiz-review-head"><h3 class="font-bold text-orange-700 text-sm">参考答案</h3>${quizReviewControl(isAns)}</div>
             <div class="text-orange-800 text-sm leading-relaxed">${escHtml(q.answer||q.explanation||'暂无参考答案')}</div>
         </div>
         ${hasExplanation ? `<div class="mt-3 text-sm text-gray-600">${explanationBody}</div>` : ''}
         ${hasDetail ? `<div class="mt-3 text-sm text-gray-600">${detailBody}</div>` : ''}
-        ${!isAns ? `<button onclick="submitAnswer('${q.id}','已复习')" class="mt-3 w-full py-3 bg-orange-400 text-white rounded-xl font-medium text-sm">标记为已复习</button>` : `<button onclick="resetAnswer('${q.id}')" class="mt-3 w-full py-2.5 bg-blue-500 text-white rounded-xl text-sm">重新复习</button>`}`;
+`;
     }
 
     return `
@@ -3056,7 +3115,7 @@ function renderQuiz() {
                         <button id="quiz-favorite-button" aria-pressed="${isFav}" onclick="toggleFavorite('${q.id}')" class="text-xs font-medium ${isFav?'text-amber-500':'text-gray-400'} hover:text-amber-500 transition-colors">
                             ${isFav ? '⭐ 已收藏' : '☆ 收藏此题'}
                         </button>
-                        ${q.type==='multiple'? `<button class="quiz-retry" type="button" onclick="resetAnswer('${q.id}')">重新答题</button>`:''}
+                        ${quizBookAction(q)}
                         ${knowledgeQuestionLink(q)}
                     </div>
                 </div>` : ''}
