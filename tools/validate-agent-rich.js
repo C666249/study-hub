@@ -300,6 +300,26 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
  check(layerStable()&&getComputedStyle(panel).transform!=='none'&&Number(getComputedStyle(shadeEl).opacity)===1,'quiz compositor handoff dropped layer or shade');
  check(background.isConnected&&background.getBoundingClientRect().top===initialRect.top,'quiz background moved');
  workspace.hide();await until(()=>!hostEl.hasAttribute('data-quiz-hero'),'quiz reverse transition did not settle');await until(()=>getComputedStyle(shadeEl).opacity==='0','quiz shade did not fade out');check(layerStable(),'quiz layers not retained after reverse');check(!origin.hasAttribute('data-quiz-hero-hidden'),'origin not restored');
+ // The real top-bar shortcut resets the request context, not just the visible log.
+ workspace.show(origin);await until(()=>!hostEl.hasAttribute('data-quiz-hero'),'quiz did not settle before new chat');
+ const newChat=panel.querySelector('.map-agent-new'),gear=panel.querySelector('.map-agent-settings');
+ check(gear.nextElementSibling===newChat&&gear.querySelector('svg')&&newChat.querySelector('svg'),'toolbar icons or order missing');
+ const priorSessions=JSON.parse(localStorage.getItem(key)).sessions;
+ input.value='旧草稿';newChat.click();
+ check(!input.value&&!document.querySelector('.map-agent-log:not(.agent-session-wave-old) .map-agent-msg'),'top-bar new session carried over content');
+ check(JSON.parse(localStorage.getItem(key)).active===null,'new session did not clear stored active ID');
+ check(document.querySelector('.agent-session-wave-old')?.inert,'old transition frame is missing or interactive');
+ await until(()=>!document.querySelector('.agent-session-wave-old'),'new-chat ripple did not clean up');
+ let freshRequest;window.fetch=(_,o)=>{
+   freshRequest=JSON.parse(o.body).messages;
+   return new Promise((resolve,reject)=>o.signal.addEventListener('abort',()=>reject(new DOMException('Aborted','AbortError')),{once:true}));
+ };
+ submit('新会话第一问');await until(()=>freshRequest,'new session never sent request');
+ check(freshRequest.length===2&&freshRequest[1].content==='新会话第一问','old chat context leaked into new request');
+ newChat.click();await until(()=>send.dataset.mode==='send','new-chat action did not retire old turn');
+ const afterNew=JSON.parse(localStorage.getItem(key));
+ check(afterNew.active===null&&afterNew.sessions[0].turns[0].state==='cancelled'&&afterNew.sessions.length===priorSessions.length+1&&priorSessions.every(old=>afterNew.sessions.some(current=>current.id===old.id)),'interrupted turn or older histories were not preserved');
+ window.fetch=abortFetch;
  document.body.dataset.result='pass';
 }catch(e){document.body.dataset.result='fail';document.body.dataset.error=e.message}})();
 `;

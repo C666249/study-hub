@@ -2,7 +2,8 @@
 (()=>{
 'use strict';
 const api=window.StudyHubMapAgent;
-let modal=null,opening=false,agentLayer=null;
+let modal=null,agentLayer=null,quizOpenEpoch=0,quizChapterRequest=null,reopening=false;
+const chapterCache=new Map();
 const ui=()=>window.StudyHubMapAgentUI;
 const links=()=>window.StudyHubKnowledgeLinks||{};
 const question=()=>currentView==='quiz'?questionList[currentQuestionIndex]:null;
@@ -25,20 +26,23 @@ function makeTools(chapter,scene,q){
  const get=id=>baseGet(id)||(byId.has(id)?{id,title:byId.get(id).question,pages:'',kind:'question'}:null);
  return {...base,get,context:JSON.stringify({scene:scene.kind,chapter:JSON.parse(base.context),currentQuestion:q?questionContext(q):null,relatedQuestions:[...byId].map(([ref,x])=>({ref,id:x.id,question:x.question,node:x.node}))}),focus:()=>false};
 }
-async function loadChapter(link){
+async function loadChapter(link,signal){
  if(!link)return null;
  const entry=knowledgeChapter(link.subject,link.chapter);if(!entry||(entry.s.bankSubject??entry.s.name)!==currentSubject)return null;
  const url=versionStudyUrl('/study-hub/mindmap/chapters/'+entry.s.id+'/'+entry.c.id+'/chapter.js');
- const response=await fetch(url,{cache:'no-cache'});if(!response.ok)throw Error('chapter fetch');
+ if(chapterCache.has(url))return chapterCache.get(url);
+ const response=await fetch(url,{cache:'no-cache',signal});if(!response.ok)throw Error('chapter fetch');
  const source=(await response.text()).trim(),match=source.match(/^window\.KnowledgeChapter\s*=\s*(\{[\s\S]*\})\s*;?$/);
  if(!match)throw Error('chapter format');
- const chapter=JSON.parse(match[1]);if(chapter.id!==link.subject+'/'+link.chapter)throw Error('chapter identity');return chapter;
+ const chapter=JSON.parse(match[1]);if(chapter.id!==link.subject+'/'+link.chapter)throw Error('chapter identity');
+ chapterCache.set(url,chapter);if(chapterCache.size>12)chapterCache.delete(chapterCache.keys().next().value);return chapter;
 }
 function backAgent(steps=1){
  if(typeof requestRouteBack==='function')return requestRouteBack(steps);
  if(steps===1)history.back();else history.go(-steps);
 }
-function routeClosed(){modal=null;agentLayer=null;aiChatOpen=false;ui()?.hide()}
+function cancelQuizChapter(){++quizOpenEpoch;quizChapterRequest?.abort();quizChapterRequest=null}
+function routeClosed(){cancelQuizChapter();modal=null;agentLayer=null;aiChatOpen=false;ui()?.hide()}
 function onLayerOpen(kind){
  if(!modal||!ui()?.isOpen()||(typeof routeBackPending!=='undefined'&&routeBackPending))return;
  const s=history.state;
@@ -83,21 +87,40 @@ function openScene(scene,chapter,q,origin){
  if(enteringMap)host.classList.add('agent-map-arming');
  host?.classList.toggle('agent-map-mode',scene.kind==='map');
  host?.classList.toggle('agent-dark',scene.kind==='map'?knowledgeOverlay?.shell.dataset.theme==='dark':currentTheme==='dark');
- ui().show(origin);return true;
+ ui().show(origin);
+ if(q&&ui().isBusy())ui().offerContext(scene,makeTools(chapter,scene,q),true);
+ return true;
 }
-async function toggleQuiz(origin){
+function toggleQuiz(origin){
  if(ui()?.isOpen()){ui().close();return}
- if(opening||modal)return;
  const q=question();if(!q)return;
- if(ui()?.isBusy()){openScene({kind:'quiz'},null,null,origin);return;}const qid=q.id,subject=currentSubject;opening=true;
- try{
-  const link=links()[qid];let chapter=null;
-  try{chapter=await loadChapter(link)}catch(_){}
-  if(question()!==q||currentSubject!==subject||history.state?.modal)return;
-  if(!chapter)chapter={id:'quiz/'+subject+'/'+qid,title:'当前题目',subject,data:{t:'当前题目',d:text(q.question)+'\n'+text(q.explanation)+'\n'+text(q.detail),c:[]}};
-  const scene={kind:'quiz',id:'quiz:'+subject+':'+qid,questionId:qid,subject,chapterId:chapter.id.startsWith('quiz/')?null:chapter.id,label:subject+' · 第 '+(currentQuestionIndex+1)+' 题'};
-  openScene(scene,chapter,q,origin);
- }finally{opening=false}
+ if(modal==='ai'&&routeBackPending){
+  // A tap during the closing animation must not be swallowed by pending popstate.
+  if(reopening)return;
+  reopening=true;const expected=quizOpenEpoch;
+  const reopen=()=>{clearTimeout(timeout);reopening=false;
+   if(question()===q&&quizOpenEpoch===expected+1&&!ui()?.isOpen()&&!history.state?.modal)toggleQuiz(origin);
+  };
+  const timeout=setTimeout(()=>{window.removeEventListener('popstate',reopen);reopening=false},950);
+  window.addEventListener('popstate',reopen,{once:true});
+  return;
+ }
+ if(modal||history.state?.modal)return;
+ const subject=currentSubject,qid=q.id,link=links()[qid],generation=++quizOpenEpoch;
+ const fallback={id:'quiz/'+subject+'/'+qid,title:'当前题目',subject,data:{t:'当前题目',d:text(q.question)+'\n'+text(q.explanation)+'\n'+text(q.detail),c:[]}};
+ const scene={kind:'quiz',id:'quiz:'+subject+':'+qid,questionId:qid,subject,chapterId:null,label:subject+' · 第 '+(currentQuestionIndex+1)+' 题'};
+ // Opening the UI needs only the already loaded question; chapter data is optional.
+ if(!openScene(scene,fallback,q,origin))return;
+ if(!link)return;
+ const request=new AbortController();quizChapterRequest=request;
+ const limit=setTimeout(()=>request.abort(),5000);
+ loadChapter(link,request.signal).then(chapter=>{
+  if(!chapter||request.signal.aborted||quizOpenEpoch!==generation||question()!==q||currentSubject!==subject||!ui()?.isOpen())return;
+  const next={...scene,chapterId:chapter.id};
+  ui().offerContext(next,makeTools(chapter,next,q));
+ }).catch(()=>{/* Keep the loaded question usable even when enrichment fails. */}).finally(()=>{
+  clearTimeout(limit);if(quizChapterRequest===request)quizChapterRequest=null;
+ });
 }
 function openMap(source){
  if(!knowledgeOverlay||knowledgeOverlay.frame.contentWindow!==source||!ui())return false;

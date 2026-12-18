@@ -377,3 +377,20 @@ body.dark .map-agent-host,.map-agent-host.agent-dark{--agent-emphasis:#c4b5fd;--
 /* Quiz AI composer colors; keep the map and dark theme palettes unchanged. */
 .map-agent-host.is-hub-workspace:not(.agent-map-mode,.agent-dark) .agent-composer-capsule .map-agent-send:not(:disabled){background:#2563eb}
 .map-agent-host.is-hub-workspace:not(.agent-map-mode,.agent-dark) .agent-composer-plus{color:#000}
+
+/* Agent toolbar ink + themed, locally clipped session transition. */
+.map-agent-host .map-agent-head{gap:1px}
+.map-agent-head .map-agent-icon,.map-agent-head .map-agent-history-button,.map-agent-head .map-agent-close{display:grid;place-items:center;flex:0 0 40px;width:40px;height:44px;padding:0;border-radius:12px;background:transparent;color:var(--agent-ink);touch-action:manipulation}
+.map-agent-head .map-agent-history-button{color:var(--agent-sub)}
+.map-agent-head .map-agent-new{color:var(--agent-accent)}
+.map-agent-head .map-agent-provider{flex:none;margin-inline:2px}
+.map-agent-head .map-agent-icon:focus-visible,.map-agent-head .map-agent-history-button:focus-visible,.map-agent-head .map-agent-close:focus-visible{outline:2px solid var(--agent-accent);outline-offset:-4px}
+.map-agent-head .map-agent-icon:active,.map-agent-head .map-agent-history-button:active{background:var(--agent-tint)}
+.map-agent-head .map-agent-icon svg,.map-agent-head .map-agent-history-button svg{width:20px;height:20px;stroke-width:1.65}
+@media(max-width:360px){
+ .map-agent-host .map-agent-head{padding-inline:9px}
+ .map-agent-head .map-agent-icon,.map-agent-head .map-agent-history-button,.map-agent-head .map-agent-close{width:36px;flex-basis:36px}
+}
+.map-agent-panel .agent-session-wave-old{position:absolute;z-index:1;display:block;padding:0;overflow:hidden;box-sizing:border-box;pointer-events:none}
+.agent-session-wave-row{position:absolute}
+.map-agent-host .map-agent-log.agent-session-wave-new{position:relative;z-index:2;background:var(--agent-surface);mask-image:none;-webkit-mask-image:none}

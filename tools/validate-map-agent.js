@@ -30,10 +30,14 @@ const load=(p,k)=>{const w={};new Function('window',fs.readFileSync(path.join(ro
  const entry={s:catalog.subjects.find(x=>x.id==='management'),c:catalog.subjects.find(x=>x.id==='management').chapters.find(x=>x.id==='chapter-03')};
  const calls=[],listeners=[],classes=new Set();
  const classList={contains:k=>classes.has(k),add:k=>classes.add(k),toggle(k,on){if(on)classes.add(k);else classes.delete(k);return on;}};
- const ctx={console,currentView:'quiz',currentSubject:'管理学',currentTheme:'light',currentQuestionIndex:0,questionList:[q],ALL_QUESTIONS:[q],knowledgeOverlay:null,aiChatOpen:false,
+ let releaseChapter,chapterFetches=0;
+ const ctx={console,AbortController,setTimeout,clearTimeout,currentView:'quiz',currentSubject:'管理学',currentTheme:'light',currentQuestionIndex:0,questionList:[q],ALL_QUESTIONS:[q],knowledgeOverlay:null,aiChatOpen:false,
   StudyHubMapAgent:agent,StudyHubKnowledgeLinks:actualLinks,document:{querySelector:()=>({classList})},
   versionStudyUrl:x=>x,knowledgeChapter:(a,b)=>a==='management'&&b==='chapter-03'?entry:null,
-  fetch:async u=>({ok:true,text:async()=>fs.readFileSync(path.join(root,u.replace('/study-hub/','')),'utf8')}),
+  fetch:(u,{signal})=>{chapterFetches++;return new Promise((resolve,reject)=>{
+   signal.addEventListener('abort',()=>reject(new Error('aborted')),{once:true});
+   releaseChapter=()=>resolve({ok:true,text:async()=>fs.readFileSync(path.join(root,u.replace('/study-hub/','')),'utf8')});
+  })},
   history:{state:{modal:null},pushState(s){this.state=s},back(){calls.push('back')}},
   routeState:modal=>({modal}),openRouteOverlay(kind){ctx.history.state={modal:kind}},
   turnQuizQuestion(i){calls.push(['quiz',i])},startPractice(opts){calls.push(['practice',opts.startId])},
@@ -41,10 +45,13 @@ const load=(p,k)=>{const w={};new Function('window',fs.readFileSync(path.join(ro
   addEventListener(t,f){if(t==='popstate')listeners.push(f)}
  };
  let shown=false,busy=false,activeScene,activeTools;
- ctx.StudyHubMapAgentUI={isOpen:()=>shown,isBusy:()=>busy,setContext(s,t){activeScene=s;activeTools=t;return true},show(){shown=true},hide(){shown=false},close(){shown=false;ctx.StudyHubAgentHost.onClose()}};
+ ctx.StudyHubMapAgentUI={isOpen:()=>shown,isBusy:()=>busy,setContext(s,t){activeScene=s;activeTools=t;return true},offerContext(s,t,replace){if(!busy||replace===false){activeScene=s;activeTools=t}},show(){shown=true},hide(){shown=false},close(){shown=false;ctx.StudyHubAgentHost.onClose()}};
  ctx.window=ctx;vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(root,'src/unified-study-agent.js'),'utf8'),ctx);
- await ctx.StudyHubUnifiedAgent.toggleQuiz();
- assert.ok(shown);assert.equal(activeScene.kind,'quiz');assert.equal(JSON.parse(activeTools.context).currentQuestion.id,q.id);assert.ok(activeTools.get('question:'+q.id));assert.ok(activeTools.get(actualLinks[q.id].node));
+ ctx.StudyHubUnifiedAgent.toggleQuiz();
+ assert.ok(shown,'quiz panel must open even while the chapter request is pending');
+ assert.equal(activeScene.kind,'quiz');assert.equal(activeScene.chapterId,null);assert.equal(JSON.parse(activeTools.context).currentQuestion.id,q.id);assert.ok(activeTools.get('question:'+q.id));
+ assert.equal(chapterFetches,1);releaseChapter();await new Promise(setImmediate);
+ assert.ok(activeTools.get(actualLinks[q.id].node));
  const retained=activeTools;busy=true;ctx.StudyHubMapAgentUI.close();ctx.history.state={modal:null};ctx.StudyHubUnifiedAgent.routeClosed();await ctx.StudyHubUnifiedAgent.toggleQuiz();assert.ok(shown,'busy quiz must reopen');assert.equal(activeTools,retained,'busy reopen replaced context');busy=false;
  const realNode=activeTools.get(actualLinks[q.id].node);
  assert.ok(ctx.StudyHubAgentHost.openReference({id:realNode.id,title:realNode.title,context:{chapterId:actual.id,subject:'管理学'}}));
