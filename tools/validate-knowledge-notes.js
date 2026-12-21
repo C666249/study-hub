@@ -72,6 +72,28 @@ async function probe({width,height,image,capture,dark}){
  }
  await until(()=>find('.agent-effort-popover.is-open')&&!find('.quiz-popover-morph'),'effort morph did not settle');
  assert(document.activeElement===input,'mode switch changed editor focus');
+ const effort=find('.agent-effort-trigger'), effortText=find('.agent-effort-title').getBoundingClientRect();
+ tap(find('.agent-effort-close'));
+ if(!reduce){
+  const folding=find('.quiz-popover-morph'), glass=folding?.querySelector('.quiz-morph-glass');
+  assert(folding?.dataset.phase==='close'&&glass,'effort exit is not animated');
+  const shape=glass.getAnimations()[0], target=shape.effect.getKeyframes().at(-1), frame=folding.getBoundingClientRect();
+  const home=effort.getBoundingClientRect(), wrong=plus.getBoundingClientRect(), x=parseFloat(target.left)+frame.left+3, y=parseFloat(target.top)+frame.top+3;
+  assert(Math.abs(x-home.left-home.width/2)<1.5&&Math.abs(y-home.top-home.height/2)<1.5
+    &&Math.abs(x-wrong.left-wrong.width/2)>8,'effort exit misses its own trigger or is using plus');
+  assert(shape.effect.getTiming().duration===500,'effort close does not share 0.5s timing');
+  await wait(115);
+  const text=folding.querySelector('.agent-effort-title').getBoundingClientRect();
+  assert(Math.abs(text.left-effortText.left)<1.5&&Math.abs(text.top-effortText.top)<1.5,'effort exit shifts its text');
+ }
+ await until(()=>find('.agent-effort-popover').hidden&&!find('.quiz-popover-morph'),'effort close did not settle');
+ tap(effort);
+ if(!reduce){
+  const shell=find('.quiz-popover-morph'), frame=shell.getBoundingClientRect(), target=shell.querySelector('.quiz-morph-glass').getAnimations()[0].effect.getKeyframes()[0];
+  const r=effort.getBoundingClientRect();
+  assert(Math.abs(parseFloat(target.left)+frame.left+3-r.left-r.width/2)<1.5&&Math.abs(parseFloat(target.top)+frame.top+3-r.top-r.height/2)<1.5,'effort did not open from its own trigger');
+ }
+ await until(()=>!find('.quiz-popover-morph'),'effort reopening did not settle');
  tap(plus);
  await until(()=>!tray.hidden&&!find('.quiz-popover-morph'),'opposite morph did not settle');
  const fixed=tray.querySelector('.sh-note-agent-trigger').getBoundingClientRect();

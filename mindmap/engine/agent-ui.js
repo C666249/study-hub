@@ -483,6 +483,8 @@ function toggleShortcuts(open,instant=false){
 
 let quizPopover=null,quizMorph=null,quizFocusAfter=false;
 const quizVisual=(id)=>id==='actions'?shortcuts:id==='effort'?modeRow:null;
+// FMV-POPOVER-HOME-001: a panel owns its own entry point, including on exit.
+const quizTrigger=(id)=>id==='effort'?modeTrigger:id==='actions'?plus:null;
 function quizBox(node,tiny=false){
  const parent=form.getBoundingClientRect(),r=node.getBoundingClientRect();
  const sx=parent.width/Math.max(1,form.offsetWidth),sy=parent.height/Math.max(1,form.offsetHeight);
@@ -515,8 +517,10 @@ function setQuizPopover(next,immediate=false){
  if(next===quizPopover&&!immediate)return;
  const old=quizPopover,fromView=quizVisual(old),target=quizVisual(next);
  const running=quizMorph;
+ const owner=next||old||running?.owner;
+ const anchor=quizTrigger(owner);
  const currentOpacity=running?getComputedStyle(running.edge).opacity:'1';
- const from=running?quizBox(running.edge):fromView&&!fromView.hidden?quizBox(fromView):quizBox(plus,true);
+ const from=running?quizBox(running.edge):fromView&&!fromView.hidden?quizBox(fromView):anchor?quizBox(anchor,true):null;
  let outgoing=quizSnapshot(fromView),outBox=from;
  if(running){
   // Use the currently revealed layer, not the stale destination, on a rapid reversal.
@@ -542,8 +546,8 @@ function setQuizPopover(next,immediate=false){
   quizFocusAfter=false;
  };
  if(immediate||matchMedia('(prefers-reduced-motion:reduce)').matches||!form.animate||(!old&&!next&&!running)){finish();return;}
- const to=target?quizBox(target):quizBox(plus,true);
- if(!from.width||!to.width){finish();return}
+ const to=target?quizBox(target):anchor?quizBox(anchor,true):null;
+ if(!from?.width||!to?.width){finish();return}
  const incoming=quizSnapshot(target);
  const shell=el('div','quiz-popover-morph');shell.setAttribute('aria-hidden','true');shell.inert=true;
  const edge=el('span','quiz-morph-glass'),windowMask=el('div','quiz-morph-window');
@@ -594,7 +598,7 @@ function setQuizPopover(next,immediate=false){
   oldMask.remove();newMask.dataset.visible='1';
  }else if(newMask)newMask.dataset.visible='1';
  else if(oldMask)oldMask.dataset.visible='1';
- const active={shell,edge,animations};quizMorph=active;
+ const active={shell,edge,animations,owner};quizMorph=active;
  shape.finished.then(()=>{if(quizMorph===active)finish()},()=>{});
 }
 function clearAttachment(){
