@@ -5,13 +5,16 @@ const {tmpdir}=require('node:os'),path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const types={'.js':'application/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.html':'text/html','.wasm':'application/wasm'};
 const probe=String.raw`
-async function probe({width,image}){
+async function probe({width,height,image,capture,dark}){
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
  async function until(fn,message,max=160){for(let i=0;i<max;i++){const v=await fn();if(v)return v;await wait(35)}throw Error(message);}
  const testFailures=[];
  const assert=(ok,message)=>{if(!ok){testFailures.push(message);throw Error(message)}};
  const byText=(context,text)=>[...context.querySelectorAll('button')].find(b=>b.textContent.trim()===text);
  const find=sel=>document.querySelector(sel);
+ const tap=node=>node.dispatchEvent(new MouseEvent('click',{bubbles:true,detail:1,view:window}));
+ if(dark)applyHubTheme('dark',null);
+ const shot=async stage=>{if(capture)await fetch('/__shot?stage='+stage+'-'+width+'x'+height);};
  const qid='cxlf-hw1-q09';
  await switchSubject('刑事诉讼法学');
  assert(ALL_QUESTIONS.some(q=>q.id===qid),'production question not loaded');
@@ -20,6 +23,12 @@ async function probe({width,image}){
  find('.quiz-c-ai').click();
  const app=find('.map-agent-host.is-open:not(.agent-map-mode)');
  assert(app&&find('.sh-note-agent-trigger')?.closest('[hidden]')==null,'AI or organize action missing');
+ const action=find('.sh-note-agent-trigger'),actionBounds=action?.getBoundingClientRect();
+ assert(action?.closest('.map-agent-subtitle')&&action.textContent.trim()===''&&action.getAttribute('aria-label')==='整理成笔记'&&actionBounds.width>=43&&actionBounds.height>=43,'notebook action is not a 44px icon in the existing context row');
+ assert(!find('.sh-note-agent-bar')&&document.activeElement!==find('.map-agent-input'),'extra toolbar or unintended keyboard focus');
+ await wait(515);
+ await until(()=>!find('.map-agent-host').dataset.quizHero&&find('.quiz-ai-title-mark')?.getAttribute('data-quiz-hero-hidden')===null,'quiz AI transition did not settle');
+ await shot('01-quiz-note-icon');
  const realFetch=window.fetch.bind(window);
  let counter={regular:0,natural:0,naturalDraft:0,shortcut:0,native:0},defer;
  const answer={title:'刑诉管辖辨析',points:['先比较公检法的立案管辖。','审判管辖分级别与地域。'],pitfalls:['检察院直接立案是例外。']};
@@ -111,34 +120,80 @@ async function probe({width,image}){
  const stored=(await StudyHubKnowledgeNotes.list())[0];
  assert(stored.draft.title==='我自己的管辖笔记'&&stored.followUps.some(x=>x.question.includes('级别管辖')),'unexpected persisted draft or scope');
 
+ const search=find('.sh-notebook [aria-label="搜索知识笔记"]');
+ const searchWell=search.closest('.sh-note-well');
+ assert(searchWell&&getComputedStyle(searchWell).backgroundImage.includes('gradient')&&getComputedStyle(search).borderTopWidth==='0px','search is not inside the borderless FMV well');
+ await shot('02-notebook-search');
+ search.focus({preventScroll:true});tap(byText(document,'从图片收录'));
+ const editor=find('.sh-note-image-editor'),type=editor.querySelector('input[type=file]');
+ assert(editor.getAttribute('role')==='dialog'&&getComputedStyle(type).display==='none'&&!editor.querySelector('select')&&find('.sh-notebook').inert,'image editor exposes native input or lacks a single custom sheet');
+ assert(document.activeElement!==editor.querySelector('textarea'),'opening image workflow summoned the keyboard');
+ assert(editor.querySelector('.sh-note-copy-editor').hidden,'large editor rendered before photo selection');
+ const pick=editor.querySelector('.sh-note-upload');let picker=0;type.click=()=>picker++;
+ pick.click();assert(picker===1,'custom image button did not trigger file picker');
+ await until(()=>Math.abs(editor.getBoundingClientRect().bottom-height)<3,'image sheet did not settle at bottom');
+ await shot('03-image-acquire');
+ const picture=await realFetch('/study-hub/tests/fixtures/note-ocr-zh.png').then(r=>r.blob());
+ const dt=new DataTransfer();dt.items.add(new File([picture],'synthetic-note.png',{type:'image/png'}));type.files=dt.files;type.dispatchEvent(new Event('change'));
+ const scan=byText(editor,'识别文字');await until(()=>!scan.disabled,'sample did not decode');
+ const before=counter.regular+counter.natural+counter.naturalDraft+counter.native+counter.shortcut;
+ const text=editor.querySelector('textarea');
  if(image){
-  byText(document,'从图片收录').click();
-  const editor=find('.sh-note-image-editor'),type=editor.querySelector('input[type=file]');
-  const picture=await realFetch('/study-hub/tests/fixtures/note-ocr-zh.png').then(r=>r.blob());
-  const dt=new DataTransfer();dt.items.add(new File([picture],'synthetic-note.png',{type:'image/png'}));type.files=dt.files;type.dispatchEvent(new Event('change'));
-  const scan=byText(editor,'识别文字');await until(()=>!scan.disabled,'sample did not decode');
-  editor.querySelectorAll('select')[0].value='刑事诉讼法学';editor.querySelectorAll('select')[0].dispatchEvent(new Event('change'));
-  editor.querySelectorAll('select')[1].value='criminal-topic-04';
-  const before=counter.regular+counter.natural+counter.naturalDraft+counter.native+counter.shortcut;
   scan.click();
-  const text=editor.querySelector('textarea');
   await until(()=>text.value||editor.querySelector('[role=status]').textContent.match(/未|失败|重试|过长/),'OCR did not finish',2050);
   assert(/级别管辖/.test(text.value.replace(/\s/g,''))&&/人民法院/.test(text.value.replace(/\s/g,'')),'local OCR text inaccurate: '+text.value+' '+editor.querySelector('[role=status]').textContent);
-  assert(counter.regular+counter.natural+counter.naturalDraft+counter.native+counter.shortcut===before,'image escaped to AI endpoint');
-  text.value+='\n〔已划掉〕用于校对的标注';
-  byText(editor,'保存图片笔记').click();
-  const photo=await until(async()=> (await StudyHubKnowledgeNotes.list()).find(n=>n.origin==='image'),'image note did not persist');
-  assert(photo.source.chapterTitle==='管辖'&&photo.source.question.includes('〔已划掉〕')&&!photo.source.dataURL,'image source verification or text-only rule failed');
+ }else{
+  byText(editor,'手动录入').click();text.value='级别管辖\n本页为响应式布局文字夹具。';text.dispatchEvent(new Event('input'));
  }
+ assert(counter.regular+counter.natural+counter.naturalDraft+counter.native+counter.shortcut===before,'image escaped to AI endpoint');
+ const subjects=editor.querySelector('[data-category=subject]'),chapters=editor.querySelector('[data-category=chapter]');
+ tap(subjects);
+ await until(()=>history.state?.modal==='notes-image-choice'&&subjects.getAttribute('aria-expanded')==='true','subject chooser is not an in-sheet drawer');
+ await wait(370);await shot('04-subject-chooser');
+ editor.querySelector('[role=option][data-choice-value="刑事诉讼法学"]').click();
+ await until(()=>history.state?.modal==='notes-image'&&subjects.textContent.includes('刑事诉讼法学'),'actual subject not selected or custom drawer did not close');
+ tap(chapters);
+ await until(()=>chapters.getAttribute('aria-expanded')==='true','chapter chooser did not open');
+ await wait(360);
+ const drawer=editor.querySelector('.sh-note-drawer');
+ assert(drawer.clientHeight>60&&drawer.clientHeight<=181&&drawer.querySelectorAll('[role=option]').length===26,'chapter drawer lacks measured cap or real chapter options');
+ await shot('05-chapter-chooser');
+ history.back();
+ await until(()=>history.state?.modal==='notes-image'&&chapters.getAttribute('aria-expanded')==='false','Android-style back should close choice, not sheet');
+ assert(find('.sh-note-image-editor')===editor&&editor.closest('.sh-note-scrim').classList.contains('is-open'),'back incorrectly exited sheet');
+ tap(chapters);editor.querySelector('[role=option][data-choice-value=criminal-topic-04]').click();
+ await until(()=>history.state?.modal==='notes-image'&&chapters.textContent.includes('管辖'),'chapter selection did not return to the same sheet');
+ assert(text===editor.querySelector('textarea')&&text.value.includes('级别管辖')&&getComputedStyle(text).borderTopWidth==='0px','category selection lost OCR or editable title/text styling');
+ text.value+='\n〔已划掉〕用于校对的标注';text.dispatchEvent(new Event('input'));
+ await wait(310);await shot('06-image-review');
+ byText(editor,'保存图片笔记').click();
+ const photo=await until(async()=> (await StudyHubKnowledgeNotes.list()).find(n=>n.origin==='image'),'image note did not persist');
+ assert(photo.source.chapterTitle==='管辖'&&photo.source.question.includes('〔已划掉〕')&&!photo.source.dataURL,'image source verification or text-only rule failed');
+ await until(()=>!find('.sh-note-image-editor'),'image sheet did not dismiss after save');
+ byText(document,'从图片收录').click();const next=find('.sh-note-image-editor');
+ next.querySelector('[aria-label="关闭图片收录"]').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+ await until(()=>!find('.sh-note-image-editor'),'Escape did not close image sheet');
+
  return {counter,notes:(await StudyHubKnowledgeNotes.list()).length,image};
 }
 `;
 async function main(){
  const tmp=await mkdtemp(path.join(tmpdir(),'studyhub-knowledge-notes-'));
 
+ const captures=new Map();
  const server=createServer(async(req,res)=>{
   try{
-   const url=new URL(req.url,'http://localhost'),name=decodeURIComponent(url.pathname).replace(/^\/study-hub\//,'');
+   const url=new URL(req.url,'http://localhost');
+   if(url.pathname==='/__shot'){
+    const key=url.searchParams.get('stage')||'';
+    const session=captures.get(key.split('-').at(-1));
+    if(process.env.NOTE_EVIDENCE_DIR&&session&&/^[0-9]{2}-[a-z-]+-[0-9]+x[0-9]+$/.test(key)){
+     const cap=await send('Page.captureScreenshot',{format:'png'},session);
+     await require('node:fs/promises').writeFile(path.join(process.env.NOTE_EVIDENCE_DIR,key+'.png'),Buffer.from(cap.data,'base64'));
+    }
+    res.end('ok');return;
+   }
+   const name=decodeURIComponent(url.pathname).replace(/^\/study-hub\//,'');
    if(!url.pathname.startsWith('/study-hub/')||name.includes('..')){res.writeHead(404);res.end();return;}
    const resource=name.endsWith('/')||!name?name+'index.html':name;
    const mime=types[path.extname(resource)]||'application/octet-stream';
@@ -156,13 +211,15 @@ async function main(){
   const msg=JSON.parse(buffer.slice(0,i));buffer=buffer.slice(i+1);const entry=pending.get(msg.id);
   if(entry){pending.delete(msg.id);if(msg.error)entry.reject(Error(msg.error.message));else entry.resolve(msg.result)}
  }});
- const deadline=setTimeout(()=>{stop(Error('Knowledge Notes Chromium test timed out'));chrome.kill()},125000);
+ const deadline=setTimeout(()=>{stop(Error('Knowledge Notes Chromium test timed out'));chrome.kill()},165000);
  try{
-  for(const [width,height,image] of [[390,844,true],[320,720,false]]){
+  for(const [width,height,image,dark] of [[390,844,true,false],[320,720,false,false],[844,390,false,false],[390,820,false,true]]){
    const {targetId}=await send('Target.createTarget',{url:'about:blank'});
    const {sessionId}=await send('Target.attachToTarget',{targetId,flatten:true});
+   captures.set(width+'x'+height,sessionId);
    await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:2,mobile:true},sessionId);
    await send('Emulation.setTouchEmulationEnabled',{enabled:true},sessionId);
+   if(dark)await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]},sessionId);
    await send('Network.enable',{},sessionId);await send('Network.clearBrowserCookies',{},sessionId);
    await send('Network.setBlockedURLs',{urls:['https://*']},sessionId);
    const location='http://127.0.0.1:'+server.address().port+'/study-hub/';
@@ -172,14 +229,14 @@ async function main(){
     if(out.result?.value)break;await new Promise(r=>setTimeout(r,40));
    }
    await send('Runtime.evaluate',{expression:"new Promise(resolve=>{const x=indexedDB.deleteDatabase('studyhub-knowledge-notes');x.onsuccess=resolve;x.onerror=resolve})",awaitPromise:true},sessionId);
-   const rsp=await send('Runtime.evaluate',{expression:probe+'\nprobe('+JSON.stringify({width,image})+')',awaitPromise:true,returnByValue:true},sessionId);
+   const rsp=await send('Runtime.evaluate',{expression:probe+'\nprobe('+JSON.stringify({width,height,image,dark,capture:!!process.env.NOTE_EVIDENCE_DIR})+')',awaitPromise:true,returnByValue:true},sessionId);
    if(rsp.exceptionDetails||!rsp.result?.value)throw Error(width+'x'+height+': '+(rsp.exceptionDetails?.exception?.description||rsp.result?.description||JSON.stringify(rsp)));
    console.log(width+'x'+height+' real quiz-to-notebook and IndexedDB '+JSON.stringify(rsp.result.value));
    const dir=process.env.NOTE_EVIDENCE_DIR;
    if(dir){
     await send('Page.enable',{},sessionId);
     const cap=await send('Page.captureScreenshot',{format:'png'},sessionId);
-    await require('node:fs/promises').writeFile(path.join(dir,'knowledge-notes-'+width+'.png'),Buffer.from(cap.data,'base64'));
+    await require('node:fs/promises').writeFile(path.join(dir,'knowledge-notes-'+width+'x'+height+'.png'),Buffer.from(cap.data,'base64'));
    }
    await send('Page.reload',{ignoreCache:true},sessionId);
    let survived=false;

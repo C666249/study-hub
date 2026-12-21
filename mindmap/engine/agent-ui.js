@@ -23,16 +23,19 @@ settings.setAttribute('aria-haspopup','dialog');
 const newChat=inkIcon('map-agent-new map-agent-icon','新建会话','<path d="M13 5.1c-2.4-.1-5.3-.2-7.6.2C4 5.5 3.3 6.6 3.3 8v7.2c0 1.5 1.1 2.5 2.4 2.6h.9l-.2 3.1 4-3.1h6.4c1.4 0 2.5-1 2.5-2.4l.1-4.2"/><path d="M18.2 2.9c.1 2.2-.1 4.2 0 6.4M15 6.1c2.1.1 4.4-.1 6.5 0"/>');
 const close=inkIcon('map-agent-close','关闭助手','<path d="m6 6 12 12M18 6 6 18"/>');
 provider.type='button';head.append(title,historyButton,provider,settings,newChat,close);
-const subtitle=el('div','map-agent-subtitle',tools?'当前章节 · '+tools.rows.length+' 个知识节点':'学习工作台');
+const subtitle=el('div','map-agent-subtitle');
+const subtitleText=el('span','sh-note-context-text',tools?'当前章节 · '+tools.rows.length+' 个知识节点':'学习工作台');subtitle.append(subtitleText);
 const log=el('div','map-agent-log');log.setAttribute('role','log');log.setAttribute('aria-live','polite');log.append(el('p','map-agent-welcome','可问整章知识点、比较不同分支，或让我定位到具体知识点。'));
 const shortcuts=el('div','map-agent-shortcuts'),form=el('form','map-agent-form'),input=el('textarea','map-agent-input');input.rows=1;input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(80,input.scrollHeight)+'px'});input.placeholder='问知识点，或让我定位…';input.setAttribute('aria-label','向知图助手提问');
 const send=el('button','map-agent-send');send.type='submit';send.setAttribute('aria-label','发送');send.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="agent-composer-ink"/></svg>';
 const plus=el('button','agent-composer-plus');plus.type='button';plus.setAttribute('aria-label','学习快捷操作');plus.setAttribute('aria-expanded','false');plus.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 const notesAPI=window.StudyHubKnowledgeNotes, notesUI=window.StudyHubKnowledgeNotesView;
-const noteToolbar=el('div','sh-note-agent-bar'),noteButton=el('button','sh-note-agent-trigger');
-noteButton.type='button';noteButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm3 5h6m-6 4h6M5 7H3m2 5H3m2 5H3"/></svg><span>整理成笔记</span>';noteToolbar.append(noteButton);noteToolbar.hidden=true;
+const noteButton=inkIcon('map-agent-icon sh-note-agent-trigger','整理成笔记','<path d="M8 4.8 17.4 4.5q2.1.1 2.2 2.2l-.1 11.2q0 2.1-2.2 2.1L8 19.9Q6 19.9 6 18.1L6.2 6.7Q6.3 4.8 8 4.8Z"/><path d="M3.8 8.2 7.8 8m-4 4.2 4-.2m-4.1 4.3 4.1-.2m2.4-6.3 5.1-.2m-5.2 4.2 3.9-.2"/>');
+noteButton.hidden=true;subtitle.append(noteButton);
+noteButton.addEventListener('pointerdown',e=>{if(document.activeElement===input)e.preventDefault()});
+
 const capsule=el('div','agent-composer-capsule');capsule.append(plus,input,send);form.append(capsule);shortcuts.hidden=true;
-panel.append(head,subtitle,noteToolbar,log,shortcuts,form);const shade=el('div','agent-workspace-shade');shade.setAttribute('aria-hidden','true');const imeDock=el('div','agent-ime-dock');imeDock.setAttribute('aria-hidden','true');host.append(launch,shade,imeDock,panel);document.body.append(host);if(adapter){host.classList.add('is-hub-workspace');launch.hidden=true;}else host.classList.add('agent-map-mode');
+panel.append(head,subtitle,log,shortcuts,form);const shade=el('div','agent-workspace-shade');shade.setAttribute('aria-hidden','true');const imeDock=el('div','agent-ime-dock');imeDock.setAttribute('aria-hidden','true');host.append(launch,shade,imeDock,panel);document.body.append(host);if(adapter){host.classList.add('is-hub-workspace');launch.hidden=true;}else host.classList.add('agent-map-mode');
 let opened=false,busy=false,generation=0,history=[],settingsSheet=null,followLatest=true,activeTrace=null;
 let pendingContext=null,cancelTurnForNewChat=null,sessionWave=null,noteTask=null,noteViewEpoch=0;
 const rich=window.StudyHubAgentRich,traceUI=window.StudyHubAgentTrace;
@@ -643,7 +646,7 @@ function offerContext(next,nextTools,replace=false){
  scene=next;tools=nextTools;
 }
 function paintShortcuts(){shortcuts.replaceChildren();const pairs=scene?.kind==='quiz'?[['解释本题','详细解释本题答案与各选项。'],['知识拓展','结合本题整理相关知识点。']]:[['总结本章','总结本章核心知识和复习重点，给出相关节点。'],['关联对比','找出本章不同主分支中有联系或容易混淆的知识点，比较异同并列出节点。']];for(const [label,q] of pairs){const b=el('button','',label);b.type='button';b.onclick=()=>{input.value=q;input.dispatchEvent(new Event('input'));toggleShortcuts(false)};shortcuts.append(b)}}paintShortcuts();
-function setContext(next,nextTools){if(busy)return false;if(scene?.id!==next.id)retireNoteDraft();pendingContext=null;scene=next;tools=nextTools;noteToolbar.hidden=!(scene.kind==='quiz'&&tools?.noteSource&&notesUI);if(scene.kind==='quiz'){if(!title.querySelector('.quiz-ai-title-mark'))title.replaceChildren(el('span','quiz-ai-title-mark','AI'),el('span','quiz-ai-title-suffix',' 答疑'))}else title.textContent='知图 AI 助手';subtitle.textContent=scene.label;input.placeholder=scene.kind==='quiz'?'问这道题，或拓展知识点…':'问知识点，或让我定位…';paintShortcuts();return true}
+function setContext(next,nextTools){if(busy)return false;if(scene?.id!==next.id)retireNoteDraft();pendingContext=null;scene=next;tools=nextTools;noteButton.hidden=!(scene.kind==='quiz'&&tools?.noteSource&&notesUI);subtitle.classList.toggle('sh-note-quiz-meta',!noteButton.hidden);if(scene.kind==='quiz'){if(!title.querySelector('.quiz-ai-title-mark'))title.replaceChildren(el('span','quiz-ai-title-mark','AI'),el('span','quiz-ai-title-suffix',' 答疑'))}else title.textContent='知图 AI 助手';subtitleText.textContent=scene.label;input.placeholder=scene.kind==='quiz'?'问这道题，或拓展知识点…':'问知识点，或让我定位…';paintShortcuts();return true}
 
 form.onsubmit=e=>{e.preventDefault();submit(input.value)};input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit(input.value)}};
 window.StudyHubChatActions?.bind(log,{selector:'.map-agent-msg',resolve:b=>busy&&b===log.lastElementChild&&!b.classList.contains('is-user')?null:({text:b.querySelector('.map-agent-copy')?.dataset.rawMessage||b.querySelector('.map-agent-copy')?.textContent||'',role:b.classList.contains('is-user')?'user':'assistant'}),onEdit:text=>{input.value=text;input.dispatchEvent(new Event('input'));input.focus();input.setSelectionRange(text.length,text.length)}});

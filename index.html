@@ -1916,6 +1916,7 @@ function enterRoute(view, remember=true, replaceLevel=false){
 function restoreRoute(s){
     if(!s||s.studyHub!==routeToken)return;
     const oldId=routeId;
+    if(oldId===s.id&&window.StudyHubKnowledgeNotesView?.restoreLayer?.(s.modal))return;
     if(oldId===s.id&&window.StudyHubUnifiedAgent?.restoreParentLayer?.(s.modal))return;
     if(oldId===s.id&&s.modal==='knowledge'&&window.StudyHubUnifiedAgent?.isMapOpen()){window.StudyHubUnifiedAgent.routeClosed();return;}
     if(oldId===s.id&&s.modal==='ai'&&document.getElementById('ai-settings-sheet')){closeAiSettings(false,true);return;}
@@ -1943,6 +1944,7 @@ function restoreRoute(s){
     if(s.modal)history.replaceState(routeState(),'');
 }
 function clearRouteOverlays(instant=false){
+    window.StudyHubKnowledgeNotesView?.dismissImport?.(instant);
     window.StudyHubUnifiedAgent?.routeClosed();
     dismissPersonalFigurePicker(instant);
     dismissKnowledgeMap(instant);
@@ -2214,6 +2216,16 @@ function renderMine() {
 function openKnowledgeNotes(){
     if(currentView!=='mine')return;
     enterRoute('notes');render();
+}
+function openNoteOverlay(kind){
+    if(kind==='notes-image')openRouteOverlay(kind);
+    if(kind==='notes-image-choice'&&history.state?.modal==='notes-image')history.pushState(routeState(kind),'');
+}
+function closeNoteOverlay(kind){
+    const active=history.state?.modal;
+    if(kind==='notes-image'&&active==='notes-image-choice')return requestRouteBack(2);
+    if(active===kind)return requestRouteBack();
+    return false;
 }
 function knowledgeNoteDestinations(){
     const bySubject=new Map();
@@ -3816,7 +3828,7 @@ function render(options={}) {
     }
     else if (currentView === 'knowledge') app.innerHTML = renderKnowledge();
     else if (currentView === 'mine') app.innerHTML = renderMine();
-    else if (currentView === 'notes') {if(!app.querySelector('.sh-notebook'))window.StudyHubKnowledgeNotesView.mount(app,{back:goBack,destinations:knowledgeNoteDestinations(),openSource:revisitNotebookQuestion});}
+    else if (currentView === 'notes') {if(!app.querySelector('.sh-notebook'))window.StudyHubKnowledgeNotesView.mount(app,{back:goBack,destinations:knowledgeNoteDestinations(),openSource:revisitNotebookQuestion,openLayer:openNoteOverlay,closeLayer:closeNoteOverlay});}
     else if (currentView === 'quiz') {app.innerHTML = renderQuiz();scheduleStudyMedia(questionList,currentQuestionIndex);}
     else if (currentView === 'result') app.innerHTML = renderResult();
     finishThemeChoiceDrawer();

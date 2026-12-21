@@ -1,7 +1,7 @@
 name: Study Hub Knowledge Notes QA
 on:
   push:
-    branches: [feature/knowledge-notes]
+    branches: [feature/knowledge-notes, feature/notes-fmv-polish]
 permissions:
   contents: read
 jobs:
