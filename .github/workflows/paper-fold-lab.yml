@@ -14,9 +14,9 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m http.server 8879 >/tmp/paper-http.log 2>&1 &
-          for i in {1..30}; do if curl -fsS 'http://127.0.0.1:8879/lab/paper-fold/v1.3/' -o /dev/null; then break; fi; sleep 1; done
+          for i in {1..30}; do if curl -fsS 'http://127.0.0.1:8879/lab/paper-fold/v1.4/' -o /dev/null; then break; fi; sleep 1; done
           for size in 395,850 844,390; do
-            google-chrome --headless --disable-gpu --no-sandbox --window-size="$size" --virtual-time-budget=3000 --dump-dom 'http://127.0.0.1:8879/lab/paper-fold/v1.3/?motion-test' > "/tmp/paper-$size.html"
+            google-chrome --headless --disable-gpu --no-sandbox --window-size="$size" --virtual-time-budget=3000 --dump-dom 'http://127.0.0.1:8879/lab/paper-fold/v1.4/?motion-test' > "/tmp/paper-$size.html"
             grep -o '<body[^>]*>' "/tmp/paper-$size.html"
             grep -q 'data-motion-test="pass"' "/tmp/paper-$size.html"
           done

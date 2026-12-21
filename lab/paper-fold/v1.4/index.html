@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>揉纸与液态归钮 · Study Hub Lab v1.4</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f3f9;color:#252942;font:16px/1.5 system-ui,sans-serif;padding:26px 16px}main{max-width:430px;margin:auto}h1{font-size:27px;margin:.25em 0}p{color:#454e70;margin-top:0}small{color:#4b537a;font-weight:630;letter-spacing:.08em}.bar{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.button{border:0;min-height:44px;border-radius:16px;background:#fff;color:#222943;padding:0 13px;font:inherit;font-weight:620;box-shadow:0 4px 13px #202b5916;cursor:pointer}.button[aria-pressed=true]{background:#222b49;color:white}.button:focus-visible{outline:2px solid #315abc;outline-offset:3px}.stage{background:linear-gradient(153deg,#efeffc,#f9fbff 65%,#eaf4ff);min-height:365px;border-radius:24px;position:relative;padding:15px;isolation:isolate;overflow:hidden}.msg{width:fit-content;max-width:100%;padding:8px 12px;border-radius:14px;background:#fff;color:#343c61;box-shadow:0 6px 24px #252d5914}.dock{position:absolute;bottom:14px;left:14px;display:flex;gap:10px}.hint{font-size:13px;margin-top:12px}.panel,.copy{font-size:14px;padding:12px 17px;margin:0;white-space:nowrap}.panel{position:absolute;bottom:68px;min-width:180px;border-radius:20px;background:linear-gradient(135deg,#ffffffed,#f6f8ffdb);box-shadow:0 13px 30px #242c552f;border:1px solid #ffffff;backdrop-filter:blur(13px)}.panel[data-kind=add]{left:14px}.panel[data-kind=effort]{left:38px}.line{display:block;padding:4px 0}.close{float:right;margin:-3px -7px 0 6px;min-height:26px;border:0;padding:0 6px;background:transparent;color:#454f77;font:inherit;cursor:pointer}.stage .ghost{position:absolute;inset:0;pointer-events:none;filter:drop-shadow(0 5px 9px #26304537)}.edge{position:absolute;inset:0;background:linear-gradient(135deg,#ffffffef,#eaf0ffea);backdrop-filter:blur(12px)}.copy{position:absolute}.crease{position:absolute;inset:0;width:100%;height:100%;opacity:0}.crease path{fill:none;stroke:#8795c585;stroke-width:.65}@media(prefers-reduced-transparency:reduce){.panel,.edge{background:white;backdrop-filter:none}}
+.panel.is-snapshot{visibility:hidden}.copy{border:1px solid transparent}.edge{background:linear-gradient(135deg,#ffffffed,#f6f8ffef)}.edge[data-style=liquid]{background:linear-gradient(145deg,#fafdfff2,#e5f0ffef 52%,#f7f2ffed)}.folds{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.folds path{fill:none;stroke:#7687b4;stroke-width:.72;vector-effect:non-scaling-stroke}.edge[data-style=liquid] .folds path{stroke:#fff;stroke-width:1.7}.stage .ghost{z-index:2}.dock{z-index:1}.bar{gap:7px}.bar button{padding:0 10px;font-size:14px}.wipe{position:absolute;inset:0;pointer-events:none}</style>
+<main><small>STUDY HUB · MOTION LAB</small><h1>揉纸与液态归钮</h1><p>两个面板之间直接变形、斜向换内容；单独关闭仍收回自己的 3 px 圆点。</p>
+<div class="bar" aria-label="选择对照动画"><button class="button" data-style="paper" aria-pressed="true">揉纸展开</button><button class="button" data-style="liquid" aria-pressed="false">液态坍缩</button><button class="button" data-style="flat" aria-pressed="false">规整对照</button></div>
+<section class="stage" id="stage" aria-label="AI 答疑操作栏实验">
+<div class="msg">可以帮我把这道题整理成笔记吗？</div>
+<div id="add" class="panel" data-kind="add" hidden><button type="button" class="close" aria-label="关闭添加">关闭</button><strong>添加</strong><span class="line">整理笔记</span><span class="line">选择文件</span><span class="line">上传图片</span><span class="line">解释本题</span></div>
+<div id="effort" class="panel" data-kind="effort" hidden><button type="button" class="close" aria-label="关闭思考等级">关闭</button><strong>思考等级</strong><span class="line">低 · 中 · 高</span><span class="line">均衡分析与完整解释</span></div>
+<div class="dock"><button class="button" aria-controls="add" aria-expanded="false">添加</button><button class="button" aria-controls="effort" aria-expanded="false">思考等级</button></div>
+</section><p class="hint">试试点「添加」或「思考等级」；开合途中可以再点一次反向。文字固定，玻璃边界在动。正式刷题页面不变。</p></main>
+<script>
+const stage=document.querySelector('#stage'),buttons=[...stage.querySelectorAll('[aria-controls]')],modes=[...document.querySelectorAll('.bar [data-style]')];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const mix=(a,b,t)=>a+(b-a)*t,clamp=(x,l,h)=>Math.max(l,Math.min(h,x)),smooth=t=>t*t*(3-2*t);
+function ring(w,h){
+ const rad=Math.min(20,w/4,h/4),out=[];
+ for(let side=0;side<4;side++){
+  const v=side%2===0?w:h;
+  for(let i=0;i<=8;i++){
+   const u=i/8,d=mix(rad,v-rad,u),pick=[[d,0,0,1],[w,d,-1,0],[w-d,h,0,-1],[0,h-d,1,0]][side];
+   out.push({x:pick[0]/w,y:pick[1]/h,nx:pick[2],ny:pick[3],side,u});
+  }
+  const center=[[w-rad,rad],[w-rad,h-rad],[rad,h-rad],[rad,rad]][side];
+  for(let j=1;j<=3;j++){
+   const angle=(side-1+j/4)*Math.PI/2;
+   out.push({x:(center[0]+Math.cos(angle)*rad)/w,y:(center[1]+Math.sin(angle)*rad)/h,nx:-Math.cos(angle),ny:-Math.sin(angle),side,u:1});
+  }
+ }
+ return out;
+}
+
+function outline(source,home,t,kind,seed,points){
+ const q=smooth(t);
+ const w0=source.w,h0=source.h;
+ const bump=Math.pow(Math.max(0,Math.sin(Math.PI*q)),.78);
+ const small=5;
+ const pinch=smooth(clamp((t-.79)/.09,0,1));
+ return points.map(({x,y,nx,ny,side,u},i)=>{
+  const phase=kind==='liquid'?x*2.9+y*2.5+seed.phase:(side+.5)*1.55+seed.phase;
+  // Different edges travel at different rates; the same field is traversed in reverse.
+  const sway=kind==='flat'?0:kind==='paper'?.18:.24;
+  const qx=clamp(q+bump*sway*Math.sin(phase+x*2.3-y*.5+seed.skew),0,1);
+  const qy=clamp(q+bump*sway*Math.sin(phase+.8+y*2.5+x*.32-seed.skew),0,1);
+  const w=mix(w0,small,q),h=mix(h0,small,q);
+  const px=mix(source.l+w0*x,home.x+small*(x-.5),qx);
+  const py=mix(source.t+h0*y,home.y+small*(y-.5),qy);
+  const max=Math.min(kind==='paper'?40:33,Math.min(w,h)*(kind==='paper'?.32:.25));
+  const ripple=kind==='paper'
+   ? .18+.53*Math.sin(i*.83+seed.phase+t*3.6)+.26*Math.sin(i*1.44-seed.phase-t*2.1)
+   : .38+.68*Math.sin(x*6.2+y*3.1+seed.phase+t*5.2)+.20*Math.cos(y*3.4-x*2.8-t*3);
+  const edgeWeight=.52+.48*Math.sin(Math.PI*u);
+  const dent=kind==='flat'?0:max*bump*edgeWeight*ripple*seed.relief;
+  if (kind==='flat') return [px,py];
+  // Finish with an actual small circle at the button, not a tiny irregular box.
+  // As pinch approaches one the same ordered perimeter becomes this circle.
+  const angle=Math.atan2(y-.5,x-.5);
+  const dotX=home.x+1.5*Math.cos(angle),dotY=home.y+1.5*Math.sin(angle);
+  return [mix(px+nx*dent,dotX,pinch),mix(py+ny*dent,dotY,pinch)];
+ });
+}
+const polygon=pts=>'polygon('+pts.map(p=>p.map(n=>n.toFixed(2)+'px').join(' ')).join(',')+')';
+const pos=el=>{const a=stage.getBoundingClientRect(),b=el.getBoundingClientRect();return {l:b.left-a.left,t:b.top-a.top,w:b.width,h:b.height}};
+let chosen='paper',open=null,active=null,sequence=0;
+const lastPhase=new Map();
+const TAU=Math.PI*2;
+function nextSeed(kind,panelId,random=Math.random){
+ if(kind==='flat')return {phase:0,relief:1,skew:0};
+ const key=kind+':'+panelId, previous=lastPhase.get(key);
+ let phase=(random()*TAU+sequence++*2.3999632297)%TAU;
+ // Prevent a near-repeat while keeping variations bounded and smooth.
+ if(previous!=null && Math.abs(Math.atan2(Math.sin(phase-previous),Math.cos(phase-previous)))<.52)
+   phase=(phase+1.1)%TAU;
+ lastPhase.set(key,phase);
+ return {phase,relief:mix(.86,1.17,random()),skew:mix(-.14,.14,random())};
+}
+function semantics(panel,button,expanded){
+ panel.hidden=!expanded;panel._button=button;
+ panel.inert=!expanded;button.setAttribute('aria-expanded',String(expanded));if(!expanded)panel.classList.remove('is-snapshot');
+}
+function settle(s){
+ if(active!==s)return;
+ active=null;for(const a of s.moves)a.cancel();
+ s.ghost.remove();s.panel.classList.remove('is-snapshot');
+ semantics(s.panel,s.button,s.want);open=s.want?s.panel:null;
+}
+function watch(s){
+ const token=++s.token;
+ Promise.all(s.moves.map(a=>a.finished)).then(()=>{if(active===s&&token===s.token)settle(s)},()=>{});
+}
+function frozenPoints(node){
+ const value=getComputedStyle(node).clipPath;
+ if(!value.startsWith('polygon('))return null;
+ const pp=value.slice(8,-1).split(',').map(pair=>pair.trim().split(/\s+/).slice(0,2).map(parseFloat));
+ return pp.every(p=>p.length===2&&p.every(Number.isFinite))?pp:null;
+}
+function panelCopy(panel,r){
+ const copy=panel.cloneNode(true);
+ copy.className='copy';copy.removeAttribute('id');copy.inert=true;
+ Object.assign(copy.style,{left:r.l+'px',top:r.t+'px',width:r.w+'px',height:r.h+'px'});
+ return copy;
+}
+function swapPanels(previous,panel,button){
+ if(active?.swap&&(panel===active.from||panel===active.to)){
+  const s=active;semantics(s.panel,s.button,false);semantics(panel,button,true);
+  panel.classList.add('is-snapshot');s.panel=panel;s.button=button;open=panel;
+  for(const a of s.moves){a.updatePlaybackRate(panel===s.to?1:-1);a.play()}
+  watch(s);return;
+ }
+ const earlier=active, sampled=earlier?frozenPoints(earlier.ghost.firstElementChild):null;
+ const visibility=earlier?Number(getComputedStyle(earlier.ghost.firstElementChild).opacity):1;
+ if(earlier)settle(earlier);
+ semantics(previous,previous._button,true);
+ const prior=pos(previous), oldCopy=panelCopy(previous,prior);
+ semantics(previous,previous._button,false);
+ semantics(panel,button,true);
+ const after=pos(panel),copy=panelCopy(panel,after);
+ const ghost=document.createElement('div'),edge=document.createElement('div');
+ ghost.className='ghost';ghost.inert=true;ghost.setAttribute('aria-hidden','true');
+ edge.className='edge';edge.dataset.style=chosen;
+ const west=document.createElement('div'),east=document.createElement('div');
+ west.className=east.className='wipe';
+ const forward=panel.id==='effort';
+ west.append(forward?copy:oldCopy);east.append(forward?oldCopy:copy);
+ edge.append(west,east);ghost.append(edge);stage.append(ghost);
+ panel.classList.add('is-snapshot');open=panel;
+ const aRing=ring(prior.w,prior.h),bRing=ring(after.w,after.h);
+ const mid={x:after.l+after.w*.5,y:after.t+after.h*.5};
+ const start=sampled?.length===aRing.length?sampled:outline(prior,mid,0,'flat',nextSeed('flat',previous.id),aRing);
+ const finish=outline(after,mid,0,'flat',nextSeed('flat',panel.id),bRing);
+ const seed=nextSeed(chosen,panel.id);
+ const frames=Array.from({length:31},(_,i)=>{
+  const t=i/30,e=smooth(t);
+  const bump=Math.sin(Math.PI*t)**1.3;
+  const edgeAmount=chosen==='paper'?10:chosen==='liquid'?8:0;
+  const flow=finish.map(([x,y],j)=>{
+   const u=aRing[j],l=chosen==='liquid'?u.x*5+u.y*3.1:j*.77;
+   const dent=edgeAmount*bump*Math.sin(l+seed.phase+t*2);
+   return [mix(start[j][0],x,e)+u.nx*dent,mix(start[j][1],y,e)+u.ny*dent];
+  });
+  return {offset:t,clipPath:polygon(flow),opacity:mix(visibility,1,Math.min(1,t*3))};
+ });
+ const l=(x,y)=>'polygon(0 0,'+x+'% 0,'+y+'% 100%,0 100%)';
+ const r=(x,y)=>'polygon('+x+'% 0,100% 0,100% 100%,'+y+'% 100%)';
+ const wa=forward?[[0,-34],[134,100]]:[[134,100],[0,-34]];
+ const wipe=build=>[{offset:0,clipPath:build(...wa[0])},{offset:.14,clipPath:build(...wa[0])},{offset:1,clipPath:build(...wa[1])}];
+ const opts={duration:460,fill:'both'};
+ const moves=[edge.animate(frames,opts),west.animate(wipe(l),opts),east.animate(wipe(r),opts)];
+ const s={swap:true,from:previous,to:panel,panel,button,want:true,ghost,copy,oldCopy,moves,frames,token:0};
+ active=s;watch(s);
+}
+function travel(panel,button,show,noMotion=reduce.matches){
+ const previous=open||(active?.swap?null:active?.panel);
+ if(show&&previous&&previous!==panel&&!noMotion&&stage.animate){
+  swapPanels(previous,panel,button);return;
+ }
+ const handoff=active?.swap && !show;
+ const previousLayer=handoff?active.ghost.firstElementChild:null;
+ const sampled=handoff?frozenPoints(previousLayer):null;
+ const cachedWipes=handoff?[...previousLayer.querySelectorAll('.wipe')].map(node=>{
+  const clone=node.cloneNode(true);clone.style.clipPath=getComputedStyle(node).clipPath;return clone;
+ }):[];
+ if(active?.panel===panel&&!active.swap){
+  if(active.want===show)return;
+  active.want=show;panel.inert=!show;button.setAttribute('aria-expanded',String(show));
+  open=show?panel:null;
+  if(noMotion){settle(active);return}
+  for(const a of active.moves){a.updatePlaybackRate(show?-1:1);a.play()}
+  watch(active);return;
+ }
+ if(active)settle(active);
+ if(open&&open!==panel)semantics(open,open._button,false);
+ if(noMotion||!stage.animate){semantics(panel,button,show);open=show?panel:null;return}
+ semantics(panel,button,true);
+ const source=pos(panel),b=pos(button),home={x:b.l+b.w/2,y:b.t+b.h/2},pts=ring(source.w,source.h);
+ const ghost=document.createElement('div'),edge=document.createElement('div'),copy=panel.cloneNode(true);
+ copy.className='copy';copy.removeAttribute('id');copy.inert=true;
+ Object.assign(copy.style,{left:source.l+'px',top:source.t+'px',width:source.w+'px',height:source.h+'px'});
+ ghost.className='ghost';ghost.inert=true;ghost.setAttribute('aria-hidden','true');edge.className='edge';edge.dataset.style=chosen;
+ edge.innerHTML='<svg class="folds" viewBox="0 0 360 365" preserveAspectRatio="none" aria-hidden="true"><path d="M-24 348L146 188 213 202 328 25M16 311L122 119 170 206 341 325M31 161L139 186 188 92 390 124"/></svg>';
+ const folds=edge.firstElementChild;edge.append(...(cachedWipes.length?cachedWipes:[copy]));ghost.append(edge);stage.append(ghost);
+ panel.classList.add('is-snapshot');panel.inert=!show;button.setAttribute('aria-expanded',String(show));
+ open=show?panel:null;
+ const kind=chosen,seed=nextSeed(kind,panel.id);
+ const frames=Array.from({length:51},(_,i)=>{const t=i/50;
+ const geometry=outline(source,home,t,kind,seed,pts);
+ const inherit=sampled?.length===geometry.length?1-smooth(Math.min(1,t/.32)):0;
+ const flow=inherit?geometry.map(([x,y],j)=>[mix(x,sampled[j][0],inherit),mix(y,sampled[j][1],inherit)]):geometry;
+ return {
+  offset:t,clipPath:polygon(flow),
+  opacity:kind==='flat'?1-smooth(clamp((t-.63)/.37,0,1)):1-smooth(clamp((t-.90)/.10,0,1))
+ }});
+ const opts={duration:500,fill:'both'};
+ const a=edge.animate(frames,opts),crease=folds.animate([{opacity:0},{opacity:kind==='paper'?.32:kind==='liquid'?.46:0,offset:.57},{opacity:0}],opts);
+ const s={panel,button,want:show,ghost,copy,moves:[a,crease],frames,source,home,seed,pts,kind,token:0};active=s;
+ if(show)for(const anim of s.moves){anim.currentTime=500;anim.playbackRate=-1;anim.play()}
+ watch(s);
+}
+for(const button of buttons)button.onclick=()=>{
+ const panel=document.getElementById(button.getAttribute('aria-controls'));
+ travel(panel,button,active?.panel===panel?!active.want:open!==panel);
+};
+for(const close of stage.querySelectorAll('.close'))close.onclick=()=>{if(open){const b=open._button;travel(open,b,false);b.focus({preventScroll:true})}};
+stage.onkeydown=e=>{if(e.key==='Escape'&&open){const b=open._button;travel(open,b,false);b.focus({preventScroll:true})}};
+for(const button of modes)button.onclick=()=>{chosen=button.dataset.style;for(const other of modes)other.setAttribute('aria-pressed',String(button===other))};
+addEventListener('resize',()=>{if(active)settle(active)},{passive:true});
+if(new URLSearchParams(location.search).has('motion-test'))try{
+ const assert=(c,m)=>{if(!c)throw Error(m)};
+ const samples={};
+ for(const kind of ['paper','liquid','flat']){
+  modes.find(b=>b.dataset.style===kind).click();
+  for(const b of buttons){
+   b.click();const s=active,a=s.moves[0];
+   assert(s.kind===kind&&s.want&&a.playbackRate<0&&a.currentTime===500,'opening did not start at collapsed anchor');
+   a.pause();a.currentTime=275;
+   const css=getComputedStyle(a.effect.target).clipPath,original=pos(s.copy);
+   assert(css.startsWith('polygon('),'runtime does not draw polygon');
+   a.currentTime=130;
+   const other=pos(s.copy);assert(Math.abs(original.l-other.l)<.1&&Math.abs(original.t-other.t)<.1,'content moved');
+   b.click();assert(active===s&&!s.want&&Math.abs(a.currentTime-130)<12,'reversal jumped or restarted');
+   const last=outline(s.source,s.home,1,kind,s.seed,s.pts);
+   assert(last.every(([x,y])=>Math.abs(x-s.home.x)<3.1&&Math.abs(y-s.home.y)<3.1),'closing to wrong trigger');
+   assert(s.frames.at(-1).opacity===0&&s.frames[20].opacity===1,'fade timing');
+   if(kind!=='flat'){
+    assert(last.every(([x,y])=>Math.abs(Math.hypot(x-s.home.x,y-s.home.y)-1.5)<.01),'last outline is not a 3px diameter dot');
+    assert(s.frames[45].opacity===1&&s.frames[48].opacity<1,'vanishes before the compact tail');
+    assert(s.frames[44].clipPath===s.frames.at(-1).clipPath,'dot not settled before the first fade');
+    for (const frame of s.frames.filter(f=>f.opacity<1)) {
+      assert(frame.clipPath===s.frames.at(-1).clipPath,'a visible fade frame is larger than the final dot');
+    }
+   }
+   if(b.getAttribute('aria-controls')==='add')samples[kind]=s.frames[23].clipPath;
+   settle(s);assert(!active&&!open&&s.panel.hidden&&!stage.querySelector('.ghost'),'close left extra layers');
+  }
+ }
+ assert(new Set(Object.values(samples)).size===3,'all geometries look the same');
+ for(const mode of modes){
+  mode.click();
+  buttons[0].click();settle(active);
+  buttons[1].click();const swap=active;
+  assert(swap.swap&&swap.ghost.querySelectorAll('.edge').length===1&&swap.ghost.querySelectorAll('.wipe').length===2,'switch does not share one shell');
+  assert(swap.moves[0].effect.getTiming().duration===460,'switch duration');
+  const p0=pos(swap.oldCopy),q0=pos(swap.copy);
+  swap.moves.forEach(a=>{a.pause();a.currentTime=215});
+  assert(swap.moves[1].effect.getKeyframes()[1].clipPath!==swap.moves[1].effect.getKeyframes().at(-1).clipPath,'diagonal wipe did not change');
+  const p1=pos(swap.oldCopy),q1=pos(swap.copy);
+  assert(Math.abs(p0.l-p1.l)+Math.abs(p0.t-p1.t)+Math.abs(q0.l-q1.l)+Math.abs(q0.t-q1.t)<.1,'swap moved the text planes');
+  const shape=getComputedStyle(swap.ghost.firstElementChild).clipPath;
+  buttons[0].click();assert(active===swap&&swap.panel.id==='add'&&Math.abs(swap.moves[0].currentTime-215)<15,'switch reversal restarted');
+  buttons[0].click();const exit=active;
+  assert(!exit.swap&&exit.panel.id==='add'&&exit.frames[0].clipPath.match(/-?[\d.]+(?=px)/g).every((v,i)=>Math.abs(+v-Number(shape.match(/-?[\d.]+(?=px)/g)[i]))<2.5),'close interrupted swap with a shape jump');
+  settle(exit);
+ }
+ const b=buttons[0],p=document.getElementById(b.getAttribute('aria-controls'));
+ for(const kind of ['paper','liquid']){
+  modes.find(b=>b.dataset.style===kind).click();
+  travel(p,b,true,false);const first=active.frames[24].clipPath;
+  settle(active);travel(p,b,false,false);const second=active.frames[24].clipPath;
+  settle(active);travel(p,b,true,false);const third=active.frames[24].clipPath;
+  assert(first!==second&&second!==third,'completed gestures reuse the same outline');
+  active.want=false;settle(active);
+ }
+ travel(p,b,true,true);assert(open===p&&!active,'reduced motion still animates');
+ travel(p,b,false,true);assert(!active&&!open,'reduced motion did not reset');
+ document.body.dataset.motionTest='pass';
+}catch(e){document.body.dataset.motionTest=e.message}
+</script></html>
