@@ -64,11 +64,12 @@ async function probe({width,height,image,capture,dark}){
   const clips=[...transition.querySelectorAll('.quiz-morph-mask')].flatMap(x=>x.getAnimations()).map(x=>x.effect.getKeyframes());
   assert(clips.length===2&&clips.every(v=>v.some(k=>k.clipPath?.includes('polygon'))),'missing complementary diagonal wipe');
   const label=transition.querySelector('[data-layer="previous"] .sh-note-agent-trigger'),p0=label.getBoundingClientRect();
-  await wait(105);
+  await wait(65);
   const p1=label.getBoundingClientRect();
   assert(transition.isConnected && transition.querySelector('.quiz-morph-glass').getBoundingClientRect().width>sizeBefore.width,'shared glass width does not morph');
   assert(Math.abs(p0.top-p1.top)<.25 && Math.abs(p0.left-p1.left)<.25 && label.getAnimations().length===0,
    'diagonal handoff moves the existing text plane');
+  assert(transition.querySelector('.quiz-morph-glass').getAnimations()[0].effect.getTiming().duration===230,'swap duration was not halved');
  }
  await until(()=>find('.agent-effort-popover.is-open')&&!find('.quiz-popover-morph'),'effort morph did not settle');
  assert(document.activeElement===input,'mode switch changed editor focus');
@@ -78,14 +79,16 @@ async function probe({width,height,image,capture,dark}){
   const folding=find('.quiz-popover-morph'), glass=folding?.querySelector('.quiz-morph-glass');
   assert(folding?.dataset.phase==='close'&&glass,'effort exit is not animated');
   const shape=glass.getAnimations()[0], target=shape.effect.getKeyframes().at(-1), frame=folding.getBoundingClientRect();
-  const home=effort.getBoundingClientRect(), wrong=plus.getBoundingClientRect(), x=parseFloat(target.left)+frame.left+3, y=parseFloat(target.top)+frame.top+3;
+  const home=effort.getBoundingClientRect(), wrong=plus.getBoundingClientRect(), x=parseFloat(target.left)+frame.left+1.5, y=parseFloat(target.top)+frame.top+1.5;
   assert(Math.abs(x-home.left-home.width/2)<1.5&&Math.abs(y-home.top-home.height/2)<1.5
     &&Math.abs(x-wrong.left-wrong.width/2)>8,'effort exit misses its own trigger or is using plus');
-  assert(shape.effect.getTiming().duration===500,'effort close does not share 0.5s timing');
+  assert(shape.effect.getTiming().duration===250,'effort close does not use the faster default');
   const fade=folding.getAnimations().find(a=>a.effect.getKeyframes().at(-1).opacity==='0'), fadeKeys=fade?.effect.getKeyframes();
-  assert(fade?.effect.getTiming().duration===500&&fadeKeys[0].opacity==='1'&&fadeKeys[1].offset>=.45&&fadeKeys[1].opacity==='1'
+  assert(fade?.effect.getTiming().duration===250&&fadeKeys[0].opacity==='1'&&fadeKeys.some(k=>k.offset>=.88&&k.offset<=.90&&k.opacity==='1')
    &&fadeKeys.at(-1).offset===1,'dismiss must hold full opacity then fade by arrival');
-  await wait(115);
+  const frames=shape.effect.getKeyframes();
+  assert(frames.filter(k=>k.offset>=.9).every(k=>parseFloat(k.width)===3&&parseFloat(k.height)===3&&k.clipPath===frames.at(-1).clipPath),'fade starts before the 3px dot');
+  await wait(70);
   const text=folding.querySelector('.agent-effort-title').getBoundingClientRect();
   assert(Math.abs(text.left-effortText.left)<1.5&&Math.abs(text.top-effortText.top)<1.5,'effort exit shifts its text');
  }
@@ -94,7 +97,7 @@ async function probe({width,height,image,capture,dark}){
  if(!reduce){
   const shell=find('.quiz-popover-morph'), frame=shell.getBoundingClientRect(), target=shell.querySelector('.quiz-morph-glass').getAnimations()[0].effect.getKeyframes()[0];
   const r=effort.getBoundingClientRect();
-  assert(Math.abs(parseFloat(target.left)+frame.left+3-r.left-r.width/2)<1.5&&Math.abs(parseFloat(target.top)+frame.top+3-r.top-r.height/2)<1.5,'effort did not open from its own trigger');
+  assert(Math.abs(parseFloat(target.left)+frame.left+1.5-r.left-r.width/2)<1.5&&Math.abs(parseFloat(target.top)+frame.top+1.5-r.top-r.height/2)<1.5,'effort did not open from its own trigger');
  }
  await until(()=>!find('.quiz-popover-morph'),'effort reopening did not settle');
  tap(plus);
@@ -102,25 +105,29 @@ async function probe({width,height,image,capture,dark}){
  const fixed=tray.querySelector('.sh-note-agent-trigger').getBoundingClientRect();
  tap(plus);
  if(!reduce){
-  await wait(135);
+  await wait(75);
   const folding=find('.quiz-popover-morph'),glass=folding?.querySelector('.quiz-morph-glass'),b=glass?.getBoundingClientRect();
   assert(b&&b.width<sizeBefore.width&&b.height<sizeBefore.height,'dismiss is not a four-sided shrink');
   const copy=folding.querySelector('.sh-note-agent-trigger').getBoundingClientRect(),shape=glass.getAnimations()[0];
-  assert(shape.effect.getTiming().duration===500,'close duration is not 0.5s');
+  assert(shape.effect.getTiming().duration===250,'close duration is not 250ms');
   const fade=folding.getAnimations().find(a=>a.effect.getKeyframes().at(-1).opacity==='0'), fadeKeys=fade?.effect.getKeyframes();
-  assert(fade?.effect.getTiming().duration===500&&fadeKeys[0].opacity==='1'&&fadeKeys[1].offset>=.45&&fadeKeys[1].opacity==='1'
+  assert(fade?.effect.getTiming().duration===250&&fadeKeys[0].opacity==='1'&&fadeKeys.some(k=>k.offset>=.88&&k.offset<=.90&&k.opacity==='1')
    &&fadeKeys.at(-1).offset===1,'dismiss must hold full opacity then fade by arrival');
   assert(Math.abs(copy.left-fixed.left)<1.5&&Math.abs(copy.top-fixed.top)<1.5&&Math.abs(copy.width-fixed.width)<1.5,
    'closing moved or squeezed the content instead of masking it');
   const trigger=plus.getBoundingClientRect(), target=shape.effect.getKeyframes().at(-1), parent=folding.getBoundingClientRect();
-  assert(Math.abs(parseFloat(target.left)+parent.left+3-(trigger.left+trigger.width/2))<1.5
-   && Math.abs(parseFloat(target.top)+parent.top+3-(trigger.top+trigger.height/2))<1.5,'closing center misses the plus');
+  assert(Math.abs(parseFloat(target.left)+parent.left+1.5-(trigger.left+trigger.width/2))<1.5
+   && Math.abs(parseFloat(target.top)+parent.top+1.5-(trigger.top+trigger.height/2))<1.5,'closing center misses the plus');
  }
  tap(plus);
  await until(()=>tray.style.height==='auto'&&!tray.hidden&&!find('.quiz-popover-morph'),'rapid reversal failed');
  document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
  await until(()=>tray.hidden,'Escape did not complete inverse closure');assert(find('.map-agent-host.is-open')&&document.activeElement===input,'Escape or reversal changed the panel/editor');
  input.blur();
+ localStorage.setItem('studyhub_quiz_liquid_motion_ms','400');tap(plus);
+ if(!reduce)assert(find('.quiz-morph-glass').getAnimations()[0].effect.getTiming().duration===400,'custom duration ignored');
+ await until(()=>!find('.quiz-popover-morph'),'custom duration did not settle');
+ tap(plus);await until(()=>!find('.quiz-popover-morph'),'custom exit did not settle');localStorage.removeItem('studyhub_quiz_liquid_motion_ms');
  const realFetch=window.fetch.bind(window);
  let counter={regular:0,natural:0,naturalDraft:0,shortcut:0,native:0,attachment:0},defer;
  const table='## 区分管辖\n\n**先看** ==法院层级==\n\n| 判断依据 | 级别管辖 | 地域管辖 | 附注 | 其他 |\n| --- | --- | --- | --- | --- |\n| 依据 | 法院层级 | 地点 | 核对教材 | 测试 |\n\n<script>window.noteInjected=true;<\/script>\n![外链图片](https://example.invalid/tracker)';

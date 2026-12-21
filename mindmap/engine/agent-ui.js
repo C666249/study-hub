@@ -485,10 +485,51 @@ let quizPopover=null,quizMorph=null,quizFocusAfter=false;
 const quizVisual=(id)=>id==='actions'?shortcuts:id==='effort'?modeRow:null;
 // FMV-POPOVER-HOME-001: a panel owns its own entry point, including on exit.
 const quizTrigger=(id)=>id==='effort'?modeTrigger:id==='actions'?plus:null;
+const QUIZ_MOTION_KEY='studyhub_quiz_liquid_motion_ms',QUIZ_MOTION_DEFAULT=250;
+function quizMotionMs(){
+ const value=Number(storageGet(QUIZ_MOTION_KEY));
+ return Number.isFinite(value)&&value>=120&&value<=650?Math.round(value):QUIZ_MOTION_DEFAULT;
+}
+const quadMix=(a,b,t)=>a+(b-a)*t;
+const quadClamp=(x)=>Math.max(0,Math.min(1,x));
+const quadSmooth=x=>x*x*(3-2*x);
+function quizLiquidFrame(r,phase,seed){
+ const w=r.width,h=r.height,rad=Math.min(22,w/2,h/2);
+ const ctr=[[w-rad,rad],[w-rad,h-rad],[rad,h-rad],[rad,rad]],out=[];
+ const amount=Math.min(23,Math.min(w,h)*.29)*Math.pow(Math.sin(Math.PI*phase),.86);
+ const vertex=(x,y,nx,ny)=>{
+  const u=x/Math.max(1,w),v=y/Math.max(1,h);
+  const wave=.52+.37*Math.sin(5.2*u+4.5*v+seed+phase*4)+.11*Math.cos(7.3*v-2.4*u+seed);
+  const depth=amount*wave;
+  return [x+nx*depth,y+ny*depth];
+ };
+ for(let side=0;side<4;side++){
+  const len=side%2===0?w:h;
+  for(let j=0;j<=6;j++){
+   const d=quadMix(rad,len-rad,j/6);
+   const [x,y,nx,ny]=[[d,0,0,1],[w,d,-1,0],[w-d,h,0,-1],[0,h-d,1,0]][side];
+   out.push(vertex(x,y,nx,ny));
+  }
+  for(let j=1;j<=4;j++){
+   const a=(side-1+j/5)*Math.PI/2,c=Math.cos(a),d=Math.sin(a);
+   out.push(vertex(ctr[side][0]+rad*c,ctr[side][1]+rad*d,-c,-d));
+  }
+ }
+ return out;
+}
+function quizPolygon(pts,x=0,y=0){
+ return 'polygon('+pts.map(([a,b])=>(a+x).toFixed(2)+'px '+(b+y).toFixed(2)+'px').join(',')+')';
+}
+function quizReadPolygon(node){
+ const clip=getComputedStyle(node).clipPath;
+ if(!clip.startsWith('polygon('))return null;
+ const points=clip.slice(8,-1).split(',').map(v=>v.trim().split(/\s+/).map(parseFloat));
+ return points.every(v=>v.length===2&&v.every(Number.isFinite))?points:null;
+}
 function quizBox(node,tiny=false){
  const parent=form.getBoundingClientRect(),r=node.getBoundingClientRect();
  const sx=parent.width/Math.max(1,form.offsetWidth),sy=parent.height/Math.max(1,form.offsetHeight);
- const w=tiny?6:r.width/sx,h=tiny?6:r.height/sy;
+ const w=tiny?3:r.width/sx,h=tiny?3:r.height/sy;
  return {left:((tiny?r.left+r.width/2:r.left)-parent.left)/sx-(tiny?w/2:0),
   top:((tiny?r.top+r.height/2:r.top)-parent.top)/sy-(tiny?h/2:0),width:w,height:h};
 }
@@ -517,6 +558,8 @@ function setQuizPopover(next,immediate=false){
  if(next===quizPopover&&!immediate)return;
  const old=quizPopover,fromView=quizVisual(old),target=quizVisual(next);
  const running=quizMorph;
+ const runningShell=running?quizBox(running.shell):null;
+ const carry=running?quizReadPolygon(running.windowMask)?.map(([x,y])=>[x+runningShell.left,y+runningShell.top]):null;
  const owner=next||old||running?.owner;
  const anchor=quizTrigger(owner);
  const currentOpacity=running?getComputedStyle(running.edge).opacity:'1';
@@ -568,29 +611,32 @@ function setQuizPopover(next,immediate=false){
  };
  const oldMask=layer(outgoing,'previous',outBox),newMask=layer(incoming,'next',to);
  form.append(shell);target?.classList.add('quiz-morph-ghost');
- const duration=next?(swap?450:330):500;
- const easing='cubic-bezier(.20,.72,.21,1)';
- const local=r=>px({...r,left:r.left-left,top:r.top-top});
- const radius=r=>Math.min(22,r.height/2);
- const inset=r=>'inset('+[r.top-top,left+width-r.left-r.width,top+height-r.top-r.height,r.left-left].map(v=>Math.max(0,v)+'px').join(' ')+' round '+radius(r)+'px)';
- const options={duration,easing,fill:'both'};
- const shape=edge.animate([{...local(from),borderRadius:radius(from)+'px',opacity:running?currentOpacity:old?1:.55},
-  {...local(to),borderRadius:radius(to)+'px',opacity:1}],options);
- // The glass outline moves. Text lives on a fixed plane, so there is no opposing
- // layout and translate transform to snap separately on Android WebView.
- const mask=windowMask.animate([{clipPath:inset(from)},{clipPath:inset(to)}],options);
- const animations=[shape,mask];
- // Let the real trigger show through before the glass reaches its center.
- // Fade the isolated visual shell, never the controls or the composer.
- if(!next){
-  animations.push(shell.animate([
-   {opacity:visibility,offset:0},{opacity:visibility,offset:.48,easing:'cubic-bezier(.38,0,.64,1)'},
-   {opacity:0,offset:1}
-  ],{duration,fill:'both'}));
- }else if(visibility<1){
-  animations.push(shell.animate([{opacity:visibility},{opacity:1}],
-   {duration:Math.min(duration,220),easing:'ease-out',fill:'both'}));
+ const baseMs=quizMotionMs(),duration=swap?Math.round(baseMs*.92):baseMs;
+ const options={duration,fill:'both'};
+ const edgeFrames=[],clipFrames=[],opacityFrames=[];
+ const seed=running?.seed??Math.random()*Math.PI*2;
+ for(let i=0;i<=50;i++){
+  const offset=i/50;
+  // Reuse the lab finish: the outer contour reaches the real 3px dot before fade.
+  const a=next&&!swap&&!old?1-quadSmooth(quadClamp((1-offset)/.88)):quadSmooth(quadClamp(offset/(next?1:.88)));
+  const r=Object.fromEntries(Object.keys(from).map(k=>[k,quadMix(from[k],to[k],a)]));
+  const phase=swap?Math.sin(Math.PI*a)*.65:next?1-a:a;
+  let points=quizLiquidFrame(r,phase,seed);
+  const blend=carry?.length===points.length?1-quadSmooth(quadClamp(offset/.24)):0;
+  if(blend>0)points=points.map(([x,y],j)=>[
+   quadMix(x,carry[j][0]-r.left,blend),quadMix(y,carry[j][1]-r.top,blend)
+  ]);
+  edgeFrames.push({offset,...px({...r,left:r.left-left,top:r.top-top}),clipPath:quizPolygon(points),
+   borderRadius:Math.min(22,r.width/2,r.height/2)+'px',
+   opacity:running?quadMix(Number(currentOpacity),1,Math.min(1,offset*3)):1});
+  clipFrames.push({offset,clipPath:quizPolygon(points,r.left-left,r.top-top)});
+  const alpha=next?quadMix(visibility,1,quadSmooth(quadClamp(offset/.36))):visibility*(1-quadSmooth(quadClamp((offset-.90)/.10)));
+  opacityFrames.push({offset,opacity:alpha});
  }
+ const shape=edge.animate(edgeFrames,options);
+ // Text lives on a fixed plane. Both planes use the very same generated outline.
+ const mask=windowMask.animate(clipFrames,options);
+ const animations=[shape,mask,shell.animate(opacityFrames,options)];
  if(swap&&oldMask&&newMask){
   // Complementary polygons share the same mask boundary, in opposite directions.
   const forward=next==='effort',startTop=forward?0:135,startBottom=forward?-35:100;
@@ -598,7 +644,7 @@ function setQuizPopover(next,immediate=false){
   const west=(x,y)=>'polygon(0 0, '+x+'% 0, '+y+'% 100%, 0 100%)';
   const east=(x,y)=>'polygon('+x+'% 0, 100% 0, 100% 100%, '+y+'% 100%)';
   const left=forward?newMask:oldMask,right=forward?oldMask:newMask;
-  const animOptions={duration:345,delay:75,easing:'cubic-bezier(.25,.72,.25,1)',fill:'both'};
+  const animOptions={duration:Math.round(duration*.83),delay:Math.round(duration*.17),easing:'cubic-bezier(.25,.72,.25,1)',fill:'both'};
   const leftWipe=left.animate([{clipPath:west(startTop,startBottom)},{clipPath:west(endTop,endBottom)}],animOptions);
   const rightWipe=right.animate([{clipPath:east(startTop,startBottom)},{clipPath:east(endTop,endBottom)}],animOptions);
   animations.push(leftWipe,rightWipe);
@@ -610,7 +656,7 @@ function setQuizPopover(next,immediate=false){
   oldMask.remove();newMask.dataset.visible='1';
  }else if(newMask)newMask.dataset.visible='1';
  else if(oldMask)oldMask.dataset.visible='1';
- const active={shell,edge,animations,owner};quizMorph=active;
+ const active={shell,edge,windowMask,animations,owner,seed};quizMorph=active;
  shape.finished.then(()=>{if(quizMorph===active)finish()},()=>{});
 }
 function clearAttachment(){
@@ -822,6 +868,16 @@ function showSettings(){
  const ownKey=el('button','map-agent-save','使用个人 Key');ownKey.type='button';ownKey.hidden=true;sheet.append(ownKey);
  let classCheck=0;
  ownKey.onclick=()=>{key.readOnly=false;key.placeholder='本设备保存';key.setAttribute('aria-label','API Key');ownKey.hidden=true;status.textContent='不填个人 Key 则默认使用班级 Agnes AI。';key.focus()};
+ let durationControl=null;
+ if(scene?.kind==='quiz'){
+  const field=el('label','map-agent-field quiz-motion-speed','面板开合时长');
+  durationControl=el('input','quiz-motion-speed-slider');
+  durationControl.type='range';durationControl.min='120';durationControl.max='650';durationControl.step='10';durationControl.value=String(quizMotionMs());
+  durationControl.setAttribute('aria-label','面板开合时长');
+  const output=el('output','quiz-motion-speed-value');
+  const sync=()=>{output.textContent=durationControl.value+' ms';durationControl.setAttribute('aria-valuetext',durationControl.value+' 毫秒')};
+  durationControl.addEventListener('input',sync);sync();field.append(output,durationControl);sheet.append(field);
+ }
  const save=el('button','map-agent-save','保存');save.type='button';sheet.append(save);
  function populate(){
   const seq=++classCheck,ag=p.value==='agnes';reg.row.hidden=!ag;route.row.hidden=!ag||reg.value==='china';mA.row.hidden=!ag;mD.row.hidden=ag;
@@ -833,7 +889,7 @@ function showSettings(){
    status.textContent='班级 Agnes AI 已配置，无需填 Key。';
   });
  }
- populate();save.onclick=()=>{try{storageSet('studyhub_ai_provider',p.value);if(p.value==='agnes'){storageSet('studyhub_agnes_region',reg.value);storageSet('studyhub_agnes_route',route.value);storageSet('studyhub_agnes_model',mA.value);storageSet(reg.value==='china'?'studyhub_agnes_key_cn':'studyhub_agnes_key',key.value.trim())}else{storageSet('studyhub_deepseek_model',mD.value);storageSet('studyhub_deepseek_key',key.value.trim())}dismissSettings();refresh()}catch(_){status.textContent='本地保存失败，请检查浏览器存储权限'}};
+ populate();save.onclick=()=>{try{if(durationControl)storageSet(QUIZ_MOTION_KEY,durationControl.value);storageSet('studyhub_ai_provider',p.value);if(p.value==='agnes'){storageSet('studyhub_agnes_region',reg.value);storageSet('studyhub_agnes_route',route.value);storageSet('studyhub_agnes_model',mA.value);storageSet(reg.value==='china'?'studyhub_agnes_key_cn':'studyhub_agnes_key',key.value.trim())}else{storageSet('studyhub_deepseek_model',mD.value);storageSet('studyhub_deepseek_key',key.value.trim())}dismissSettings();refresh()}catch(_){status.textContent='本地保存失败，请检查浏览器存储权限'}};
  log.inert=true;form.inert=true;shortcuts.inert=true;modeRow.inert=true;panel.append(layer);adapter?.onLayerOpen('settings');void layer.offsetWidth;if(settingsSheet===layer)layer.classList.add('is-open');
 }
 async function submit(question,useAttachment=true){

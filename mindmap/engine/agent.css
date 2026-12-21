@@ -466,3 +466,8 @@ body.dark .map-agent-host,.map-agent-host.agent-dark{--agent-emphasis:#c4b5fd;--
 @media(prefers-reduced-transparency:reduce){
  .map-agent-host .quiz-morph-glass{background:var(--agent-surface);backdrop-filter:none;-webkit-backdrop-filter:none}
 }
+
+/* Local Study Hub motion control; no theme or generic slider changes. */
+.map-agent-config .quiz-motion-speed{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 10px}
+.map-agent-config .quiz-motion-speed-slider{grid-column:1/-1;width:100%;accent-color:var(--agent-send,#5486ec)}
+.map-agent-config .quiz-motion-speed-value{font-variant-numeric:tabular-nums}
