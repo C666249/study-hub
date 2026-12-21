@@ -1,0 +1,35 @@
+name: Study Hub Knowledge Notes QA
+on:
+  push:
+    branches: [feature/knowledge-notes]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Prepare same-origin OCR test assets
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund --prefix tools/knowledge-notes-ocr
+          node tools/knowledge-notes-ocr/prepare.cjs
+      - name: Validate contracts and built-in content
+        run: |
+          node --test tests/knowledge-notes.test.js
+          node tools/validate-ai-client.js
+          node tools/validate-map-agent.js
+          node tools/validate-stable-pages.js
+      - name: Exercise real mobile-browser UI and OCR with synthetic inputs
+        env:
+          CHROME_BIN: google-chrome
+          NOTE_EVIDENCE_DIR: ${{ runner.temp }}/studyhub-note-evidence
+        run: |
+          mkdir -p "$NOTE_EVIDENCE_DIR"
+          node tools/validate-knowledge-notes.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studyhub-knowledge-notes-chromium
+          path: ${{ runner.temp }}/studyhub-note-evidence/

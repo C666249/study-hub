@@ -19,12 +19,22 @@ function questionRows(chapterId){
  if(!entry||(entry.s.bankSubject??entry.s.name)!==currentSubject)return [];
  return ALL_QUESTIONS.filter(q=>{const l=links()[q.id];return l?.subject===subject&&l.chapter===chapter}).slice(0,80).map(q=>({id:q.id,question:text(q.question).slice(0,350),node:links()[q.id].node}));
 }
+function noteQuestionSource(q){
+ if(!q||!window.StudyHubKnowledgeNotes)return null;
+ const topic=currentSubject===criminalTopicData?.bankSubject?criminalTopicById.get(criminalQuestionTopic.get(q.id)):null;
+ const link=links()[q.id],entry=link?knowledgeChapter(link.subject,link.chapter):null;
+ const matched=entry&&(entry.s.bankSubject??entry.s.name)===currentSubject?entry:null;
+ return window.StudyHubKnowledgeNotes.sourceFrom(q,{subject:currentSubject,
+  chapterId:topic?'criminal-topic-'+topic.id:(matched?matched.s.id+'/'+matched.c.id:''),
+  chapterTitle:topic?.label||matched?.c.title});
+}
 function makeTools(chapter,scene,q){
  const base=api.createTools(chapter,()=>false),baseGet=base.get;
  const rows=questionRows(chapter.id),byId=new Map(rows.map(q=>['question:'+q.id,q]));
  if(q?.id)byId.set('question:'+q.id,{id:q.id,question:text(q.question).slice(0,350)});
+ const source=noteQuestionSource(q);
  const get=id=>baseGet(id)||(byId.has(id)?{id,title:byId.get(id).question,pages:'',kind:'question'}:null);
- return {...base,get,context:JSON.stringify({scene:scene.kind,chapter:JSON.parse(base.context),currentQuestion:q?questionContext(q):null,relatedQuestions:[...byId].map(([ref,x])=>({ref,id:x.id,question:x.question,node:x.node}))}),focus:()=>false};
+ return {...base,get,...(source?{noteSource:source,prepareKnowledgeNote:window.StudyHubKnowledgeNotes.normalize}:{}),context:JSON.stringify({scene:scene.kind,chapter:JSON.parse(base.context),currentQuestion:q?questionContext(q):null,relatedQuestions:[...byId].map(([ref,x])=>({ref,id:x.id,question:x.question,node:x.node}))}),focus:()=>false};
 }
 async function loadChapter(link,signal){
  if(!link)return null;

@@ -28,10 +28,13 @@ const log=el('div','map-agent-log');log.setAttribute('role','log');log.setAttrib
 const shortcuts=el('div','map-agent-shortcuts'),form=el('form','map-agent-form'),input=el('textarea','map-agent-input');input.rows=1;input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(80,input.scrollHeight)+'px'});input.placeholder='问知识点，或让我定位…';input.setAttribute('aria-label','向知图助手提问');
 const send=el('button','map-agent-send');send.type='submit';send.setAttribute('aria-label','发送');send.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="agent-composer-ink"/></svg>';
 const plus=el('button','agent-composer-plus');plus.type='button';plus.setAttribute('aria-label','学习快捷操作');plus.setAttribute('aria-expanded','false');plus.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+const notesAPI=window.StudyHubKnowledgeNotes, notesUI=window.StudyHubKnowledgeNotesView;
+const noteToolbar=el('div','sh-note-agent-bar'),noteButton=el('button','sh-note-agent-trigger');
+noteButton.type='button';noteButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm3 5h6m-6 4h6M5 7H3m2 5H3m2 5H3"/></svg><span>整理成笔记</span>';noteToolbar.append(noteButton);noteToolbar.hidden=true;
 const capsule=el('div','agent-composer-capsule');capsule.append(plus,input,send);form.append(capsule);shortcuts.hidden=true;
-panel.append(head,subtitle,log,shortcuts,form);const shade=el('div','agent-workspace-shade');shade.setAttribute('aria-hidden','true');const imeDock=el('div','agent-ime-dock');imeDock.setAttribute('aria-hidden','true');host.append(launch,shade,imeDock,panel);document.body.append(host);if(adapter){host.classList.add('is-hub-workspace');launch.hidden=true;}else host.classList.add('agent-map-mode');
+panel.append(head,subtitle,noteToolbar,log,shortcuts,form);const shade=el('div','agent-workspace-shade');shade.setAttribute('aria-hidden','true');const imeDock=el('div','agent-ime-dock');imeDock.setAttribute('aria-hidden','true');host.append(launch,shade,imeDock,panel);document.body.append(host);if(adapter){host.classList.add('is-hub-workspace');launch.hidden=true;}else host.classList.add('agent-map-mode');
 let opened=false,busy=false,generation=0,history=[],settingsSheet=null,followLatest=true,activeTrace=null;
-let pendingContext=null,cancelTurnForNewChat=null,sessionWave=null;
+let pendingContext=null,cancelTurnForNewChat=null,sessionWave=null,noteTask=null,noteViewEpoch=0;
 const rich=window.StudyHubAgentRich,traceUI=window.StudyHubAgentTrace;
 if(!rich||!traceUI)return;
 const jump=el('button','map-agent-jump','↓');jump.type='button';jump.setAttribute('aria-label','跳到最新消息');jump.hidden=true;panel.insertBefore(jump,shortcuts);
@@ -192,6 +195,7 @@ function ensureSession(question){
  return session;
 }
 function restoreSession(){
+ retireNoteDraft();
  const session=currentSession();history=[];followLatest=true;log.replaceChildren();
  if(!session?.turns.length){log.append(el('p','map-agent-welcome',scene?.kind==='quiz'?'可以问这道题、各选项的理由，或拓展相关知识点。':'可问整章知识点、比较不同分支，或让我定位到具体知识点。'));scroll();return}
  for(const t of session.turns){
@@ -397,7 +401,7 @@ function composerMorphPath(progress){
 const ink=send.querySelector('path');let composerProgress=0,composerTarget=0,composerFrame=0,composerWatchdog=0;
 ink.setAttribute('d',composerMorphPath(0));
 function syncComposer(){
- const target=busy?1:0;send.dataset.mode=busy?'stop':'send';send.type=busy?'button':'submit';send.setAttribute('aria-label',busy?'停止生成':'发送');send.classList.toggle('agent-stop',busy);send.disabled=!busy&&!input.value.trim();plus.disabled=busy;
+ const target=busy?1:0;send.dataset.mode=busy?'stop':'send';send.type=busy?'button':'submit';send.setAttribute('aria-label',busy?'停止生成':'发送');send.classList.toggle('agent-stop',busy);send.disabled=!busy&&!input.value.trim();plus.disabled=busy;noteButton.disabled=busy||!!noteTask;
  if(target===composerTarget)return;composerTarget=target;clearTimeout(composerWatchdog);if(composerFrame)cancelAnimationFrame(composerFrame);composerFrame=0;const from=composerProgress,started=performance.now(),duration=360*Math.max(.35,Math.abs(target-from));const paint=p=>{composerProgress=p;ink.setAttribute('d',composerMorphPath(p))};
  if(matchMedia('(prefers-reduced-motion:reduce)').matches){paint(target);return}
  const step=now=>{const u=Math.min(1,(now-started)/duration),e=u*u*u*(10-15*u+6*u*u);paint(from+(target-from)*e);composerFrame=u<1?requestAnimationFrame(step):0};composerFrame=requestAnimationFrame(step);
@@ -500,10 +504,43 @@ function retractQuizHero(){
 }
 window.addEventListener('resize',()=>{settleInterruptedQuizHero();stopSessionWave()},{passive:true});
 quizHeroMotion.addEventListener?.('change',settleInterruptedQuizHero);
-function hide(fromRoute=false){if(!opened)return;stopSessionWave();pendingContext=null;window.StudyHubChatActions?.close();closeReader();opened=false;closeEffort(true);toggleShortcuts(false);hideHistory(true);dismissSettings();input.blur();panel.inert=true;retractQuizHero();launch.setAttribute('aria-expanded','false');if(!fromRoute)adapter?.onClose?.()}
+function hide(fromRoute=false){if(!opened)return;retireNoteDraft();stopSessionWave();pendingContext=null;window.StudyHubChatActions?.close();closeReader();opened=false;closeEffort(true);toggleShortcuts(false);hideHistory(true);dismissSettings();input.blur();panel.inert=true;retractQuizHero();launch.setAttribute('aria-expanded','false');if(!fromRoute)adapter?.onClose?.()}
 function locate(id){if(!tools?.get(id))return false;const ref=makeRef(id);return openRef(ref)}
 function scroll(){if(followLatest){log.scrollTop=log.scrollHeight;jump.hidden=true}else jump.hidden=distance()<22}
 function appendMessage(text,user){const b=el('div','map-agent-msg '+(user?'is-user':'is-ai'));b.append(el('div','map-agent-copy',text));log.append(b);scroll();return b}
+function retireNoteDraft(){
+ noteViewEpoch++;
+ if(noteTask){noteTask.abort();noteTask=null;noteButton.disabled=busy}
+ log.querySelectorAll('[data-note-pending]').forEach(x=>x.remove());
+ log.querySelectorAll('[data-note-preview]').forEach(x=>{if(!x.dataset.noteSaved)x.remove()});
+}
+function insertNoteDraft(parent,source,args,followUps,origin='ai'){
+ if(!notesUI||!source)return;
+ const epoch=noteViewEpoch,captured=scene?.id,session=sessionId;
+ parent.append(notesUI.preview({source,args,followUps,origin,active:()=>opened&&epoch===noteViewEpoch&&scene?.id===captured&&sessionId===session}));scroll();
+}
+noteButton.onclick=async()=>{
+ const source=tools?.noteSource,context=scene?.id;
+ if(!source||!notesAPI||!notesUI||!opened||busy||noteTask)return;
+ const turns=notesAPI.scopedTurns(currentSession()?.turns,context,source.questionId);
+ const wrap=el('div','sh-note-agent-task');wrap.dataset.notePending='true';log.append(wrap);followLatest=true;scroll();
+ const status=el('p','agent-rich-note','正在整理题目、解析和这道题的追问…');status.setAttribute('role','status');wrap.append(status);
+ const task=new AbortController();noteTask=task;noteButton.disabled=true;
+ const guard=()=>!task.signal.aborted&&opened&&scene?.id===context&&wrap.isConnected;
+ try{
+  const cfg=config();
+  if(!client.canRequest(cfg))throw Error('还没配置 AI 线路');
+  const args=await notesAPI.draft(client,cfg,source,turns,task.signal);
+  if(!guard())return;
+  status.remove();delete wrap.dataset.notePending;insertNoteDraft(wrap,source,args,turns);
+ }catch(e){
+  if(!guard())return;
+  delete wrap.dataset.notePending;wrap.dataset.notePreview='true';
+  status.textContent='未生成笔记：'+e.message+'。没有保存任何内容。';
+  const manual=el('button','map-agent-ref','手动记笔记');manual.type='button';manual.onclick=()=>{manual.remove();delete wrap.dataset.notePreview;insertNoteDraft(wrap,source,null,turns,'manual')};
+  wrap.append(manual);scroll();
+ }finally{if(noteTask===task){noteTask=null;noteButton.disabled=busy}}
+};
 function sceneMeta(){return scene?{kind:scene.kind,id:scene.id,label:scene.label,chapterId:scene.chapterId||scene.chapter?.id,questionId:scene.questionId,subject:scene.subject}:null}
 function makeRef(id){const n=tools?.get(id);return n?{id,title:n.title,pages:n.pages||'',context:sceneMeta()}:null}
 function openRef(ref){if(!ref)return false;if(adapter){const ok=adapter.openReference?.(ref);if(ok){hide();return true}return false}if(ref.context?.id!==scene?.id&&ref.context?.chapterId!==scene?.id)return false;if(!tools?.get(ref.id)||tools.get(ref.id).title!==ref.title)return false;hide();return tools.focus(ref.id)}
@@ -545,7 +582,9 @@ async function submit(question){
  question=String(question||'').trim();if(!question||busy||!tools)return;
  const cfg=config();if(!(client.canRequest?client.canRequest(cfg):cfg.apiKey)){input.value=question;input.dispatchEvent(new Event('input'));showSettings();return;}
  input.value='';input.style.height='auto';closeEffort(true);toggleShortcuts(false);followLatest=true;busy=true;paintMode();syncComposer();provider.disabled=true;settings.disabled=true;historyButton.disabled=true;controller=new AbortController();const signal=controller.signal,seq=++generation;
- const session=ensureSession(question),turn={question,answer:'',references:[],state:'pending',context:sceneMeta()};session.turns.push(turn);session.updated=Date.now();saveSessions();const exportFormat=api.fileIntent(question),turnMode=responseMode,modeSpec=api.modeFor(turnMode);turn.mode=turnMode;
+ const noteSource=tools.noteSource,notebookContext=scene?.id;
+ const session=ensureSession(question),noteTurns=noteSource?notesAPI.scopedTurns(session.turns,notebookContext,noteSource.questionId):[];
+ const turn={question,answer:'',references:[],state:'pending',context:sceneMeta()};session.turns.push(turn);session.updated=Date.now();saveSessions();const exportFormat=api.fileIntent(question),turnMode=responseMode,modeSpec=api.modeFor(turnMode);turn.mode=turnMode;
  const user=appendMessage(question,true);if(turn.context?.label)user.prepend(el('small','agent-context-label',turn.context.label));const reply=appendMessage('',false),copy=reply.firstChild;
  const names={search_nodes:'检索知识点',read_nodes:'读取节点正文',compare_nodes:'比较分支',chapter_outline:'读取章节结构',focus_node:'验证定位目标'};
  const trace=traceUI.createTrace('map-'+seq,scroll);activeTrace=trace;reply.prepend(trace.node);trace.dispatch({type:'start'});
@@ -569,7 +608,12 @@ async function submit(question){
   });
   if(seq!==generation)return;
   pendingText=out.answer;paint(true);trace.dispatch({type:'finish',answer:out.answer});
-  turn.references=out.references.map(makeRef).filter(Boolean);references(reply,turn.references);turn.answer=out.answer;turn.state='done';session.updated=Date.now();if(!saveSessions())reply.append(el('p','agent-rich-note','本机历史保存失败，请检查存储空间。'));history.push({role:'user',content:(turn.context?.label?'【当时场景：'+turn.context.label+'】\n':'')+question},{role:'assistant',content:out.answer});history=history.slice(-8);scroll();
+  turn.references=out.references.map(makeRef).filter(Boolean);references(reply,turn.references);
+  if(out.note&&noteSource){
+   turn.noteProposal=true;
+   if(opened&&scene?.id===notebookContext)insertNoteDraft(reply,noteSource,out.note,[...noteTurns.slice(-2),{question:question.slice(0,850),answer:''}]);
+  }
+  turn.answer=out.answer;turn.state='done';session.updated=Date.now();if(!saveSessions())reply.append(el('p','agent-rich-note','本机历史保存失败，请检查存储空间。'));history.push({role:'user',content:(turn.context?.label?'【当时场景：'+turn.context.label+'】\n':'')+question},{role:'assistant',content:out.answer});history=history.slice(-8);scroll();
   if(out.focus&&opened){const ok=locate(out.focus);if(!ok){reply.append(el('p','agent-rich-note','定位未成功，请点击引用重试。'))}}
  }catch(e){if(seq===generation){const partial=exportFormat?'':api.streamPreview(pendingText);pendingText=partial;paint(true);turn.answer=partial;turn.state=signal.aborted?'cancelled':'error';session.updated=Date.now();saveSessions();trace.dispatch(signal.aborted?{type:'cancel'}:{type:'error',message:e.message});reply.append(el('p','agent-rich-note',signal.aborted?'已停止生成':'暂未完成：'+e.message));const retry=el('button','map-agent-ref','重新发送');retry.type='button';retry.onclick=()=>submit(question);reply.append(retry);scroll()}}
  finally{clearTimeout(paintTimer);if(seq===generation)retireTurn()}
@@ -587,7 +631,7 @@ function offerContext(next,nextTools,replace=false){
  scene=next;tools=nextTools;
 }
 function paintShortcuts(){shortcuts.replaceChildren();const pairs=scene?.kind==='quiz'?[['解释本题','详细解释本题答案与各选项。'],['知识拓展','结合本题整理相关知识点。']]:[['总结本章','总结本章核心知识和复习重点，给出相关节点。'],['关联对比','找出本章不同主分支中有联系或容易混淆的知识点，比较异同并列出节点。']];for(const [label,q] of pairs){const b=el('button','',label);b.type='button';b.onclick=()=>{input.value=q;input.dispatchEvent(new Event('input'));toggleShortcuts(false)};shortcuts.append(b)}}paintShortcuts();
-function setContext(next,nextTools){if(busy)return false;pendingContext=null;scene=next;tools=nextTools;if(scene.kind==='quiz'){if(!title.querySelector('.quiz-ai-title-mark'))title.replaceChildren(el('span','quiz-ai-title-mark','AI'),el('span','quiz-ai-title-suffix',' 答疑'))}else title.textContent='知图 AI 助手';subtitle.textContent=scene.label;input.placeholder=scene.kind==='quiz'?'问这道题，或拓展知识点…':'问知识点，或让我定位…';paintShortcuts();return true}
+function setContext(next,nextTools){if(busy)return false;if(scene?.id!==next.id)retireNoteDraft();pendingContext=null;scene=next;tools=nextTools;noteToolbar.hidden=!(scene.kind==='quiz'&&tools?.noteSource&&notesUI);if(scene.kind==='quiz'){if(!title.querySelector('.quiz-ai-title-mark'))title.replaceChildren(el('span','quiz-ai-title-mark','AI'),el('span','quiz-ai-title-suffix',' 答疑'))}else title.textContent='知图 AI 助手';subtitle.textContent=scene.label;input.placeholder=scene.kind==='quiz'?'问这道题，或拓展知识点…':'问知识点，或让我定位…';paintShortcuts();return true}
 
 form.onsubmit=e=>{e.preventDefault();submit(input.value)};input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit(input.value)}};
 window.StudyHubChatActions?.bind(log,{selector:'.map-agent-msg',resolve:b=>busy&&b===log.lastElementChild&&!b.classList.contains('is-user')?null:({text:b.querySelector('.map-agent-copy')?.dataset.rawMessage||b.querySelector('.map-agent-copy')?.textContent||'',role:b.classList.contains('is-user')?'user':'assistant'}),onEdit:text=>{input.value=text;input.dispatchEvent(new Event('input'));input.focus();input.setSelectionRange(text.length,text.length)}});
@@ -597,7 +641,7 @@ if(window.StudyHubAiControls)window.StudyHubAiControls.bindProvider(provider,{ta
 function closeLayer(fromRoute=false){if(!opened)return false;if(readerSheet)closeReader();else if(historySheet)hideHistory(fromRoute);else if(settingsSheet)dismissSettings();else if(effortOpen)closeEffort();else if(!shortcuts.hidden)toggleShortcuts(false);else hide(fromRoute);return true}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened){e.preventDefault();e.stopImmediatePropagation();closeLayer()}},true);
 window.addEventListener('resize',scheduleViewport,{passive:true});window.visualViewport?.addEventListener('resize',scheduleViewport,{passive:true});window.visualViewport?.addEventListener('scroll',scheduleViewport,{passive:true});
-window.addEventListener('storage',refresh);window.addEventListener('pagehide',()=>{controller?.abort();activeTrace?.dispose();generation++;busy=false;paintMode();syncComposer();provider.disabled=false;settings.disabled=false;historyButton.disabled=false});refresh();viewport();restoreSession();host.dataset.agentReady='true';
+window.addEventListener('storage',refresh);window.addEventListener('pagehide',()=>{retireNoteDraft();controller?.abort();activeTrace?.dispose();generation++;busy=false;paintMode();syncComposer();provider.disabled=false;settings.disabled=false;historyButton.disabled=false});refresh();viewport();restoreSession();host.dataset.agentReady='true';
 function closeOwnedLayer(kind){if(kind==='reader')closeReader();else if(kind==='settings')dismissSettings();else if(kind==='history')hideHistory()}
 window.StudyHubMapAgentUI=Object.freeze({isOpen:()=>opened,close:closeLayer,hide:()=>hide(true),show,setContext,offerContext,closeOwnedLayer,isBusy:()=>busy});
 })();

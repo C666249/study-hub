@@ -1,0 +1,7 @@
+# 知识笔记
+
+- **从答疑整理**：打开一道题，点「整理成笔记」，或直接说「刚才比较的这几个概念，帮我收进学习笔记」。草稿可以编辑，须点「保存到知识笔记」。题库答案、原解析及同一道题的近期追问和 AI 回复单独保留，归纳内容不冒充教材原文或现行法。笔记里可以回到原题。
+- **从截图整理**：「我的 → 知识笔记 → 从图片收录」，选图、识别、对照原图校对，再选学科与章节后保存。可手动录入。OCR 以简体中文为主，首用需下载本站托管的组件（约 6 MB）；图片在 Web Worker 本机处理，不发给模型、不保存原图，只存你确认的文字。删线、标色、表格逻辑及复杂排版需要人工核对。
+- **存放位置**：笔记保存在当前浏览器或 Android WebView 的 IndexedDB 内，跟答题进度隔离。原有答题备份不包含笔记；清除本站数据或卸载应用可能丢失，暂不跨端同步。
+- **工具边界**：参考 [Nexa Agent 核心](https://github.com/C666249/Nexa/blob/stable/ui/nexa-agent-core.js) 的真实工具结果与 [Personal Agent Harness 0.3](https://github.com/C666249/Personal-Agent-Harness/blob/main/docs/contract.md) 的目标、授权、证据分离。主动按键的个人 Agnes 3.0 Flash / DeepSeek Chat 路线请求原生函数调用，只生成草稿；其他路线显式接受一份完整的结构化草稿，不解析自然语言为写入。普通聊天可以选择提出草稿，无权限直接写入。分科、章节与题号由宿主题库或用户界面决定，不接受模型自行指定；真正写入需要用户点击，提交后独立查询并核对对象才报告成功。刑诉分类沿用 25 个正式专题。
+- **构建与验证**：Pages 使用 `npm ci --ignore-scripts --prefix tools/knowledge-notes-ocr` 和 `node tools/knowledge-notes-ocr/prepare.cjs` 复制锁定的 Tesseract 运行时和语言库，再跑 `node --test tests/knowledge-notes.test.js`、`node tools/validate-knowledge-notes.js`。浏览器测试走实际 Study Hub 页面、真实存储和 OCR，AI 响应为协议替身，不调用班级或个人账号。

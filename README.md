@@ -2,7 +2,9 @@
 
 [打开 Study Hub Stable（永久入口）](https://c666249.github.io/study-hub/) · [Android 发布](https://github.com/C666249/study-hub/releases) · [题库 JSON 导入规范](docs/question-bank-import.md) · [网页版本](VERSIONS.md)
 
-在底部「我的」可以导入题库、备份或恢复学习记录、切换主题和检查 Android 更新。
+在底部「我的」可以打开知识笔记、导入题库、备份或恢复答题记录、切换主题和检查 Android 更新。
+
+答疑里可点「整理成笔记」或直接请 AI 收录；核对草稿后保存。知识笔记按学科和章节收纳，也可以在笔记里从截图识别文字。笔记保存在当前浏览器，不随原有备份或不同设备自动同步。详见 [知识笔记](docs/knowledge-notes.md)。
 
 把 DOCX、PDF、截图或 [OCS 作业 JSON](https://github.com/C666249/ocs-ai-answer#本地作业题库) 连同导入规范交给 AI。AI 整理题目、核对答案并补写解析，生成一份 `.studyhub.json`。在网页或 Android App 首页点「导入题库」，即可在当前设备刷题。
 

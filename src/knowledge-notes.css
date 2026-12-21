@@ -1,0 +1,84 @@
+/* Uses the existing accent and theme; no changes to the shared Agent shell animation. */
+.sh-notebook,.sh-note-preview,.sh-note-image-editor,.sh-note-agent-bar{
+ --note-ink:#26354b;--note-muted:#53627a;--note-paper:#fff;--note-wash:#f3f6fb;
+ --note-line:#dce4ef;--note-blue:#285a9b;--note-button:#2764a9;--note-ok:#086c51;
+ --note-shadow:0 5px 20px #2538540c,0 1px 4px #2538540a;
+ color:var(--note-ink);min-width:0;
+}
+.hub-dark .sh-notebook,.hub-dark .sh-note-image-editor,.agent-dark :is(.sh-note-preview,.sh-note-agent-bar){
+ --note-ink:#f1f5fb;--note-muted:#b5c4da;--note-paper:#222d3a;--note-wash:#182230;
+ --note-line:#435469;--note-blue:#b4d6ff;--note-button:#3168a4;--note-ok:#87e0bd;
+ --note-shadow:0 5px 20px #0003,0 1px 4px #0003;
+}
+.sh-note-entry{width:100%;display:grid!important;grid-template-columns:24px 1fr 18px;align-items:center;gap:12px;text-align:left}
+.sh-note-entry span{display:grid;gap:2px}
+.sh-note-entry small,.sh-note-draft-head small{font-size:12px;font-weight:500;opacity:.84}
+:is(.sh-note-entry,.sh-note-back,.sh-note-empty-icon,.sh-note-agent-trigger) svg{width:100%;height:100%;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.sh-note-agent-bar[hidden],.sh-note-image[hidden]{display:none!important}
+.sh-note-agent-bar{display:flex;padding:0 16px;flex:none}
+.sh-note-agent-trigger{display:inline-flex;align-items:center;gap:5px;color:var(--note-blue);border:0;border-radius:999px;background:var(--note-wash);font-size:12px;font-weight:600;padding:0 10px;min-height:36px;cursor:pointer}
+.sh-note-agent-trigger svg{width:16px;height:16px}
+.sh-note-agent-trigger:disabled{opacity:.58;cursor:wait}
+.sh-note-agent-task{margin:8px 5px}
+.sh-notebook{width:min(100%,690px);margin-inline:auto;padding:clamp(13px,4vw,26px) clamp(14px,4vw,24px) max(30px,env(safe-area-inset-bottom));overflow-wrap:anywhere}
+.sh-notebook-header{display:grid;grid-template-columns:1fr;justify-items:start;gap:5px;margin-bottom:16px}
+.sh-notebook-header h1{font-size:clamp(26px,7vw,35px);letter-spacing:-.05em;line-height:1.15;margin:7px 0 0;font-weight:760}
+.sh-note-muted,.sh-note-status{color:var(--note-muted);font-size:13px;line-height:1.55}
+.sh-note-status:not(:empty){margin:9px 0 0}
+.sh-notebook-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin-bottom:14px}
+.sh-note-input,.sh-note-textarea,.sh-note-file{
+ display:block;min-width:0;width:100%;padding:10px;border:1px solid var(--note-line);border-radius:12px;
+ background:var(--note-wash);color:var(--note-ink);font:inherit;font-size:16px;line-height:1.45;
+}
+.sh-note-textarea{resize:vertical;white-space:pre-wrap;}
+.sh-note-field{display:grid;gap:4px;font-size:13px;font-weight:600;margin-top:9px}
+.sh-note-field input,.sh-note-field textarea{font-weight:400}
+.sh-note-actions,.sh-note-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.sh-note-meta{margin-top:6px}
+.sh-note-chip{font-size:11px;padding:3px 7px;border-radius:999px;color:var(--note-blue);background:var(--note-wash)}
+.sh-note-action{
+ display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:42px;
+ background:var(--note-wash);color:var(--note-blue);border:1px solid var(--note-line);border-radius:12px;
+ padding:6px 11px;font-size:13px;font-weight:630;cursor:pointer;text-align:center;
+}
+.sh-note-action:disabled{opacity:.58;cursor:not-allowed}
+.sh-note-action:focus-visible,.sh-note-agent-trigger:focus-visible,
+.sh-note-input:focus-visible,.sh-note-textarea:focus-visible,.sh-note-file:focus-visible{outline:2px solid var(--note-blue);outline-offset:2px}
+.sh-note-action svg{width:18px;height:18px}
+.sh-note-primary{color:#fff;background:var(--note-button);border-color:transparent}
+.sh-note-subtle,.sh-note-back{background:transparent;border-color:transparent}
+.sh-note-danger{color:#ad2532}
+.hub-dark .sh-note-danger{color:#ffb3b8}
+.sh-note-preview,.sh-note-image-editor,.sh-note-folder,.sh-note-empty{
+ padding:12px;background:var(--note-paper);border:1px solid var(--note-line);
+ border-radius:17px;box-shadow:var(--note-shadow);overflow-wrap:anywhere;
+}
+.sh-note-preview{width:min(100%,450px);margin:6px 0}
+.sh-note-preview .sh-note-sources{margin-top:10px}
+.sh-note-draft-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sh-note-draft-head>div{display:grid}
+.sh-note-draft-head small{color:var(--note-muted)}
+.sh-note-results{display:grid;gap:14px;margin-top:12px}
+.sh-note-group h2{font-size:18px;font-weight:700;margin:0 0 5px}
+.sh-note-folder{padding:0;margin:0 0 8px}
+.sh-note-folder summary,.sh-note-record summary,.sh-note-sources summary{cursor:pointer;padding:8px 11px;min-height:42px}
+.sh-note-folder>summary span,.sh-note-record>summary strong{font-size:14px;font-weight:650;margin-inline-end:7px}
+.sh-note-folder>summary small,.sh-note-record>summary small{color:var(--note-muted);font-size:11px}
+.sh-note-record{margin:0 8px 8px;border-radius:10px;background:var(--note-wash)}
+.sh-note-body{padding:0 10px 10px}
+.sh-note-body ul{padding-inline-start:19px;list-style:disc;margin-block:3px 8px}
+.sh-note-body li,.sh-note-literal{line-height:1.65;font-size:14px}
+.sh-note-literal{margin:2px 0 9px;white-space:pre-wrap}
+.sh-note-sources{border-top:1px solid var(--note-line)}
+.sh-note-sources>summary{padding-inline:0;color:var(--note-blue);font-size:13px;font-weight:620}
+.sh-note-sources>strong,.sh-note-body>strong{font-weight:650;font-size:13px}
+.sh-note-success{color:var(--note-ok);font-weight:700;font-size:13px}
+.sh-note-delete-dialog{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px}
+.sh-note-empty{text-align:center;color:var(--note-muted);padding:25px 12px}
+.sh-note-empty-icon{display:grid;place-items:center;width:37px;height:37px;padding:7px;margin:0 auto 8px;background:var(--note-wash);border-radius:12px;color:var(--note-blue)}
+.sh-note-empty strong{color:var(--note-ink)}
+.sh-note-empty p{font-size:13px;margin-top:5px}
+.sh-note-image{display:block;max-width:100%;max-height:245px;width:auto;margin:10px auto;border-radius:8px;object-fit:contain}
+.sh-note-category-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+@media(max-width:340px){.sh-note-category-fields{grid-template-columns:1fr}.sh-note-action{padding-inline:8px}}
+@media(prefers-reduced-motion:no-preference){.sh-note-preview,.sh-note-image-editor{animation:sh-note-appear .19s cubic-bezier(.18,.8,.25,1) both}@keyframes sh-note-appear{from{opacity:.4;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}}

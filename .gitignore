@@ -15,3 +15,7 @@ android/.kotlin/
 android/**/build/
 android/local.properties
 dist/*.apk
+
+# Generated Pages-only OCR runtime
+/note-ocr-v601/
+/tools/knowledge-notes-ocr/node_modules/

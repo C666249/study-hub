@@ -604,6 +604,9 @@ body.hub-dark .criminal-topic-pools button:disabled{background:transparent;color
 </style>
 <script src="/study-hub/src/ai-history-stable-v2.js"></script>
 <script src="/study-hub/src/ai-client-stable.js?v=class-ai-1"></script>
+<script src="/study-hub/src/knowledge-notes.js"></script>
+<script src="/study-hub/src/knowledge-notes-view.js"></script>
+<link rel="stylesheet" href="/study-hub/src/knowledge-notes.css">
 <link rel="stylesheet" href="/study-hub/mindmap/engine/agent.css?v=session-ink-1">
 <script src="/study-hub/mindmap/engine/agent-core.js"></script>
 <script src="/study-hub/mindmap/engine/agent-presentation.js"></script>
@@ -1903,7 +1906,7 @@ function enterRoute(view, remember=true, replaceLevel=false){
     if(remember)rememberRoute();
     if(currentView==='home')savedScrollY=window.scrollY;
     currentView=view;routeId=++routeSerial;if(!replaceLevel)routeDepth++;
-    const nextHash=view==='mine'?'#mine':view==='knowledge'?'#knowledge':view==='quiz'?'#quiz':view==='result'?'#result':'#practice';
+    const nextHash=view==='mine'?'#mine':view==='notes'?'#notes':view==='knowledge'?'#knowledge':view==='quiz'?'#quiz':view==='result'?'#result':'#practice';
     // If an ordinary navigation happens with the nonmodal search history open,
     // consume the transient history entry instead of leaving a phantom layer.
     if(replaceLevel||(history.state?.studyHub===routeToken&&history.state.modal==='search'))history.replaceState(routeState(),'',location.pathname+location.search+nextHash);
@@ -2190,6 +2193,9 @@ window.addEventListener('pageshow',()=>{if(knowledgeOverlay)syncStudyNativeChrom
 function renderMine() {
     return `<main class="hub-mine">
         <h1>我的</h1>
+        <section aria-labelledby="mine-notes"><h2 id="mine-notes">学习工具</h2>
+            <button type="button" class="sh-note-entry" onclick="openKnowledgeNotes()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm3 5h6m-6 4h6M5 7H3m2 5H3m2 5H3"/></svg><span><strong>知识笔记</strong><small>把答疑和图片整理成可复习的知识点</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
+        </section>
         <section aria-labelledby="mine-data"><h2 id="mine-data">学习记录</h2>
             <button type="button" onclick="exportData()">备份学习记录</button>
             <button type="button" onclick="document.getElementById('import-file').click()">恢复学习记录</button>
@@ -2204,6 +2210,28 @@ function renderMine() {
             ${/\bStudyHubAndroid\//.test(navigator.userAgent) ? '<a href="/study-hub/?studyhub-action=check-update">检查更新</a>' : '<a href="https://github.com/C666249/study-hub/releases/latest">检查更新 · Android 下载</a>'}
         </section>
     </main>`;
+}
+function openKnowledgeNotes(){
+    if(currentView!=='mine')return;
+    enterRoute('notes');render();
+}
+function knowledgeNoteDestinations(){
+    const bySubject=new Map();
+    for(const {id,name,bankSubject,chapters} of knowledgeSubjects()){
+        if((bankSubject??name)===criminalTopicData?.bankSubject)continue;
+        bySubject.set(bankSubject??name,chapters.map(c=>({id:id+'/'+c.id,title:c.title})));
+    }
+    if(criminalTopicData?.bankSubject)bySubject.set(criminalTopicData.bankSubject,criminalChapters.map(c=>({id:'criminal-topic-'+c.id,title:c.label})));
+    for(const name of [...SUBJECT_LIST,...localBankCatalog.keys()])if(!bySubject.has(name))bySubject.set(name,[]);
+    return bySubject;
+}
+async function revisitNotebookQuestion(source){
+    if(currentView!=='notes'||!source?.questionId)return false;
+    const view=routeId;
+    // Load without navigating; only the exact verified subject and ID can start a session.
+    await switchSubject(source.subject);
+    if(view!==routeId||currentView!=='notes'||currentSubject!==source.subject||!ALL_QUESTIONS.some(q=>q.id===source.questionId))return false;
+    startPractice({searchIds:source.questionId,startId:source.questionId});return currentView==='quiz';
 }
 function showResult() { if(currentView!=='result'){enterRoute('result');render();} }
 // FMV-inspired stagger, biased toward a fast reading start. Durations overlap;
@@ -3745,6 +3773,7 @@ function escHtml(s) { if (!s) return ''; return s.replace(/&/g,'&amp;').replace(
 // ============================================================
 function render(options={}) {
     if(currentView!=='home'||currentSubject!=='行测')dismissPersonalFigurePicker(true);
+    if(currentView!=='notes')window.StudyHubKnowledgeNotesView?.unmount();
     const app = document.getElementById('app');
     if(hubSearch)collapseHubSearch(true);
     clearHubReveals();
@@ -3787,6 +3816,7 @@ function render(options={}) {
     }
     else if (currentView === 'knowledge') app.innerHTML = renderKnowledge();
     else if (currentView === 'mine') app.innerHTML = renderMine();
+    else if (currentView === 'notes') {if(!app.querySelector('.sh-notebook'))window.StudyHubKnowledgeNotesView.mount(app,{back:goBack,destinations:knowledgeNoteDestinations(),openSource:revisitNotebookQuestion});}
     else if (currentView === 'quiz') {app.innerHTML = renderQuiz();scheduleStudyMedia(questionList,currentQuestionIndex);}
     else if (currentView === 'result') app.innerHTML = renderResult();
     finishThemeChoiceDrawer();
@@ -3796,9 +3826,11 @@ function render(options={}) {
 
 (async function init() {
     importAiInvite();
-    const initialTab=location.hash==='#mine'?'mine':location.hash==='#knowledge'?'knowledge':null;
+    const initialTab=['#mine','#notes'].includes(location.hash)?'mine':location.hash==='#knowledge'?'knowledge':null;
+    const notesRoute=location.hash==='#notes';
     history.replaceState(routeState(),'',location.pathname+location.search+'#practice');
     if(initialTab)enterRoute(initialTab);
+    if(notesRoute)enterRoute('notes');
     render();
     try {
         await loadQuestionBankCatalog();

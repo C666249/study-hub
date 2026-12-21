@@ -126,6 +126,15 @@ jobs:
         run: node tools/validate-chat-actions.js
       - name: Validate FMV agent streaming and rich outputs in Chromium
         run: node tools/validate-agent-rich.js
+      - name: Prepare pinned local OCR assets and validate Study Hub Knowledge Notes
+        env:
+          CHROME_BIN: google-chrome
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund --prefix tools/knowledge-notes-ocr
+          node tools/knowledge-notes-ocr/prepare.cjs
+          rm -rf tools/knowledge-notes-ocr/node_modules
+          node --test tests/knowledge-notes.test.js
+          node tools/validate-knowledge-notes.js
       - name: Validate canonical Study Hub and stamp current release
         run: node tools/validate-stable-pages.js --prepare "$GITHUB_SHA"
       - uses: actions/upload-pages-artifact@v3

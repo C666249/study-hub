@@ -1,0 +1,56 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const notes=require('../src/knowledge-notes.js'),client=require('../src/ai-client-stable.js'),agent=require('../mindmap/engine/agent-core.js');
+const args={title:'管辖判断',points:['先分立案管辖与审判管辖。','再分别比较级别管辖与地域管辖。'],pitfalls:['区分原卷参考答案与现行规则。']};
+const q={id:'cxlf-hw1-q09',question:'检察院可以直接立案侦查的是？',answer:'A',options:{A:'选项甲'},answerSource:'archived-paper',explanation:'原解析',detail:'补充说明'};
+const source=notes.sourceFrom(q,{subject:'刑事诉讼法学',chapterId:'criminal-topic-04',chapterTitle:'管辖'});
+const payload=msg=>new Response(JSON.stringify({choices:[{finish_reason:'tool_calls',message:msg}]}),{headers:{'content-type':'application/json'}});
+const toolMessage={role:'assistant',content:null,tool_calls:[{id:'call_local_test',type:'function',function:{name:notes.NAME,arguments:JSON.stringify(args)}}]};
+const sceneMeta={id:'quiz:cpl:q09',questionId:q.id};
+
+test('source is a host snapshot; archive answers, cross-scope chat and chapter mismatches are not model fields',()=>{
+ assert.equal(source.chapterTitle,'管辖');assert.equal(source.answerLabel,'原卷参考答案');
+ assert.match(source.caution,/历史试卷/);assert.match(source.explanation,/原解析/);
+ const turns=notes.scopedTurns([
+  {state:'done',context:sceneMeta,question:'这一题的追问',answer:'答复'},
+  {state:'done',context:{...sceneMeta,questionId:'other'},question:'别题隐私',answer:'不要带入'},
+  {state:'error',context:sceneMeta,question:'失败的追问',answer:'不完整'},
+  {state:'done',context:sceneMeta,noteProposal:true,question:'旧提案',answer:'只让用户保存'}
+ ],sceneMeta.id,q.id);
+ assert.deepEqual(turns,[{question:'这一题的追问',answer:'答复'}]);
+ assert.throws(()=>notes.normalize({...args,subject:'别的学科',chapterId:'other',questionId:'fake'}));
+});
+test('native draft wire is bounded, uses named tool and refuses length/error or plain success',async()=>{
+ let sent;
+ const cfg={provider:'agnes',model:'agnes-3.0-flash',apiKey:'synthetic-regression',region:'china'};
+ const selected={...client,request:(cfg,opts)=>client.request(cfg,{...opts,fetcher:async(url,init)=>{sent={url,body:JSON.parse(init.body)};return payload(toolMessage);}})};
+ const result=await notes.draft(selected,cfg,source,[],new AbortController().signal);
+ assert.deepEqual(result,args);
+ assert.equal(sent.url,'https://api.agnes-ai.cn/v1/chat/completions');
+ assert.equal(sent.body.stream,false); assert.equal(sent.body.tools.length,1);assert.equal(sent.body.tool_choice.function.name,notes.NAME);
+ const incomplete={...client,request:(cfg,opts)=>client.request(cfg,{...opts,fetcher:async()=>new Response(JSON.stringify({choices:[{finish_reason:'length',message:toolMessage}]}))})};
+ await assert.rejects(notes.draft(incomplete,cfg,source,[]),/完整/);
+ assert.throws(()=>notes.draftFromCall({...toolMessage,tool_calls:[...toolMessage.tool_calls,...toolMessage.tool_calls]}));
+ assert.throws(()=>notes.readDraftResponse('已成功保存所有笔记！'));
+ assert.throws(()=>notes.readDraftResponse(JSON.stringify({name:notes.NAME,arguments:{...args,questionId:'fake'}})));
+});
+test('ordinary chat, no-tool standalone map, and proposal are separate behaviors',async()=>{
+ const bank=agent.createTools({title:'管辖',subject:'刑诉',data:{t:'管辖',d:'题库知识',c:[]}});
+ const ask=async()=>JSON.stringify({tool_calls:[{name:notes.NAME,arguments:args}]});
+ const ordinary=await agent.run({tools:{...bank,prepareKnowledgeNote:notes.normalize},question:'为什么？',ask:async()=> '普通答疑'});
+ assert.equal(ordinary.answer,'普通答疑');assert.equal(ordinary.note,undefined);
+ let rejected=false;
+ await agent.run({tools:bank,question:'整理',ask:async (messages,i)=>i?'普通答疑':ask(),onEvent:e=>{if(e.type==='tool.finish')rejected=e.ok===false}});
+ assert.equal(rejected,true);
+ const draft=await agent.run({tools:{...bank,prepareKnowledgeNote:notes.normalize},question:'刚才你解释的那些，留到我的笔记里吧',ask});
+ assert.deepEqual(draft.note,args);assert.match(draft.answer,/草稿/);
+});
+test('class default proposes from a complete response without native tools or class credentials',async()=>{
+ let sent;
+ const fake={...client,request:(cfg,opts)=>client.request(cfg,{...opts,fetcher:async(url,init)=>{
+   sent={url,body:JSON.parse(init.body),headers:init.headers};
+   return new Response('data: '+JSON.stringify({choices:[{delta:{content:JSON.stringify({name:notes.NAME,arguments:args})}}]})+'\n\ndata: [DONE]\n\n',{headers:{'content-type':'text/event-stream'}});
+ }})};
+ assert.deepEqual(await notes.draft(fake,{provider:'agnes',model:'agnes-3.0-flash'},source,[]),args);
+ assert.equal(sent.body.tools,undefined);assert.equal(sent.headers.Authorization,undefined);assert.equal(sent.body.stream,true);
+});

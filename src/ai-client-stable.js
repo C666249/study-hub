@@ -37,8 +37,13 @@ function modelFor(provider,model){
  if(provider==='deepseek')return model==='deepseek-reasoner'?model:'deepseek-chat';
  return ['agnes-3.0-flash','agnes-2.0-flash','agnes-2.5-flash'].includes(model)?model:'agnes-3.0-flash';
 }
+function canProposeKnowledgeNote(cfg){
+ return !!personalKey(cfg)&&(cfg.provider==='agnes'&&modelFor('agnes',cfg.model)==='agnes-3.0-flash'||cfg.provider==='deepseek'&&modelFor('deepseek',cfg.model)==='deepseek-chat');
+}
 async function request(cfg,options){
  const key=personalKey(cfg),shared=classRoute(cfg);if(!key&&!shared)throw error('key','请先配置自己的 API Key');
+ const noteTool=options.knowledgeNoteTool;
+ if(noteTool&&(!canProposeKnowledgeNote(cfg)||noteTool?.function?.name!=='propose_knowledge_note'))throw error('capability','当前线路未启用原生笔记工具');
  const model=shared?CLASS_AGNES_MODEL:modelFor(cfg.provider,cfg.model);
  const service=cfg.provider==='deepseek'?'deepseek':regionFor(cfg.region)==='china'?'agnesChina':'agnes';
  const list=shared?[shared+'/v1']:routes[service],order=cfg.route==='alternate'&&list.length===2?[list[1],list[0]]:cfg.route==='primary'?[list[0]]:list;
@@ -52,14 +57,21 @@ async function request(cfg,options){
   try{
    options.onRoute?.(url,i>0);
    arm(timeout);
-   const response=await fetcher(url+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',...(shared?{}:{'Authorization':'Bearer '+key})},body:JSON.stringify({model,messages:options.messages,max_tokens:options.maxTokens||600,temperature:.7,stream:!options.probe}),signal:controller.signal,cache:'no-store',redirect:'error',credentials:'omit'});
+   const response=await fetcher(url+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',...(shared?{}:{'Authorization':'Bearer '+key})},body:JSON.stringify({model,messages:options.messages,max_tokens:options.maxTokens||600,temperature:noteTool?0.2:0.7,stream:!(options.probe||noteTool),...(noteTool?{tools:[noteTool],tool_choice:{type:'function',function:{name:'propose_knowledge_note'}}}:{})}),signal:controller.signal,cache:'no-store',redirect:'error',credentials:'omit'});
    clearTimeout(timer);if(!response.ok){if(shared&&response.status===429)throw error('http','班级答疑当前请求较多，请稍后再试',429);if(shared&&(response.status===401||response.status===403||response.status===503))throw error('http','班级 Agnes 服务暂不可用，请稍后再试',response.status);throw statusError(response.status);}
    phase='body';arm(idle);
    const type=response.headers?.get('content-type')||'';
    let result='';
-   if(options.probe||!type.includes('text/event-stream')){
+   if(options.probe||noteTool||!type.includes('text/event-stream')){
     const json=await response.json();
     if(json.error)throw error('protocol','服务商返回错误，请检查模型及账户权限');
+    if(noteTool){
+     if(options.signal?.aborted)throw error('cancelled','已停止生成');
+     const choice=json.choices?.[0];
+     if(choice?.message?.role!=='assistant'||choice.finish_reason!=='tool_calls')throw error('protocol','没有收到完整的笔记结果，请重试或手动整理');
+     return {toolMessage:choice.message,route:url,model};
+    }
+    if(options.structuredNoteDraft&&json.choices?.[0]?.finish_reason&&json.choices[0].finish_reason!=='stop')throw error('protocol','笔记草稿未完整结束，请重试');
     result=json.choices?.[0]?.message?.content||'';
     if(typeof result!=='string')throw error('protocol','服务商返回了不支持的内容格式');
     if(result)options.onToken?.(result);
@@ -71,6 +83,7 @@ async function request(cfg,options){
      const v=s.slice(5).trim();if(v==='[DONE]'){done=true;return;}if(!v)return;
      let j;try{j=JSON.parse(v)}catch(_){throw error('protocol','响应流格式异常，请重试')}
      if(j.error)throw error('protocol','服务商流式响应报错，请检查模型及账户权限');
+     if(options.structuredNoteDraft&&j.choices?.[0]?.finish_reason&&j.choices[0].finish_reason!=='stop')throw error('protocol','笔记草稿未完整结束，请重试');
      const token=j.choices?.[0]?.delta?.content;
      if(typeof token==='string'&&token){received=true;result+=token;options.onToken?.(token);}
     }
@@ -94,6 +107,6 @@ async function request(cfg,options){
  }
  throw last||error('network','无法连接服务商');
 }
-const api={routes,request,modelFor,regionFor,canRequest,classConfigured};
+const api={routes,request,modelFor,regionFor,canRequest,classConfigured,canProposeKnowledgeNote};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.StudyHubAiClient=api;
 })(globalThis);
