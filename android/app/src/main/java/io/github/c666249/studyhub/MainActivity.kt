@@ -18,6 +18,8 @@ import android.widget.TextView
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.ext.SdkExtensions
+import android.provider.MediaStore
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsAnimation
@@ -36,7 +38,9 @@ import android.animation.ArgbEvaluator
 
 class MainActivity : Activity() {
     private val update by lazy { StudyHubUpdate(this) { chromeDark } }
-    private var documentCallback: ValueCallback<Array<Uri>>? = null
+    private enum class PickerKind { PHOTO, DOCUMENT }
+    private data class PendingPicker(val callback: ValueCallback<Array<Uri>>, val kind: PickerKind, val page: Uri)
+    private var pendingPicker: PendingPicker? = null
     private val artifactBusy = java.util.concurrent.atomic.AtomicBoolean(false)
     private var artifactBytes: ByteArray? = null
     private var artifactShareMime: String? = null
@@ -94,20 +98,17 @@ class MainActivity : Activity() {
                 override fun onShowFileChooser(
                     view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams
                 ): Boolean {
-                    if (artifactBusy.get() || view.url?.let { isStudyHubUrl(Uri.parse(it)) } != true ||
-                        params.mode != FileChooserParams.MODE_OPEN || params.acceptTypes.none { it.contains("json", ignoreCase = true) }) {
+                    val page = view.url?.let { pickerPage(it) }
+                    val kind = pickerKind(params.acceptTypes)
+                    if (artifactBusy.get() || pendingPicker != null || page == null || kind == null ||
+                        params.mode != FileChooserParams.MODE_OPEN || params.isCaptureEnabled) {
                         callback.onReceiveValue(null)
                         return true
                     }
-                    documentCallback?.onReceiveValue(null)
-                    documentCallback = callback
-                    val picker = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
-                        .putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/json", "text/plain", "application/octet-stream"))
-                    try {
-                        startActivityForResult(picker, JSON_DOCUMENT_REQUEST)
-                    } catch (_: android.content.ActivityNotFoundException) {
-                        documentCallback = null
-                        callback.onReceiveValue(null)
+                    pendingPicker = PendingPicker(callback, kind, page)
+                    if (!launchPicker(kind)) {
+                        finishPicker(null)
+                        pickerNotice(if (kind == PickerKind.PHOTO) "无法打开系统相册" else "无法打开文件选择器")
                     }
                     return true
                 }
@@ -290,6 +291,10 @@ class MainActivity : Activity() {
 
     // Only bounded appearance and layout hints, never a URL, file or script.
     private inner class ChromeAppearance {
+        // Capability signal only: this does not grant permission or read media.
+        @JavascriptInterface
+        fun supportsPhotoPicker(): Boolean = true
+
         // Export only bounded, inert document bytes through the user's system Save As picker.
         @JavascriptInterface
         fun saveAgentArtifact(filename: String, mime: String, encoded: String): Boolean =
@@ -314,7 +319,7 @@ class MainActivity : Activity() {
                 (extension == "docx" && (bytes.size < 4 || bytes[0] != 80.toByte() || bytes[1] != 75.toByte()))) return false
             if (!artifactBusy.compareAndSet(false, true)) return false
             runOnUiThread {
-                if (isDestroyed || webView.url?.let { isStudyHubUrl(Uri.parse(it)) } != true || documentCallback != null) {
+                if (isDestroyed || webView.url?.let { isStudyHubUrl(Uri.parse(it)) } != true || pendingPicker != null) {
                     artifactBusy.set(false)
                     return@runOnUiThread
                 }
@@ -495,8 +500,7 @@ class MainActivity : Activity() {
         chromeAnimation?.cancel()
         update.dispose()
         webView.removeJavascriptInterface("StudyHubChrome")
-        documentCallback?.onReceiveValue(null)
-        documentCallback = null
+        finishPicker(null)
         webView.stopLoading()
         webView.webViewClient = WebViewClient()
         webView.destroy()
@@ -534,12 +538,56 @@ class MainActivity : Activity() {
             }
             return
         }
-        if (requestCode != JSON_DOCUMENT_REQUEST) return
-        val callback = documentCallback
-        documentCallback = null
-        val uri = data?.data?.takeIf { resultCode == RESULT_OK && it.scheme == "content" }
-        callback?.onReceiveValue(uri?.let { arrayOf(it) })
+        if (requestCode != WEB_PICKER_REQUEST) return
+        val pending = pendingPicker ?: return
+        val uri = data?.data?.takeIf { resultCode == RESULT_OK && it.scheme == "content" &&
+            webView.url?.let { url -> pickerPage(url) } == pending.page }
+        if (uri == null || pending.kind == PickerKind.DOCUMENT) {
+            finishPicker(uri)
+        } else {
+            val type = runCatching { contentResolver.getType(uri)?.lowercase(java.util.Locale.ROOT) }.getOrNull()
+            if (type !in PHOTO_TYPES) {
+                finishPicker(null)
+                pickerNotice("请选择 JPG、PNG 或 WebP 图片")
+            } else finishPicker(uri)
+        }
     }
+
+    private fun pickerPage(value: String): Uri? = Uri.parse(value)
+        .takeIf(::isStudyHubUrl)?.buildUpon()?.fragment(null)?.build()
+
+    private fun pickerKind(raw: Array<String>): PickerKind? {
+        val types = raw.flatMap { it.split(',') }.map { it.trim().lowercase(java.util.Locale.ROOT) }.filter { it.isNotEmpty() }.toSet()
+        if (types.isEmpty()) return null
+        return when {
+            types.all { it in PHOTO_TYPES || it == "image/*" } -> PickerKind.PHOTO
+            types.all { it in DOCUMENT_ACCEPT_TYPES } -> PickerKind.DOCUMENT
+            else -> null
+        }
+    }
+
+    private fun launchPicker(kind: PickerKind): Boolean {
+        fun start(intent: Intent) = runCatching { startActivityForResult(intent, WEB_PICKER_REQUEST) }.isSuccess
+        if (kind == PickerKind.PHOTO) {
+            val modern = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ||
+                (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && SdkExtensions.getExtensionVersion(Build.VERSION_CODES.R) >= 2)
+            if (modern && start(Intent(MediaStore.ACTION_PICK_IMAGES).setType("image/*"))) return true
+            // An older Android may have a Gallery but no Android Photo Picker.
+            // Keep this an image-only gallery route; never fall back to the file manager for photos.
+            return start(Intent(Intent.ACTION_PICK).setDataAndType(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, "image/*"))
+        }
+        return start(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+            .putExtra(Intent.EXTRA_MIME_TYPES, DOCUMENT_PROVIDER_TYPES))
+    }
+
+    private fun finishPicker(uri: Uri?) {
+        val state = pendingPicker
+        pendingPicker = null
+        state?.callback?.onReceiveValue(uri?.let { arrayOf(it) })
+    }
+
+    private fun pickerNotice(text: String) =
+        android.widget.Toast.makeText(this, text, android.widget.Toast.LENGTH_SHORT).show()
 
     @Suppress("DEPRECATION")
     private fun hideSystemBars() {
@@ -655,7 +703,10 @@ class MainActivity : Activity() {
     }
 
     companion object {
-        private const val JSON_DOCUMENT_REQUEST = 302
+        private const val WEB_PICKER_REQUEST = 302
+        private val PHOTO_TYPES = setOf("image/jpeg", "image/png", "image/webp")
+        private val DOCUMENT_ACCEPT_TYPES = setOf(".txt", ".md", ".csv", ".json", "text/plain", "text/markdown", "text/csv", "application/json")
+        private val DOCUMENT_PROVIDER_TYPES = arrayOf("application/json", "text/plain", "text/markdown", "text/csv", "application/octet-stream")
         private const val AGENT_ARTIFACT_REQUEST = 303
         private const val STUDY_HUB_HOST = "c666249.github.io"
         private const val STUDY_HUB_PATH = "/study-hub/"

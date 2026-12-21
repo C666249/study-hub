@@ -11,9 +11,9 @@ android {
         applicationId = "io.github.c666249.studyhub"
         minSdk = 26
         targetSdk = 35
-        // Agent native IME tracking; preserve existing application ID and signing identity.
-        versionCode = 16
-        versionName = "1.2.11"
+        // Route image inputs to the system photo picker; preserve package and signing identity.
+        versionCode = 17
+        versionName = "1.2.12"
     }
 
     buildTypes {

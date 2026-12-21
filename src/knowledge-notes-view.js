@@ -225,7 +225,12 @@ function imageEditor({destinations,close,onSaved,active,onChoice,restoreChoice})
  const explain=el('p','sh-note-sheet-hint','选一张截图或照片，识别后可以校对再存成笔记。');
  const file=el('input','sh-note-file');file.type='file';file.accept='image/png,image/jpeg,image/webp';file.hidden=true;file.tabIndex=-1;
  const image=el('img','sh-note-image');image.alt='待核对的原始图片';image.hidden=true;
- const pickPhoto=button('',()=>file.click(),'sh-note-upload');
+ const pickPhoto=button('',()=>{
+  if(/\bStudyHubAndroid\//.test(navigator.userAgent)&&!window.StudyHubChrome?.supportsPhotoPicker?.()){
+   status.textContent='当前 Android 版还不能打开相册，请更新 Study Hub 后再试。';return;
+  }
+  status.textContent='';file.click();
+ },'sh-note-upload');
  const uploadGlyph=el('span','sh-note-upload-glyph');uploadGlyph.innerHTML=noteIcon('photo');
  const uploadCopy=el('span','sh-note-upload-copy'),uploadTitle=el('strong','','选一张图片'),uploadDetail=el('small','','截图或照片 · 最大 10 MB');
  const uploadArrow=el('span','sh-note-upload-arrow');uploadArrow.innerHTML=noteIcon('upload');

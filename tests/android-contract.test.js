@@ -151,3 +151,19 @@ test('Agent native IME bridge uses actual animation samples and preserves existi
  assert.match(activity,/studyHubAgentImeFrame/);
  assert.doesNotMatch(activity,/SOFT_INPUT_ADJUST_NOTHING|SOFT_INPUT_ADJUST_PAN/);
 });
+
+test('system photo picker is isolated from user-selected text documents', () => {
+  const activity = read('app/src/main/java/io/github/c666249/studyhub/MainActivity.kt');
+  const picker = activity.slice(activity.indexOf('private fun launchPicker'),activity.indexOf('private fun finishPicker'));
+  const [photo,document] = picker.split('return start(Intent(Intent.ACTION_OPEN_DOCUMENT)');
+  assert.ok(document, 'the document route must use Android Storage Access Framework');
+  assert.match(photo,/MediaStore\.ACTION_PICK_IMAGES\)\.setType\("image\/\*"\)/);
+  assert.match(photo,/Intent\.ACTION_PICK\)\.setDataAndType\(MediaStore\.Images\.Media\.EXTERNAL_CONTENT_URI, "image\/\*"\)/);
+  assert.doesNotMatch(photo,/ACTION_OPEN_DOCUMENT|ACTION_GET_CONTENT/);
+  assert.doesNotMatch(document,/ACTION_PICK_IMAGES|ACTION_PICK\W/);
+  assert.match(activity,/params\.mode != FileChooserParams\.MODE_OPEN \|\| params\.isCaptureEnabled/);
+  assert.match(activity,/resultCode == RESULT_OK && it\.scheme == "content"/);
+  assert.match(activity,/pickerPage\(url\) \} == pending\.page/);
+  assert.match(activity,/if \(type !in PHOTO_TYPES\)/);
+  assert.doesNotMatch(read('app/src/main/AndroidManifest.xml'),/READ_MEDIA_(?:IMAGES|VISUAL_USER_SELECTED)|READ_EXTERNAL_STORAGE/);
+});

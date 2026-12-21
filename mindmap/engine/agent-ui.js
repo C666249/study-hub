@@ -712,6 +712,11 @@ function clearAttachment(){
 }
 function chooseAttachment(type){
  if(busy||!opened||scene?.kind!=='quiz')return;
+ if(type==='image'&&/\bStudyHubAndroid\//.test(navigator.userAgent)&&!window.StudyHubChrome?.supportsPhotoPicker?.()){
+  toggleShortcuts(false);attachmentTitle.textContent='无法打开相册';attachmentHint.textContent='';
+  attachmentStatus.textContent='请更新 Study Hub Android 版后再选图片。';attachmentRow.hidden=false;
+  attachmentEditor.hidden=!selectedAttachment;return;
+ }
  const picker=type==='image'?imagePicker:filePicker;
  pickOwner={picker,sceneId:scene.id,sessionId};
  picker.value='';toggleShortcuts(false);picker.click();

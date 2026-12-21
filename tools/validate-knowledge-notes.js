@@ -196,6 +196,15 @@ async function probe({width,height,image,capture,dark}){
   const dt=new DataTransfer();dt.items.add(new File([body],name,{type}));input.files=dt.files;input.dispatchEvent(new Event('change'));
  }
  let fileClicks=0,photoClicks=0;filePicker.click=()=>fileClicks++;imagePicker.click=()=>photoClicks++;
+ function simulatePhotoShell(modern,fn){
+  const ua=Object.getOwnPropertyDescriptor(navigator,'userAgent'),bridge=window.StudyHubChrome;
+  Object.defineProperty(navigator,'userAgent',{configurable:true,value:navigator.userAgent+' StudyHubAndroid/'+(modern?'1.2.12':'1.2.11')});
+  window.StudyHubChrome=modern?{supportsPhotoPicker:()=>true}:{};
+  try{fn()}finally{
+   if(ua)Object.defineProperty(navigator,'userAgent',ua);else delete navigator.userAgent;
+   if(bridge===undefined)delete window.StudyHubChrome;else window.StudyHubChrome=bridge;
+  }
+ }
  offer();tap(find('.agent-pick-file'));assert(fileClicks===1&&getComputedStyle(filePicker).display==='none','file action missing native chooser');
  choosePicked(filePicker,'synthetic.txt','原始文字，仅在本机读入','text/plain');
  const fileText=await until(()=>find('.agent-attachment-text')?.value.includes('原始文字')&&find('.agent-attachment-text'),'UTF-8 document was not read locally');
@@ -204,7 +213,11 @@ async function probe({width,height,image,capture,dark}){
  send('请解释一下这个附带材料');
  await until(()=>counter.attachment===1&&!window.StudyHubMapAgentUI.isBusy(),'confirmed text attachment did not reach the active turn');
  assert(find('.agent-attachment-preview').hidden,'attachment stayed attached to the next turn');
- offer();tap(find('.agent-pick-image'));assert(photoClicks===1&&getComputedStyle(imagePicker).display==='none','image action missing native chooser');
+ offer();simulatePhotoShell(false,()=>tap(find('.agent-pick-image')));
+ assert(photoClicks===0&&find('.agent-attachment-status').textContent.includes('更新'),'old Android AI did not explain why photos cannot open');
+ tap(find('.agent-attachment-remove'));
+ offer();simulatePhotoShell(true,()=>tap(find('.agent-pick-image')));
+ assert(photoClicks===1&&getComputedStyle(imagePicker).display==='none','image action missing native chooser');
  if(image){
   const picture=await realFetch('/study-hub/tests/fixtures/note-ocr-zh.png').then(r=>r.blob());
   choosePicked(imagePicker,'quiz-attachment.png',picture,'image/png');
@@ -285,7 +298,10 @@ async function probe({width,height,image,capture,dark}){
  assert(document.activeElement!==editor.querySelector('textarea'),'opening image workflow summoned the keyboard');
  assert(editor.querySelector('.sh-note-copy-editor').hidden,'large editor rendered before photo selection');
  const pick=editor.querySelector('.sh-note-upload');let picker=0;type.click=()=>picker++;
- pick.click();assert(picker===1,'custom image button did not trigger file picker');
+ simulatePhotoShell(false,()=>pick.click());
+ assert(picker===0&&editor.querySelector('[role=status]').textContent.includes('更新'),'old Android notebook did not provide an upgrade hint');
+ simulatePhotoShell(true,()=>pick.click());
+ assert(picker===1,'custom image button did not trigger file picker');
  await until(()=>Math.abs(editor.getBoundingClientRect().bottom-height)<3,'image sheet did not settle at bottom');
  await shot('03-image-acquire');
  const picture=await realFetch('/study-hub/tests/fixtures/note-ocr-zh.png').then(r=>r.blob());
