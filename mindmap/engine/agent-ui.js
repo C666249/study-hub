@@ -520,6 +520,7 @@ function setQuizPopover(next,immediate=false){
  const owner=next||old||running?.owner;
  const anchor=quizTrigger(owner);
  const currentOpacity=running?getComputedStyle(running.edge).opacity:'1';
+ const visibility=running?Number(getComputedStyle(running.shell).opacity):1;
  const from=running?quizBox(running.edge):fromView&&!fromView.hidden?quizBox(fromView):anchor?quizBox(anchor,true):null;
  let outgoing=quizSnapshot(fromView),outBox=from;
  if(running){
@@ -579,6 +580,17 @@ function setQuizPopover(next,immediate=false){
  // layout and translate transform to snap separately on Android WebView.
  const mask=windowMask.animate([{clipPath:inset(from)},{clipPath:inset(to)}],options);
  const animations=[shape,mask];
+ // Let the real trigger show through before the glass reaches its center.
+ // Fade the isolated visual shell, never the controls or the composer.
+ if(!next){
+  animations.push(shell.animate([
+   {opacity:visibility,offset:0},{opacity:visibility,offset:.48,easing:'cubic-bezier(.38,0,.64,1)'},
+   {opacity:0,offset:1}
+  ],{duration,fill:'both'}));
+ }else if(visibility<1){
+  animations.push(shell.animate([{opacity:visibility},{opacity:1}],
+   {duration:Math.min(duration,220),easing:'ease-out',fill:'both'}));
+ }
  if(swap&&oldMask&&newMask){
   // Complementary polygons share the same mask boundary, in opposite directions.
   const forward=next==='effort',startTop=forward?0:135,startBottom=forward?-35:100;

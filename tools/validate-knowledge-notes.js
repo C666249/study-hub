@@ -82,6 +82,9 @@ async function probe({width,height,image,capture,dark}){
   assert(Math.abs(x-home.left-home.width/2)<1.5&&Math.abs(y-home.top-home.height/2)<1.5
     &&Math.abs(x-wrong.left-wrong.width/2)>8,'effort exit misses its own trigger or is using plus');
   assert(shape.effect.getTiming().duration===500,'effort close does not share 0.5s timing');
+  const fade=folding.getAnimations().find(a=>a.effect.getKeyframes().at(-1).opacity==='0'), fadeKeys=fade?.effect.getKeyframes();
+  assert(fade?.effect.getTiming().duration===500&&fadeKeys[0].opacity==='1'&&fadeKeys[1].offset>=.45&&fadeKeys[1].opacity==='1'
+   &&fadeKeys.at(-1).offset===1,'dismiss must hold full opacity then fade by arrival');
   await wait(115);
   const text=folding.querySelector('.agent-effort-title').getBoundingClientRect();
   assert(Math.abs(text.left-effortText.left)<1.5&&Math.abs(text.top-effortText.top)<1.5,'effort exit shifts its text');
@@ -104,6 +107,9 @@ async function probe({width,height,image,capture,dark}){
   assert(b&&b.width<sizeBefore.width&&b.height<sizeBefore.height,'dismiss is not a four-sided shrink');
   const copy=folding.querySelector('.sh-note-agent-trigger').getBoundingClientRect(),shape=glass.getAnimations()[0];
   assert(shape.effect.getTiming().duration===500,'close duration is not 0.5s');
+  const fade=folding.getAnimations().find(a=>a.effect.getKeyframes().at(-1).opacity==='0'), fadeKeys=fade?.effect.getKeyframes();
+  assert(fade?.effect.getTiming().duration===500&&fadeKeys[0].opacity==='1'&&fadeKeys[1].offset>=.45&&fadeKeys[1].opacity==='1'
+   &&fadeKeys.at(-1).offset===1,'dismiss must hold full opacity then fade by arrival');
   assert(Math.abs(copy.left-fixed.left)<1.5&&Math.abs(copy.top-fixed.top)<1.5&&Math.abs(copy.width-fixed.width)<1.5,
    'closing moved or squeezed the content instead of masking it');
   const trigger=plus.getBoundingClientRect(), target=shape.effect.getKeyframes().at(-1), parent=folding.getBoundingClientRect();
