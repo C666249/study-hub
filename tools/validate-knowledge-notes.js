@@ -71,7 +71,7 @@ async function probe({width,image}){
  const td=card.querySelector('input');td.value='我自己的管辖笔记';
  const save=byText(card,'保存到知识笔记');save.click();save.click();
  await until(()=>card.dataset.noteSaved==='true','actual IndexedDB readback did not succeed');
- assert((await StudyHubKnowledgeNotes.list()).length===1,'repeat click wrote duplicate');
+ assert((await StudyHubKnowledgeNotes.list()).length===1&&!card.querySelector('textarea'),'duplicate write or lingering completed editor');
  find('.sh-note-agent-trigger').click();
  const shortcut=await until(()=>[...document.querySelectorAll('.sh-note-preview')].find(x=>x.querySelector('input')?.value==='快捷整理笔记'),'shortcut note draft missing');
  byText(shortcut,'取消').click();
@@ -89,7 +89,7 @@ async function probe({width,image}){
  find('.map-agent-close').click();
  await until(()=>!history.state?.modal&&!find('.map-agent-host.is-open'),'AI did not close');
  releaseSlow();defer=null;await wait(80);
- assert(!find('[data-note-pending]')&&(await StudyHubKnowledgeNotes.list()).length===1,'late result wrote or kept an obsolete pending draft');
+ assert(!find('[data-note-pending]')&&!find('[data-note-preview]')&&(await StudyHubKnowledgeNotes.list()).length===1,'late result wrote or kept an obsolete pending draft');
  assert(find('#quiz-index-label').textContent===qLabel,'lost original quiz position');
  goBack();await until(()=>currentView==='home','could not return to the quiz home');
  find('#hub-mine').click();byText(document,'知识笔记把答疑和图片整理成可复习的知识点').click();

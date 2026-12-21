@@ -19,7 +19,7 @@
 .sh-note-agent-trigger{display:inline-flex;align-items:center;gap:5px;color:var(--note-blue);border:0;border-radius:999px;background:var(--note-wash);font-size:12px;font-weight:600;padding:0 10px;min-height:36px;cursor:pointer}
 .sh-note-agent-trigger svg{width:16px;height:16px}
 .sh-note-agent-trigger:disabled{opacity:.58;cursor:wait}
-.sh-note-agent-task{margin:8px 5px}
+.sh-note-agent-task{margin:8px 0;box-sizing:border-box;max-width:100%;min-width:0}
 .sh-notebook{width:min(100%,690px);margin-inline:auto;padding:clamp(13px,4vw,26px) clamp(14px,4vw,24px) max(30px,env(safe-area-inset-bottom));overflow-wrap:anywhere}
 .sh-notebook-header{display:grid;grid-template-columns:1fr;justify-items:start;gap:5px;margin-bottom:16px}
 .sh-notebook-header h1{font-size:clamp(26px,7vw,35px);letter-spacing:-.05em;line-height:1.15;margin:7px 0 0;font-weight:760}
@@ -53,7 +53,9 @@
  padding:12px;background:var(--note-paper);border:1px solid var(--note-line);
  border-radius:17px;box-shadow:var(--note-shadow);overflow-wrap:anywhere;
 }
-.sh-note-preview{width:min(100%,450px);margin:6px 0}
+.sh-note-preview{width:min(100%,450px);max-width:100%;margin:6px 0}
+.map-agent-host .map-agent-msg:has(> .sh-note-preview){box-sizing:border-box;min-width:0}
+.sh-note-receipt{display:grid;gap:4px;margin-top:9px}
 .sh-note-preview .sh-note-sources{margin-top:10px}
 .sh-note-draft-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .sh-note-draft-head>div{display:grid}
@@ -82,3 +84,5 @@
 .sh-note-category-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 @media(max-width:340px){.sh-note-category-fields{grid-template-columns:1fr}.sh-note-action{padding-inline:8px}}
 @media(prefers-reduced-motion:no-preference){.sh-note-preview,.sh-note-image-editor{animation:sh-note-appear .19s cubic-bezier(.18,.8,.25,1) both}@keyframes sh-note-appear{from{opacity:.4;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}}
+/* Notebook must size correctly even when the optional Tailwind CDN is unavailable. */
+.sh-notebook,.sh-notebook *,.sh-note-preview,.sh-note-preview *{box-sizing:border-box}

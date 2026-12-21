@@ -52,9 +52,10 @@ function preview({source,args,followUps=[],origin='ai',active=()=>true}){
    await notes.save(record);
    root.dataset.noteSaved='true';root.setAttribute('aria-label','已保存知识笔记');
    top.querySelector('small').textContent=origin==='ai'?'AI 归纳 · 已保存':'手动笔记 · 已保存';
-   titleField.readOnly=points.readOnly=pitfalls.readOnly=true;
-   actions.replaceChildren(el('span','sh-note-success','✓ 已保存并核对'));
+   top.querySelector('button').textContent='收起';
+   const receipt=el('div','sh-note-receipt');receipt.append(el('span','sh-note-success','✓ 已保存并核对'),el('strong','',record.draft.title));
    noteStatus.textContent='在「我的 → 知识笔记」查看。';
+   root.replaceChildren(top,meta,receipt,noteStatus);
   }catch(e){save.disabled=false;noteStatus.textContent='未能确认保存：'+e.message;}
  },'sh-note-action sh-note-primary');
  actions.append(save);root.append(top,meta,field('标题',titleField),field('归纳要点',points),field('易混点 / 待核实',pitfalls),

@@ -512,7 +512,7 @@ function retireNoteDraft(){
  noteViewEpoch++;
  if(noteTask){noteTask.abort();noteTask=null;noteButton.disabled=busy}
  log.querySelectorAll('[data-note-pending]').forEach(x=>x.remove());
- log.querySelectorAll('[data-note-preview]').forEach(x=>{if(!x.dataset.noteSaved)x.remove()});
+ log.querySelectorAll('[data-note-preview]').forEach(x=>x.remove());
 }
 function insertNoteDraft(parent,source,args,followUps,origin='ai'){
  if(!notesUI||!source)return;
