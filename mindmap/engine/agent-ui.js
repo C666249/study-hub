@@ -44,9 +44,8 @@ const trayButton=(kind,label,cls)=>{
 };
 const noteButton=trayButton('note','整理笔记','sh-note-agent-trigger');
 const attachFile=trayButton('file','文件','agent-pick-file'),attachImage=trayButton('image','图片','agent-pick-image');
-const filePicker=el('input','agent-hidden-file'),imagePicker=el('input','agent-hidden-image');
-for(const picker of [filePicker,imagePicker]){picker.type='file';picker.hidden=true;picker.tabIndex=-1;}
-filePicker.accept='.txt,.md,.csv,.json,text/plain,text/markdown,text/csv,application/json';imagePicker.accept='image/jpeg,image/png,image/webp';
+const filePicker=el('input','agent-hidden-file');filePicker.type='file';filePicker.hidden=true;filePicker.tabIndex=-1;
+filePicker.accept='.txt,.md,.csv,.json,text/plain,text/markdown,text/csv,application/json';
 const trayRows=el('div','agent-tray-rows');
 shortcuts.id='studyhub-quiz-plus-actions';shortcuts.setAttribute('role','group');shortcuts.setAttribute('aria-label','答疑快捷操作');plus.setAttribute('aria-controls',shortcuts.id);shortcuts.append(trayRows);
 const attachmentRow=el('section','agent-attachment-preview'),attachmentEditor=el('textarea','agent-attachment-text');
@@ -57,7 +56,7 @@ const detach=inkIcon('agent-attachment-remove','移除此附件','<path d="m7 7 
 const attachmentHead=el('div','agent-attachment-head'),attachmentLabel=el('div','agent-attachment-label');
 attachmentLabel.append(attachmentTitle,attachmentHint);attachmentHead.append(attachmentLabel,detach);
 attachmentRow.append(attachmentHead,attachmentEditor,attachmentStatus);
-const capsule=el('div','agent-composer-capsule');capsule.append(plus,input,send);form.append(filePicker,imagePicker,attachmentRow,capsule);shortcuts.hidden=true;
+const capsule=el('div','agent-composer-capsule');capsule.append(plus,input,send);form.append(filePicker,attachmentRow,capsule);shortcuts.hidden=true;
 panel.append(head,subtitle,log,shortcuts,form);const shade=el('div','agent-workspace-shade');shade.setAttribute('aria-hidden','true');const imeDock=el('div','agent-ime-dock');imeDock.setAttribute('aria-hidden','true');host.append(launch,shade,imeDock,panel);document.body.append(host);if(adapter){host.classList.add('is-hub-workspace');launch.hidden=true;}else host.classList.add('agent-map-mode');
 let opened=false,busy=false,generation=0,history=[],settingsSheet=null,followLatest=true,activeTrace=null;
 let pendingContext=null,cancelTurnForNewChat=null,sessionWave=null,noteTask=null,noteViewEpoch=0;
@@ -707,23 +706,31 @@ function setQuizPopover(next,immediate=false){
 }
 function clearAttachment(){
  attachmentRead?.abort();attachmentRead=null;selectedAttachment=null;pickOwner=null;
- filePicker.value=imagePicker.value='';attachmentRow.hidden=true;attachmentEditor.value='';attachmentStatus.textContent='';
+ filePicker.value='';attachmentRow.hidden=true;attachmentEditor.value='';attachmentStatus.textContent='';
  syncComposer();
 }
-function chooseAttachment(type){
- if(busy||!opened||scene?.kind!=='quiz')return;
- if(type==='image'&&/\bStudyHubAndroid\//.test(navigator.userAgent)&&!window.StudyHubChrome?.supportsPhotoPicker?.()){
-  toggleShortcuts(false);attachmentTitle.textContent='无法打开相册';attachmentHint.textContent='';
-  attachmentStatus.textContent='请更新 Study Hub Android 版后再选图片。';attachmentRow.hidden=false;
-  attachmentEditor.hidden=!selectedAttachment;return;
- }
- const picker=type==='image'?imagePicker:filePicker;
- pickOwner={picker,sceneId:scene.id,sessionId};
- picker.value='';toggleShortcuts(false);picker.click();
+let photoSheet=null;
+function closePhotoSheet(fromRoute=false,instant=false){
+ if(!photoSheet)return;
+ const current=photoSheet;photoSheet=null;current.dispose(instant);panel.inert=!opened;
+ if(!fromRoute)adapter?.onLayerClose('photos');
+ if(opened&&!instant)plus.focus({preventScroll:true});
 }
-async function attachmentChanged(picker,type){
- const file=picker.files?.[0],owner=pickOwner;
- if(!file||!owner||owner.picker!==picker||owner.sceneId!==scene?.id||owner.sessionId!==sessionId||!opened||busy)return;
+function chooseAttachment(type,focusByKeyboard=false){
+ if(busy||!opened||scene?.kind!=='quiz')return;
+ if(type==='image'){
+  if(photoSheet||!notesUI?.openPhotoSheet)return;
+  const owner={sceneId:scene.id,sessionId};toggleShortcuts(false);
+  photoSheet=notesUI.openPhotoSheet({focusByKeyboard,onClose:()=>closePhotoSheet(),onUse:file=>{
+   closePhotoSheet();attachmentChanged(file,'image',owner);
+  }});
+  panel.inert=true;adapter?.onLayerOpen('photos');return;
+ }
+ pickOwner={picker:filePicker,sceneId:scene.id,sessionId};
+ filePicker.value='';toggleShortcuts(false);filePicker.click();
+}
+async function attachmentChanged(file,type,owner){
+ if(!file||!owner||owner.sceneId!==scene?.id||owner.sessionId!==sessionId||!opened||busy)return;
  clearAttachment();
  const ctl=new AbortController();attachmentRead=ctl;
  const valid=()=>attachmentRead===ctl&&!ctl.signal.aborted&&opened&&scene?.id===owner.sceneId&&sessionId===owner.sessionId;
@@ -751,8 +758,8 @@ async function attachmentChanged(picker,type){
 }
 detach.onclick=clearAttachment;
 attachmentEditor.addEventListener('input',syncComposer);
-attachFile.onclick=()=>chooseAttachment('file');attachImage.onclick=()=>chooseAttachment('image');
-filePicker.onchange=()=>attachmentChanged(filePicker,'file');imagePicker.onchange=()=>attachmentChanged(imagePicker,'image');
+attachFile.onclick=()=>chooseAttachment('file');attachImage.onclick=e=>chooseAttachment('image',e.detail===0);
+filePicker.onchange=()=>{const owner=pickOwner;if(owner?.picker===filePicker)attachmentChanged(filePicker.files?.[0],'file',owner);};
 for(const event of ['pointerdown','mousedown']){
  plus.addEventListener(event,e=>{e.preventDefault();e.stopPropagation()});
  shortcuts.addEventListener(event,retainComposerFocus);
@@ -858,7 +865,7 @@ function retractQuizHero(){
 }
 window.addEventListener('resize',()=>{settleInterruptedQuizHero();stopSessionWave()},{passive:true});
 quizHeroMotion.addEventListener?.('change',settleInterruptedQuizHero);
-function hide(fromRoute=false){if(!opened)return;clearAttachment();retireNoteDraft();stopSessionWave();pendingContext=null;window.StudyHubChatActions?.close();closeReader();opened=false;closeEffort(true);toggleShortcuts(false,true);hideHistory(true);dismissSettings();input.blur();panel.inert=true;retractQuizHero();launch.setAttribute('aria-expanded','false');if(!fromRoute)adapter?.onClose?.()}
+function hide(fromRoute=false){if(!opened)return;closePhotoSheet(true,true);clearAttachment();retireNoteDraft();stopSessionWave();pendingContext=null;window.StudyHubChatActions?.close();closeReader();opened=false;closeEffort(true);toggleShortcuts(false,true);hideHistory(true);dismissSettings();input.blur();panel.inert=true;retractQuizHero();launch.setAttribute('aria-expanded','false');if(!fromRoute)adapter?.onClose?.()}
 function locate(id){if(!tools?.get(id))return false;const ref=makeRef(id);return openRef(ref)}
 function scroll(){if(followLatest){log.scrollTop=log.scrollHeight;jump.hidden=true}else jump.hidden=distance()<22}
 function appendMessage(text,user){const b=el('div','map-agent-msg '+(user?'is-user':'is-ai'));b.append(el('div','map-agent-copy',text));log.append(b);scroll();return b}
@@ -1031,17 +1038,17 @@ function paintShortcuts(){
   tier('attachments',attachFile,attachImage);
  }else tier('prompts',prompt('总结本章','总结本章核心知识和复习重点，给出相关节点。'),prompt('关联对比','找出本章不同主分支中有联系或容易混淆的知识点，比较异同并列出节点。'));
 }paintShortcuts();
-function setContext(next,nextTools){if(busy)return false;if(scene?.id!==next.id){clearAttachment();retireNoteDraft();}pendingContext=null;scene=next;tools=nextTools;if(scene.kind==='quiz'){if(!title.querySelector('.quiz-ai-title-mark'))title.replaceChildren(el('span','quiz-ai-title-mark','AI'),el('span','quiz-ai-title-suffix',' 答疑'))}else title.textContent='知图 AI 助手';subtitleText.textContent=scene.label;input.placeholder=scene.kind==='quiz'?'问这道题，或拓展知识点…':'问知识点，或让我定位…';paintShortcuts();return true}
+function setContext(next,nextTools){if(busy)return false;if(scene?.id!==next.id){closePhotoSheet(true,true);clearAttachment();retireNoteDraft();}pendingContext=null;scene=next;tools=nextTools;if(scene.kind==='quiz'){if(!title.querySelector('.quiz-ai-title-mark'))title.replaceChildren(el('span','quiz-ai-title-mark','AI'),el('span','quiz-ai-title-suffix',' 答疑'))}else title.textContent='知图 AI 助手';subtitleText.textContent=scene.label;input.placeholder=scene.kind==='quiz'?'问这道题，或拓展知识点…':'问知识点，或让我定位…';paintShortcuts();return true}
 
 form.onsubmit=e=>{e.preventDefault();submit(input.value)};input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit(input.value)}};
 window.StudyHubChatActions?.bind(log,{selector:'.map-agent-msg',resolve:b=>busy&&b===log.lastElementChild&&!b.classList.contains('is-user')?null:({text:b.querySelector('.map-agent-copy')?.dataset.rawMessage||b.querySelector('.map-agent-copy')?.textContent||'',role:b.classList.contains('is-user')?'user':'assistant'}),onEdit:text=>{input.value=text;input.dispatchEvent(new Event('input'));input.focus();input.setSelectionRange(text.length,text.length)}});
 launch.onclick=()=>{try{if(window.parent!==window&&window.parent.StudyHubUnifiedAgent){window.parent.StudyHubUnifiedAgent.openMap(window);return}}catch(_){}if(opened)hide();else show()};close.onclick=()=>closeLayer();shade.onclick=()=>closeLayer();settings.onclick=showSettings;
 const switchProvider=()=>{if(busy)return;try{storageSet('studyhub_ai_provider',config().provider==='agnes'?'deepseek':'agnes');refresh()}catch(_){}};
 if(window.StudyHubAiControls)window.StudyHubAiControls.bindProvider(provider,{tap:switchProvider,hold:showSettings});else provider.onclick=switchProvider;
-function closeLayer(fromRoute=false){if(!opened)return false;if(readerSheet)closeReader();else if(historySheet)hideHistory(fromRoute);else if(settingsSheet)dismissSettings();else if(effortOpen)closeEffort();else if(shortcutsOpen)toggleShortcuts(false);else hide(fromRoute);return true}
+function closeLayer(fromRoute=false){if(!opened)return false;if(photoSheet)closePhotoSheet(fromRoute);else if(readerSheet)closeReader();else if(historySheet)hideHistory(fromRoute);else if(settingsSheet)dismissSettings();else if(effortOpen)closeEffort();else if(shortcutsOpen)toggleShortcuts(false);else hide(fromRoute);return true}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened){e.preventDefault();e.stopImmediatePropagation();closeLayer()}},true);
 window.addEventListener('resize',scheduleViewport,{passive:true});window.visualViewport?.addEventListener('resize',scheduleViewport,{passive:true});window.visualViewport?.addEventListener('scroll',scheduleViewport,{passive:true});
-window.addEventListener('storage',refresh);window.addEventListener('pagehide',()=>{clearAttachment();retireNoteDraft();controller?.abort();activeTrace?.dispose();generation++;busy=false;paintMode();syncComposer();provider.disabled=false;settings.disabled=false;historyButton.disabled=false});refresh();viewport();restoreSession();host.dataset.agentReady='true';
-function closeOwnedLayer(kind){if(kind==='reader')closeReader();else if(kind==='settings')dismissSettings();else if(kind==='history')hideHistory()}
+window.addEventListener('storage',refresh);window.addEventListener('pagehide',()=>{closePhotoSheet(true,true);clearAttachment();retireNoteDraft();controller?.abort();activeTrace?.dispose();generation++;busy=false;paintMode();syncComposer();provider.disabled=false;settings.disabled=false;historyButton.disabled=false});refresh();viewport();restoreSession();host.dataset.agentReady='true';
+function closeOwnedLayer(kind){if(kind==='photos')closePhotoSheet(true);else if(kind==='reader')closeReader();else if(kind==='settings')dismissSettings();else if(kind==='history')hideHistory()}
 window.StudyHubMapAgentUI=Object.freeze({isOpen:()=>opened,close:closeLayer,hide:()=>hide(true),show,setContext,offerContext,closeOwnedLayer,isBusy:()=>busy});
 })();

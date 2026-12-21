@@ -210,6 +210,97 @@ const iconPaths={
 };
 function noteIcon(name){return '<svg class="sh-note-vector" viewBox="0 0 24 24" aria-hidden="true">'+iconPaths[name]+'</svg>';}
 function iconButton(name,label,action,cls='sh-note-icon-button'){const b=button('',action,cls);b.setAttribute('aria-label',label);b.title=label;b.innerHTML=noteIcon(name);return b;}
+// A local picker shelf, not a mirror of the device's private photo library.
+function photoShelf(onUse){
+ const root=el('section','sh-photo-shelf');
+ root.setAttribute('aria-label','选择照片');
+ const file=el('input','sh-note-file');file.type='file';file.accept='image/png,image/jpeg,image/webp';file.hidden=true;file.tabIndex=-1;
+ const shellUa=/\bStudyHubAndroid\//.test(navigator.userAgent);
+ // The installed Android channel returns a single media URI. Browsers can grant a small batch.
+ file.multiple=!shellUa;
+ const status=statusNode(),grid=el('div','sh-photo-grid');grid.hidden=true;grid.setAttribute('role','group');grid.setAttribute('aria-label','本次已选取的照片');
+ const card=el('div','sh-photo-empty');
+ const glyph=el('span','sh-photo-glyph');glyph.innerHTML=noteIcon('photo');
+ card.append(glyph,el('strong','','选一张照片或截图'),el('small','','仅显示你主动选取的照片'));
+ const browse=button('从相册选择',()=>{
+  const native=/\bStudyHubAndroid\//.test(navigator.userAgent);
+  if(native&&!window.StudyHubChrome?.supportsPhotoPicker?.()){status.textContent='请先更新 Study Hub Android 版。';return;}
+  file.multiple=!native;status.textContent='';file.value='';file.click();
+ },'sh-note-action sh-note-upload sh-photo-browse');
+ const tools=el('div','sh-photo-tools'),txt=el('span','sh-photo-count',''),controls=el('div','sh-photo-buttons');
+ const peek=button('预览',()=>{preview.hidden=!preview.hidden;paintPreview();peek.textContent=preview.hidden?'预览':'收起预览';peek.setAttribute('aria-expanded',String(!preview.hidden));},'sh-note-action sh-photo-preview-button');
+ peek.hidden=true;peek.setAttribute('aria-expanded','false');
+ const use=button('使用此图',()=>{const picked=active?.file;if(picked&&!disabled)onUse(picked);},'sh-note-action sh-note-primary sh-photo-use');
+ use.disabled=true;
+ const preview=el('figure','sh-photo-preview');preview.hidden=true;
+ const full=el('img','');full.alt='所选照片预览';
+ const caption=el('figcaption','');preview.append(full,caption);
+ controls.append(peek,use);tools.append(txt,controls);
+ root.append(file,card,grid,preview,browse,tools,status);
+ let entries=[],active=null,dead=false,disabled=false;
+ function paintPreview(){if(!preview.hidden&&active)full.src=active.url;else full.removeAttribute('src');}
+ function select(entry){
+  active=entry;for(const item of entries)item.button.setAttribute('aria-pressed',String(item===active));
+  paintPreview();caption.textContent=entry.file.name.slice(0,100);txt.textContent='已选 1 张';
+  use.disabled=disabled;peek.hidden=false;
+ }
+ file.onchange=()=>{
+  if(dead||disabled)return;
+  const files=[...(file.files||[])];file.value='';if(!files.length)return;
+  let skipped=false;
+  for(const picked of files){
+   if(entries.length>=12||!['image/png','image/jpeg','image/webp'].includes(picked.type)||picked.size===0||picked.size>10*1024*1024){skipped=true;continue;}
+   if(entries.some(x=>x.file.name===picked.name&&x.file.size===picked.size&&x.file.lastModified===picked.lastModified))continue;
+   const url=URL.createObjectURL(picked);
+   const square=button('',()=>select(entry),'sh-photo-thumb');square.setAttribute('aria-label','选择照片 '+(entries.length+1));square.setAttribute('aria-pressed','false');
+   const thumbnail=el('img','');thumbnail.alt='';thumbnail.loading='lazy';thumbnail.decoding='async';thumbnail.src=url;
+   const marker=el('span','sh-photo-check');marker.setAttribute('aria-hidden','true');
+   const entry={file:picked,url,button:square};
+   square.append(thumbnail,marker);entries.push(entry);grid.append(square);
+  }
+  card.hidden=!!entries.length;grid.hidden=!entries.length;
+  if(!active&&entries.length)select(entries[0]);
+  browse.textContent=entries.length?'再从相册选择':'从相册选择';
+  status.textContent=skipped?'最多显示 12 张；支持 10 MB 内的 JPG、PNG、WebP。':'';
+ };
+ function reset(){
+  for(const entry of entries)URL.revokeObjectURL(entry.url);
+  entries=[];active=null;full.removeAttribute('src');caption.textContent='';grid.replaceChildren();grid.hidden=true;
+  card.hidden=false;preview.hidden=true;peek.hidden=true;peek.textContent='预览';peek.setAttribute('aria-expanded','false');
+  txt.textContent='';use.disabled=true;browse.textContent='从相册选择';status.textContent='';file.value='';
+ }
+ return {root,browse,reset,dispose(){dead=true;reset();},pause(value){disabled=value;browse.disabled=value;use.disabled=value||!active;}};
+}
+function openPhotoSheet({onUse,onClose,focusByKeyboard=false}){
+ const scrim=el('div','sh-note-scrim sh-photo-scrim'),shell=el('section','sh-note-image-editor sh-photo-panel');
+ const mask=el('div','sh-note-sheet-backdrop');mask.setAttribute('aria-hidden','true');
+ const head=el('header','sh-note-sheet-head'),words=el('div','');
+ const title=el('h2','','选择照片');title.id='sh-photo-title';
+ words.append(title,el('p','sh-note-muted','确认后识别 · 原图不上传'));
+ const close=iconButton('close','关闭选图',()=>onClose());
+ head.append(words,close);
+ const body=el('div','sh-note-sheet-body');
+ const shelf=photoShelf(onUse);body.append(shelf.root);shell.append(el('span','sh-note-sheet-grab'),head,body);scrim.append(mask,shell);
+ shell.setAttribute('role','dialog');shell.setAttribute('aria-modal','true');shell.setAttribute('aria-labelledby',title.id);
+ mask.onclick=onClose;
+ const vv=window.visualViewport;
+ const fit=()=>{const h=vv?.height||window.innerHeight;scrim.style.setProperty('--sh-note-vh',h+'px');scrim.style.setProperty('--sh-note-ime',Math.max(0,window.innerHeight-h-(vv?.offsetTop||0))+'px');};
+ vv?.addEventListener('resize',fit);vv?.addEventListener('scroll',fit);window.addEventListener('resize',fit);
+ let disposed=false;document.body.append(scrim);fit();void shell.offsetWidth;scrim.classList.add('is-open');
+ shell.tabIndex=-1;(focusByKeyboard?shelf.browse:shell).focus({preventScroll:true});
+ scrim.addEventListener('keydown',e=>{
+  if(e.key==='Tab'){
+   const targets=[...shell.querySelectorAll('button')].filter(x=>!x.disabled&&x.getClientRects().length);
+   const at=targets.indexOf(document.activeElement);
+   if(targets.length&&(at<0||(e.shiftKey?at===0:at===targets.length-1))){e.preventDefault();targets[e.shiftKey?targets.length-1:0].focus();}
+  }
+ });
+ return {dispose(instant){
+  if(disposed)return;disposed=true;shelf.dispose();vv?.removeEventListener('resize',fit);vv?.removeEventListener('scroll',fit);window.removeEventListener('resize',fit);
+  scrim.inert=true;scrim.classList.remove('is-open');
+  if(instant||matchMedia('(prefers-reduced-motion:reduce)').matches)scrim.remove();else setTimeout(()=>scrim.remove(),290);
+ }};
+}
 function imageEditor({destinations,close,onSaved,active,onChoice,restoreChoice}){
  const scrim=el('div','sh-note-scrim'),shell=el('section','sh-note-image-editor');
  shell.setAttribute('role','dialog');shell.setAttribute('aria-modal','true');shell.setAttribute('aria-labelledby','sh-note-image-title');
@@ -223,18 +314,8 @@ function imageEditor({destinations,close,onSaved,active,onChoice,restoreChoice})
  scrim.append(mask,shell);
  mask.onclick=close;
  const explain=el('p','sh-note-sheet-hint','选一张截图或照片，识别后可以校对再存成笔记。');
- const file=el('input','sh-note-file');file.type='file';file.accept='image/png,image/jpeg,image/webp';file.hidden=true;file.tabIndex=-1;
  const image=el('img','sh-note-image');image.alt='待核对的原始图片';image.hidden=true;
- const pickPhoto=button('',()=>{
-  if(/\bStudyHubAndroid\//.test(navigator.userAgent)&&!window.StudyHubChrome?.supportsPhotoPicker?.()){
-   status.textContent='当前 Android 版还不能打开相册，请更新 Study Hub 后再试。';return;
-  }
-  status.textContent='';file.click();
- },'sh-note-upload');
- const uploadGlyph=el('span','sh-note-upload-glyph');uploadGlyph.innerHTML=noteIcon('photo');
- const uploadCopy=el('span','sh-note-upload-copy'),uploadTitle=el('strong','','选一张图片'),uploadDetail=el('small','','截图或照片 · 最大 10 MB');
- const uploadArrow=el('span','sh-note-upload-arrow');uploadArrow.innerHTML=noteIcon('upload');
- uploadCopy.append(uploadTitle,uploadDetail);pickPhoto.append(uploadGlyph,uploadCopy,uploadArrow);
+ const shelf=photoShelf(choose);
  const sourceText=fieldText('textarea','',6000);sourceText.rows=4;sourceText.placeholder='检查并修改识别出的文字';
  const titleField=fieldText('input','',64);titleField.placeholder='例如：级别管辖';
  const format=markdownEditor('');
@@ -303,12 +384,11 @@ function imageEditor({destinations,close,onSaved,active,onChoice,restoreChoice})
    }
   }
  }
- async function choose(){
-  stop(); image.removeAttribute('src');image.hidden=true;status.textContent='';attempted=null;editing=false;
+ async function choose(picked){
+  shelf.reset();stop(); image.removeAttribute('src');image.hidden=true;status.textContent='';attempted=null;editing=false;
   scan.disabled=true;save.disabled=true;repaint();
-  const picked=file.files?.[0];if(!picked)return;
   if(!['image/png','image/jpeg','image/webp'].includes(picked.type)||picked.size>10*1024*1024){
-   file.value='';status.textContent='请选择不超过 10 MB 的 JPG、PNG 或 WebP 图片。';return;
+   status.textContent='请选择不超过 10 MB 的 JPG、PNG 或 WebP 图片。';return;
   }
   const temp=URL.createObjectURL(picked);
   try{
@@ -316,13 +396,12 @@ function imageEditor({destinations,close,onSaved,active,onChoice,restoreChoice})
    if(url!==temp||!active())return;
    if(image.naturalWidth*image.naturalHeight>12000000)throw Error('图片太大，请裁出有文字的部分');
    selected=picked;image.hidden=false;sourceText.value='';titleField.value='';format.textarea.value='';format.textarea.oninput();format.group.open=false;
-   uploadTitle.textContent='换一张图';uploadDetail.textContent=picked.name;repaint();
+   shelf.browse.textContent='换一张图片';repaint();
   }catch(e){if(url===temp){stop();image.hidden=true;status.textContent=e.message||'图片无法读取';repaint();}}
  }
- file.onchange=choose;
  const scan=button('识别文字',async()=>{
   if(!selected||task||!active())return;
-  const controller=new AbortController();task=controller;pickPhoto.disabled=true;repaint();status.textContent='正在准备本地识别…';
+  const controller=new AbortController();task=controller;shelf.pause(true);repaint();status.textContent='正在准备本地识别…';
   try{
    const raster=await preparedImage(selected,image);
    if(controller.signal.aborted)return;
@@ -331,7 +410,7 @@ function imageEditor({destinations,close,onSaved,active,onChoice,restoreChoice})
    sourceText.value=text;titleField.value=bits(text)[0]?.slice(0,64)||'';
    editing=true;status.textContent='请对照原图，核对错字、划掉的文字和重点颜色。';
   }catch(e){if(task===controller&&active())status.textContent=e.message;}
-  finally{if(task===controller){task=null;pickPhoto.disabled=false;repaint();}}
+  finally{if(task===controller){task=null;shelf.pause(false);repaint();}}
  });
  const manual=button('手动录入',()=>{if(!selected||task)return;editing=true;repaint();});
  const save=button('保存图片笔记',async()=>{
@@ -346,13 +425,13 @@ function imageEditor({destinations,close,onSaved,active,onChoice,restoreChoice})
    if(attempted&&(JSON.stringify(source)!==JSON.stringify(attempted.source)||JSON.stringify(notes.normalize(args))!==JSON.stringify(attempted.draft)))throw Error('上次保存结果尚未核验，请先核对知识笔记');
    record=attempted||notes.prepare(source,args,[],'image');
   }catch(e){status.textContent=e.message;return;}
-  attempted=record;save.disabled=true;scan.disabled=true;pickPhoto.disabled=true;status.textContent='正在保存并核对…';
+  attempted=record;save.disabled=true;scan.disabled=true;shelf.pause(true);status.textContent='正在保存并核对…';
   try{const actual=await notes.save(record);if(active()){stop();onSaved(actual);}}catch(e){
-   if(active()){pickPhoto.disabled=false;repaint();status.textContent='未能确认保存：'+e.message;}
+   if(active()){shelf.pause(false);repaint();status.textContent='未能确认保存：'+e.message;}
   }
  },'sh-note-action sh-note-primary');
  sourceText.addEventListener('input',repaint);
- body.append(explain,file,pickPhoto,image,editor,status);foot.append(manual,scan,save);shell.append(head,body,foot);repaint();
+ body.append(explain,shelf.root,image,editor,status);foot.append(manual,scan,save);shell.append(head,body,foot);repaint();
  const vv=window.visualViewport;
  function fit(){
   const height=vv?.height||window.innerHeight,offset=vv?.offsetTop||0;
@@ -366,7 +445,7 @@ function imageEditor({destinations,close,onSaved,active,onChoice,restoreChoice})
   void shell.offsetHeight;scrim.classList.add('is-open');if(focusByKeyboard)dismiss.focus({preventScroll:true});
  }
  function dispose(instant){
-  stop();drawer.dispose();resize?.cancel();if(frame)cancelAnimationFrame(frame);vv?.removeEventListener('resize',queueFit);vv?.removeEventListener('scroll',queueFit);window.removeEventListener('resize',queueFit);
+  stop();shelf.dispose();drawer.dispose();resize?.cancel();if(frame)cancelAnimationFrame(frame);vv?.removeEventListener('resize',queueFit);vv?.removeEventListener('scroll',queueFit);window.removeEventListener('resize',queueFit);
   scrim.inert=true;scrim.classList.remove('is-open');
   const retire=()=>{scrim.remove();if(!document.querySelector('.sh-note-scrim.is-open'))document.documentElement.classList.remove('sh-note-sheet-shown');};
   if(instant||matchMedia('(prefers-reduced-motion:reduce)').matches)retire();else window.setTimeout(retire,294);
@@ -478,5 +557,5 @@ function mount(app,{back,destinations,openSource,openLayer,closeLayer}){
  search.oninput=()=>renderBook(current);
  refresh();
 }
-window.StudyHubKnowledgeNotesView=Object.freeze({preview,mount,unmount,dismissImport,restoreLayer,transcribeAttachment});
+window.StudyHubKnowledgeNotesView=Object.freeze({preview,mount,unmount,dismissImport,restoreLayer,transcribeAttachment,openPhotoSheet});
 })();

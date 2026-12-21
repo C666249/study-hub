@@ -191,11 +191,11 @@ async function probe({width,height,image,capture,dark}){
   const input=find('.map-agent-input');input.value=text;input.dispatchEvent(new Event('input'));
   find('.map-agent-form').requestSubmit();
  }
- const filePicker=find('.agent-hidden-file'),imagePicker=find('.agent-hidden-image');
+ const filePicker=find('.agent-hidden-file');
  function choosePicked(input,name,body,type){
   const dt=new DataTransfer();dt.items.add(new File([body],name,{type}));input.files=dt.files;input.dispatchEvent(new Event('change'));
  }
- let fileClicks=0,photoClicks=0;filePicker.click=()=>fileClicks++;imagePicker.click=()=>photoClicks++;
+ let fileClicks=0,photoClicks=0;filePicker.click=()=>fileClicks++;
  function simulatePhotoShell(modern,fn){
   const ua=Object.getOwnPropertyDescriptor(navigator,'userAgent'),bridge=window.StudyHubChrome;
   Object.defineProperty(navigator,'userAgent',{configurable:true,value:navigator.userAgent+' StudyHubAndroid/'+(modern?'1.2.12':'1.2.11')});
@@ -213,16 +213,28 @@ async function probe({width,height,image,capture,dark}){
  send('请解释一下这个附带材料');
  await until(()=>counter.attachment===1&&!window.StudyHubMapAgentUI.isBusy(),'confirmed text attachment did not reach the active turn');
  assert(find('.agent-attachment-preview').hidden,'attachment stayed attached to the next turn');
- offer();simulatePhotoShell(false,()=>tap(find('.agent-pick-image')));
- assert(photoClicks===0&&find('.agent-attachment-status').textContent.includes('更新'),'old Android AI did not explain why photos cannot open');
- tap(find('.agent-attachment-remove'));
- offer();simulatePhotoShell(true,()=>tap(find('.agent-pick-image')));
- assert(photoClicks===1&&getComputedStyle(imagePicker).display==='none','image action missing native chooser');
+ offer();tap(find('.agent-pick-image'));
+ const shelf=await until(()=>find('.sh-photo-panel'),'in-app AI photo shelf did not open');
+ const imagePicker=shelf.querySelector('input[type=file]'),pickImage=shelf.querySelector('.sh-photo-browse');
+ imagePicker.click=()=>photoClicks++;
+ assert(photoClicks===0&&shelf.getAttribute('role')==='dialog','opening the AI shelf immediately launched the native chooser');
+ simulatePhotoShell(false,()=>pickImage.click());
+ assert(photoClicks===0&&shelf.querySelector('[role=status]').textContent.includes('更新'),'old Android AI did not explain why photos cannot open');
+ simulatePhotoShell(true,()=>pickImage.click());
+ assert(photoClicks===1&&!imagePicker.multiple,'Android must request a single photo');
  if(image){
   const picture=await realFetch('/study-hub/tests/fixtures/note-ocr-zh.png').then(r=>r.blob());
   choosePicked(imagePicker,'quiz-attachment.png',picture,'image/png');
-  await until(()=>find('.agent-attachment-text')?.value.includes('级别管辖'),'quiz image was not recognized locally',2050);
+  assert(shelf.querySelectorAll('.sh-photo-thumb').length===1&&find('.agent-attachment-preview').hidden,'selection started reading before confirmation');
+  shelf.querySelector('.sh-photo-preview-button').click();
+  assert(!shelf.querySelector('.sh-photo-preview').hidden,'selected photo cannot be previewed');
+  await shot('09-quiz-photo-shelf');
+  shelf.querySelector('.sh-photo-use').click();
+  await until(()=>find('.agent-attachment-text')?.value.includes('级别管辖')&&!find('.sh-photo-panel'),'confirmed quiz image was not recognized locally',2050);
   assert(counter.attachment===1,'image selection/recognition made a network model request');
+ }else{
+  history.back();
+  await until(()=>!find('.sh-photo-panel')&&find('.map-agent-host.is-open'),'system back should close the photo shelf, not the AI conversation');
  }
  tap(find('.agent-attachment-remove'));
  send('OTHER_SCENE_ONLY：假设这里是另一个问题');
@@ -305,7 +317,11 @@ async function probe({width,height,image,capture,dark}){
  await until(()=>Math.abs(editor.getBoundingClientRect().bottom-height)<3,'image sheet did not settle at bottom');
  await shot('03-image-acquire');
  const picture=await realFetch('/study-hub/tests/fixtures/note-ocr-zh.png').then(r=>r.blob());
- const dt=new DataTransfer();dt.items.add(new File([picture],'synthetic-note.png',{type:'image/png'}));type.files=dt.files;type.dispatchEvent(new Event('change'));
+ const dt=new DataTransfer();dt.items.add(new File([picture],'synthetic-note.png',{type:'image/png'}));dt.items.add(new File([picture],'second-note.png',{type:'image/png'}));type.files=dt.files;type.dispatchEvent(new Event('change'));
+ assert(editor.querySelectorAll('.sh-photo-thumb').length===2&&editor.querySelector('.sh-note-image').hidden,'notebook must wait for a selected thumbnail and confirmation');
+ const second=editor.querySelectorAll('.sh-photo-thumb')[1];second.click();
+ assert(second.getAttribute('aria-pressed')==='true','switching thumbnails did not update selection');
+ editor.querySelectorAll('.sh-photo-thumb')[0].click();editor.querySelector('.sh-photo-use').click();
  const scan=byText(editor,'识别文字');await until(()=>!scan.disabled,'sample did not decode');
  const before=counter.regular+counter.natural+counter.naturalDraft+counter.native+counter.shortcut;
  const text=editor.querySelector('textarea');
