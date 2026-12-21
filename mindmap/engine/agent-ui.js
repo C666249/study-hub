@@ -632,6 +632,9 @@ function setQuizPopover(next,immediate=false){
  const height=Math.ceil(Math.max(from.top+from.height,to.top+to.height)+pad-top);
  const px=r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[k,v+'px']));
  Object.assign(shell.style,px({left,top,width,height}));
+ // Sample one fixed form-relative gradient, including when the shell changes size.
+ const gap=parseFloat(getComputedStyle(form).getPropertyValue('--quiz-panel-gap'))||4;
+ shell.style.setProperty('--quiz-glass-inset',(top+height+gap)+'px');
  const layer=(copy,role,box)=>{
   if(!copy)return null;
   const n=el('div','quiz-morph-mask');n.dataset.layer=role;

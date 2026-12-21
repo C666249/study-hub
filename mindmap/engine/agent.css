@@ -472,17 +472,31 @@ body.dark .map-agent-host,.map-agent-host.agent-dark{--agent-emphasis:#c4b5fd;--
 .map-agent-config .quiz-motion-speed-slider{grid-column:1/-1;width:100%;accent-color:var(--agent-send,#5486ec)}
 .map-agent-config .quiz-motion-speed-value{font-variant-numeric:tabular-nums}
 
-/* The liquid silhouette paints neutral light-mist glass. The tracking rectangle owns no pixels. */
+/* FMV-POPOVER-HOME-001: one glass field across both settled panels and the moving silhouette. */
+.map-agent-host .quiz-shared-popovers{
+ --quiz-panel-gap:4px;
+ --quiz-glass-start:#ffffffed;
+ --quiz-glass-tint:#f0edf8ef;
+ --quiz-glass-shadow:drop-shadow(0 3px 6px #29292929);
+}
+.map-agent-host.agent-dark .quiz-shared-popovers,body.dark .map-agent-host .quiz-shared-popovers{
+ --quiz-glass-start:#252837f0;
+ --quiz-glass-tint:#363147ed;
+ --quiz-glass-shadow:drop-shadow(0 4px 8px #0006);
+}
 .map-agent-host .quiz-popover-morph .quiz-morph-glass{visibility:hidden!important;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 .map-agent-host .quiz-morph-optics,.map-agent-host .quiz-morph-liquid{position:absolute;inset:0;display:block;pointer-events:none}
-.map-agent-host .quiz-morph-optics{filter:drop-shadow(0 3px 6px #29292929)}
-.map-agent-host .quiz-morph-liquid{
- background:linear-gradient(145deg,#ffffffed,#f7f7f7eb 55%,#eaeaeaed);
+.map-agent-host .quiz-shared-popovers :is(.map-agent-shortcuts.quiz-plus-tray,.agent-effort-popover):not(.quiz-morph-copy){
+ bottom:calc(100% + var(--quiz-panel-gap));box-shadow:none;border-color:transparent;
+}
+.map-agent-host .quiz-shared-popovers :is(.map-agent-shortcuts.quiz-plus-tray,.agent-effort-popover):not(.quiz-morph-copy),
+.map-agent-host .quiz-shared-popovers .quiz-morph-optics{filter:var(--quiz-glass-shadow)}
+.map-agent-host .quiz-shared-popovers :is(.map-agent-shortcuts.quiz-plus-tray,.agent-effort-popover,.quiz-morph-liquid):not(.quiz-morph-copy){
+ background:linear-gradient(to top,var(--quiz-glass-tint) var(--quiz-glass-inset,0px),var(--quiz-glass-start) calc(var(--quiz-glass-inset,0px) + 180px));
  backdrop-filter:blur(12px) saturate(114%);-webkit-backdrop-filter:blur(12px) saturate(114%);
 }
-.map-agent-host.agent-dark .quiz-morph-liquid,body.dark .map-agent-host .quiz-morph-liquid{
- background:linear-gradient(145deg,#3d3d3df0,#313131ed 55%,#292929ed);
-}
 @media(prefers-reduced-transparency:reduce){
- .map-agent-host .quiz-morph-liquid{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--agent-surface)}
+ .map-agent-host .quiz-shared-popovers :is(.map-agent-shortcuts.quiz-plus-tray,.agent-effort-popover,.quiz-morph-liquid):not(.quiz-morph-copy){
+  backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--agent-surface);
+ }
 }
