@@ -34,7 +34,7 @@ function makeTools(chapter,scene,q){
  if(q?.id)byId.set('question:'+q.id,{id:q.id,question:text(q.question).slice(0,350)});
  const source=noteQuestionSource(q);
  const get=id=>baseGet(id)||(byId.has(id)?{id,title:byId.get(id).question,pages:'',kind:'question'}:null);
- return {...base,get,...(source?{noteSource:source,prepareKnowledgeNote:window.StudyHubKnowledgeNotes.normalize}:{}),context:JSON.stringify({scene:scene.kind,chapter:JSON.parse(base.context),currentQuestion:q?questionContext(q):null,relatedQuestions:[...byId].map(([ref,x])=>({ref,id:x.id,question:x.question,node:x.node}))}),focus:()=>false};
+ return {...base,get,...(source?{noteSource:source}:{}),context:JSON.stringify({scene:scene.kind,chapter:JSON.parse(base.context),currentQuestion:q?questionContext(q):null,relatedQuestions:[...byId].map(([ref,x])=>({ref,id:x.id,question:x.question,node:x.node}))}),focus:()=>false};
 }
 async function loadChapter(link,signal){
  if(!link)return null;

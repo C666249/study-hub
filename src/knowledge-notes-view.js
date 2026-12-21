@@ -76,11 +76,12 @@ function loadOcr(){
 async function recognizeImage(file,onStatus,signal){
  const api=await loadOcr();if(signal.aborted)throw Error('识别已停止');
  const base=new URL('/study-hub/note-ocr-v601/',document.baseURI);
- let worker,timer,abandon=false;
- const abort=()=>{abandon=true;worker?.terminate().catch(()=>{});};
+ let worker,timer,abandon=false,rejectCancel;
+ const abort=()=>{abandon=true;worker?.terminate().catch(()=>{});rejectCancel?.(Error('识别已停止'));};
  signal.addEventListener('abort',abort,{once:true});
  try{
   return await Promise.race([
+   new Promise((_,reject)=>{rejectCancel=reject;}),
    new Promise((_,reject)=>{timer=setTimeout(()=>{abort();reject(Error('识别时间过长，可重试或手动录入'))},70000);}),
    (async()=>{
     worker=await api.createWorker('chi_sim',1,{workerPath:new URL('worker.min.js',base).href,langPath:base.href.replace(/\/$/,''),
@@ -89,7 +90,7 @@ async function recognizeImage(file,onStatus,signal){
     });
     if(abandon){await worker.terminate();throw Error('识别已停止');}
     const {data}=await worker.recognize(file);if(signal.aborted)throw Error('识别已停止');
-    const text=String(data?.text||'').trim();
+    const text=String(data?.text||'').replace(/(?<=[\p{Script=Han}，。！？；：、])[ \t]+(?=[\p{Script=Han}，。！？；：、])/gu,'').trim();
     if(!text)throw Error('没有识别到文字，请换清晰一点的图，或手动录入');
     return text.slice(0,6000);
    })()

@@ -138,7 +138,7 @@ async function exportDocument({tools,ask,question,history,active,onEvent,format}
 
 async function run({tools,ask,question,history=[],mode='normal',active=()=>true,onTool=()=>{},onEvent=()=>{}}){
  const format=fileIntent(question);if(format)return exportDocument({tools,ask,question,history,active,onEvent,format});
- const noteProtocol=tools.prepareKnowledgeNote?'\n【复习笔记】只有用户想把知识点记入笔记、备忘或个人收藏笔记时，才可输出单独完整的 JSON {"tool_calls":[{"name":"propose_knowledge_note","arguments":{"title":"最多64字","points":["1–6条要点，各不超过360字"],"pitfalls":["0–3条易混点或待核，各不超过260字"]}}]}。把当前题、题库解析和同一题的相关追问归纳成可复习知识点；旧题场景不是来源。不要编造法条或页码。只提出待确认草稿，绝不能声称已写入。不要与定位、生成文件等其他调用混发。普通问答照常，不提案。':'';
+ const noteProtocol=tools.noteSource?'\n【复习笔记】只有用户要把内容收录到 Study Hub 知识笔记（而非普通讲解、一般收藏、导出文件）时，输出单独完整的 JSON {"tool_calls":[{"name":"prepare_knowledge_note","arguments":{}}]}，不要混发其它调用。宿主单独用当前题资料准备草稿；你不在这里提供正文、题号或章节，不得声称已保存。': '';
  const messages=[{role:'system',content:protocol+noteProtocol+'\n【回答等级】'+modeFor(mode).instruction+'\n【排版】优先直接流式 Markdown 正文：使用清晰段落、适量 ## 标题、**重点概念**、*斜体*、==重点高亮==、列表或表格；不要把整篇正文包进 JSON。必须提供可定位引用时才使用 answer JSON，并将 answer 字段置于首位，references 在后。避免无意义地把每句话都加粗。\n【当前章节完整资料，仅供参考】\n'+tools.context}];
  for(const m of history.slice(-8))if(['user','assistant'].includes(m.role)&&typeof m.content==='string')messages.push({role:m.role,content:m.content});
  messages.push({role:'user',content:question});let pending=null,total=0;
@@ -147,13 +147,13 @@ async function run({tools,ask,question,history=[],mode='normal',active=()=>true,
   if(v.answer){const refs=[...new Set(v.references.filter(id=>tools.get(id)))].slice(0,12);if(pending&&!refs.includes(pending))refs.unshift(pending);return {answer:v.answer,references:refs,focus:pending};}
   if(step===4)break;
   // A proposal is not a write; app supplies the topic/source and user must save.
-  if(tools.prepareKnowledgeNote&&v.calls.length===1&&v.calls[0]?.name==='propose_knowledge_note'){
+  if(tools.noteSource&&v.calls.length===1&&v.calls[0]?.name==='prepare_knowledge_note'){
    const call=v.calls[0];if(!Object.keys(call).every(k=>k==='name'||k==='arguments'))throw Error('笔记提案参数异常');
    const callId='draft-note';onEvent({type:'tool.start',callId,name:call.name,label:'整理知识笔记',argsPreview:''});
    try{
-    const note=tools.prepareKnowledgeNote(call.arguments);
-    onEvent({type:'tool.finish',callId,name:call.name,ok:true,resultPreview:'已准备草稿，尚未保存'});
-    return {answer:'整理成了一份复习笔记草稿。确认内容后就能存进「我的」。',references:[],focus:null,note};
+    if(!call.arguments||Array.isArray(call.arguments)||typeof call.arguments!=='object'||Object.keys(call.arguments).length)throw Error('这里只接受当前题的笔记准备请求');
+    onEvent({type:'tool.finish',callId,name:call.name,ok:true,resultPreview:'已识别整理请求，尚未保存'});
+    return {answer:'',references:[],focus:null,noteRequested:true};
    }catch(e){onEvent({type:'tool.finish',callId,name:call.name,ok:false,resultPreview:e.message});throw e;}
   }
   const results=[];

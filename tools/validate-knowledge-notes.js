@@ -19,7 +19,7 @@ async function probe({width,image}){
  const app=find('.map-agent-host.is-open:not(.agent-map-mode)');
  assert(app&&find('.sh-note-agent-trigger')?.closest('[hidden]')==null,'AI or organize action missing');
  const realFetch=window.fetch.bind(window);
- let counter={regular:0,natural:0,shortcut:0,native:0,blocked:0},defer;
+ let counter={regular:0,natural:0,naturalDraft:0,shortcut:0,native:0},defer;
  const answer={title:'刑诉管辖辨析',points:['先比较公检法的立案管辖。','审判管辖分级别与地域。'],pitfalls:['检察院直接立案是例外。']};
  window.fetch=async(url,init)=>{
   if(!String(url).includes('/chat/completions'))return realFetch(url,init);
@@ -30,15 +30,19 @@ async function probe({width,image}){
    return new Response(JSON.stringify({choices:[{finish_reason:'tool_calls',message:{role:'assistant',content:null,tool_calls:[{id:'fixture-1',type:'function',function:{name:'propose_knowledge_note',arguments:JSON.stringify({...answer,title:'个人模型笔记'})}}]}}]}),{headers:{'content-type':'application/json'}});
   }
   if(body.messages[0].content.includes('你是 Study Hub 的复习编辑')){
-   counter.shortcut++;assert(body.tools===undefined,'class route used native tools');
+   assert(body.tools===undefined,'class route used native tools');
    const supplied=JSON.parse(user);
+   const throughChat=supplied.request.includes('收到我的学习笔记');
+   if(throughChat)counter.naturalDraft++;else counter.shortcut++;
+   assert(!JSON.stringify(supplied).includes('OTHER_SCENE_ONLY'),'older question leaked into scoped draft');
    assert(supplied.currentQuestion.questionId===qid&&supplied.currentQuestion.chapterTitle==='管辖','wrong tool source');
    assert(supplied.followUps.some(x=>x.question.includes('级别管辖')),'prior quiz follow-up not included');
    if(defer)await defer;
-   result=JSON.stringify({name:'propose_knowledge_note',arguments:{...answer,title:'快捷整理笔记'}});
+   result=JSON.stringify({name:'propose_knowledge_note',arguments:{...answer,title:throughChat?answer.title:'快捷整理笔记'}});
   }else if(user.includes('收到我的学习笔记')){
-   counter.natural++;assert(body.messages[0].content.includes('propose_knowledge_note'),'natural note tool missing');
-   result=JSON.stringify({tool_calls:[{name:'propose_knowledge_note',arguments:answer}]});
+   counter.natural++;assert(body.messages[0].content.includes('prepare_knowledge_note'),'natural note tool missing');
+   assert(body.messages.some(m=>m.content.includes('OTHER_SCENE_ONLY')),'history continuity unexpectedly removed');
+   result=JSON.stringify({tool_calls:[{name:'prepare_knowledge_note',arguments:{}}]});
   }else{
    counter.regular++;result='普通答疑：这里比较级别与地域管辖。';
   }
@@ -54,7 +58,7 @@ async function probe({width,image}){
  assert((await StudyHubKnowledgeNotes.list()).length===0,'ordinary Q&A wrote a note');
  send('刚刚这两个概念方便帮我收进我的学习笔记吗？'.replace('收进','收到'));
  const card=await until(()=>find('.sh-note-preview'),'natural-language note proposal missing');
- assert(counter.natural===1&&(await StudyHubKnowledgeNotes.list()).length===0,'natural proposal saved without confirmation');
+ assert(counter.natural===1&&counter.naturalDraft===1&&(await StudyHubKnowledgeNotes.list()).length===0,'natural proposal saved without confirmation');
  assert(card.textContent.includes('管辖')&&card.textContent.includes('题库原解析'),'preview categorized incorrectly or lacks source');
  const td=card.querySelector('input');td.value='我自己的管辖笔记';
  const save=byText(card,'保存到知识笔记');save.click();save.click();
@@ -90,12 +94,12 @@ async function probe({width,image}){
   const scan=byText(editor,'识别文字');await until(()=>!scan.disabled,'sample did not decode');
   editor.querySelectorAll('select')[0].value='刑事诉讼法学';editor.querySelectorAll('select')[0].dispatchEvent(new Event('change'));
   editor.querySelectorAll('select')[1].value='criminal-topic-04';
-  const before=counter.regular+counter.natural+counter.native+counter.shortcut;
+  const before=counter.regular+counter.natural+counter.naturalDraft+counter.native+counter.shortcut;
   scan.click();
   const text=editor.querySelector('textarea');
   await until(()=>text.value||editor.querySelector('[role=status]').textContent.match(/未|失败|重试|过长/),'OCR did not finish',2050);
   assert(/级别管辖/.test(text.value.replace(/\s/g,''))&&/人民法院/.test(text.value.replace(/\s/g,'')),'local OCR text inaccurate: '+text.value+' '+editor.querySelector('[role=status]').textContent);
-  assert(counter.regular+counter.natural+counter.native+counter.shortcut===before,'image escaped to AI endpoint');
+  assert(counter.regular+counter.natural+counter.naturalDraft+counter.native+counter.shortcut===before,'image escaped to AI endpoint');
   text.value+='\n〔已划掉〕用于校对的标注';
   byText(editor,'保存图片笔记').click();
   const photo=await until(async()=> (await StudyHubKnowledgeNotes.list()).find(n=>n.origin==='image'),'image note did not persist');
@@ -137,6 +141,7 @@ async function main(){
    await send('Network.enable',{},sessionId);await send('Network.clearBrowserCookies',{},sessionId);
    await send('Network.setBlockedURLs',{urls:['https://*']},sessionId);
    const location='http://127.0.0.1:'+server.address().port+'/study-hub/';
+   await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('studyhub_agent_workspace_v1',JSON.stringify({version:1,active:'fixture-history',importedLegacy:true,sessions:[{id:'fixture-history',title:'旧题测试',updated:1,turns:[{question:'OTHER_SCENE_ONLY',answer:'旧题答案不应进入当前草稿',state:'done',context:{kind:'quiz',id:'quiz:unrelated:old',questionId:'old',label:'别的题'}}]}]}));`},sessionId);
    await send('Page.navigate',{url:location},sessionId);
    for(let i=0;i<140;i++){
     const out=await send('Runtime.evaluate',{expression:'document.readyState==="complete" && !!window.StudyHubMapAgentUI',returnByValue:true},sessionId);

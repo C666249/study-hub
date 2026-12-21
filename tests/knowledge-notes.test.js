@@ -36,14 +36,16 @@ test('native draft wire is bounded, uses named tool and refuses length/error or 
 });
 test('ordinary chat, no-tool standalone map, and proposal are separate behaviors',async()=>{
  const bank=agent.createTools({title:'管辖',subject:'刑诉',data:{t:'管辖',d:'题库知识',c:[]}});
- const ask=async()=>JSON.stringify({tool_calls:[{name:notes.NAME,arguments:args}]});
- const ordinary=await agent.run({tools:{...bank,prepareKnowledgeNote:notes.normalize},question:'为什么？',ask:async()=> '普通答疑'});
- assert.equal(ordinary.answer,'普通答疑');assert.equal(ordinary.note,undefined);
+ const ask=async()=>JSON.stringify({tool_calls:[{name:'prepare_knowledge_note',arguments:{}}]});
+ const ordinary=await agent.run({tools:{...bank,noteSource:source},question:'为什么？',ask:async()=> '普通答疑'});
+ assert.equal(ordinary.answer,'普通答疑');assert.equal(ordinary.noteRequested,undefined);
  let rejected=false;
  await agent.run({tools:bank,question:'整理',ask:async (messages,i)=>i?'普通答疑':ask(),onEvent:e=>{if(e.type==='tool.finish')rejected=e.ok===false}});
  assert.equal(rejected,true);
- const draft=await agent.run({tools:{...bank,prepareKnowledgeNote:notes.normalize},question:'刚才你解释的那些，留到我的笔记里吧',ask});
- assert.deepEqual(draft.note,args);assert.match(draft.answer,/草稿/);
+ const draft=await agent.run({tools:{...bank,noteSource:source},question:'刚才你解释的那些，留到我的笔记里吧',ask});
+ assert.equal(draft.noteRequested,true);assert.equal(draft.answer,'');
+ const proposed=notes.messagesFor(source,[{question:'本题追问',answer:'本题回答'}],true,'收进笔记吧');
+ const input=JSON.parse(proposed[1].content);assert.equal(input.request,'收进笔记吧');assert.equal(input.followUps.length,1);
 });
 test('class default proposes from a complete response without native tools or class credentials',async()=>{
  let sent;

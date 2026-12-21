@@ -607,11 +607,23 @@ async function submit(question){
    onEvent:event=>{if(seq!==generation)return;if(event.type==='tool.start'){pendingText='';rendered='';rich.render(copy,'');event={...event,label:event.label||names[event.name]||'未知工具'}}trace.dispatch(event)}
   });
   if(seq!==generation)return;
+  let noteDraft=null;
+  if(out.noteRequested&&noteSource){
+   // The shared conversation only selects the action. The actual draft gets
+   // a separate, bounded request containing this question and its own turns.
+   trace.dispatch({type:'tool.start',callId:'compose-note',name:'propose_knowledge_note',label:'整理本题的复习要点',argsPreview:''});
+   try{
+    noteDraft=await notesAPI.draft(client,cfg,noteSource,noteTurns,signal,question);
+    if(seq!==generation||signal.aborted)return;
+    trace.dispatch({type:'tool.finish',callId:'compose-note',ok:true,resultPreview:'已生成草稿，等你确认保存'});
+    out.answer='整理成了一份复习笔记草稿。确认内容后就能存进「我的」。';
+   }catch(e){if(seq===generation)trace.dispatch({type:'tool.finish',callId:'compose-note',ok:false,resultPreview:e.message});throw e;}
+  }
   pendingText=out.answer;paint(true);trace.dispatch({type:'finish',answer:out.answer});
   turn.references=out.references.map(makeRef).filter(Boolean);references(reply,turn.references);
-  if(out.note&&noteSource){
+  if(noteDraft&&noteSource){
    turn.noteProposal=true;
-   if(opened&&scene?.id===notebookContext)insertNoteDraft(reply,noteSource,out.note,[...noteTurns.slice(-2),{question:question.slice(0,850),answer:''}]);
+   if(opened&&scene?.id===notebookContext)insertNoteDraft(reply,noteSource,noteDraft,[...noteTurns.slice(-2),{question:question.slice(0,850),answer:''}]);
   }
   turn.answer=out.answer;turn.state='done';session.updated=Date.now();if(!saveSessions())reply.append(el('p','agent-rich-note','本机历史保存失败，请检查存储空间。'));history.push({role:'user',content:(turn.context?.label?'【当时场景：'+turn.context.label+'】\n':'')+question},{role:'assistant',content:out.answer});history=history.slice(-8);scroll();
   if(out.focus&&opened){const ok=locate(out.focus);if(!ok){reply.append(el('p','agent-rich-note','定位未成功，请点击引用重试。'))}}
