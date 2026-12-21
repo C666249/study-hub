@@ -88,10 +88,22 @@ async function validateSubjectSwitch(){
     assert(partial.current===security&&partial.loading===criminal&&!partial.oldExercises,'one part must not commit or reveal the old suites');
     release(200);
     await until(async()=>{const x=await state();return x?.current===criminal&&x.ready===1190&&!x.loading&&x.pressed===criminal},'both criminal sources did not land together');
-    assert(await ev('document.querySelector("#app h1")?.textContent==="刑事诉讼法学"&&document.querySelector("#app").classList.contains("subject-home-arriving")'),'ready panel did not show the correct title with the local transition');
-    assert(!(await state()).anim,'the full-page transition must not replay');
+    assert(await ev('document.querySelector("#app h1")?.textContent==="刑事诉讼法学"&&document.querySelector("#hub-home-normal").style.maskImage.includes("135deg")&&!document.querySelector("#app").style.maskImage'),'ready subject must use a diagonal sweep on the exercises, not the full page');
+    const firstMask=await ev('document.querySelector("#hub-home-normal").style.maskImage');
+    await sleep(55);
+    assert(await ev('document.querySelector("#hub-home-normal").style.maskImage')!==firstMask,'subject mask did not move');
+    await until(()=>ev('!document.querySelector("#hub-home-normal").style.maskImage'),'subject mask did not clear after completing');
+    for(const tab of ['knowledge','mine']){
+     await ev(`document.getElementById('hub-'+${JSON.stringify(tab)}).click()`);
+     assert(await ev('document.querySelector("#app").style.maskImage.includes("135deg")'),'bottom '+tab+' lost its original diagonal sweep');
+     await until(()=>ev('!document.querySelector("#app").style.maskImage'),'bottom transition did not settle');
+    }
+    await c('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+    await ev('document.getElementById("hub-home").click()');
+    await until(()=>ev('currentView==="home"'),'reduced-motion navigation did not switch');
+    assert(await ev('!document.querySelector("#app").style.maskImage'),'bottom transition failed to honor reduced motion');
     await send('Target.closeTarget',{targetId});
-    console.log('Home subject switch security → criminal: pending shell, two parallel sources, 1190 loaded and local transition verified');
+    console.log('Home subject switch security → criminal: 1190 loaded; moving local diagonal, original bottom diagonal, and reduced motion verified');
     continue;
    }
    if((await state()).current!==mgmt)await click(mgmt);

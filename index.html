@@ -372,10 +372,8 @@ html.studyhub-native body.hub-dark #quiz-sticky-header{background:#080c14!import
 .subject-wait-shapes i{height:88px;border-radius:18px;background:#ffffff87}
 .subject-wait-shapes i:first-child{height:53px;border-radius:26px}
 .hub-dark .subject-wait-shapes i{background:#ffffff0a}
-.subject-home-arriving :is(.hub-search,#hub-home-normal){animation:study-subject-arrival 170ms cubic-bezier(.23,.73,.28,1) both}
 @keyframes study-subject-placeholders{from{opacity:0}to{opacity:1}}
-@keyframes study-subject-arrival{from{opacity:.78;translate:0 4px}to{opacity:1;translate:0 0}}
-@media(prefers-reduced-motion:reduce){.subject-wait-shapes,.subject-home-arriving :is(.hub-search,#hub-home-normal){animation:none}}
+@media(prefers-reduced-motion:reduce){.subject-wait-shapes{animation:none}}
 .subject-wait-spinner{width:14px;height:14px;border:1.5px solid currentColor;border-right-color:transparent;border-radius:50%;opacity:.75;animation:subject-wait-turn .85s linear infinite}
 .hub-dark .subject-wait{color:#f0f1f7}.hub-dark .subject-wait p{color:#b8becb}
 .hub-dark #subject-load-status{color:#f4bd81}
@@ -1211,7 +1209,7 @@ if(!['light','ice','dark'].includes(currentTheme))currentTheme='ice';
 // FMV radial reveal + Lily portfolio independent viewport entrances.
 const hubMotionReduced=matchMedia('(prefers-reduced-motion: reduce)');
 let hubThemeTransition=null,hubNavOrigin=null,hubPageAnimation=null,hubWave=null;
-let hubDiagonalFrame=0,hubDiagonalGeneration=0;
+let hubDiagonalFrame=0,hubDiagonalGeneration=0,hubDiagonalTarget=null;
 const hubRevealStates=new Map();
 let hubRevealFrame=0;
 function hubPoint(event,element){
@@ -1241,19 +1239,21 @@ function revealHubThemeFallback(point){
     playHubWave(point);
 }
 // Tab navigation uses a soft diagonal page turn, not a touch-origin ripple.
-const HUB_TAB_TURN_MS=500;
+const HUB_TAB_TURN_MS=500,HUB_SUBJECT_TURN_MS=260;
 function stopHubDiagonal(){
     ++hubDiagonalGeneration;cancelAnimationFrame(hubDiagonalFrame);hubDiagonalFrame=0;
-    const app=document.getElementById('app');
+    const app=hubDiagonalTarget;hubDiagonalTarget=null;
+    if(!app)return;
     app.style.removeProperty('mask-image');
     app.style.removeProperty('-webkit-mask-image');
     app.style.removeProperty('clip-path');
     app.style.removeProperty('opacity');
 }
-function revealHubDiagonal(){
+function revealHubDiagonal(app=document.getElementById('app'),duration=HUB_TAB_TURN_MS,headStart=0){
     stopHubDiagonal();
-    if(hubMotionReduced.matches)return;
-    const app=document.getElementById('app'),generation=hubDiagonalGeneration;
+    if(hubMotionReduced.matches||!app||document.hidden)return;
+    hubDiagonalTarget=app;
+    const generation=hubDiagonalGeneration;
     const maskSupported=typeof CSS!=='undefined'&&(CSS.supports('mask-image','linear-gradient(135deg,black,transparent)')||CSS.supports('-webkit-mask-image','linear-gradient(135deg,black,transparent)'));
     const clipSupported=typeof CSS!=='undefined'&&CSS.supports('clip-path','polygon(0 0,100% 0,0 100%)');
     let started=null;
@@ -1280,16 +1280,18 @@ function revealHubDiagonal(){
             app.style.opacity=String(Math.min(1,progress*3));
         }else app.style.opacity=String(ease);
     }
-    draw(0);
+    draw(headStart);
     const tick=now=>{
         if(generation!==hubDiagonalGeneration)return;
         if(started===null)started=now;
-        const p=Math.min(1,(now-started)/HUB_TAB_TURN_MS);
-        if(p>=1){stopHubDiagonal();return;}
-        draw(p);hubDiagonalFrame=requestAnimationFrame(tick);
+        const p=Math.min(1,(now-started)/duration);
+        if(p>=1||!app.isConnected){stopHubDiagonal();return;}
+        draw(headStart+(1-headStart)*p);hubDiagonalFrame=requestAnimationFrame(tick);
     };
     hubDiagonalFrame=requestAnimationFrame(tick);
 }
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopHubDiagonal();});
+hubMotionReduced.addEventListener?.('change',stopHubDiagonal);
 function clearHubReveals(){
     cancelAnimationFrame(hubRevealFrame);hubRevealFrame=0;
     for(const [el,state] of hubRevealStates){state.animation?.cancel();el.classList.remove('hub-waiting');el.removeAttribute('data-hub-reveal');}
@@ -1680,7 +1682,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)reconcileS
 subjectReduced.addEventListener?.('change',reconcileSubjectRail);
 
 function showSubject(subject, questions) {
-    const subjectChanged=currentSubject!==subject||!!requestedSubject;
+    const subjectChanged=ALL_QUESTIONS.length>0&&currentSubject!==subject;
     if(currentSubject!==subject)collapsedSections=new Set(['kp-section']);
     currentSubject = subject;
     STORAGE_KEY = 'studyhub_progress_' + subject;
@@ -3875,12 +3877,10 @@ function render(options={}) {
         for (const tab of hubRail.querySelectorAll('[data-tab]')) tab.tabIndex = tab.dataset.tab === currentView ? 0 : -1;
     } else app.removeAttribute('aria-labelledby');
     syncSubjectRail();
-    app.classList.remove('subject-home-arriving');
     if (currentView === 'home') {
         app.innerHTML = requestedSubject
             ? '<section class="subject-wait" aria-labelledby="subject-wait-title"><h1 id="subject-wait-title">'+escapeContentHtml(subjectLabel(requestedSubject))+'</h1><p role="status"><span class="subject-wait-spinner" aria-hidden="true"></span>正在载入题库…</p><div class="subject-wait-shapes" aria-hidden="true"><i></i><i></i><i></i></div></section>'
             : renderHome();
-        if(options.subjectChanged&&!requestedSubject)app.classList.add('subject-home-arriving');
         // 生成星空
         const starsEl = document.getElementById('home-stars');
         if (starsEl && !starsEl.children.length) {
@@ -3904,6 +3904,11 @@ function render(options={}) {
     finishThemeChoiceDrawer();
     setupHubReveals(pageTurning||!!options.subjectCommit);
     if(pageTurning)revealHubDiagonal();
+    else if(currentView==='home'&&options.subjectChanged&&!requestedSubject){
+        // Use the bottom tabs’ same sweep, only on the ready question list. Heading and search are already live.
+        const list=app.querySelector('#hub-home-normal');
+        if(list&&!list.hidden)revealHubDiagonal(list,HUB_SUBJECT_TURN_MS,.19);
+    }
 }
 
 (async function init() {
