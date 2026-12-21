@@ -515,8 +515,8 @@ function setQuizPopover(next,immediate=false){
  if(next===quizPopover&&!immediate)return;
  const old=quizPopover,fromView=quizVisual(old),target=quizVisual(next);
  const running=quizMorph;
- const currentOpacity=running?getComputedStyle(running.shell).opacity:'1';
- const from=running?quizBox(running.shell):fromView&&!fromView.hidden?quizBox(fromView):quizBox(plus,true);
+ const currentOpacity=running?getComputedStyle(running.edge).opacity:'1';
+ const from=running?quizBox(running.edge):fromView&&!fromView.hidden?quizBox(fromView):quizBox(plus,true);
  let outgoing=quizSnapshot(fromView),outBox=from;
  if(running){
   // Use the currently revealed layer, not the stale destination, on a rapid reversal.
@@ -546,28 +546,35 @@ function setQuizPopover(next,immediate=false){
  if(!from.width||!to.width){finish();return}
  const incoming=quizSnapshot(target);
  const shell=el('div','quiz-popover-morph');shell.setAttribute('aria-hidden','true');shell.inert=true;
+ const edge=el('span','quiz-morph-glass'),windowMask=el('div','quiz-morph-window');
+ shell.append(edge,windowMask);
  const swap=!!old&&!!next&&old!==next;
  shell.dataset.phase=next?(swap?'swap':'open'):'close';
- const layer=(copy,role)=>{
-  if(!copy)return null;
-  const n=el('div','quiz-morph-mask');n.dataset.layer=role;n.append(copy);shell.append(n);return n;
- };
- const oldMask=layer(outgoing,'previous'),newMask=layer(incoming,'next');
- form.append(shell);target?.classList.add('quiz-morph-ghost');
+ const left=Math.floor(Math.min(from.left,to.left)),top=Math.floor(Math.min(from.top,to.top));
+ const width=Math.ceil(Math.max(from.left+from.width,to.left+to.width)-left);
+ const height=Math.ceil(Math.max(from.top+from.height,to.top+to.height)-top);
  const px=r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[k,v+'px']));
+ Object.assign(shell.style,px({left,top,width,height}));
+ const layer=(copy,role,box)=>{
+  if(!copy)return null;
+  const n=el('div','quiz-morph-mask');n.dataset.layer=role;
+  Object.assign(copy.style,px({left:Math.round(box.left-left),top:Math.round(box.top-top)}));
+  n.append(copy);windowMask.append(n);return n;
+ };
+ const oldMask=layer(outgoing,'previous',outBox),newMask=layer(incoming,'next',to);
+ form.append(shell);target?.classList.add('quiz-morph-ghost');
  const duration=next?(swap?450:330):500;
  const easing='cubic-bezier(.20,.72,.21,1)';
- const radiusStart=String(Math.min(22,from.height/2))+'px',radiusEnd=String(Math.min(22,to.height/2))+'px';
- const shape=shell.animate([{...px(from),borderRadius:radiusStart,opacity:running?currentOpacity:old?1:.55},
-  {...px(to),borderRadius:radiusEnd,opacity:1}],{duration,easing,fill:'both'});
- const animations=[shape];
- // Keep the text in form coordinates while its rounded mask changes size and position.
- const pin=(copy,box)=>{
-  if(!copy)return;
-  const at=r=>'translate3d('+(box.left-r.left)+'px,'+(box.top-r.top)+'px,0)';
-  animations.push(copy.animate([{transform:at(from)},{transform:at(to)}],{duration,easing,fill:'both'}));
- };
- pin(outgoing,outBox);pin(incoming,to);
+ const local=r=>px({...r,left:r.left-left,top:r.top-top});
+ const radius=r=>Math.min(22,r.height/2);
+ const inset=r=>'inset('+[r.top-top,left+width-r.left-r.width,top+height-r.top-r.height,r.left-left].map(v=>Math.max(0,v)+'px').join(' ')+' round '+radius(r)+'px)';
+ const options={duration,easing,fill:'both'};
+ const shape=edge.animate([{...local(from),borderRadius:radius(from)+'px',opacity:running?currentOpacity:old?1:.55},
+  {...local(to),borderRadius:radius(to)+'px',opacity:1}],options);
+ // The glass outline moves. Text lives on a fixed plane, so there is no opposing
+ // layout and translate transform to snap separately on Android WebView.
+ const mask=windowMask.animate([{clipPath:inset(from)},{clipPath:inset(to)}],options);
+ const animations=[shape,mask];
  if(swap&&oldMask&&newMask){
   // Complementary polygons share the same mask boundary, in opposite directions.
   const forward=next==='effort',startTop=forward?0:135,startBottom=forward?-35:100;
@@ -587,7 +594,7 @@ function setQuizPopover(next,immediate=false){
   oldMask.remove();newMask.dataset.visible='1';
  }else if(newMask)newMask.dataset.visible='1';
  else if(oldMask)oldMask.dataset.visible='1';
- const active={shell,animations};quizMorph=active;
+ const active={shell,edge,animations};quizMorph=active;
  shape.finished.then(()=>{if(quizMorph===active)finish()},()=>{});
 }
 function clearAttachment(){
