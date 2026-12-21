@@ -454,11 +454,12 @@ body.dark .map-agent-host,.map-agent-host.agent-dark{--agent-emphasis:#c4b5fd;--
 .map-agent-host.agent-dark .quiz-popover-morph,body.dark .map-agent-host .quiz-popover-morph{
  background:rgba(31,39,54,.87);box-shadow:0 12px 34px #0007,inset 0 0 0 1px #ffffff24;
 }
+.map-agent-host .quiz-popover-morph .quiz-morph-mask{position:absolute;inset:0;pointer-events:none}
 .map-agent-host .quiz-popover-morph .quiz-morph-copy{
  position:absolute!important;inset:0 auto auto 0!important;max-height:none!important;
  background:transparent!important;border-color:transparent!important;box-shadow:none!important;
  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;pointer-events:none!important;
- overflow:hidden!important;transition:none!important;
+ overflow:hidden!important;transition:none!important;will-change:transform;
 }
 @media(prefers-reduced-transparency:reduce){
  .map-agent-host .quiz-popover-morph{background:var(--agent-surface);backdrop-filter:none;-webkit-backdrop-filter:none}

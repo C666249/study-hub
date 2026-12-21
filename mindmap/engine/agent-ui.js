@@ -499,6 +499,12 @@ function quizSnapshot(view){
  clone.scrollTop=view.scrollTop;
  return clone;
 }
+function quizMaskCoverage(mask){
+ const wipe=mask?._quizWipe;
+ if(!wipe)return Number(mask?.dataset.visible||0);
+ const time=wipe.anim.effect?.getComputedTiming().progress||0;
+ return wipe.from===0?time:1-time;
+}
 function stopQuizMorph(){
  if(!quizMorph)return;
  const m=quizMorph;quizMorph=null;
@@ -511,15 +517,12 @@ function setQuizPopover(next,immediate=false){
  const running=quizMorph;
  const currentOpacity=running?getComputedStyle(running.shell).opacity:'1';
  const from=running?quizBox(running.shell):fromView&&!fromView.hidden?quizBox(fromView):quizBox(plus,true);
- let outgoing=quizSnapshot(fromView);
+ let outgoing=quizSnapshot(fromView),outBox=from;
  if(running){
+  // Use the currently revealed layer, not the stale destination, on a rapid reversal.
   const visible=[...running.shell.querySelectorAll('.quiz-morph-copy')]
-   .map(n=>[n,Number(getComputedStyle(n).opacity)]).sort((a,b)=>b[1]-a[1])[0];
-  if(visible&&visible[1]>.10){
-   outgoing=visible[0].cloneNode(true);
-   outgoing.style.opacity=String(visible[1]);
-   outgoing.style.transform=getComputedStyle(visible[0]).transform;
-  }
+   .sort((a,b)=>quizMaskCoverage(b.parentElement)-quizMaskCoverage(a.parentElement))[0];
+  if(visible){outgoing=visible.cloneNode(true);outBox=quizBox(visible);}
  }
  stopQuizMorph();quizPopover=next;
  if(fromView&&fromView.contains(document.activeElement))(old==='effort'?modeTrigger:plus).focus({preventScroll:true});
@@ -543,20 +546,47 @@ function setQuizPopover(next,immediate=false){
  if(!from.width||!to.width){finish();return}
  const incoming=quizSnapshot(target);
  const shell=el('div','quiz-popover-morph');shell.setAttribute('aria-hidden','true');shell.inert=true;
- if(outgoing)shell.append(outgoing);
- if(incoming)shell.append(incoming);
+ const swap=!!old&&!!next&&old!==next;
+ shell.dataset.phase=next?(swap?'swap':'open'):'close';
+ const layer=(copy,role)=>{
+  if(!copy)return null;
+  const n=el('div','quiz-morph-mask');n.dataset.layer=role;n.append(copy);shell.append(n);return n;
+ };
+ const oldMask=layer(outgoing,'previous'),newMask=layer(incoming,'next');
  form.append(shell);target?.classList.add('quiz-morph-ghost');
  const px=r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[k,v+'px']));
- const swap=!!old&&!!next&&old!==next;
- const direction=next==='effort'?1:-1,duration=swap?410:330;
+ const duration=next?(swap?450:330):500;
+ const easing='cubic-bezier(.20,.72,.21,1)';
  const radiusStart=String(Math.min(22,from.height/2))+'px',radiusEnd=String(Math.min(22,to.height/2))+'px';
- const shape=shell.animate([{...px(from),borderRadius:radiusStart,opacity:running?currentOpacity:old?1:.45},
-  {...px(to),borderRadius:radiusEnd,opacity:next?1:.1}],{duration,easing:'cubic-bezier(.20,.72,.21,1)',fill:'both'});
+ const shape=shell.animate([{...px(from),borderRadius:radiusStart,opacity:running?currentOpacity:old?1:.55},
+  {...px(to),borderRadius:radiusEnd,opacity:1}],{duration,easing,fill:'both'});
  const animations=[shape];
- if(outgoing)animations.push(outgoing.animate([{opacity:outgoing.style.opacity||1,transform:outgoing.style.transform||'none'},
-  {opacity:0,transform:swap?'translateX('+(-direction*28)+'px)':'none'}],{duration:swap?245:200,easing:'ease-in-out',fill:'both'}));
- if(incoming)animations.push(incoming.animate([{opacity:0,transform:swap?'translateX('+(direction*30)+'px)':'none'},
-  {opacity:1,transform:'none'}],{duration:swap?300:240,delay:swap?95:70,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'}));
+ // Keep the text in form coordinates while its rounded mask changes size and position.
+ const pin=(copy,box)=>{
+  if(!copy)return;
+  const at=r=>'translate3d('+(box.left-r.left)+'px,'+(box.top-r.top)+'px,0)';
+  animations.push(copy.animate([{transform:at(from)},{transform:at(to)}],{duration,easing,fill:'both'}));
+ };
+ pin(outgoing,outBox);pin(incoming,to);
+ if(swap&&oldMask&&newMask){
+  // Complementary polygons share the same mask boundary, in opposite directions.
+  const forward=next==='effort',startTop=forward?0:135,startBottom=forward?-35:100;
+  const endTop=forward?135:0,endBottom=forward?100:-35;
+  const west=(x,y)=>'polygon(0 0, '+x+'% 0, '+y+'% 100%, 0 100%)';
+  const east=(x,y)=>'polygon('+x+'% 0, 100% 0, 100% 100%, '+y+'% 100%)';
+  const left=forward?newMask:oldMask,right=forward?oldMask:newMask;
+  const animOptions={duration:345,delay:75,easing:'cubic-bezier(.25,.72,.25,1)',fill:'both'};
+  const leftWipe=left.animate([{clipPath:west(startTop,startBottom)},{clipPath:west(endTop,endBottom)}],animOptions);
+  const rightWipe=right.animate([{clipPath:east(startTop,startBottom)},{clipPath:east(endTop,endBottom)}],animOptions);
+  animations.push(leftWipe,rightWipe);
+  left.dataset.visible=forward?'0':'1';right.dataset.visible=forward?'1':'0';
+  // An interruption reads each animation's phase and retains the more visible side.
+  left._quizWipe={anim:leftWipe,from:forward?0:1};
+  right._quizWipe={anim:rightWipe,from:forward?1:0};
+ }else if(newMask&&oldMask){
+  oldMask.remove();newMask.dataset.visible='1';
+ }else if(newMask)newMask.dataset.visible='1';
+ else if(oldMask)oldMask.dataset.visible='1';
  const active={shell,animations};quizMorph=active;
  shape.finished.then(()=>{if(quizMorph===active)finish()},()=>{});
 }

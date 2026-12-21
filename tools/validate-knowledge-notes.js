@@ -60,7 +60,9 @@ async function probe({width,height,image,capture,dark}){
  tap(modeKey);
  if(!reduce){
   const transition=find('.quiz-popover-morph');
-  assert(transition && transition.querySelectorAll('.quiz-morph-copy').length===2,'switch lacks same surface and two push layers');
+  assert(transition && transition.querySelectorAll('.quiz-morph-copy').length===2,'switch lacks same surface and two masked layers');
+  const clips=[...transition.querySelectorAll('.quiz-morph-mask')].flatMap(x=>x.getAnimations()).map(x=>x.effect.getKeyframes());
+  assert(clips.length===2&&clips.every(v=>v.some(k=>k.clipPath?.includes('polygon'))),'missing complementary diagonal wipe');
   await wait(105);
   assert(transition.isConnected && transition.getBoundingClientRect().width>sizeBefore.width,'shared glass width does not morph');
  }
@@ -68,12 +70,17 @@ async function probe({width,height,image,capture,dark}){
  assert(document.activeElement===input,'mode switch changed editor focus');
  tap(plus);
  await until(()=>!tray.hidden&&!find('.quiz-popover-morph'),'opposite morph did not settle');
+ const fixed=tray.querySelector('.sh-note-agent-trigger').getBoundingClientRect();
  tap(plus);
  if(!reduce){
-  await wait(45);
+  await wait(135);
   const folding=find('.quiz-popover-morph'),b=folding?.getBoundingClientRect();
   assert(b&&b.width<sizeBefore.width&&b.height<sizeBefore.height,'dismiss is not a four-sided shrink');
-  const trigger=plus.getBoundingClientRect(), target=folding.getAnimations()[0].effect.getKeyframes().at(-1), parent=find('.map-agent-form').getBoundingClientRect();
+  const copy=folding.querySelector('.sh-note-agent-trigger').getBoundingClientRect(),shape=folding.getAnimations()[0];
+  assert(shape.effect.getTiming().duration===500,'close duration is not 0.5s');
+  assert(Math.abs(copy.left-fixed.left)<1.5&&Math.abs(copy.top-fixed.top)<1.5&&Math.abs(copy.width-fixed.width)<1.5,
+   'closing moved or squeezed the content instead of masking it');
+  const trigger=plus.getBoundingClientRect(), target=shape.effect.getKeyframes().at(-1), parent=find('.map-agent-form').getBoundingClientRect();
   assert(Math.abs(parseFloat(target.left)+parent.left+3-(trigger.left+trigger.width/2))<1.5
    && Math.abs(parseFloat(target.top)+parent.top+3-(trigger.top+trigger.height/2))<1.5,'closing center misses the plus');
  }
