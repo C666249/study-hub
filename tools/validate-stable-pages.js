@@ -191,16 +191,22 @@ assert.match(source,/\(entry\.s\.bankSubject\?\?entry\.s\.name\)!==currentSubjec
 assert.match(source,/function refreshStudyContent\(/);
 // Unstamped pages still revalidate. Immutable deployment URLs can use the browser cache.
 assert.match(source,/if\(studyHubRevision&&url\.origin===location\.origin\)url\.searchParams\.set\('rev',studyHubRevision\)/);
-assert.match(source,/fetch\(versionStudyUrl\(path\),\{cache:studyHubRevision\?'default':'no-cache'/);
+assert.match(source,/const revision=studyHubBankRevisions\[path\]\|\|studyHubRevision/);
+assert.match(source,/return \{url:url.href,cache:revision\?'default':'no-cache'\}/);
 const legalCorrection=load('mindmap/chapters/criminal-procedure/book-p221/chapter.js','KnowledgeChapter');
 assert.equal(nodesByChapter.get('criminal-procedure/book-p221').get('root-3-4'),'撤销附条件不起诉并起诉，或期满不起诉');
 assert.ok(legalCorrection.nodeTitleAliases?.['root-3-4']?.includes('撤销起诉还是期满不起诉'),'Preserve bookmarked deep link to the exact corrected node');
 console.log('Validated '+Object.keys(links).length+' precise question-to-node links and canonical entries');
 if(process.argv[2]==='--prepare'){
  const rev=process.argv[3];assert.match(rev,/^[a-f0-9]{40}$/);
+ const {createHash}=require('node:crypto');
+ const bankRevisions=Object.fromEntries(Object.values(banks).flat().map(url=>[
+  url,createHash('sha256').update(fs.readFileSync(path.join(root,local(url)))).digest('hex').slice(0,20)
+ ]));
  for(const p of pages){
   let html=read(p);
   html=html.replace(/<head(?:\s[^>]*)?>/i,m=>m+'<meta name="studyhub-revision" content="'+rev+'">');
+  if(p==='index.html')html=html.replace('</head>',()=>'<script type="application/json" id="studyhub-bank-revisions">'+JSON.stringify(bankRevisions).replace(/</g,'\\u003c')+'</script>\n</head>');
   // Version only local JS/CSS. Historical demos and Lab are not touched.
   html=html.replace(/(<(?:script|link)\b[^>]*?\b(?:src|href)=")([^"]+)(")/g,(m,a,url,b)=>{
     if(/^(?:https?:|\/\/|data:|#)/.test(url)||!/\.(?:js|mjs|css)(?:[?#]|$)/i.test(url))return m;

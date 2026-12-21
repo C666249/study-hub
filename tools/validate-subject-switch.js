@@ -10,7 +10,7 @@ const bank='/study-hub/data/public-security-hukou.json';
 const types={'.json':'application/json','.js':'application/javascript','.css':'text/css','.html':'text/html','.svg':'image/svg+xml'};
 async function validateSubjectSwitch(){
  const tmp=await mkdtemp(path.join(tmpdir(),'studyhub-subject-switch-'));
- let count=0,reply=false;const waiters=[];
+ let count=0,reply=false,split=false,mains=0,archives=0;const waiters=[];
  const server=createServer(async(req,res)=>{
   try{
    const url=new URL(req.url,'http://localhost'),name=decodeURIComponent(url.pathname);
@@ -20,6 +20,8 @@ async function validateSubjectSwitch(){
     if(reply===false)await new Promise(resolve=>waiters.push(resolve));
     if(reply===503){res.writeHead(503).end('unavailable');return}
    }
+   if(split&&name.endsWith('/刑事诉讼法学.json'))mains++;
+   if(split&&name.endsWith('/criminal-procedure-finals.json')){archives++;await new Promise(resolve=>waiters.push(resolve));}
    const file=path.join(root,name.slice('/study-hub/'.length)||'index.html');
    const body=await readFile(file);
    res.writeHead(200,{'content-type':types[path.extname(file)]||'application/octet-stream','cache-control':'no-store'}).end(body);
@@ -45,8 +47,8 @@ async function validateSubjectSwitch(){
  const deadline=setTimeout(()=>{abort(Error('Subject-switch Chromium test timed out'));chrome.kill()},38000);
  const release=status=>{reply=status;for(const resolve of waiters.splice(0))resolve()};
  try{
-  for(const [name,warm] of [['cold',false],['prefetch',true]]){
-   count=0;reply=false;
+  for(const [name,warm,reverse] of [['cold',false,false],['prefetch',true,false],['两份刑诉题库',false,true]]){
+   count=0;reply=reverse?200:false;split=reverse;
    const {targetId}=await send('Target.createTarget',{url:'about:blank'});
    const {sessionId}=await send('Target.attachToTarget',{targetId,flatten:true});
    const c=(method,args)=>send(method,args,sessionId);
@@ -62,7 +64,7 @@ async function validateSubjectSwitch(){
    await c('Network.enable',{});
    await c('Network.setBlockedURLs',{urls:['https://*']});
    await c('Page.addScriptToEvaluateOnNewDocument',{source:
-    'localStorage.setItem("studyhub_last_subject","管理学");Object.defineProperty(navigator,"connection",{configurable:true,value:{saveData:'+(!warm)+',effectiveType:"4g"}});'});
+    'localStorage.setItem("studyhub_last_subject",'+JSON.stringify(reverse?'治安管理学':'管理学')+');Object.defineProperty(navigator,"connection",{configurable:true,value:{saveData:'+(!warm)+',effectiveType:"4g"}});'});
    await c('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/study-hub/'});
    const state=()=>ev(`typeof currentSubject!=='string'?null:({
     current:currentSubject,wanted:requestedSubject,pressed:document.querySelector('.subject-pill[aria-pressed=true]')?.dataset.subject,
@@ -74,6 +76,24 @@ async function validateSubjectSwitch(){
    const click=(subject)=>ev(`[...document.querySelectorAll('.subject-pill')].find(b=>b.dataset.subject===${JSON.stringify(subject)}).click()`);
    await until(async()=>{const x=await state().catch(()=>null);return x&&!x.wanted&&x.ready>0},'starting subject did not load');
    await ev('Object.defineProperty(navigator,"connection",{configurable:true,value:{saveData:'+(!warm)+',effectiveType:"4g"}})');
+   if(reverse){
+    const criminal='刑事诉讼法学';
+    if((await state()).current!==security)await click(security);
+    await until(async()=>{const x=await state();return x?.current===security&&x.ready===449},'security starting content missing');
+    await click(criminal);
+    const pending=await state();
+    assert(pending.pressed===criminal&&pending.loading===criminal&&!pending.oldExercises,'criminal pending must replace the security suites immediately');
+    await until(()=>mains===1&&archives===1,'criminal parts were not requested in parallel');
+    const partial=await state();
+    assert(partial.current===security&&partial.loading===criminal&&!partial.oldExercises,'one part must not commit or reveal the old suites');
+    release(200);
+    await until(async()=>{const x=await state();return x?.current===criminal&&x.ready===1190&&!x.loading&&x.pressed===criminal},'both criminal sources did not land together');
+    assert(await ev('document.querySelector("#app h1")?.textContent==="刑事诉讼法学"&&document.querySelector("#app").classList.contains("subject-home-arriving")'),'ready panel did not show the correct title with the local transition');
+    assert(!(await state()).anim,'the full-page transition must not replay');
+    await send('Target.closeTarget',{targetId});
+    console.log('Home subject switch security → criminal: pending shell, two parallel sources, 1190 loaded and local transition verified');
+    continue;
+   }
    if((await state()).current!==mgmt)await click(mgmt);
    await until(async()=>{const x=await state();return x?.current===mgmt&&x.ready>=400},'management did not load');
    if(warm){await until(()=>count===1,'adjacent bank did not prefetch');}

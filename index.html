@@ -365,9 +365,17 @@ html.studyhub-native body.hub-dark #quiz-sticky-header{background:#080c14!import
 #local-bank-picker:empty,#subject-load-status:empty { display:none; }
 #local-bank-picker select { width:100%; margin-top:6px; padding:9px 12px; border-radius:13px; background:rgba(255,255,255,.78); color:#78615f; font-size:13px; }
 #subject-load-status { margin:5px 8px 0; font-size:12px; color:#b45309; }
-.subject-wait{max-width:448px;margin:0 auto;padding:28px 22px;color:#42363c}
-.subject-wait h1{font-size:clamp(20px,5vw,25px);font-weight:750;margin:0}
-.subject-wait p{display:flex;align-items:center;gap:9px;margin:12px 0 0;font-size:14px;color:#756971}
+.subject-wait{max-width:448px;margin:0 auto;padding:24px 16px;color:#111827;text-align:center}
+.subject-wait h1{font-size:24px;line-height:32px;font-weight:800;margin:0;letter-spacing:-.025em}
+.subject-wait p{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0 0;font-size:12px;min-height:18px;color:#756971}
+.subject-wait-shapes{display:grid;gap:12px;margin-top:24px;animation:study-subject-placeholders 140ms ease-out 130ms both}
+.subject-wait-shapes i{height:88px;border-radius:18px;background:#ffffff87}
+.subject-wait-shapes i:first-child{height:53px;border-radius:26px}
+.hub-dark .subject-wait-shapes i{background:#ffffff0a}
+.subject-home-arriving :is(.hub-search,#hub-home-normal){animation:study-subject-arrival 170ms cubic-bezier(.23,.73,.28,1) both}
+@keyframes study-subject-placeholders{from{opacity:0}to{opacity:1}}
+@keyframes study-subject-arrival{from{opacity:.78;translate:0 4px}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:reduce){.subject-wait-shapes,.subject-home-arriving :is(.hub-search,#hub-home-normal){animation:none}}
 .subject-wait-spinner{width:14px;height:14px;border:1.5px solid currentColor;border-right-color:transparent;border-radius:50%;opacity:.75;animation:subject-wait-turn .85s linear infinite}
 .hub-dark .subject-wait{color:#f0f1f7}.hub-dark .subject-wait p{color:#b8becb}
 .hub-dark #subject-load-status{color:#f4bd81}
@@ -1480,6 +1488,15 @@ const SUBJECT_LIST = [...new Set(['刑事诉讼法学','治安管理学','管理
 const SUBJECT_DATA = Object.fromEntries(SUBJECT_LIST.map(s => [s, null]));
 // Stable-only illustrated bank; legacy and Lab retain their existing data sources.
 const studyHubRevision=document.querySelector('meta[name="studyhub-revision"]')?.content||'';
+// Published bank URLs change only when their own content changes, not for a UI-only deploy.
+let studyHubBankRevisions=Object.create(null);
+try{studyHubBankRevisions=JSON.parse(document.getElementById('studyhub-bank-revisions')?.textContent||'{}');}catch{}
+function studyBankRequest(path){
+    const revision=studyHubBankRevisions[path]||studyHubRevision;
+    const url=new URL(path,document.baseURI);
+    if(revision&&url.origin===location.origin)url.searchParams.set('rev',revision);
+    return {url:url.href,cache:revision?'default':'no-cache'};
+}
 function versionStudyUrl(value,base=document.baseURI){
     const url=new URL(value,base);
     if(studyHubRevision&&url.origin===location.origin)url.searchParams.set('rev',studyHubRevision);
@@ -1493,7 +1510,8 @@ function loadBuiltInQuestions(subject,background=false){
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
     // Only a complete, valid bank may replace the active set. Revisioned Pages URLs can reuse browser cache.
     const load=Promise.all([].concat(SUBJECT_BANKS[subject]).map(async path=>{
-        const response=await fetch(versionStudyUrl(path),{cache:studyHubRevision?'default':'no-cache',
+        const resource=studyBankRequest(path);
+        const response=await fetch(resource.url,{cache:resource.cache,
             signal:controller.signal,priority:background?'low':'auto'});
         if(!response.ok)throw new Error('HTTP '+response.status);
         const rows=await response.json();
@@ -1662,6 +1680,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)reconcileS
 subjectReduced.addEventListener?.('change',reconcileSubjectRail);
 
 function showSubject(subject, questions) {
+    const subjectChanged=currentSubject!==subject||!!requestedSubject;
     if(currentSubject!==subject)collapsedSections=new Set(['kp-section']);
     currentSubject = subject;
     STORAGE_KEY = 'studyhub_progress_' + subject;
@@ -1673,7 +1692,7 @@ function showSubject(subject, questions) {
     requestedSubject = null;
     document.getElementById('subject-load-status').textContent='';
     if (currentView === 'home') {
-        searchQuery = ''; savedScrollY = 0; window.scrollTo(0,0);render({subjectCommit:true});
+        searchQuery = ''; savedScrollY = 0; window.scrollTo(0,0);render({subjectCommit:true,subjectChanged});
         warmStudyHome(questions);warmAdjacentSubject();
     } else render();
 }
@@ -3856,10 +3875,12 @@ function render(options={}) {
         for (const tab of hubRail.querySelectorAll('[data-tab]')) tab.tabIndex = tab.dataset.tab === currentView ? 0 : -1;
     } else app.removeAttribute('aria-labelledby');
     syncSubjectRail();
+    app.classList.remove('subject-home-arriving');
     if (currentView === 'home') {
         app.innerHTML = requestedSubject
-            ? '<section class="subject-wait" aria-labelledby="subject-wait-title"><h1 id="subject-wait-title">'+escapeContentHtml(subjectLabel(requestedSubject))+'</h1><p role="status"><span class="subject-wait-spinner" aria-hidden="true"></span>正在载入题库…</p></section>'
+            ? '<section class="subject-wait" aria-labelledby="subject-wait-title"><h1 id="subject-wait-title">'+escapeContentHtml(subjectLabel(requestedSubject))+'</h1><p role="status"><span class="subject-wait-spinner" aria-hidden="true"></span>正在载入题库…</p><div class="subject-wait-shapes" aria-hidden="true"><i></i><i></i><i></i></div></section>'
             : renderHome();
+        if(options.subjectChanged&&!requestedSubject)app.classList.add('subject-home-arriving');
         // 生成星空
         const starsEl = document.getElementById('home-stars');
         if (starsEl && !starsEl.children.length) {
