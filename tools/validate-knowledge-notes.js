@@ -39,6 +39,13 @@ async function probe({width,height,image,capture,dark}){
  assert(rows[0].querySelectorAll('svg').length===2&&rows[2].querySelector('svg'),'missing hand-drawn icons');
  const notePill=rows[2].querySelector('.sh-note-agent-trigger'),pillStyle=getComputedStyle(notePill);
  assert(pillStyle.borderRadius==='999px'&&pillStyle.boxShadow!=='none'&&pillStyle.backgroundImage.includes('linear-gradient'),'top notes action lost the raised capsule material');
+ const actions=rows.flatMap(row=>[...row.querySelectorAll('button')]);
+ assert(actions.length===5,'expected five visible action capsules');
+ for(const button of actions){
+  const style=getComputedStyle(button);
+  for(const prop of ['borderRadius','boxShadow','backgroundImage','minHeight','padding','color','fontWeight'])
+   assert(style[prop]===pillStyle[prop],'capsule style mismatch: '+button.textContent+' '+prop);
+ }
  assert(document.activeElement===input,'plus moved the composer focus');
  await shot('01-quiz-plus-tray');
  tap(plus);await wait(35);tap(plus);await until(()=>tray.style.height==='auto'&&!tray.hidden,'rapid reversal failed');
