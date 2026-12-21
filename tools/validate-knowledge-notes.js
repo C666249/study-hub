@@ -33,10 +33,12 @@ async function probe({width,height,image,capture,dark}){
  offer();
  await until(()=>tray.style.height==='auto','three-tier drawer did not settle');
  const rows=[...tray.querySelectorAll('.agent-tray-tier')];
- assert(rows.length===3&&rows.map(r=>r.dataset.tier).join('|')==='attachments|note|prompts','wrong action order');
- assert(rows.map(r=>r.textContent).join('|')==='文件图片|整理笔记|解释本题知识拓展','missing capsule label');
+ assert(rows.length===3&&rows.map(r=>r.dataset.tier).join('|')==='attachments|prompts|note','wrong action order');
+ assert(rows.map(r=>r.textContent).join('|')==='文件图片|解释本题知识拓展|整理笔记','missing capsule label');
  assert(rows[0].getBoundingClientRect().top>rows[1].getBoundingClientRect().top&&rows[1].getBoundingClientRect().top>rows[2].getBoundingClientRect().top&&rows[2].getBoundingClientRect().top>=0,'tiers should grow from composer upward');
- assert(rows[0].querySelectorAll('svg').length===2&&rows[1].querySelector('svg'),'missing hand-drawn icons');
+ assert(rows[0].querySelectorAll('svg').length===2&&rows[2].querySelector('svg'),'missing hand-drawn icons');
+ const notePill=rows[2].querySelector('.sh-note-agent-trigger'),pillStyle=getComputedStyle(notePill);
+ assert(pillStyle.borderRadius==='999px'&&pillStyle.boxShadow!=='none'&&pillStyle.backgroundImage.includes('linear-gradient'),'top notes action lost the raised capsule material');
  assert(document.activeElement===input,'plus moved the composer focus');
  await shot('01-quiz-plus-tray');
  tap(plus);await wait(35);tap(plus);await until(()=>tray.style.height==='auto'&&!tray.hidden,'rapid reversal failed');

@@ -765,8 +765,8 @@ function paintShortcuts(){
  };
  if(quiz){
   tier('attachments',attachFile,attachImage);
-  noteButton.hidden=!(tools?.noteSource&&notesUI);tier('note',noteButton).hidden=noteButton.hidden;
   tier('prompts',prompt('解释本题','详细解释本题答案与各选项。'),prompt('知识拓展','结合本题整理相关知识点。'));
+  noteButton.hidden=!(tools?.noteSource&&notesUI);tier('note',noteButton).hidden=noteButton.hidden;
  }else tier('prompts',prompt('总结本章','总结本章核心知识和复习重点，给出相关节点。'),prompt('关联对比','找出本章不同主分支中有联系或容易混淆的知识点，比较异同并列出节点。'));
 }paintShortcuts();
 function setContext(next,nextTools){if(busy)return false;if(scene?.id!==next.id){clearAttachment();retireNoteDraft();}pendingContext=null;scene=next;tools=nextTools;if(scene.kind==='quiz'){if(!title.querySelector('.quiz-ai-title-mark'))title.replaceChildren(el('span','quiz-ai-title-mark','AI'),el('span','quiz-ai-title-suffix',' 答疑'))}else title.textContent='知图 AI 助手';subtitleText.textContent=scene.label;input.placeholder=scene.kind==='quiz'?'问这道题，或拓展知识点…':'问知识点，或让我定位…';paintShortcuts();return true}
