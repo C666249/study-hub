@@ -8,13 +8,15 @@ const probe=String.raw`
 async function probe({width,image}){
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
  async function until(fn,message,max=160){for(let i=0;i<max;i++){const v=await fn();if(v)return v;await wait(35)}throw Error(message);}
- const assert=(ok,message)=>{if(!ok)throw Error(message)};
+ const testFailures=[];
+ const assert=(ok,message)=>{if(!ok){testFailures.push(message);throw Error(message)}};
  const byText=(context,text)=>[...context.querySelectorAll('button')].find(b=>b.textContent.trim()===text);
  const find=sel=>document.querySelector(sel);
  const qid='cxlf-hw1-q09';
  await switchSubject('刑事诉讼法学');
  assert(ALL_QUESTIONS.some(q=>q.id===qid),'production question not loaded');
- startPractice({searchIds:qid,startId:qid});
+ const oldId='cxlf-hw1-q08';
+ startPractice({searchIds:oldId,startId:oldId});
  find('.quiz-c-ai').click();
  const app=find('.map-agent-host.is-open:not(.agent-map-mode)');
  assert(app&&find('.sh-note-agent-trigger')?.closest('[hidden]')==null,'AI or organize action missing');
@@ -52,12 +54,18 @@ async function probe({width,image}){
   const input=find('.map-agent-input');input.value=text;input.dispatchEvent(new Event('input'));
   find('.map-agent-form').requestSubmit();
  }
+ send('OTHER_SCENE_ONLY：假设这里是另一个问题');
+ await until(()=>find('.map-agent-log').textContent.includes('普通答疑')&&!window.StudyHubMapAgentUI.isBusy(),'previous quiz did not complete');
+ find('.map-agent-close').click();
+ await until(()=>!history.state?.modal&&!find('.map-agent-host.is-open'),'previous quiz AI did not close');
+ startPractice({searchIds:qid,startId:qid});find('.quiz-c-ai').click();
+ await until(()=>find('.map-agent-host.is-open'),'current quiz AI did not open');
  send('可以给我区分一下级别管辖和地域管辖吗？');
  await until(()=>find('.map-agent-log').textContent.includes('普通答疑'),'ordinary Q&A missing');
  await until(()=>!window.StudyHubMapAgentUI.isBusy(),'ordinary turn did not retire');
  assert((await StudyHubKnowledgeNotes.list()).length===0,'ordinary Q&A wrote a note');
  send('刚刚这两个概念方便帮我收进我的学习笔记吗？'.replace('收进','收到'));
- const card=await until(()=>find('.sh-note-preview'),'natural-language note proposal missing');
+ const card=await until(()=>find('.sh-note-preview'),'natural-language note proposal missing').catch(e=>{throw Error(e.message+': '+JSON.stringify(counter)+' '+testFailures.join('; ')+' '+find('.map-agent-log')?.textContent.slice(-500));});
  assert(counter.natural===1&&counter.naturalDraft===1&&(await StudyHubKnowledgeNotes.list()).length===0,'natural proposal saved without confirmation');
  assert(card.textContent.includes('管辖')&&card.textContent.includes('题库原解析'),'preview categorized incorrectly or lacks source');
  const td=card.querySelector('input');td.value='我自己的管辖笔记';
@@ -73,9 +81,17 @@ async function probe({width,image}){
  const native=await until(()=>[...document.querySelectorAll('.sh-note-preview')].find(x=>x.querySelector('input')?.value==='个人模型笔记'),'private model native tool draft missing');
  byText(native,'取消').click();localStorage.removeItem('studyhub_agnes_key_cn');
  const qLabel=find('#quiz-index-label').textContent;
+ let releaseSlow;
+ const requests=counter.shortcut;
+ defer=new Promise(resolve=>{releaseSlow=resolve});
+ find('.sh-note-agent-trigger').click();
+ await until(()=>counter.shortcut===requests+1&&find('[data-note-pending]'),'slow draft state not shown');
  find('.map-agent-close').click();
  await until(()=>!history.state?.modal&&!find('.map-agent-host.is-open'),'AI did not close');
+ releaseSlow();defer=null;await wait(80);
+ assert(!find('[data-note-pending]')&&(await StudyHubKnowledgeNotes.list()).length===1,'late result wrote or kept an obsolete pending draft');
  assert(find('#quiz-index-label').textContent===qLabel,'lost original quiz position');
+ goBack();await until(()=>currentView==='home','could not return to the quiz home');
  find('#hub-mine').click();byText(document,'知识笔记把答疑和图片整理成可复习的知识点').click();
  const book=await until(()=>find('.sh-notebook .sh-note-record'),'notebook route did not display saved note');
  assert(document.documentElement.scrollWidth<=width+1,'notebook horizontal overflow');
@@ -141,7 +157,6 @@ async function main(){
    await send('Network.enable',{},sessionId);await send('Network.clearBrowserCookies',{},sessionId);
    await send('Network.setBlockedURLs',{urls:['https://*']},sessionId);
    const location='http://127.0.0.1:'+server.address().port+'/study-hub/';
-   await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('studyhub_agent_workspace_v1',JSON.stringify({version:1,active:'fixture-history',importedLegacy:true,sessions:[{id:'fixture-history',title:'旧题测试',updated:1,turns:[{question:'OTHER_SCENE_ONLY',answer:'旧题答案不应进入当前草稿',state:'done',context:{kind:'quiz',id:'quiz:unrelated:old',questionId:'old',label:'别的题'}}]}]}));`},sessionId);
    await send('Page.navigate',{url:location},sessionId);
    for(let i=0;i<140;i++){
     const out=await send('Runtime.evaluate',{expression:'document.readyState==="complete" && !!window.StudyHubMapAgentUI',returnByValue:true},sessionId);
@@ -157,6 +172,14 @@ async function main(){
     const cap=await send('Page.captureScreenshot',{format:'png'},sessionId);
     await require('node:fs/promises').writeFile(path.join(dir,'knowledge-notes-'+width+'.png'),Buffer.from(cap.data,'base64'));
    }
+   await send('Page.reload',{ignoreCache:true},sessionId);
+   let survived=false;
+   for(let i=0;i<120;i++){
+    const res=await send('Runtime.evaluate',{expression:`document.querySelectorAll('.sh-note-record').length === ${rsp.result.value.notes} && document.body.textContent.includes('我自己的管辖笔记')`,returnByValue:true},sessionId);
+    if(res.result.value){survived=true;break;}await new Promise(r=>setTimeout(r,35));
+   }
+   if(!survived)throw Error('Notes did not survive full page reload at width '+width);
+   console.log(width+'px reload retained verified notes');
    await send('Target.closeTarget',{targetId});
   }
  }finally{
