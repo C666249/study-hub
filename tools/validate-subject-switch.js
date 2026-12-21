@@ -68,7 +68,7 @@ async function validateSubjectSwitch(){
    await c('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/study-hub/'});
    const state=()=>ev(`typeof currentSubject!=='string'?null:({
     current:currentSubject,wanted:requestedSubject,pressed:document.querySelector('.subject-pill[aria-pressed=true]')?.dataset.subject,
-    loading:document.querySelector('.subject-wait h1')?.textContent,ready:ALL_QUESTIONS.length,
+    loading:document.querySelector('#app .subject-wait h1')?.textContent,ready:ALL_QUESTIONS.length,
     oldExercises:!!document.querySelector('#app [onclick*="startPractice"]'),
     status:document.querySelector('#subject-load-status')?.textContent,anim:!!hubPageAnimation
    })`);
@@ -88,11 +88,22 @@ async function validateSubjectSwitch(){
     assert(partial.current===security&&partial.loading===criminal&&!partial.oldExercises,'one part must not commit or reveal the old suites');
     release(200);
     await until(async()=>{const x=await state();return x?.current===criminal&&x.ready===1190&&!x.loading&&x.pressed===criminal},'both criminal sources did not land together');
-    assert(await ev('document.querySelector("#app h1")?.textContent==="刑事诉讼法学"&&document.querySelector("#hub-home-normal").style.maskImage.includes("135deg")&&!document.querySelector("#app").style.maskImage'),'ready subject must use a diagonal sweep on the exercises, not the full page');
-    const firstMask=await ev('document.querySelector("#hub-home-normal").style.maskImage');
-    await sleep(55);
-    assert(await ev('document.querySelector("#hub-home-normal").style.maskImage')!==firstMask,'subject mask did not move');
-    await until(()=>ev('!document.querySelector("#hub-home-normal").style.maskImage'),'subject mask did not clear after completing');
+    assert(await ev(`(() => {
+      const list=document.querySelector('#hub-home-normal');
+      const frames=list.getAnimations()[0]?.effect.getKeyframes();
+      return document.querySelector('#app h1').textContent==='刑事诉讼法学'&&frames?.[0]?.opacity==='0.25'&&!document.querySelector('#app').style.maskImage;
+    })()`),'ready list should fade in after a cold load');
+    await until(()=>ev('!document.querySelector("#hub-home-normal").getAnimations().length'),'subject fade did not finish');
+    await click(security);
+    assert(await ev(`(() => {
+      const list=document.querySelector('#hub-home-normal');
+      const frames=list.getAnimations()[0]?.effect.getKeyframes();
+      const outgoing=document.querySelector('[data-subject-outgoing]>[inert]');
+      return frames?.[0]?.transform.startsWith('translateX(')&&!!outgoing&&outgoing.getAnimations()[0]?.effect.getKeyframes()[1].transform.startsWith('translateX(-');
+    })()`),'cached subject should push in from one side while the previous list moves out opposite');
+    await until(()=>ev('!document.querySelector("[data-subject-outgoing]")'),'old subject layer was not removed');
+    await click(criminal);
+    assert(await ev(`document.querySelector('#hub-home-normal').getAnimations()[0]?.effect.getKeyframes()[0].transform.startsWith('translateX(-')`),'reverse switch did not reverse direction');
     for(const tab of ['knowledge','mine']){
      await ev(`document.getElementById('hub-'+${JSON.stringify(tab)}).click()`);
      assert(await ev('document.querySelector("#app").style.maskImage.includes("135deg")'),'bottom '+tab+' lost its original diagonal sweep');
@@ -102,8 +113,10 @@ async function validateSubjectSwitch(){
     await ev('document.getElementById("hub-home").click()');
     await until(()=>ev('currentView==="home"'),'reduced-motion navigation did not switch');
     assert(await ev('!document.querySelector("#app").style.maskImage'),'bottom transition failed to honor reduced motion');
+    await click(security);
+    assert(await ev(`!document.querySelector('[data-subject-outgoing]')&&!document.querySelector('#hub-home-normal').getAnimations().length`),'subject push failed to honor reduced motion');
     await send('Target.closeTarget',{targetId});
-    console.log('Home subject switch security → criminal: 1190 loaded; moving local diagonal, original bottom diagonal, and reduced motion verified');
+    console.log('Home subject switch security → criminal: 1190 loaded; cold fade, cached push in both directions, original bottom diagonal, and reduced motion verified');
     continue;
    }
    if((await state()).current!==mgmt)await click(mgmt);

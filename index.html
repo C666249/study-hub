@@ -1239,7 +1239,7 @@ function revealHubThemeFallback(point){
     playHubWave(point);
 }
 // Tab navigation uses a soft diagonal page turn, not a touch-origin ripple.
-const HUB_TAB_TURN_MS=500,HUB_SUBJECT_TURN_MS=260;
+const HUB_TAB_TURN_MS=500;
 function stopHubDiagonal(){
     ++hubDiagonalGeneration;cancelAnimationFrame(hubDiagonalFrame);hubDiagonalFrame=0;
     const app=hubDiagonalTarget;hubDiagonalTarget=null;
@@ -1681,8 +1681,46 @@ window.addEventListener('pageshow',reconcileSubjectRail);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)reconcileSubjectRail();});
 subjectReduced.addEventListener?.('change',reconcileSubjectRail);
 
-function showSubject(subject, questions) {
+let subjectOutgoing=null,subjectIncoming=null;
+function stopSubjectContentMotion(){
+    subjectIncoming?.cancel();subjectIncoming=null;
+    subjectOutgoing?.remove();subjectOutgoing=null;
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSubjectContentMotion();});
+hubMotionReduced.addEventListener?.('change',stopSubjectContentMotion);
+function subjectTravel(from,to){
+    const tabs=[...document.querySelectorAll('.subject-pill')].map(tab=>tab.dataset.subject);
+    return tabs.indexOf(to)<tabs.indexOf(from)?-1:1;
+}
+function animateSubjectContent(app,motion,previous){
+    const target=app.querySelector('.subject-wait,#hub-home-normal:not([hidden])');
+    if(!target||!target.animate||hubMotionReduced.matches||document.hidden)return;
+    const {direction,fade}=motion;
+    const distance=Math.min(48,Math.max(26,app.clientWidth*.10));
+    const timing={duration:fade?170:235,easing:'cubic-bezier(.2,.7,.25,1)'};
+    if(previous&&!fade){
+        const {node,box,opacity}=previous;
+        // This is the detached old list, never a second interactive home.
+        node.inert=true;node.setAttribute('aria-hidden','true');
+        node.removeAttribute('id');
+        node.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+        const layer=document.createElement('div');
+        layer.dataset.subjectOutgoing='';
+        layer.style.cssText='position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1;';
+        node.style.cssText='position:absolute;margin:0;top:'+box.top+'px;left:'+box.left+'px;width:'+box.width+'px;';
+        layer.append(node);document.body.append(layer);subjectOutgoing=layer;
+        node.animate([{transform:'translateX(0)',opacity},{transform:'translateX('+(-direction*distance)+'px)',opacity:0}],timing)
+            .finished.catch(()=>{}).then(()=>{layer.remove();if(subjectOutgoing===layer)subjectOutgoing=null;});
+    }
+    const initial=fade
+        ? [{opacity:.25,transform:previous?.transform||'none'},{opacity:1,transform:'none'}]
+        : [{opacity:previous?.opacity < .6 ? .65 : .45,transform:'translateX('+(direction*distance)+'px)'},{opacity:1,transform:'none'}];
+    subjectIncoming=target.animate(initial,timing);
+}
+function showSubject(subject, questions, waitedForBank=false) {
     const subjectChanged=ALL_QUESTIONS.length>0&&currentSubject!==subject;
+    const from=document.getElementById('subject-wait-title')?.dataset.subject||currentSubject;
+    const motion=subjectChanged&&{direction:subjectTravel(from,subject),fade:waitedForBank&&from===subject};
     if(currentSubject!==subject)collapsedSections=new Set(['kp-section']);
     currentSubject = subject;
     STORAGE_KEY = 'studyhub_progress_' + subject;
@@ -1694,7 +1732,7 @@ function showSubject(subject, questions) {
     requestedSubject = null;
     document.getElementById('subject-load-status').textContent='';
     if (currentView === 'home') {
-        searchQuery = ''; savedScrollY = 0; window.scrollTo(0,0);render({subjectCommit:true,subjectChanged});
+        searchQuery = ''; savedScrollY = 0; window.scrollTo(0,0);render({subjectCommit:true,subjectMotion:motion});
         warmStudyHome(questions);warmAdjacentSubject();
     } else render();
 }
@@ -1704,9 +1742,10 @@ async function switchSubject(subject) {
     if(subject===requestedSubject)return;
     if(subject===currentSubject&&ALL_QUESTIONS.length){
         if(requestedSubject){
+            const from=requestedSubject;
             ++subjectRequest;requestedSubject=null;
             document.getElementById('subject-load-status').textContent='';
-            if(currentView==='home')render({subjectCommit:true});
+            if(currentView==='home')render({subjectCommit:true,subjectMotion:{direction:subjectTravel(from,subject),fade:false}});
             warmAdjacentSubject();
         }
         return;
@@ -1715,7 +1754,11 @@ async function switchSubject(subject) {
     requestedSubject=subject; selectSubjectVisual(subject);
     const status=document.getElementById('subject-load-status');status.textContent='';
     const local=localBankCatalog.get(subject),ready=!local&&SUBJECT_DATA[subject]&&(subject!=='行测'||personalFigureLoaded);
-    if(!ready&&currentView==='home'){window.scrollTo(0,0);render();}
+    if(!ready&&currentView==='home'){
+        const from=document.getElementById('subject-wait-title')?.dataset.subject||currentSubject;
+        window.scrollTo(0,0);
+        render({subjectCommit:true,subjectMotion:ALL_QUESTIONS.length>0&&{direction:subjectTravel(from,subject),fade:false}});
+    }
     try {
         if(local){
             const bank=await QuestionBank.get(local.id);
@@ -1728,7 +1771,7 @@ async function switchSubject(subject) {
         if(subject==='行测'&&!personalFigureLoaded){try{await loadPersonalFigureBank();}catch(e){console.warn('个人图推读取失败',e);}}
         if(request!==subjectRequest)return;
         activeBankMedia=emptyMedia;
-        showSubject(subject,subject==='行测'?mergePersonalFigureBank(bank):bank);
+        showSubject(subject,subject==='行测'?mergePersonalFigureBank(bank):bank,!ready);
     } catch(error){
         if(request!==subjectRequest)return;
         requestedSubject=null;
@@ -3855,6 +3898,17 @@ function render(options={}) {
     if(currentView!=='home'||currentSubject!=='行测')dismissPersonalFigurePicker(true);
     if(currentView!=='notes')window.StudyHubKnowledgeNotesView?.unmount();
     const app = document.getElementById('app');
+    let previousSubjectContent;
+    if(options.subjectMotion&&currentView==='home'&&!hubMotionReduced.matches&&!document.hidden){
+        const node=app.querySelector('.subject-wait,#hub-home-normal:not([hidden])');
+        if(node){
+            const css=getComputedStyle(node);
+            previousSubjectContent={node,box:node.getBoundingClientRect(),opacity:Number(css.opacity),transform:css.transform};
+        }
+    }
+    const continuingSubjectExit=options.subjectMotion?.fade&&currentView==='home';
+    subjectIncoming?.cancel();subjectIncoming=null;
+    if(!continuingSubjectExit)stopSubjectContentMotion();
     if(hubSearch)collapseHubSearch(true);
     clearHubReveals();
     const atTabs = ['home','knowledge','mine'].includes(currentView);
@@ -3879,7 +3933,7 @@ function render(options={}) {
     syncSubjectRail();
     if (currentView === 'home') {
         app.innerHTML = requestedSubject
-            ? '<section class="subject-wait" aria-labelledby="subject-wait-title"><h1 id="subject-wait-title">'+escapeContentHtml(subjectLabel(requestedSubject))+'</h1><p role="status"><span class="subject-wait-spinner" aria-hidden="true"></span>正在载入题库…</p><div class="subject-wait-shapes" aria-hidden="true"><i></i><i></i><i></i></div></section>'
+            ? '<section class="subject-wait" aria-labelledby="subject-wait-title"><h1 id="subject-wait-title" data-subject="'+escapeContentHtml(requestedSubject)+'">'+escapeContentHtml(subjectLabel(requestedSubject))+'</h1><p role="status"><span class="subject-wait-spinner" aria-hidden="true"></span>正在载入题库…</p><div class="subject-wait-shapes" aria-hidden="true"><i></i><i></i><i></i></div></section>'
             : renderHome();
         // 生成星空
         const starsEl = document.getElementById('home-stars');
@@ -3904,11 +3958,7 @@ function render(options={}) {
     finishThemeChoiceDrawer();
     setupHubReveals(pageTurning||!!options.subjectCommit);
     if(pageTurning)revealHubDiagonal();
-    else if(currentView==='home'&&options.subjectChanged&&!requestedSubject){
-        // Use the bottom tabs’ same sweep, only on the ready question list. Heading and search are already live.
-        const list=app.querySelector('#hub-home-normal');
-        if(list&&!list.hidden)revealHubDiagonal(list,HUB_SUBJECT_TURN_MS,.19);
-    }
+    else if(currentView==='home'&&options.subjectMotion)animateSubjectContent(app,options.subjectMotion,previousSubjectContent);
 }
 
 (async function init() {
