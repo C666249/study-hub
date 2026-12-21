@@ -36,28 +36,23 @@ async function probe({width,height,image,capture,dark}){
  const afterTray=transcript.getBoundingClientRect(),trayRect=tray.getBoundingClientRect();
  assert(Math.abs(afterTray.height-beforeTray.height)<1 && Math.abs(afterTray.bottom-beforeTray.bottom)<1 && transcript.scrollTop===beforeScroll,
   'the floating tray resized or scrolled the transcript');
- assert(getComputedStyle(tray).position==='absolute' && getComputedStyle(tray).pointerEvents==='none' && getComputedStyle(tray).backgroundColor==='rgba(0, 0, 0, 0)',
-  'tray introduced a full-width paint layer or intercepted empty space');
- const gapHit=document.elementFromPoint(trayRect.right-3,trayRect.top+18);
- assert(gapHit && transcript.contains(gapHit),'empty tray space blocks chat interactions');
+ const surface=getComputedStyle(tray);
+ assert(surface.position==='absolute' && surface.backdropFilter.includes('blur') && trayRect.width<afterTray.width*.82,
+  'menu is not a compact floating glass surface');
+ const outside=document.elementFromPoint(afterTray.right-6,Math.max(afterTray.top+3,trayRect.top+12));
+ assert(outside && transcript.contains(outside),'glass menu blocks content outside its bounds');
  const rows=[...tray.querySelectorAll('.agent-tray-tier')];
- assert(rows.length===3&&rows.map(r=>r.dataset.tier).join('|')==='attachments|prompts|note','wrong action order');
- assert(rows.map(r=>r.textContent).join('|')==='文件图片|解释本题知识拓展|整理笔记','missing capsule label');
- assert(rows[0].getBoundingClientRect().top>rows[1].getBoundingClientRect().top&&rows[1].getBoundingClientRect().top>rows[2].getBoundingClientRect().top&&rows[2].getBoundingClientRect().top>=0,'tiers should grow from composer upward');
- assert(rows[0].querySelectorAll('svg').length===2&&rows[2].querySelector('svg'),'missing hand-drawn icons');
- const notePill=rows[2].querySelector('.sh-note-agent-trigger'),pillStyle=getComputedStyle(notePill);
- assert(pillStyle.borderRadius==='999px'&&pillStyle.boxShadow!=='none'&&pillStyle.backgroundImage.includes('linear-gradient'),'top notes action lost the raised capsule material');
+ assert(rows.map(r=>r.dataset.tier).join('|')==='note|prompts|attachments','wrong section order');
  const actions=rows.flatMap(row=>[...row.querySelectorAll('button')]);
- assert(actions.length===5,'expected five visible action capsules');
+ assert(actions.map(b=>b.textContent).join('|')==='整理笔记|解释本题|知识拓展|文件|图片','wrong menu order');
+ let lastY=-1;
  for(const button of actions){
-  const rect=button.getBoundingClientRect();
-  assert(button.contains(document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2)),
-    'floating capsule is not clickable: '+button.textContent);
- }
- for(const button of actions){
-  const style=getComputedStyle(button);
-  for(const prop of ['borderRadius','boxShadow','backgroundImage','minHeight','padding','color','fontWeight'])
-   assert(style[prop]===pillStyle[prop],'capsule style mismatch: '+button.textContent+' '+prop);
+  const rect=button.getBoundingClientRect(),style=getComputedStyle(button);
+  assert(rect.top>lastY && button.querySelector('.quiz-action-icon svg')&&style.backgroundColor==='rgba(0, 0, 0, 0)','row, icon or glass grouping incorrect');
+  lastY=rect.top;
+  const y=rect.top+rect.height/2;
+  if(y>trayRect.top && y<trayRect.bottom)
+   assert(button.contains(document.elementFromPoint(rect.left+rect.width/2,y)), 'visible row not clickable: '+button.textContent);
  }
  assert(document.activeElement===input,'plus moved the composer focus');
  await shot('01-quiz-plus-tray');

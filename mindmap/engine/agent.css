@@ -395,25 +395,35 @@ body.dark .map-agent-host,.map-agent-host.agent-dark{--agent-emphasis:#c4b5fd;--
 .agent-session-wave-row{position:absolute}
 .map-agent-host .map-agent-log.agent-session-wave-new{position:relative;z-index:2;background:var(--agent-surface);mask-image:none;-webkit-mask-image:none}
 
-/* Quiz composer: independently revealed tiers, nearest to the bottom anchor first. */
+/* Quiz composer: one compact FMV light-mist menu, floating over an unchanged transcript. */
 .agent-tray-rows,.agent-tray-tier{display:flex;gap:8px;align-items:center;min-width:0}
 .map-agent-host .map-agent-shortcuts.quiz-plus-tray{
- position:absolute;z-index:2;inset:auto auto 100% 0;display:flex;flex-direction:column;
- justify-content:flex-end;align-items:flex-start;max-width:100%;overflow:clip;padding:0;
- background:transparent;box-shadow:none;animation:none;pointer-events:none;
+ position:absolute;z-index:2;inset:auto auto calc(100% + 4px) 14px;display:block;
+ width:min(218px,calc(100% - 28px));max-height:var(--quiz-tray-max,265px);overflow:hidden;
+ padding:0;border-radius:22px;isolation:isolate;animation:none;overscroll-behavior:contain;
+ background:rgba(255,255,255,.83);
+ box-shadow:0 12px 36px #20283828,0 2px 7px #20283810,inset 0 0 0 1px #ffffffbf;
+ -webkit-backdrop-filter:blur(13px) saturate(116%);backdrop-filter:blur(13px) saturate(116%);
 }
-.map-agent-host .quiz-plus-tray:not([inert]) .agent-tray-tier > button{pointer-events:auto;touch-action:manipulation}
+.map-agent-host .quiz-plus-tray.is-settled{overflow-y:auto;scrollbar-width:thin;touch-action:pan-y}
+.map-agent-host .quiz-plus-tray[inert]{pointer-events:none}
 .map-agent-host .map-agent-shortcuts[hidden],.agent-tray-tier[hidden],.map-agent-form [hidden]{display:none!important}
-.quiz-plus-tray .agent-tray-rows{padding:9px 14px 4px;flex:none;flex-direction:column-reverse;align-items:flex-start;gap:5px;pointer-events:none}
-.quiz-plus-tray .agent-tray-tier{max-width:100%;min-height:42px;transform-origin:bottom left}
-.map-agent-host .quiz-plus-tray button{min-height:42px;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;font-size:13px!important;font-weight:650}
-.map-agent-host .quiz-plus-tray .agent-tray-tier > button{
- border-radius:999px;background:linear-gradient(120deg,var(--agent-surface),var(--agent-tint));
- box-shadow:0 2px 12px #242a3410,0 1px 3px #242a340d,inset 0 1px 0 #ffffff66;
+.quiz-plus-tray .agent-tray-rows,.quiz-plus-tray .agent-tray-tier{
+ display:flex;flex-direction:column;align-items:stretch;gap:2px;transform-origin:bottom left;
 }
-.map-agent-host.agent-dark .quiz-plus-tray .agent-tray-tier > button,
-body.dark .map-agent-host .quiz-plus-tray .agent-tray-tier > button{
- box-shadow:0 2px 8px #0004,0 1px 3px #0004,inset 0 1px 0 #ffffff18;
+.quiz-plus-tray .agent-tray-rows{padding:6px}
+.map-agent-host .quiz-plus-tray .agent-tray-tier > button{
+ width:100%;min-height:44px;display:flex;align-items:center;gap:11px;text-align:left;
+ padding:5px 9px;background:transparent;color:var(--agent-ink);border-radius:13px;font-size:14px!important;font-weight:650;
+}
+.map-agent-host .quiz-plus-tray button:active{background:color-mix(in srgb,var(--agent-ink) 8%,transparent)}
+.quiz-action-icon{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:50%;background:#52617a15;color:var(--agent-ink)}
+.map-agent-host.agent-dark .quiz-plus-tray,body.dark .map-agent-host .quiz-plus-tray{
+ background:rgba(31,39,54,.87);box-shadow:0 12px 34px #0007,inset 0 0 0 1px #ffffff24;
+}
+.map-agent-host.agent-dark .quiz-action-icon,body.dark .map-agent-host .quiz-action-icon{background:#ffffff19}
+@media(prefers-reduced-transparency:reduce){
+ .map-agent-host .map-agent-shortcuts.quiz-plus-tray{background:var(--agent-surface);-webkit-backdrop-filter:none;backdrop-filter:none}
 }
 .quiz-plus-tray button svg,.agent-attachment-remove svg{width:17px;height:17px;display:block;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
 .map-agent-host .quiz-plus-tray button:focus-visible,.map-agent-host .agent-attachment-remove:focus-visible{outline:2px solid var(--agent-accent);outline-offset:-3px}

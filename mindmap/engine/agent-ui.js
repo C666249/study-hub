@@ -33,11 +33,13 @@ const notesAPI=window.StudyHubKnowledgeNotes, notesUI=window.StudyHubKnowledgeNo
 const ICONS={
  file:'<path d="M13.8 3.5H7.3c-1.2 0-2 .8-2 2.1l-.1 13c0 1.2.7 1.9 2.1 1.9l9.1-.1c1.3 0 2-.6 2-2l.1-10.2-4.7-4.7Z"/><path d="m13.8 3.6 0 4.4 4.4.2M8.4 12.3l6.6-.1m-6.6 3.7 5.2-.1"/>',
  image:'<path d="M4.1 6.4c0-1 .9-1.8 1.9-1.8h12c1.1 0 1.9.8 1.9 1.9l.1 11.2c0 1.1-.8 2-1.9 2H6c-1 0-1.8-.9-1.9-1.9Z"/><path d="m4.6 16.8 4.1-4.3 3.4 3.5 2.2-2.4 5.2 4.5M14.7 9.4h.2"/>',
+ explain:'<path d="M5 4.5h13a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2Z"/><path d="m7.3 9.2 8.6-.1m-8.6 3.1h8.6m-8.6 3.1h5.1"/>',
+ expand:'<path d="M12 3.2c.5 4.9 2.5 7.2 7.8 8.8-5.3 1.6-7.3 3.9-7.8 8.8-.7-4.9-2.7-7.2-7.8-8.8 5.1-1.6 7.1-3.9 7.8-8.8Z"/>',
  note:'<path d="M8 4.8 17.4 4.5q2.1.1 2.2 2.2l-.1 11.2q0 2.1-2.2 2.1L8 19.9Q6 19.9 6 18.1L6.2 6.7Q6.3 4.8 8 4.8Z"/><path d="M3.8 8.2 7.8 8m-4 4.2 4-.2m-4.1 4.3 4.1-.2m2.4-6.3 5.1-.2m-5.2 4.2 3.9-.2"/>'
 };
 const trayButton=(kind,label,cls)=>{
  const button=el('button',cls);button.type='button';
- button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[kind]+'</svg>';
+ button.innerHTML='<span class="quiz-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24">'+ICONS[kind]+'</svg></span>';
  button.append(el('span','',label));return button;
 };
 const noteButton=trayButton('note','整理笔记','sh-note-agent-trigger');
@@ -433,15 +435,22 @@ function syncComposer(){
  // Ensure the actual terminal path is committed even in a throttled WebView.
  composerWatchdog=setTimeout(()=>{if(composerTarget===target){if(composerFrame)cancelAnimationFrame(composerFrame);composerFrame=0;paint(target)}},duration+40);
 }
+function limitQuizTray(){
+ if(shortcuts.classList.contains('quiz-plus-tray'))
+  shortcuts.style.setProperty('--quiz-tray-max',Math.max(46,log.clientHeight-8)+'px');
+}
+if(typeof ResizeObserver==='function')new ResizeObserver(()=>{if(shortcutsOpen)limitQuizTray();}).observe(log);
 function settleTray(open,epoch){
  if(epoch!==trayEpoch)return;
  shortcuts.style.height=open?'auto':'0px';
+ shortcuts.classList.toggle('is-settled',open);
  for(const run of trayMotion)run.cancel();trayMotion=[];
  shortcuts.hidden=!open;shortcuts.inert=!open;
 }
 function toggleShortcuts(open,instant=false){
  if(open===shortcutsOpen&&!instant)return;
- if(open)closeEffort(true);
+ if(open){closeEffort(true);limitQuizTray();}
+ shortcuts.classList.remove('is-settled');
  const from=shortcuts.hidden?0:shortcuts.getBoundingClientRect().height;
  const animationRows=Array.from(trayRows.children).filter(row=>!row.hidden),states=new Map();
  if(!shortcuts.hidden)for(const row of animationRows){const style=getComputedStyle(row);states.set(row,{opacity:style.opacity,transform:style.transform});}
@@ -452,14 +461,15 @@ function toggleShortcuts(open,instant=false){
  const epoch=++trayEpoch;
  if(instant||!shortcuts.classList.contains('quiz-plus-tray')||matchMedia('(prefers-reduced-motion:reduce)').matches||!shortcuts.animate||!animationRows.length){settleTray(open,epoch);return;}
  shortcuts.hidden=false;shortcuts.style.height=from+'px';
- const to=open?trayRows.getBoundingClientRect().height:0;
+ const maxHeight=parseFloat(shortcuts.style.getPropertyValue('--quiz-tray-max'));
+ const to=open?Math.min(trayRows.getBoundingClientRect().height,maxHeight||Infinity):0;
  // FMV-DISCLOSURE-CASCADE-001 inverted: the hinged edge is at the bottom;
  // nearest tier first, farthest tier first on collapse, retarget from current pixels.
  const duration=open?364:252;
  const h=shortcuts.animate([{height:from+'px'},{height:to+'px'}],{duration,easing:open?'cubic-bezier(.18,.82,.22,1)':'cubic-bezier(.28,.62,.30,1)',fill:'both'});
  trayMotion.push(h);
  const hidden={opacity:0,transform:'translateY(7px) scaleY(.88)'},visible={opacity:1,transform:'none'};
- const ordered=open?animationRows:animationRows.slice().reverse();
+ const ordered=open?animationRows.slice().reverse():animationRows;
  ordered.forEach((row,index)=>trayMotion.push(row.animate([states.get(row)||(open?hidden:visible),open?visible:hidden],
   {duration:open?230:167,delay:(open?38:0)+index*(open?42:31),
    easing:open?'cubic-bezier(.18,.86,.25,1)':'cubic-bezier(.36,0,.70,.34)',fill:'both'})));
@@ -763,14 +773,14 @@ function paintShortcuts(){
  const tier=(kind,...buttons)=>{
   const row=el('div','agent-tray-tier');row.dataset.tier=kind;row.append(...buttons);trayRows.append(row);return row;
  };
- const prompt=(label,q)=>{
-  const b=el('button','',label);b.type='button';
+ const prompt=(label,q,kind)=>{
+  const b=kind?trayButton(kind,label,'agent-quiz-prompt'):el('button','',label);b.type='button';
   b.onclick=()=>{input.value=q;input.dispatchEvent(new Event('input'));toggleShortcuts(false);};return b;
  };
  if(quiz){
-  tier('attachments',attachFile,attachImage);
-  tier('prompts',prompt('解释本题','详细解释本题答案与各选项。'),prompt('知识拓展','结合本题整理相关知识点。'));
   noteButton.hidden=!(tools?.noteSource&&notesUI);tier('note',noteButton).hidden=noteButton.hidden;
+  tier('prompts',prompt('解释本题','详细解释本题答案与各选项。','explain'),prompt('知识拓展','结合本题整理相关知识点。','expand'));
+  tier('attachments',attachFile,attachImage);
  }else tier('prompts',prompt('总结本章','总结本章核心知识和复习重点，给出相关节点。'),prompt('关联对比','找出本章不同主分支中有联系或容易混淆的知识点，比较异同并列出节点。'));
 }paintShortcuts();
 function setContext(next,nextTools){if(busy)return false;if(scene?.id!==next.id){clearAttachment();retireNoteDraft();}pendingContext=null;scene=next;tools=nextTools;if(scene.kind==='quiz'){if(!title.querySelector('.quiz-ai-title-mark'))title.replaceChildren(el('span','quiz-ai-title-mark','AI'),el('span','quiz-ai-title-suffix',' 答疑'))}else title.textContent='知图 AI 助手';subtitleText.textContent=scene.label;input.placeholder=scene.kind==='quiz'?'问这道题，或拓展知识点…':'问知识点，或让我定位…';paintShortcuts();return true}
