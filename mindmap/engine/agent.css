@@ -394,3 +394,28 @@ body.dark .map-agent-host,.map-agent-host.agent-dark{--agent-emphasis:#c4b5fd;--
 .map-agent-panel .agent-session-wave-old{position:absolute;z-index:1;display:block;padding:0;overflow:hidden;box-sizing:border-box;pointer-events:none}
 .agent-session-wave-row{position:absolute}
 .map-agent-host .map-agent-log.agent-session-wave-new{position:relative;z-index:2;background:var(--agent-surface);mask-image:none;-webkit-mask-image:none}
+
+/* Quiz composer: independently revealed tiers, nearest to the bottom anchor first. */
+.agent-tray-rows,.agent-tray-tier{display:flex;gap:8px;align-items:center;min-width:0}
+.map-agent-host .map-agent-shortcuts.quiz-plus-tray{display:block;overflow:hidden;overscroll-behavior:contain;padding:0;animation:none}
+.map-agent-host .map-agent-shortcuts[hidden],.agent-tray-tier[hidden],.map-agent-form [hidden]{display:none!important}
+.quiz-plus-tray .agent-tray-rows{padding:3px 14px 4px;flex-direction:column-reverse;align-items:flex-start;gap:5px}
+.quiz-plus-tray .agent-tray-tier{max-width:100%;min-height:42px;transform-origin:bottom left}
+.map-agent-host .quiz-plus-tray button{min-height:42px;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;font-size:13px!important;font-weight:650}
+.quiz-plus-tray button svg,.agent-attachment-remove svg{width:17px;height:17px;display:block;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.map-agent-host .quiz-plus-tray button:focus-visible,.map-agent-host .agent-attachment-remove:focus-visible{outline:2px solid var(--agent-accent);outline-offset:-3px}
+.map-agent-host .quiz-plus-tray button:disabled{opacity:.5}
+.map-agent-host .agent-attachment-preview{
+ display:grid;gap:5px;max-width:100%;margin:0 0 8px;padding:8px 10px;border-radius:17px;
+ background:linear-gradient(120deg,var(--agent-surface),var(--agent-tint));
+ box-shadow:0 2px 12px #242a3413;color:var(--agent-ink);
+}
+.map-agent-host :is(.agent-hidden-file,.agent-hidden-image){display:none!important}
+.agent-attachment-head{display:flex;justify-content:space-between;align-items:center;min-width:0;gap:8px}
+.agent-attachment-label{display:grid;gap:3px;min-width:0}
+.agent-attachment-label strong{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.agent-attachment-label small,.agent-attachment-status{font-size:11px;color:var(--agent-sub);overflow-wrap:anywhere}
+.map-agent-host .agent-attachment-remove{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:50%;color:var(--agent-accent)}
+.map-agent-host .agent-attachment-text{display:block;width:100%;box-sizing:border-box;resize:none;border:0;border-radius:11px;padding:6px 8px;color:var(--agent-ink);background:var(--agent-surface);font:inherit;font-size:13px;line-height:1.45}
+.map-agent-host .agent-attachment-text:focus-visible{outline:2px solid var(--agent-accent);outline-offset:-2px}
+.agent-attachment-status:empty{display:none}

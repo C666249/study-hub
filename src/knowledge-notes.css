@@ -23,23 +23,14 @@ body.hub-dark :is(.sh-notebook,.sh-note-preview,.sh-note-scrim),.agent-dark .sh-
  --note-rim:#9eb8d346;--note-glass-top:#263443fa;--note-glass-bottom:#192434f4;
 }
 .sh-notebook,.sh-notebook *,.sh-note-preview,.sh-note-preview *,.sh-note-scrim,.sh-note-scrim *{box-sizing:border-box}
-.sh-note-vector,:is(.sh-note-entry,.sh-note-back,.sh-note-empty-icon,.sh-note-agent-trigger) svg{
+.sh-note-vector,:is(.sh-note-entry,.sh-note-back,.sh-note-empty-icon) svg{
  width:20px;height:20px;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none;
 }
 .sh-note-entry{width:100%;display:grid!important;grid-template-columns:24px 1fr 18px;align-items:center;gap:12px;text-align:left}
 .sh-note-entry span{display:grid;gap:2px}
 .sh-note-entry small,.sh-note-draft-head small{font-size:12px;font-weight:500;opacity:.84}
-.map-agent-subtitle.sh-note-quiz-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 13px 0 16px;min-height:44px}
-.sh-note-context-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.map-agent-subtitle .sh-note-agent-trigger{
- display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0;border:0;border-radius:13px;
- background:transparent;color:var(--agent-sub);touch-action:manipulation;cursor:pointer;
-}
-.map-agent-subtitle .sh-note-agent-trigger:active{background:var(--agent-tint);color:var(--agent-ink)}
-.map-agent-subtitle .sh-note-agent-trigger:focus-visible{outline:2px solid var(--agent-accent);outline-offset:-5px}
-.sh-note-agent-trigger:disabled{opacity:.48;cursor:wait}
 .sh-note-agent-task{margin:8px 0;box-sizing:border-box;max-width:100%;min-width:0}
-.sh-note-agent-trigger[hidden],.sh-note-scrim [hidden]{display:none!important}
+.sh-note-scrim [hidden]{display:none!important}
 .sh-notebook{width:min(100%,650px);margin-inline:auto;padding:clamp(13px,4vw,22px) clamp(14px,4vw,24px) max(30px,env(safe-area-inset-bottom));overflow-wrap:anywhere}
 .sh-notebook-header{display:grid;justify-items:start;gap:4px;margin-bottom:16px}
 .sh-notebook-header h1{font-size:clamp(25px,7vw,34px);letter-spacing:-.035em;line-height:1.16;margin:2px 0 0;font-weight:750}
@@ -92,7 +83,7 @@ body.hub-dark :is(.sh-notebook,.sh-note-preview,.sh-note-scrim),.agent-dark .sh-
 .sh-note-draft-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .sh-note-draft-head>div{display:grid}
 .sh-note-draft-head small{color:var(--note-muted)}
-.sh-note-results{display:grid;gap:14px;margin-top:12px}
+.sh-note-results{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:12px}
 .sh-note-group h2{font-size:18px;font-weight:700;margin:0 0 5px}
 .sh-note-folder{padding:0;margin:0 0 8px}
 .sh-note-folder summary,.sh-note-record summary,.sh-note-sources summary{cursor:pointer;padding:8px 11px;min-height:42px}
@@ -184,3 +175,19 @@ body.hub-dark :is(.sh-notebook,.sh-note-preview,.sh-note-scrim),.agent-dark .sh-
 @media(prefers-reduced-motion:reduce){
  .sh-note-image-editor,.sh-note-sheet-backdrop,.sh-note-category-chevron,.sh-note-well{transition:none!important}
 }
+
+/* Reuse Study Hub Agent's safe Markdown output; source excerpts are still literal. */
+.sh-note-rich{--agent-tint:var(--note-wash);color:var(--note-ink);font-size:15px;line-height:1.65;max-width:100%;min-width:0;overflow-wrap:anywhere}
+.sh-note-rich :is(h1,h2,h3,h4){margin:10px 0 5px;line-height:1.3;font-size:1.14em}
+.sh-note-rich :is(p,pre,blockquote){margin:4px 0 7px}
+.sh-note-rich pre{overflow:auto;white-space:pre;max-width:100%}
+.sh-note-rich ul,.sh-note-rich ol,.sh-note-rich-items{margin:5px 0;padding-inline-start:1.22em}
+.sh-note-rich mark{color:var(--note-ink);font-weight:700;background:color-mix(in srgb,var(--note-button) 17%,var(--note-paper));border-radius:3px;padding:0 .15em}
+.sh-note-rich a{color:var(--note-blue);text-decoration:underline}
+.sh-note-rich .agent-rich-table-scroll{margin-block:8px;overflow-x:auto;max-width:100%;overscroll-behavior-x:contain;touch-action:pan-x pan-y;border:1px solid var(--note-line);border-radius:12px}
+.sh-note-rich .agent-rich-table{font-size:13px}
+.sh-note-rich .agent-rich-table :is(th,td){border-color:var(--note-line)}
+.sh-note-rich .agent-rich-table th{background:var(--note-wash);color:var(--note-blue)}
+.sh-note-format-editor,.sh-note-format-preview{margin-top:9px}
+.sh-note-format-editor>summary,.sh-note-format-preview>summary{cursor:pointer;color:var(--note-blue);font-size:13px;font-weight:650}
+.sh-note-format-preview>.sh-note-rich{padding:9px 10px;background:var(--note-wash);border-radius:12px;margin-top:4px}
