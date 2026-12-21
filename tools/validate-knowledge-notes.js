@@ -94,7 +94,16 @@ async function probe({width,image}){
  goBack();await until(()=>currentView==='home','could not return to the quiz home');
  find('#hub-mine').click();byText(document,'知识笔记把答疑和图片整理成可复习的知识点').click();
  const book=await until(()=>find('.sh-notebook .sh-note-record'),'notebook route did not display saved note');
- assert(document.documentElement.scrollWidth<=width+1,'notebook horizontal overflow');
+ function widthState(){
+  const box=find('.sh-notebook').getBoundingClientRect();
+  return {expected:width,viewport:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,inner:innerWidth,box:[box.left,box.right],
+    notes:find('.sh-notebook').scrollWidth,client:find('.sh-notebook').clientWidth};
+ }
+ await until(()=>{const m=widthState();return m.box[0]>=-1&&m.box[1]<=width+1&&m.notes<=m.client+1&&m.scroll<=width+1;},'notebook horizontal overflow',36)
+  .catch(e=>{
+    const overflow=[...document.querySelectorAll('*')].map(el=>{const b=el.getBoundingClientRect(),c=getComputedStyle(el);return {element:el.localName+'.'+el.getAttribute('class'),id:el.id,min:Math.round(b.left),max:Math.round(b.right),display:c.display,position:c.position};}).filter(v=>v.max>width+1&&v.display!=='none').sort((a,b)=>b.max-a.max).slice(0,12);
+    throw Error(e.message+' '+JSON.stringify({...widthState(),overflow}));
+  });
  assert(find('.sh-note-group').textContent.includes('刑事诉讼法学')&&find('.sh-note-folder').textContent.includes('管辖'),'grouping wrong');
  book.open=true;byText(book,'回到原题').click();await until(()=>currentView==='quiz','original question did not open');
  assert(questionList[currentQuestionIndex].id===qid,'reopened wrong quiz question');
