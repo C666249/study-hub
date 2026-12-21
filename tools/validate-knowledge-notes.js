@@ -30,8 +30,16 @@ async function probe({width,height,image,capture,dark}){
  const chooseNote=()=>{offer();tap(find('.sh-note-agent-trigger'));};
  assert(document.activeElement!==input,'extra unintended keyboard focus');
  input.focus({preventScroll:true});plus.dispatchEvent(new MouseEvent('mousedown',{bubbles:true,cancelable:true}));
+ const transcript=find('.map-agent-log'),beforeTray=transcript.getBoundingClientRect(),beforeScroll=transcript.scrollTop;
  offer();
  await until(()=>tray.style.height==='auto','three-tier drawer did not settle');
+ const afterTray=transcript.getBoundingClientRect(),trayRect=tray.getBoundingClientRect();
+ assert(Math.abs(afterTray.height-beforeTray.height)<1 && Math.abs(afterTray.bottom-beforeTray.bottom)<1 && transcript.scrollTop===beforeScroll,
+  'the floating tray resized or scrolled the transcript');
+ assert(getComputedStyle(tray).position==='absolute' && getComputedStyle(tray).pointerEvents==='none' && getComputedStyle(tray).backgroundColor==='rgba(0, 0, 0, 0)',
+  'tray introduced a full-width paint layer or intercepted empty space');
+ const gapHit=document.elementFromPoint(trayRect.right-3,trayRect.top+18);
+ assert(gapHit && transcript.contains(gapHit),'empty tray space blocks chat interactions');
  const rows=[...tray.querySelectorAll('.agent-tray-tier')];
  assert(rows.length===3&&rows.map(r=>r.dataset.tier).join('|')==='attachments|prompts|note','wrong action order');
  assert(rows.map(r=>r.textContent).join('|')==='文件图片|解释本题知识拓展|整理笔记','missing capsule label');
@@ -41,6 +49,11 @@ async function probe({width,height,image,capture,dark}){
  assert(pillStyle.borderRadius==='999px'&&pillStyle.boxShadow!=='none'&&pillStyle.backgroundImage.includes('linear-gradient'),'top notes action lost the raised capsule material');
  const actions=rows.flatMap(row=>[...row.querySelectorAll('button')]);
  assert(actions.length===5,'expected five visible action capsules');
+ for(const button of actions){
+  const rect=button.getBoundingClientRect();
+  assert(button.contains(document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2)),
+    'floating capsule is not clickable: '+button.textContent);
+ }
  for(const button of actions){
   const style=getComputedStyle(button);
   for(const prop of ['borderRadius','boxShadow','backgroundImage','minHeight','padding','color','fontWeight'])

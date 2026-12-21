@@ -756,6 +756,10 @@ function offerContext(next,nextTools,replace=false){
 function paintShortcuts(){
  toggleShortcuts(false,true);trayRows.replaceChildren();
  const quiz=scene?.kind==='quiz';shortcuts.classList.toggle('quiz-plus-tray',quiz);
+ // Quiz actions float from the composer without changing the transcript's scrollport.
+ // The map keeps its original in-flow shortcuts.
+ if(quiz){if(shortcuts.parentNode!==form)form.prepend(shortcuts);}
+ else if(shortcuts.parentNode!==panel)panel.insertBefore(shortcuts,form);
  const tier=(kind,...buttons)=>{
   const row=el('div','agent-tray-tier');row.dataset.tier=kind;row.append(...buttons);trayRows.append(row);return row;
  };
