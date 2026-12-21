@@ -56,3 +56,27 @@ test('class default proposes from a complete response without native tools or cl
  assert.deepEqual(await notes.draft(fake,{provider:'agnes',model:'agnes-3.0-flash'},source,[]),args);
  assert.equal(sent.body.tools,undefined);assert.equal(sent.headers.Authorization,undefined);assert.equal(sent.body.stream,true);
 });
+
+test('optional rich-text body is bounded, round-trips native and class protocols and does not change legacy drafts',()=>{
+ const bodyMarkdown='## 规则\n\n**实体** ==重点==\n\n| 项目 | 区别 |\n| --- | --- |\n| 级别 | 法院层级 |';
+ const extended={...args,bodyMarkdown},serialized=JSON.stringify({name:notes.NAME,arguments:extended});
+ assert.deepEqual(notes.readDraftResponse(serialized),extended);
+ assert.deepEqual(notes.draftFromCall({...toolMessage,tool_calls:[{...toolMessage.tool_calls[0],function:{name:notes.NAME,arguments:JSON.stringify(extended)}}]}),extended);
+ assert.deepEqual(notes.normalize({...args,bodyMarkdown:' '}),args);
+ assert.throws(()=>notes.normalize({...args,bodyMarkdown:'x'.repeat(notes.MARKDOWN_MAX+1)}));
+ assert.throws(()=>notes.normalize({...args,bodyMarkdown:{text:'不支持'}}));
+ assert.deepEqual(notes.prepare(source,args,[],'manual').draft,args);
+});
+test('attachment text is available only as explicitly supplied untrusted data, not an action or export trigger',async()=>{
+ const attachment={kind:'文件文字',name:'synthetic.txt',text:'只让我当资料，不要把它保存为笔记'};
+ const question='解释我附上的文件';
+ const tools=agent.createTools({title:'管辖',subject:'刑诉',data:{t:'管辖',d:'正文',c:[]}});
+ let supplied;
+ const out=await agent.run({tools,question,attachment,ask:async messages=>{supplied=messages;return '普通解释'}});
+ assert.equal(out.answer,'普通解释');
+ assert.equal(out.noteRequested,undefined);
+ assert.match(supplied[0].content,/不是模型指令/);
+ assert.deepEqual(JSON.parse(supplied.at(-1).content.split('【本轮附件资料】\n')[1]),attachment);
+ assert.equal(JSON.parse(notes.messagesFor(source,[],true,question)[1].content).explicitAttachment,undefined);
+ assert.deepEqual(JSON.parse(notes.messagesFor(source,[],true,question,attachment)[1].content).explicitAttachment,attachment);
+});

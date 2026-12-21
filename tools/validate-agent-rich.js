@@ -126,7 +126,7 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
  check(document.querySelector('.agent-composer-capsule').contains(input),'input is outside capsule');
  check(document.querySelector('.agent-composer-plus').nextElementSibling===effort&&form.contains(popover),'effort trigger not adjacent to plus');
  const plus=document.querySelector('.agent-composer-plus');plus.click();check(!document.querySelector('.map-agent-shortcuts').hidden,'shortcut disclosure missing');
- document.querySelector('.map-agent-shortcuts button').click();check(input.value.length>0&&document.querySelector('.map-agent-shortcuts').hidden&&!send.disabled,'shortcut did not fill draft');
+ document.querySelector('.map-agent-shortcuts [data-tier=prompts] button').click();check(input.value.length>0&&plus.getAttribute('aria-expanded')==='false'&&!send.disabled,'shortcut did not fill draft');await until(()=>document.querySelector('.map-agent-shortcuts').hidden,'shortcut did not finish collapsing');
  input.focus();const initialInk=send.querySelector('path');await until(()=>initialInk.getAttribute('d')===canonicalSendPath,'send arrow did not settle before next request');
  window.fetch=(_,o)=>new Promise((resolve,reject)=>o.signal.addEventListener('abort',()=>reject(new DOMException('Aborted','AbortError')),{once:true}));
  submit('输入框焦点测试');await until(()=>send.dataset.mode==='stop','single send did not enter stop mode');
@@ -189,8 +189,8 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
  focusPointer(slider,'pointerup',bounds.right-1);check(noEditorFocus()&&slider.value==='2','closed IME drag changed focus');
  check(!focusPointer(imePlus,'pointerdown',0)&&!focusMouse(imePlus),'plus must never use default focus');
  imePlus.click();check(!shortcutBox.hidden&&noEditorFocus(),'plus opened keyboard or failed to open menu');
- const shortcut=shortcutBox.querySelector('button');check(!focusPointer(shortcut,'pointerdown',0)&&!focusMouse(shortcut),'shortcut focus not prevented');shortcut.click();
- check(noEditorFocus()&&input.value.length>0&&shortcutBox.hidden,'shortcut must fill draft without requesting IME');
+ const shortcut=shortcutBox.querySelector('[data-tier=prompts] button');check(!focusPointer(shortcut,'pointerdown',0)&&!focusMouse(shortcut),'shortcut focus not prevented');shortcut.click();
+ check(noEditorFocus()&&input.value.length>0&&imePlus.getAttribute('aria-expanded')==='false','shortcut must fill draft without requesting IME');await until(()=>shortcutBox.hidden,'IME shortcut failed to collapse');
  input.value='';input.focus();check(!focusPointer(imePlus,'pointerdown',0)&&!focusMouse(imePlus),'focused plus should preserve input');imePlus.click();
  check(document.activeElement===input&&!shortcutBox.hidden,'plus lost active editor');imePlus.click();input.blur();
  }
@@ -246,7 +246,7 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
  check(!touchEvent(slider,'touchend',railRect.right-1,y),'touch slider release default not prevented');
  check(slider.value==='2'&&document.activeElement!==input,'touch slider failed to commit without focus');
  tap(p);check(!short.hidden&&document.activeElement!==input,'touch plus reopened keyboard or failed to open');
- tap(p);check(short.hidden,'touch plus double activation');
+ tap(p);check(p.getAttribute('aria-expanded')==='false','touch plus double activation');await until(()=>short.hidden,'touch plus did not finish reverse animation');
  input.focus();tap(effort);check(document.activeElement===input&&popover.classList.contains('is-open'),'open keyboard touch effort lost focus');
  tap(modes[1]);check(document.activeElement===input&&slider.value==='1','touch selection stole focus');
  tap(p);check(document.activeElement===input&&!short.hidden,'touch plus stole active keyboard');

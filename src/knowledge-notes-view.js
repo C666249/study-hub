@@ -1,4 +1,4 @@
-/* Notebook UI and preview. All generated/user text is rendered as text nodes. */
+/* Notebook UI. Rich text uses the shared inert DOM renderer, while sources stay literal. */
 (()=>{
 'use strict';
 const notes=window.StudyHubKnowledgeNotes;
@@ -30,6 +30,29 @@ function sourceDetails(source,followUps){
  for(const turn of followUps||[]){sourceLine(details,'我的追问',turn.question);sourceLine(details,'当时 AI 的回答 · 非题库原文',turn.answer);}
  return details;
 }
+function richNote(node,text){
+ const renderer=window.StudyHubAgentRich?.renderMarkdown;
+ if(renderer)renderer(node,text);else node.textContent=text||'';
+ return node;
+}
+function markdownEditor(value){
+ const textarea=fieldText('textarea',value,notes.MARKDOWN_MAX);
+ textarea.dataset.noteMarkdown='true';textarea.placeholder='## 小标题、**加粗**、==高亮==，也可以粘贴 Markdown 表格';
+ const group=el('details','sh-note-format-editor'),preview=el('details','sh-note-format-preview');
+ group.open=!!value;
+ const rendered=el('div','sh-note-rich');
+ preview.append(el('summary','','预览富文本'),rendered);preview.hidden=!value;
+ const paint=()=>richNote(rendered,textarea.value);
+ textarea.oninput=()=>{preview.hidden=!textarea.value.trim();if(preview.open)paint();};
+ preview.ontoggle=()=>{if(preview.open)paint();};
+ group.append(el('summary','','富文本正文（可选）'),field('正文 · Markdown',textarea),preview);
+ return {group,textarea};
+}
+function richItems(items){
+ const list=el('ul','sh-note-rich sh-note-rich-items');
+ for(const text of items)list.append(richNote(el('li'),text));
+ return list;
+}
 function preview({source,args,followUps=[],origin='ai',active=()=>true}){
  const root=el('section','sh-note-preview');root.dataset.notePreview='true';
  root.setAttribute('aria-label','知识笔记草稿');
@@ -40,13 +63,14 @@ function preview({source,args,followUps=[],origin='ai',active=()=>true}){
  const titleField=fieldText('input',args?.title,64);titleField.placeholder='给知识点起个标题';
  const points=fieldText('textarea',args?.points.join('\n'),2165);points.placeholder='每行一个要点（最多 6 条）';
  const pitfalls=fieldText('textarea',args?.pitfalls.join('\n'),783);pitfalls.rows=2;pitfalls.placeholder='容易混淆、需要核实的内容';
+ const format=markdownEditor(args?.bodyMarkdown);
  const noteStatus=statusNode(),actions=el('div','sh-note-actions');
  let attempted=null;
  const save=button('保存到知识笔记',async()=>{
   if(!active()||save.disabled)return;
   let record;
   try{
-   const draft={title:titleField.value,points:bits(points.value),pitfalls:bits(pitfalls.value)};
+   const draft={title:titleField.value,points:bits(points.value),pitfalls:bits(pitfalls.value),bodyMarkdown:format.textarea.value};
    if(attempted&&JSON.stringify(notes.normalize(draft))!==JSON.stringify(attempted.draft))throw Error('上次保存结果尚未核验，请先核对知识笔记再另存改稿');
    record=attempted||notes.prepare(source,draft,followUps,origin);
   }catch(e){noteStatus.textContent=e.message;return;}
@@ -62,7 +86,7 @@ function preview({source,args,followUps=[],origin='ai',active=()=>true}){
   }catch(e){save.disabled=false;noteStatus.textContent='未能确认保存：'+e.message;}
  },'sh-note-action sh-note-primary');
  actions.append(save);root.append(top,meta,field('标题',titleField),field('归纳要点',points),field('易混点 / 待核实',pitfalls),
-  sourceDetails(source,followUps),actions,noteStatus);
+  format.group,sourceDetails(source,followUps),actions,noteStatus);
  return root;
 }
 const icon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm3 5h6m-6 4h6M5 7H3m2 5H3m2 5H3"/></svg>';
@@ -108,6 +132,18 @@ async function preparedImage(file,image){
  const ctx=canvas.getContext('2d');if(!ctx)throw Error('图片预处理不可用，请裁切原图再试');
  ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);
  return await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('图片预处理失败，请裁切后重试')),'image/png'));
+}
+async function transcribeAttachment(file,onStatus,signal){
+ if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>10*1024*1024)throw Error('请选择不超过 10 MB 的 JPG、PNG 或 WebP 图片。');
+ const image=el('img'),url=URL.createObjectURL(file);
+ try{
+  image.src=url;await image.decode();
+  if(signal.aborted)throw Error('识别已停止');
+  if(image.naturalWidth*image.naturalHeight>12000000)throw Error('图片太大，请裁出有文字的部分');
+  const raster=await preparedImage(file,image);
+  if(signal.aborted)throw Error('识别已停止');
+  return await recognizeImage(raster,onStatus,signal);
+ }finally{URL.revokeObjectURL(url);}
 }
 // FMV-DISCLOSURE-CASCADE-001: a real measured drawer, with reverse stagger,
 // held content during close, and geometry sampled before retargeting.
@@ -196,6 +232,7 @@ function imageEditor({destinations,close,onSaved,active,onChoice,restoreChoice})
  uploadCopy.append(uploadTitle,uploadDetail);pickPhoto.append(uploadGlyph,uploadCopy,uploadArrow);
  const sourceText=fieldText('textarea','',6000);sourceText.rows=4;sourceText.placeholder='检查并修改识别出的文字';
  const titleField=fieldText('input','',64);titleField.placeholder='例如：级别管辖';
+ const format=markdownEditor('');
  const status=statusNode();let selected=null,url=null,task=null,attempted=null,editing=false,choice=null,phase='empty',resize=null;
  const defaultSubject=[...destinations.keys()][0]||'';
  let subject=defaultSubject,chapter='unclassified';
@@ -217,7 +254,7 @@ function imageEditor({destinations,close,onSaved,active,onChoice,restoreChoice})
    button.setAttribute('aria-expanded',String(choice===key));
   }
  }
- const editor=el('div','sh-note-copy-editor');editor.append(categories,drawer.shell,field('笔记标题',titleField),field('识别文字 · 可编辑',sourceText));editor.hidden=true;paintSelection();
+ const editor=el('div','sh-note-copy-editor');editor.append(categories,drawer.shell,field('笔记标题',titleField),field('识别文字 · 可编辑',sourceText),format.group);editor.hidden=true;paintSelection();
  function chooseValue(id){
   const options=choice==='subject'?[...destinations.keys()].map(x=>[x,x]):chapterRows();
   if(!options.some(([key])=>key===id))return;
@@ -273,7 +310,7 @@ function imageEditor({destinations,close,onSaved,active,onChoice,restoreChoice})
    url=temp;image.src=url;await image.decode();
    if(url!==temp||!active())return;
    if(image.naturalWidth*image.naturalHeight>12000000)throw Error('图片太大，请裁出有文字的部分');
-   selected=picked;image.hidden=false;sourceText.value='';titleField.value='';
+   selected=picked;image.hidden=false;sourceText.value='';titleField.value='';format.textarea.value='';format.textarea.oninput();format.group.open=false;
    uploadTitle.textContent='换一张图';uploadDetail.textContent=picked.name;repaint();
   }catch(e){if(url===temp){stop();image.hidden=true;status.textContent=e.message||'图片无法读取';repaint();}}
  }
@@ -300,8 +337,8 @@ function imageEditor({destinations,close,onSaved,active,onChoice,restoreChoice})
    if(!first)throw Error('请识别或录入文字后再保存');
    const source={kind:'image',subject,chapterId:chapter,chapterTitle:chapterTitle(),fileName:selected.name.slice(0,160),question:raw,
     caution:'以图片和你的校对为准；自动识别不验证颜色、删除线或表格关系。'};
-   const args={title:titleField.value.trim()||first.slice(0,64),points:[first.slice(0,360)],pitfalls:[]};
-   if(attempted&&(JSON.stringify(source)!==JSON.stringify(attempted.source)||args.title!==attempted.draft.title))throw Error('上次保存结果尚未核验，请先核对知识笔记');
+   const args={title:titleField.value.trim()||first.slice(0,64),points:[first.slice(0,360)],pitfalls:[],bodyMarkdown:format.textarea.value};
+   if(attempted&&(JSON.stringify(source)!==JSON.stringify(attempted.source)||JSON.stringify(notes.normalize(args))!==JSON.stringify(attempted.draft)))throw Error('上次保存结果尚未核验，请先核对知识笔记');
    record=attempted||notes.prepare(source,args,[],'image');
   }catch(e){status.textContent=e.message;return;}
   attempted=record;save.disabled=true;scan.disabled=true;pickPhoto.disabled=true;status.textContent='正在保存并核对…';
@@ -332,7 +369,11 @@ function imageEditor({destinations,close,onSaved,active,onChoice,restoreChoice})
  scrim.addEventListener('keydown',e=>{
   if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(!hideChoice(true))close();}
   if(e.key==='Tab'){
-   const nodes=[...shell.querySelectorAll('input,textarea,button')].filter(x=>!x.disabled&&x.tabIndex>=0&&x.getClientRects().length&&!x.closest('[inert]'));
+   const nodes=[...shell.querySelectorAll('input,textarea,button,summary,a[href],[tabindex]')].filter(x=>{
+    if(x.disabled||x.tabIndex<0||!x.getClientRects().length||x.closest('[inert]'))return false;
+    const folded=x.closest('details:not([open])');
+    return !folded||folded.querySelector(':scope > summary')===x;
+   });
    const i=nodes.indexOf(document.activeElement);
    if(nodes.length&&(i<0||e.shiftKey&&i===0||!e.shiftKey&&i===nodes.length-1)){e.preventDefault();nodes[e.shiftKey?nodes.length-1:0].focus();}
   }
@@ -382,11 +423,11 @@ function mount(app,{back,destinations,openSource,openLayer,closeLayer}){
  currentMount=()=>{disposed=true;dismiss(true);};
  function renderBook(all,focusId){
   const q=search.value.trim().normalize('NFKC').toLowerCase();
-  const found=q?all.filter(n=>[n.draft.title,...n.draft.points,...n.draft.pitfalls,n.source.subject,n.source.chapterTitle,n.source.kind==='image'?n.source.question:''].join('\n').normalize('NFKC').toLowerCase().includes(q)):all;
+  const found=q?all.filter(n=>[n.draft.title,...n.draft.points,...n.draft.pitfalls,n.draft.bodyMarkdown||'',n.source.subject,n.source.chapterTitle,n.source.kind==='image'?n.source.question:''].join('\n').normalize('NFKC').toLowerCase().includes(q)):all;
   results.replaceChildren();
   if(!found.length){
    const empty=el('div','sh-note-empty');const book=el('span','sh-note-empty-icon');book.innerHTML=icon;
-   empty.append(book,el('strong','',q?'没有找到相关笔记':'还没有知识笔记'),el('p','',q?'试试简短一点的关键词。':'答疑时点「整理成笔记」，也可以从图片收录。'));
+   empty.append(book,el('strong','',q?'没有找到相关笔记':'还没有知识笔记'),el('p','',q?'试试简短一点的关键词。':'答疑时点「＋ → 整理笔记」，也可以从图片收录。'));
    results.append(empty);return;
   }
   for(const group of notes.group(found)){
@@ -401,9 +442,10 @@ function mount(app,{back,destinations,openSource,openLayer,closeLayer}){
      const body=el('div','sh-note-body');
      if(n.origin==='image')sourceLine(body,'图片转写文字',n.source.question);
      else{
-      const points=el('ul');for(const x of n.draft.points)points.append(el('li','',x));body.append(points);
-      if(n.draft.pitfalls.length){body.append(el('strong','','易混点 / 待核实'));const list=el('ul');for(const x of n.draft.pitfalls)list.append(el('li','',x));body.append(list);}
+      body.append(richItems(n.draft.points));
+      if(n.draft.pitfalls.length)body.append(el('strong','','易混点 / 待核实'),richItems(n.draft.pitfalls));
      }
+     if(n.draft.bodyMarkdown)body.append(el('strong','',n.origin==='image'?'整理正文 · 非识别原文':'复习正文'),richNote(el('div','sh-note-rich'),n.draft.bodyMarkdown));
      body.append(sourceDetails(n.source,n.followUps));
      const actions=el('div','sh-note-actions'),feedback=statusNode();
      if(n.source.questionId){
@@ -431,5 +473,5 @@ function mount(app,{back,destinations,openSource,openLayer,closeLayer}){
  search.oninput=()=>renderBook(current);
  refresh();
 }
-window.StudyHubKnowledgeNotesView=Object.freeze({preview,mount,unmount,dismissImport,restoreLayer});
+window.StudyHubKnowledgeNotesView=Object.freeze({preview,mount,unmount,dismissImport,restoreLayer,transcribeAttachment});
 })();

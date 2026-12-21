@@ -22,16 +22,31 @@ async function probe({width,height,image,capture,dark}){
  startPractice({searchIds:oldId,startId:oldId});
  find('.quiz-c-ai').click();
  const app=find('.map-agent-host.is-open:not(.agent-map-mode)');
- assert(app&&find('.sh-note-agent-trigger')?.closest('[hidden]')==null,'AI or organize action missing');
- const action=find('.sh-note-agent-trigger'),actionBounds=action?.getBoundingClientRect();
- assert(action?.closest('.map-agent-subtitle')&&action.textContent.trim()===''&&action.getAttribute('aria-label')==='整理成笔记'&&actionBounds.width>=43&&actionBounds.height>=43,'notebook action is not a 44px icon in the existing context row');
- assert(!find('.sh-note-agent-bar')&&document.activeElement!==find('.map-agent-input'),'extra toolbar or unintended keyboard focus');
+ const plus=find('.agent-composer-plus'),tray=find('.map-agent-shortcuts'),input=find('.map-agent-input');
+ assert(app&&plus&&tray.hidden&&!find('.map-agent-subtitle .sh-note-agent-trigger'),'wrong placement or visibility for note action');
  await wait(515);
  await until(()=>!find('.map-agent-host').dataset.quizHero&&find('.quiz-ai-title-mark')?.getAttribute('data-quiz-hero-hidden')===null,'quiz AI transition did not settle');
- await shot('01-quiz-note-icon');
+ const offer=()=>{if(tray.hidden||plus.getAttribute('aria-expanded')==='false')tap(plus);};
+ const chooseNote=()=>{offer();tap(find('.sh-note-agent-trigger'));};
+ assert(document.activeElement!==input,'extra unintended keyboard focus');
+ input.focus({preventScroll:true});plus.dispatchEvent(new MouseEvent('mousedown',{bubbles:true,cancelable:true}));
+ offer();
+ await until(()=>tray.style.height==='auto','three-tier drawer did not settle');
+ const rows=[...tray.querySelectorAll('.agent-tray-tier')];
+ assert(rows.length===3&&rows.map(r=>r.dataset.tier).join('|')==='attachments|note|prompts','wrong action order');
+ assert(rows.map(r=>r.textContent).join('|')==='文件图片|整理笔记|解释本题知识拓展','missing capsule label');
+ assert(rows[0].getBoundingClientRect().top>rows[1].getBoundingClientRect().top&&rows[1].getBoundingClientRect().top>rows[2].getBoundingClientRect().top&&rows[2].getBoundingClientRect().top>=0,'tiers should grow from composer upward');
+ assert(rows[0].querySelectorAll('svg').length===2&&rows[1].querySelector('svg'),'missing hand-drawn icons');
+ assert(document.activeElement===input,'plus moved the composer focus');
+ await shot('01-quiz-plus-tray');
+ tap(plus);await wait(35);tap(plus);await until(()=>tray.style.height==='auto'&&!tray.hidden,'rapid reversal failed');
+ document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
+ await until(()=>tray.hidden,'Escape did not complete inverse closure');assert(find('.map-agent-host.is-open')&&document.activeElement===input,'Escape or reversal changed the panel/editor');
+ input.blur();
  const realFetch=window.fetch.bind(window);
- let counter={regular:0,natural:0,naturalDraft:0,shortcut:0,native:0},defer;
- const answer={title:'刑诉管辖辨析',points:['先比较公检法的立案管辖。','审判管辖分级别与地域。'],pitfalls:['检察院直接立案是例外。']};
+ let counter={regular:0,natural:0,naturalDraft:0,shortcut:0,native:0,attachment:0},defer;
+ const table='## 区分管辖\n\n**先看** ==法院层级==\n\n| 判断依据 | 级别管辖 | 地域管辖 | 附注 | 其他 |\n| --- | --- | --- | --- | --- |\n| 依据 | 法院层级 | 地点 | 核对教材 | 测试 |\n\n<script>window.noteInjected=true;<\/script>\n![外链图片](https://example.invalid/tracker)';
+ const answer={title:'刑诉管辖辨析',bodyMarkdown:table,points:['先比较公检法的立案管辖。','审判管辖分级别与地域。'],pitfalls:['检察院直接立案是例外。']};
  window.fetch=async(url,init)=>{
   if(!String(url).includes('/chat/completions'))return realFetch(url,init);
   const body=JSON.parse(init.body),user=body.messages.at(-1).content;
@@ -50,11 +65,17 @@ async function probe({width,height,image,capture,dark}){
    assert(supplied.followUps.some(x=>x.question.includes('级别管辖')),'prior quiz follow-up not included');
    if(defer)await defer;
    result=JSON.stringify({name:'propose_knowledge_note',arguments:{...answer,title:throughChat?answer.title:'快捷整理笔记'}});
+  }else if(user.includes('【本轮附件资料】')){
+   counter.attachment++;const packet=JSON.parse(user.split('【本轮附件资料】\n')[1]);
+   assert(packet.kind==='文件文字'&&packet.text==='手动校对的文件文字'&&packet.name==='synthetic.txt','uploaded something other than reviewed user text');
+   assert(!body.messages.slice(0,-1).some(m=>m.content.includes('手动校对的文件文字')),'attachment escaped current request');
+   result='已读附加的文字。';
   }else if(user.includes('收到我的学习笔记')){
    counter.natural++;assert(body.messages[0].content.includes('prepare_knowledge_note'),'natural note tool missing');
    assert(body.messages.some(m=>m.content.includes('OTHER_SCENE_ONLY')),'history continuity unexpectedly removed');
    result=JSON.stringify({tool_calls:[{name:'prepare_knowledge_note',arguments:{}}]});
   }else{
+   assert(!body.messages.some(m=>m.content.includes('手动校对的文件文字')),'older attached text leaked into later question');
    counter.regular++;result='普通答疑：这里比较级别与地域管辖。';
   }
   return new Response('data: '+JSON.stringify({choices:[{delta:{content:result}}]})+'\n\ndata: [DONE]\n\n',{headers:{'content-type':'text/event-stream'}});
@@ -63,6 +84,27 @@ async function probe({width,height,image,capture,dark}){
   const input=find('.map-agent-input');input.value=text;input.dispatchEvent(new Event('input'));
   find('.map-agent-form').requestSubmit();
  }
+ const filePicker=find('.agent-hidden-file'),imagePicker=find('.agent-hidden-image');
+ function choosePicked(input,name,body,type){
+  const dt=new DataTransfer();dt.items.add(new File([body],name,{type}));input.files=dt.files;input.dispatchEvent(new Event('change'));
+ }
+ let fileClicks=0,photoClicks=0;filePicker.click=()=>fileClicks++;imagePicker.click=()=>photoClicks++;
+ offer();tap(find('.agent-pick-file'));assert(fileClicks===1&&getComputedStyle(filePicker).display==='none','file action missing native chooser');
+ choosePicked(filePicker,'synthetic.txt','原始文字，仅在本机读入','text/plain');
+ const fileText=await until(()=>find('.agent-attachment-text')?.value.includes('原始文字')&&find('.agent-attachment-text'),'UTF-8 document was not read locally');
+ assert(counter.attachment===0&&counter.regular===0,'selection sent a model request before a user message');
+ fileText.value='手动校对的文件文字';await shot('07-quiz-attachment-review');
+ send('请解释一下这个附带材料');
+ await until(()=>counter.attachment===1&&!window.StudyHubMapAgentUI.isBusy(),'confirmed text attachment did not reach the active turn');
+ assert(find('.agent-attachment-preview').hidden,'attachment stayed attached to the next turn');
+ offer();tap(find('.agent-pick-image'));assert(photoClicks===1&&getComputedStyle(imagePicker).display==='none','image action missing native chooser');
+ if(image){
+  const picture=await realFetch('/study-hub/tests/fixtures/note-ocr-zh.png').then(r=>r.blob());
+  choosePicked(imagePicker,'quiz-attachment.png',picture,'image/png');
+  await until(()=>find('.agent-attachment-text')?.value.includes('级别管辖'),'quiz image was not recognized locally',2050);
+  assert(counter.attachment===1,'image selection/recognition made a network model request');
+ }
+ tap(find('.agent-attachment-remove'));
  send('OTHER_SCENE_ONLY：假设这里是另一个问题');
  await until(()=>find('.map-agent-log').textContent.includes('普通答疑')&&!window.StudyHubMapAgentUI.isBusy(),'previous quiz did not complete');
  find('.map-agent-close').click();
@@ -81,19 +123,19 @@ async function probe({width,height,image,capture,dark}){
  const save=byText(card,'保存到知识笔记');save.click();save.click();
  await until(()=>card.dataset.noteSaved==='true','actual IndexedDB readback did not succeed');
  assert((await StudyHubKnowledgeNotes.list()).length===1&&!card.querySelector('textarea'),'duplicate write or lingering completed editor');
- find('.sh-note-agent-trigger').click();
+ chooseNote();
  const shortcut=await until(()=>[...document.querySelectorAll('.sh-note-preview')].find(x=>x.querySelector('input')?.value==='快捷整理笔记'),'shortcut note draft missing');
  byText(shortcut,'取消').click();
  assert((await StudyHubKnowledgeNotes.list()).length===1,'cancel wrote a note');
  localStorage.setItem('studyhub_agnes_key_cn','fixture-only-does-not-leave-browser');
- find('.sh-note-agent-trigger').click();
+ chooseNote();
  const native=await until(()=>[...document.querySelectorAll('.sh-note-preview')].find(x=>x.querySelector('input')?.value==='个人模型笔记'),'private model native tool draft missing');
  byText(native,'取消').click();localStorage.removeItem('studyhub_agnes_key_cn');
  const qLabel=find('#quiz-index-label').textContent;
  let releaseSlow;
  const requests=counter.shortcut;
  defer=new Promise(resolve=>{releaseSlow=resolve});
- find('.sh-note-agent-trigger').click();
+ chooseNote();
  await until(()=>counter.shortcut===requests+1&&find('[data-note-pending]'),'slow draft state not shown');
  find('.map-agent-close').click();
  await until(()=>!history.state?.modal&&!find('.map-agent-host.is-open'),'AI did not close');
@@ -114,11 +156,17 @@ async function probe({width,height,image,capture,dark}){
     throw Error(e.message+' '+JSON.stringify({...widthState(),overflow}));
   });
  assert(find('.sh-note-group').textContent.includes('刑事诉讼法学')&&find('.sh-note-folder').textContent.includes('管辖'),'grouping wrong');
- book.open=true;byText(book,'回到原题').click();await until(()=>currentView==='quiz','original question did not open');
+ book.open=true;
+ const rich=book.querySelector('.sh-note-rich table');
+ assert(rich?.rows.length===2&&rich.textContent.includes('级别管辖')&&book.querySelector('.sh-note-rich mark')?.textContent==='法院层级','rich text or Markdown table did not render');
+ const tableWrap=rich.closest('.agent-rich-table-scroll');
+ assert(tableWrap.getBoundingClientRect().right<=width+.5&&(width>400||tableWrap.scrollWidth>tableWrap.clientWidth)&&!book.querySelector('script,img')&&!window.noteInjected,'mobile table lost its scroll or activated untrusted content: '+JSON.stringify({visible:tableWrap.clientWidth,scroll:tableWrap.scrollWidth,right:tableWrap.getBoundingClientRect().right,width,html:!!book.querySelector('script,img'),injected:!!window.noteInjected}));
+ await shot('08-notebook-rich-text');
+ byText(book,'回到原题').click();await until(()=>currentView==='quiz','original question did not open');
  assert(questionList[currentQuestionIndex].id===qid,'reopened wrong quiz question');
  history.back();await until(()=>currentView==='notes'&&find('.sh-note-record'),'system back did not restore notes');
  const stored=(await StudyHubKnowledgeNotes.list())[0];
- assert(stored.draft.title==='我自己的管辖笔记'&&stored.followUps.some(x=>x.question.includes('级别管辖')),'unexpected persisted draft or scope');
+ assert(stored.draft.title==='我自己的管辖笔记'&&stored.draft.bodyMarkdown===table&&stored.followUps.some(x=>x.question.includes('级别管辖')),'unexpected persisted draft or scope');
 
  const search=find('.sh-notebook [aria-label="搜索知识笔记"]');
  const searchWell=search.closest('.sh-note-well');
@@ -164,11 +212,15 @@ async function probe({width,height,image,capture,dark}){
  tap(chapters);editor.querySelector('[role=option][data-choice-value=criminal-topic-04]').click();
  await until(()=>history.state?.modal==='notes-image'&&chapters.textContent.includes('管辖'),'chapter selection did not return to the same sheet');
  assert(text===editor.querySelector('textarea')&&text.value.includes('级别管辖')&&getComputedStyle(text).borderTopWidth==='0px','category selection lost OCR or editable title/text styling');
+ const summary=editor.querySelector('.sh-note-format-editor > summary');
+ summary.focus({preventScroll:true});
+ assert(document.activeElement===summary&&summary.dispatchEvent(new KeyboardEvent('keydown',{key:'Tab',bubbles:true,cancelable:true})),'rich-text disclosure not reachable through the image sheet focus cycle');
+ editor.querySelector('[data-note-markdown]').value='**图片笔记手写整理**';
  text.value+='\n〔已划掉〕用于校对的标注';text.dispatchEvent(new Event('input'));
  await wait(310);await shot('06-image-review');
  byText(editor,'保存图片笔记').click();
  const photo=await until(async()=> (await StudyHubKnowledgeNotes.list()).find(n=>n.origin==='image'),'image note did not persist');
- assert(photo.source.chapterTitle==='管辖'&&photo.source.question.includes('〔已划掉〕')&&!photo.source.dataURL,'image source verification or text-only rule failed');
+ assert(photo.source.chapterTitle==='管辖'&&photo.source.question.includes('〔已划掉〕')&&photo.draft.bodyMarkdown==='**图片笔记手写整理**'&&!photo.source.dataURL,'image source verification or text-only rule failed');
  await until(()=>!find('.sh-note-image-editor'),'image sheet did not dismiss after save');
  byText(document,'从图片收录').click();const next=find('.sh-note-image-editor');
  next.querySelector('[aria-label="关闭图片收录"]').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
@@ -241,7 +293,7 @@ async function main(){
    await send('Page.reload',{ignoreCache:true},sessionId);
    let survived=false;
    for(let i=0;i<120;i++){
-    const res=await send('Runtime.evaluate',{expression:`document.querySelectorAll('.sh-note-record').length === ${rsp.result.value.notes} && document.body.textContent.includes('我自己的管辖笔记')`,returnByValue:true},sessionId);
+    const res=await send('Runtime.evaluate',{expression:`document.querySelectorAll('.sh-note-record').length === ${rsp.result.value.notes} && document.body.textContent.includes('我自己的管辖笔记') && !!document.querySelector('.sh-note-record .sh-note-rich table') && !document.querySelector('.sh-note-record script')`,returnByValue:true},sessionId);
     if(res.result.value){survived=true;break;}await new Promise(r=>setTimeout(r,35));
    }
    if(!survived)throw Error('Notes did not survive full page reload at width '+width);
