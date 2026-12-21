@@ -82,6 +82,11 @@ async function probe({width,height,image,capture,dark}){
   const painted=optics.getAnimations()[0], contentMask=windowMask.getAnimations()[0];
   assert(getComputedStyle(optics).backgroundImage.includes('gradient')&&getComputedStyle(glass).visibility==='hidden',
     'moving outline must paint real contrast; tracker must be invisible');
+  const colors=value=>[...value.matchAll(/rgba?\((\d+), (\d+), (\d+)(?:, [\d.]+)?\)/g)].map(m=>m.slice(1,4).map(Number));
+  const tint=colors(getComputedStyle(optics).backgroundImage);
+  const halo=colors(getComputedStyle(optics.parentElement).filter);
+  assert(tint.length>=2&&halo.length===1&&[...tint,...halo].every(c=>Math.max(...c)-Math.min(...c)<=3),
+    'liquid animation paints a colored panel or halo over neutral glass');
   const geometry=painted.effect.getKeyframes(), content=contentMask.effect.getKeyframes();
   assert(geometry.every((f,i)=>f.clipPath===content[i].clipPath),'paint and text use different outlines');
   const broad=geometry[21].clipPath.slice(8,-1).split(',').slice(0,9).map(p=>parseFloat(p.trim().split(/\s+/)[1]));
