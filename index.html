@@ -432,6 +432,7 @@ html.hub-theme-wave::view-transition-new(root) { z-index:2; animation:hub-theme-
 .hub-search-result-row{display:flex;align-items:center;gap:8px;width:100%;min-width:0;min-height:44px;padding:8px 10px;border-radius:11px;background:rgba(255,255,255,.67);color:#4b5563;text-align:left}
 .hub-dark .hub-search-result-row{background:#171f2b;color:#d4dce8}
 .hub-search-result-row:active{transform:scale(.99)}
+#app[data-subject-pushing]{overflow-x:clip}
 #hub-home-normal[hidden],.hub-search-pagination[hidden]{display:none!important}
 .hub-search-list-heading{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#89777c;margin:12px 0 8px}
 .hub-dark .hub-search-list-heading{color:#9aa8ba}
@@ -1684,6 +1685,7 @@ subjectReduced.addEventListener?.('change',reconcileSubjectRail);
 let subjectOutgoing=null,subjectIncoming=null;
 function stopSubjectContentMotion(){
     subjectIncoming?.cancel();subjectIncoming=null;
+    document.getElementById('app')?.removeAttribute('data-subject-pushing');
     subjectOutgoing?.remove();subjectOutgoing=null;
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSubjectContentMotion();});
@@ -1696,9 +1698,11 @@ function animateSubjectContent(app,motion,previous){
     const target=app.querySelector('.subject-wait,#hub-home-normal:not([hidden])');
     if(!target||!target.animate||hubMotionReduced.matches||document.hidden)return;
     const {direction,fade}=motion;
-    const distance=Math.min(48,Math.max(26,app.clientWidth*.10));
+    const push=previous&&!fade&&previous.node.id==='hub-home-normal'&&target.id==='hub-home-normal';
+    const distance=push?Math.max(previous.box.width,target.clientWidth):Math.min(32,app.clientWidth*.08);
     const timing={duration:fade?170:235,easing:'cubic-bezier(.2,.7,.25,1)'};
-    if(previous&&!fade){
+    if(push){
+        app.setAttribute('data-subject-pushing','');
         const {node,box,opacity}=previous;
         // This is the detached old list, never a second interactive home.
         node.inert=true;node.setAttribute('aria-hidden','true');
@@ -1709,13 +1713,17 @@ function animateSubjectContent(app,motion,previous){
         layer.style.cssText='position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1;';
         node.style.cssText='position:absolute;margin:0;top:'+box.top+'px;left:'+box.left+'px;width:'+box.width+'px;';
         layer.append(node);document.body.append(layer);subjectOutgoing=layer;
-        node.animate([{transform:'translateX(0)',opacity},{transform:'translateX('+(-direction*distance)+'px)',opacity:0}],timing)
+        node.animate([{transform:'translateX(0)',opacity},{transform:'translateX('+(-direction*distance)+'px)',opacity}],timing)
             .finished.catch(()=>{}).then(()=>{layer.remove();if(subjectOutgoing===layer)subjectOutgoing=null;});
     }
     const initial=fade
         ? [{opacity:.25,transform:previous?.transform||'none'},{opacity:1,transform:'none'}]
-        : [{opacity:previous?.opacity < .6 ? .65 : .45,transform:'translateX('+(direction*distance)+'px)'},{opacity:1,transform:'none'}];
-    subjectIncoming=target.animate(initial,timing);
+        : [{opacity:push ? 1 : .65,transform:'translateX('+(direction*distance)+'px)'},{opacity:1,transform:'none'}];
+    const incoming=target.animate(initial,timing);subjectIncoming=incoming;
+    incoming.finished.catch(()=>{}).then(()=>{
+        if(subjectIncoming!==incoming)return;
+        subjectIncoming=null;app.removeAttribute('data-subject-pushing');
+    });
 }
 function showSubject(subject, questions, waitedForBank=false) {
     const subjectChanged=ALL_QUESTIONS.length>0&&currentSubject!==subject;
