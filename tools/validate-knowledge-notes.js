@@ -32,7 +32,7 @@ async function probe({width,height,image,capture,dark}){
  input.focus({preventScroll:true});plus.dispatchEvent(new MouseEvent('mousedown',{bubbles:true,cancelable:true}));
  const transcript=find('.map-agent-log'),beforeTray=transcript.getBoundingClientRect(),beforeScroll=transcript.scrollTop;
  offer();
- await until(()=>tray.style.height==='auto','three-tier drawer did not settle');
+ await until(()=>tray.style.height==='auto'&&!find('.quiz-popover-morph'),'three-tier drawer did not settle');
  const afterTray=transcript.getBoundingClientRect(),trayRect=tray.getBoundingClientRect();
  assert(Math.abs(afterTray.height-beforeTray.height)<1 && Math.abs(afterTray.bottom-beforeTray.bottom)<1 && transcript.scrollTop===beforeScroll,
   'the floating tray resized or scrolled the transcript');
@@ -56,7 +56,29 @@ async function probe({width,height,image,capture,dark}){
  }
  assert(document.activeElement===input,'plus moved the composer focus');
  await shot('01-quiz-plus-tray');
- tap(plus);await wait(35);tap(plus);await until(()=>tray.style.height==='auto'&&!tray.hidden,'rapid reversal failed');
+ const sizeBefore=tray.getBoundingClientRect(),modeKey=find('.agent-effort-trigger'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ tap(modeKey);
+ if(!reduce){
+  const transition=find('.quiz-popover-morph');
+  assert(transition && transition.querySelectorAll('.quiz-morph-copy').length===2,'switch lacks same surface and two push layers');
+  await wait(105);
+  assert(transition.isConnected && transition.getBoundingClientRect().width>sizeBefore.width,'shared glass width does not morph');
+ }
+ await until(()=>find('.agent-effort-popover.is-open')&&!find('.quiz-popover-morph'),'effort morph did not settle');
+ assert(document.activeElement===input,'mode switch changed editor focus');
+ tap(plus);
+ await until(()=>!tray.hidden&&!find('.quiz-popover-morph'),'opposite morph did not settle');
+ tap(plus);
+ if(!reduce){
+  await wait(45);
+  const folding=find('.quiz-popover-morph'),b=folding?.getBoundingClientRect();
+  assert(b&&b.width<sizeBefore.width&&b.height<sizeBefore.height,'dismiss is not a four-sided shrink');
+  const trigger=plus.getBoundingClientRect(), target=folding.getAnimations()[0].effect.getKeyframes().at(-1), parent=find('.map-agent-form').getBoundingClientRect();
+  assert(Math.abs(parseFloat(target.left)+parent.left+3-(trigger.left+trigger.width/2))<1.5
+   && Math.abs(parseFloat(target.top)+parent.top+3-(trigger.top+trigger.height/2))<1.5,'closing center misses the plus');
+ }
+ tap(plus);
+ await until(()=>tray.style.height==='auto'&&!tray.hidden&&!find('.quiz-popover-morph'),'rapid reversal failed');
  document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
  await until(()=>tray.hidden,'Escape did not complete inverse closure');assert(find('.map-agent-host.is-open')&&document.activeElement===input,'Escape or reversal changed the panel/editor');
  input.blur();

@@ -109,9 +109,10 @@ function paintMode(){
  slider.value=String(position);slider.disabled=busy;slider.setAttribute('aria-valuetext',levelLabels[preview]);for(const [key,b] of Object.entries(modeButtons)){b.setAttribute('aria-pressed',String(key===levels[preview]));b.disabled=busy}
 }
 function closeEffort(immediate=false){
+ if(shortcuts.classList.contains('quiz-plus-tray')){if(effortOpen)setQuizPopover(null,immediate);return;}
  if(!effortOpen&&modeRow.hidden)return;effortOpen=false;effortPreview=null;effortDragging=false;const pointer=effortPointer;effortPointer=null;if(pointer!==null){try{if(slider.hasPointerCapture(pointer))slider.releasePointerCapture(pointer)}catch(_){}}modeRow.classList.remove('is-dragging','is-open');modeRow.inert=true;modeTrigger.setAttribute('aria-expanded','false');paintMode();clearTimeout(effortRetire);const epoch=++effortEpoch;const done=()=>{if(epoch===effortEpoch&&!effortOpen)modeRow.hidden=true};if(immediate||matchMedia('(prefers-reduced-motion:reduce)').matches)done();else effortRetire=setTimeout(done,220)
 }
-function openEffort(){if(busy||effortOpen)return;toggleShortcuts(false);clearTimeout(effortRetire);++effortEpoch;effortOpen=true;modeRow.hidden=false;modeRow.inert=false;modeTrigger.setAttribute('aria-expanded','true');paintMode();void modeRow.offsetWidth;modeRow.classList.add('is-open')}
+function openEffort(){if(busy||effortOpen)return;if(shortcuts.classList.contains('quiz-plus-tray')){setQuizPopover('effort');return;}toggleShortcuts(false);clearTimeout(effortRetire);++effortEpoch;effortOpen=true;modeRow.hidden=false;modeRow.inert=false;modeTrigger.setAttribute('aria-expanded','true');paintMode();void modeRow.offsetWidth;modeRow.classList.add('is-open')}
 modeTrigger.onclick=e=>{e.preventDefault();e.stopPropagation();effortOpen?closeEffort():openEffort()};effortClose.onclick=e=>{e.preventDefault();e.stopPropagation();closeEffort()};
 // Keep the composer focus/IME while manipulating the effort popover. A genuine
 // outside pointer dismisses it; a focus event caused by keyboard relayout must not.
@@ -150,7 +151,7 @@ slider.addEventListener('pointerup',e=>{
 slider.addEventListener('pointercancel',e=>{if(!(e.isTrusted&&e.pointerType==='touch'))cancelEffortDrag()});
 slider.addEventListener('lostpointercapture',e=>{if(effortPointer===e.pointerId)cancelEffortDrag()});
 slider.addEventListener('keydown',e=>{if(busy)return;const i=levels.indexOf(responseMode);let target;if(e.key==='ArrowRight'||e.key==='ArrowUp')target=i+1;else if(e.key==='ArrowLeft'||e.key==='ArrowDown')target=i-1;else if(e.key==='Home')target=0;else if(e.key==='End')target=2;else return;e.preventDefault();setEffort(levels[Math.max(0,Math.min(2,target))])});
-document.addEventListener('pointerdown',e=>{if(effortOpen&&!modeRow.contains(e.target)&&!modeTrigger.contains(e.target))closeEffort();if(shortcutsOpen&&!shortcuts.contains(e.target)&&!plus.contains(e.target))toggleShortcuts(false)},{capture:true,passive:true});
+document.addEventListener('pointerdown',e=>{if(shortcuts.classList.contains('quiz-plus-tray')&&(plus.contains(e.target)||modeTrigger.contains(e.target)))return;if(effortOpen&&!modeRow.contains(e.target)&&!modeTrigger.contains(e.target))closeEffort();if(shortcutsOpen&&!shortcuts.contains(e.target)&&!plus.contains(e.target))toggleShortcuts(false)},{capture:true,passive:true});
 // Own real touch sequences before WebView creates compatibility mouse clicks or
 // reactivates a dormant IME editor. Keyboard activation still uses normal click.
 let toolbarTouch=null,suppressToolbarClickUntil=0;
@@ -448,6 +449,10 @@ function settleTray(open,epoch){
  shortcuts.hidden=!open;shortcuts.inert=!open;
 }
 function toggleShortcuts(open,instant=false){
+ if(shortcuts.classList.contains('quiz-plus-tray')){
+  if(open||shortcutsOpen||instant)setQuizPopover(open?'actions':null,instant);
+  return;
+ }
  if(open===shortcutsOpen&&!instant)return;
  if(open){closeEffort(true);limitQuizTray();}
  shortcuts.classList.remove('is-settled');
@@ -474,6 +479,86 @@ function toggleShortcuts(open,instant=false){
   {duration:open?230:167,delay:(open?38:0)+index*(open?42:31),
    easing:open?'cubic-bezier(.18,.86,.25,1)':'cubic-bezier(.36,0,.70,.34)',fill:'both'})));
  h.finished.then(()=>settleTray(open,epoch),()=>{});
+}
+
+let quizPopover=null,quizMorph=null,quizFocusAfter=false;
+const quizVisual=(id)=>id==='actions'?shortcuts:id==='effort'?modeRow:null;
+function quizBox(node,tiny=false){
+ const parent=form.getBoundingClientRect(),r=node.getBoundingClientRect();
+ const sx=parent.width/Math.max(1,form.offsetWidth),sy=parent.height/Math.max(1,form.offsetHeight);
+ const w=tiny?6:r.width/sx,h=tiny?6:r.height/sy;
+ return {left:((tiny?r.left+r.width/2:r.left)-parent.left)/sx-(tiny?w/2:0),
+  top:((tiny?r.top+r.height/2:r.top)-parent.top)/sy-(tiny?h/2:0),width:w,height:h};
+}
+function quizSnapshot(view){
+ if(!view||view.hidden)return null;
+ const clone=view.cloneNode(true),w=view.offsetWidth,h=view.offsetHeight;
+ clone.removeAttribute('id');clone.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
+ clone.classList.remove('quiz-morph-ghost');clone.classList.add('quiz-morph-copy');clone.inert=true;
+ Object.assign(clone.style,{width:w+'px',height:h+'px'});
+ clone.scrollTop=view.scrollTop;
+ return clone;
+}
+function stopQuizMorph(){
+ if(!quizMorph)return;
+ const m=quizMorph;quizMorph=null;
+ for(const anim of m.animations)anim.cancel();
+ m.shell.remove();shortcuts.classList.remove('quiz-morph-ghost');modeRow.classList.remove('quiz-morph-ghost');
+}
+function setQuizPopover(next,immediate=false){
+ if(next===quizPopover&&!immediate)return;
+ const old=quizPopover,fromView=quizVisual(old),target=quizVisual(next);
+ const running=quizMorph;
+ const currentOpacity=running?getComputedStyle(running.shell).opacity:'1';
+ const from=running?quizBox(running.shell):fromView&&!fromView.hidden?quizBox(fromView):quizBox(plus,true);
+ let outgoing=quizSnapshot(fromView);
+ if(running){
+  const visible=[...running.shell.querySelectorAll('.quiz-morph-copy')]
+   .map(n=>[n,Number(getComputedStyle(n).opacity)]).sort((a,b)=>b[1]-a[1])[0];
+  if(visible&&visible[1]>.10){
+   outgoing=visible[0].cloneNode(true);
+   outgoing.style.opacity=String(visible[1]);
+   outgoing.style.transform=getComputedStyle(visible[0]).transform;
+  }
+ }
+ stopQuizMorph();quizPopover=next;
+ if(fromView&&fromView.contains(document.activeElement))(old==='effort'?modeTrigger:plus).focus({preventScroll:true});
+ clearTimeout(effortRetire);++effortEpoch;effortOpen=next==='effort';shortcutsOpen=next==='actions';
+ if(!effortOpen){
+  effortPreview=null;effortDragging=false;
+  const pointer=effortPointer;effortPointer=null;
+  if(pointer!==null){try{if(slider.hasPointerCapture(pointer))slider.releasePointerCapture(pointer)}catch(_){}}
+ }
+ modeRow.hidden=!effortOpen;modeRow.inert=!effortOpen;modeRow.classList.toggle('is-open',effortOpen);
+ modeRow.classList.remove('is-dragging');modeTrigger.setAttribute('aria-expanded',String(effortOpen));paintMode();
+ if(shortcutsOpen)limitQuizTray();
+ settleTray(shortcutsOpen,++trayEpoch);plus.setAttribute('aria-expanded',String(shortcutsOpen));capsule.classList.toggle('has-actions',shortcutsOpen);
+ const finish=()=>{
+  stopQuizMorph();
+  if(quizFocusAfter&&shortcutsOpen)trayRows.querySelector('button:not([disabled]):not([hidden])')?.focus({preventScroll:true});
+  quizFocusAfter=false;
+ };
+ if(immediate||matchMedia('(prefers-reduced-motion:reduce)').matches||!form.animate||(!old&&!next&&!running)){finish();return;}
+ const to=target?quizBox(target):quizBox(plus,true);
+ if(!from.width||!to.width){finish();return}
+ const incoming=quizSnapshot(target);
+ const shell=el('div','quiz-popover-morph');shell.setAttribute('aria-hidden','true');shell.inert=true;
+ if(outgoing)shell.append(outgoing);
+ if(incoming)shell.append(incoming);
+ form.append(shell);target?.classList.add('quiz-morph-ghost');
+ const px=r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[k,v+'px']));
+ const swap=!!old&&!!next&&old!==next;
+ const direction=next==='effort'?1:-1,duration=swap?410:330;
+ const radiusStart=String(Math.min(22,from.height/2))+'px',radiusEnd=String(Math.min(22,to.height/2))+'px';
+ const shape=shell.animate([{...px(from),borderRadius:radiusStart,opacity:running?currentOpacity:old?1:.45},
+  {...px(to),borderRadius:radiusEnd,opacity:next?1:.1}],{duration,easing:'cubic-bezier(.20,.72,.21,1)',fill:'both'});
+ const animations=[shape];
+ if(outgoing)animations.push(outgoing.animate([{opacity:outgoing.style.opacity||1,transform:outgoing.style.transform||'none'},
+  {opacity:0,transform:swap?'translateX('+(-direction*28)+'px)':'none'}],{duration:swap?245:200,easing:'ease-in-out',fill:'both'}));
+ if(incoming)animations.push(incoming.animate([{opacity:0,transform:swap?'translateX('+(direction*30)+'px)':'none'},
+  {opacity:1,transform:'none'}],{duration:swap?300:240,delay:swap?95:70,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'}));
+ const active={shell,animations};quizMorph=active;
+ shape.finished.then(()=>{if(quizMorph===active)finish()},()=>{});
 }
 function clearAttachment(){
  attachmentRead?.abort();attachmentRead=null;selectedAttachment=null;pickOwner=null;
@@ -527,6 +612,7 @@ plus.onclick=e=>{e.preventDefault();e.stopPropagation();toggleShortcuts(!shortcu
 plus.addEventListener('keydown',e=>{
  if(e.key!=='ArrowUp'||busy)return;
  e.preventDefault();toggleShortcuts(true);
+ if(quizMorph){quizFocusAfter=true;return;}
  trayRows.querySelector('.agent-tray-tier:not([hidden]) button:not([disabled])')?.focus({preventScroll:true});
 });
 send.onclick=e=>{if(busy){e.preventDefault();controller?.abort()}};
@@ -764,7 +850,9 @@ function offerContext(next,nextTools,replace=false){
  scene=next;tools=nextTools;
 }
 function paintShortcuts(){
+ if(shortcuts.classList.contains('quiz-plus-tray'))setQuizPopover(null,true);
  toggleShortcuts(false,true);trayRows.replaceChildren();
+ form.classList.toggle('quiz-shared-popovers',scene?.kind==='quiz');
  const quiz=scene?.kind==='quiz';shortcuts.classList.toggle('quiz-plus-tray',quiz);
  // Quiz actions float from the composer without changing the transcript's scrollport.
  // The map keeps its original in-flow shortcuts.
