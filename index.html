@@ -1572,16 +1572,16 @@ function refreshStudyContent(){
     const url=new URL(location.href);url.pathname='/study-hub/';url.searchParams.set('refresh',Date.now().toString());location.replace(url.href);
 }
 let subjectRequest = 0;
-let requestedSubject = null, subjectFrame = 0, subjectVisual = null, subjectDrawn = null;
+let requestedSubject = null, subjectSlide = null, subjectDrawn = null;
 const subjectRail = document.getElementById('subject-rail');
 const subjectShell = document.getElementById('subject-shell');
 const subjectReduced = matchMedia('(prefers-reduced-motion: reduce)');
 subjectRail.innerHTML='<div class="subject-scroll"><div class="subject-track"><span id="subject-thumb" aria-hidden="true"></span></div></div>';
 const subjectScroller=subjectRail.querySelector('.subject-scroll'),subjectTrack=subjectRail.querySelector('.subject-track');
 const subjectReorder=StudyHubSubjectRail({scroller:subjectScroller,track:subjectTrack,reduced:subjectReduced,
-    drawThumb:drawSubjectThumb,onReorder:()=>cancelAnimationFrame(subjectFrame)});
+    drawThumb:drawSubjectThumb,onReorder:stopSubjectSlide});
 function layoutSubjectRows(){
-    if(subjectReorder.mount(SUBJECT_LIST)){cancelAnimationFrame(subjectFrame);subjectDrawn=null;}
+    if(subjectReorder.mount(SUBJECT_LIST)){stopSubjectSlide();subjectDrawn=null;}
 }
 subjectRail.addEventListener('click', event => {
     const tab = event.target.closest('[data-subject]');
@@ -1594,51 +1594,47 @@ function drawSubjectThumb(center, width, y) {
     subjectThumb.style.transform = 'translate(' + (center - width / 2) + 'px,' + y + 'px)';
     subjectThumb.style.visibility = 'visible';
 }
+function stopSubjectSlide(){
+    const active=subjectSlide;subjectSlide=null;active?.cancel();
+}
 function selectSubjectVisual(key, animate = true) {
-    const target = [...subjectRail.querySelectorAll('[data-subject]')].find(el => el.dataset.subject === key);
-    if (subjectVisual === key && animate && subjectDrawn) return;
-    subjectVisual = key;
-    cancelAnimationFrame(subjectFrame);
-    const from = subjectDrawn;
-    const prev = [...subjectRail.querySelectorAll('[data-subject]')].find(el => el.getAttribute('aria-pressed') === 'true');
-    const same = prev === target;
-    const instant = !animate || !from || same || subjectReduced.matches || subjectShell.hidden;
-    for (const tab of subjectRail.querySelectorAll('[data-subject]')) {
-        if (instant) tab.style.transitionDuration = '0ms';
-        tab.setAttribute('aria-pressed', String(tab === target));
+    const tabs=[...subjectRail.querySelectorAll('[data-subject]')];
+    const target=tabs.find(el=>el.dataset.subject===key);
+    const same=!!target&&target.getAttribute('aria-pressed')==='true';
+    const trackRect=subjectTrack.getBoundingClientRect(),tabRect=target?.getBoundingClientRect();
+    const goal=tabRect?.width?{center:tabRect.left-trackRect.left+tabRect.width/2,width:tabRect.width,y:tabRect.top-trackRect.top}:null;
+    // Selection follows the actual route/load, never a cached animation target.
+    for(const tab of tabs){
+        const pressed=String(tab===target);
+        if(tab.getAttribute('aria-pressed')!==pressed)tab.setAttribute('aria-pressed',pressed);
     }
-    if (!target) { subjectThumb.style.visibility='hidden'; subjectDrawn=null; }
-    else {
-        const measure = () => {
-            const b = target.getBoundingClientRect(), rail = subjectTrack.getBoundingClientRect();
-            return {center:b.left-rail.left+b.width/2,width:b.width,y:b.top-rail.top};
-        };
-        if (instant) { const g=measure(); if(g.width)drawSubjectThumb(g.center,g.width,g.y); }
-        else {
-            const start=performance.now();
-            const move = now => {
-                const p=Math.min(1,(now-start)/365);
-                const e=1-Math.pow(1-p,3);
-                const g=measure();
-                drawSubjectThumb(from.center+(g.center-from.center)*e,
-                    (from.width+(g.width-from.width)*e)*(1+.095*Math.sin(Math.PI*p)),from.y+(g.y-from.y)*e);
-                if(p<1)subjectFrame=requestAnimationFrame(move);
-                else drawSubjectThumb(g.center,g.width,g.y);
-            };
-            subjectFrame=requestAnimationFrame(move);
-        }
-    }
-    if(target&&(!same||!from))subjectReorder.reveal(target,!instant);
-    if (instant) {
-        // Flush the instant geometry before restoring transitions.
-        void subjectRail.offsetWidth;
-        for (const tab of subjectRail.querySelectorAll('[data-subject]')) tab.style.transitionDuration='';
-    }
+    if(!goal){stopSubjectSlide();subjectThumb.style.visibility='hidden';subjectDrawn=null;return;}
+    if(subjectReorder.busy()&&same)return; // active drag owns offset and capsule
+    if(same&&animate&&subjectSlide&&subjectDrawn&&
+        Math.abs(subjectDrawn.center-goal.center)<.5&&Math.abs(subjectDrawn.width-goal.width)<.5)return;
+    const previous=subjectDrawn?subjectThumb.getBoundingClientRect():null;
+    stopSubjectSlide();
+    // Commit the right real geometry before playing anything. If frames are delayed or
+    // the animation is canceled, the underlying capsule already belongs to the target.
+    drawSubjectThumb(goal.center,goal.width,goal.y);
+    if(!same||!previous)subjectReorder.reveal(target,animate);
+    if(!animate||same||!previous?.width||subjectReduced.matches||subjectShell.hidden||!subjectThumb.animate)return;
+    const from={center:previous.left-trackRect.left+previous.width/2,width:previous.width,y:previous.top-trackRect.top};
+    if(Math.abs(from.center-goal.center)<.5&&Math.abs(from.width-goal.width)<.5)return;
+    const frames=Array.from({length:13},(_,i)=>{
+        const p=i/12,e=1-Math.pow(1-p,3);
+        const width=(from.width+(goal.width-from.width)*e)*(1+.095*Math.sin(Math.PI*p));
+        const x=from.center+(goal.center-from.center)*e-width/2,y=from.y+(goal.y-from.y)*e;
+        return {offset:p,width:width+'px',transform:'translate('+x+'px,'+y+'px)'};
+    });
+    const motion=subjectThumb.animate(frames,{duration:365});
+    subjectSlide=motion;
+    motion.finished.catch(()=>{}).then(()=>{if(subjectSlide===motion)subjectSlide=null;});
 }
 let localPickerSignature = '';
 function syncSubjectRail() {
     subjectShell.hidden = currentView !== 'home';
-    if(subjectShell.hidden){subjectReorder.reset();cancelAnimationFrame(subjectFrame);subjectDrawn=null;return;}
+    if(subjectShell.hidden){subjectReorder.reset();stopSubjectSlide();subjectDrawn=null;return;}
     const key=requestedSubject||currentSubject;
     subjectRail._lastWidth=subjectRail.clientWidth;
     layoutSubjectRows();
@@ -1652,14 +1648,18 @@ function syncSubjectRail() {
     }
     const select=picker.querySelector('select');if(select)select.value=localBankCatalog.has(key)?key:'';
 }
+function reconcileSubjectRail(){
+    if(subjectShell.hidden||subjectReorder.busy())return;
+    selectSubjectVisual(requestedSubject||currentSubject,false);
+}
 new ResizeObserver(()=>{
-    if(subjectShell.hidden||!subjectDrawn)return;
-    const tab=[...subjectRail.querySelectorAll('[data-subject]')].find(el=>el.dataset.subject===subjectVisual);
-    if(tab && tab.offsetWidth && subjectRail.clientWidth!==subjectRail._lastWidth){
-        subjectRail._lastWidth=subjectRail.clientWidth;
-        subjectReorder.reset();layoutSubjectRows();selectSubjectVisual(subjectVisual,false);
-    }
+    if(subjectShell.hidden||subjectRail.clientWidth===subjectRail._lastWidth)return;
+    subjectRail._lastWidth=subjectRail.clientWidth;
+    subjectReorder.reset();layoutSubjectRows();reconcileSubjectRail();
 }).observe(subjectRail);
+window.addEventListener('pageshow',reconcileSubjectRail);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)reconcileSubjectRail();});
+subjectReduced.addEventListener?.('change',reconcileSubjectRail);
 
 function showSubject(subject, questions) {
     if(currentSubject!==subject)collapsedSections=new Set(['kp-section']);

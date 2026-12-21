@@ -105,11 +105,43 @@ async function validateSubjectSwitch(){
    await until(async()=>{const x=await state();return x?.current===security&&x.ready>=440&&!x.loading&&x.pressed===security},'security bank failed to replace body');
    assert(!(await state()).anim,'a second full panel transition played after the wait');
    const loads=count;
-   await click(mgmt);await click(security);
+   const align=()=>ev(`(()=>{
+    const picked=document.querySelector('.subject-pill[aria-pressed=true]');
+    const box=picked?.getBoundingClientRect(),thumb=document.querySelector('#subject-thumb').getBoundingClientRect();
+    return picked?.dataset.subject===currentSubject&&!!box&&Math.abs(thumb.left-box.left)<1.5&&Math.abs(thumb.width-box.width)<1.5;
+   })()`);
+   await until(align,'highlight did not reach the visible subject');
+   const retarget=async subject=>ev(`(()=>{
+    const tab=[...document.querySelectorAll('.subject-pill')].find(b=>b.dataset.subject===${JSON.stringify(subject)});
+    tab.click();
+    // Simulate loss of the animation driver at the paint boundary (e.g. a canceled transition).
+    if(typeof subjectFrame!=='undefined')cancelAnimationFrame(subjectFrame);
+    document.querySelector('#subject-thumb').getAnimations().forEach(a=>a.cancel());
+   })()`);
+   await retarget(mgmt);
+   assert(await align(),'canceling the animation stranded the capsule on the previous tab');
+   await retarget(security);
+   assert(await align(),'rapid reverse with interrupted animation did not settle on the final tab');
+   await ev(`(()=>{
+    for (const tab of document.querySelectorAll('.subject-pill'))
+     tab.setAttribute('aria-pressed',String(tab.dataset.subject==='刑事诉讼法学'));
+    document.querySelector('#subject-thumb').style.transform='translate(0,0)';
+    window.dispatchEvent(new Event('pageshow'));
+   })()`);
+   assert(await align(),'restoring the browser view did not reconcile indicator, label and body');
    const cached=await state();
    assert(cached.current===security&&cached.ready>=440&&!cached.loading&&count===loads,'warm revisit showed loading or re-downloaded');
+   if(warm){
+    const before=await ev('[...document.querySelectorAll(".subject-pill")].map(b=>b.dataset.subject)');
+    await ev(`document.querySelector('.subject-pill[aria-pressed=true]').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',altKey:true,bubbles:true,cancelable:true}));0`);
+    const after=await ev('[...document.querySelectorAll(".subject-pill")].map(b=>b.dataset.subject)');
+    assert(after.indexOf(security)===before.indexOf(security)+1,'keyboard reordering no longer works');
+    await until(align,'capsule lost alignment with the moved tab');
+    await c('Emulation.setDeviceMetricsOverride',{width:320,height:720,deviceScaleFactor:2,mobile:true});
+    await until(align,'capsule did not reconcile after the rail resized');
+   }
    await send('Target.closeTarget',{targetId});
-   console.log('Home subject switch '+name+': selections, exercises, loading, retry and cache verified ('+count+' security requests)');
+   console.log('Home subject switch '+name+': selections, exercises, loading, retry, cache and actual capsule position verified ('+count+' security requests)');
   }
  }finally{
   clearTimeout(deadline);release(503);chrome.kill();server.close();
