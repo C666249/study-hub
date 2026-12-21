@@ -337,6 +337,7 @@ async function probe({width,height,image,capture,dark}){
 }
 `;
 async function main(){
+ await require("./validate-subject-switch.js")();
  const tmp=await mkdtemp(path.join(tmpdir(),'studyhub-knowledge-notes-'));
 
  const captures=new Map();

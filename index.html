@@ -365,6 +365,14 @@ html.studyhub-native body.hub-dark #quiz-sticky-header{background:#080c14!import
 #local-bank-picker:empty,#subject-load-status:empty { display:none; }
 #local-bank-picker select { width:100%; margin-top:6px; padding:9px 12px; border-radius:13px; background:rgba(255,255,255,.78); color:#78615f; font-size:13px; }
 #subject-load-status { margin:5px 8px 0; font-size:12px; color:#b45309; }
+.subject-wait{max-width:448px;margin:0 auto;padding:28px 22px;color:#42363c}
+.subject-wait h1{font-size:clamp(20px,5vw,25px);font-weight:750;margin:0}
+.subject-wait p{display:flex;align-items:center;gap:9px;margin:12px 0 0;font-size:14px;color:#756971}
+.subject-wait-spinner{width:14px;height:14px;border:1.5px solid currentColor;border-right-color:transparent;border-radius:50%;opacity:.75;animation:subject-wait-turn .85s linear infinite}
+.hub-dark .subject-wait{color:#f0f1f7}.hub-dark .subject-wait p{color:#b8becb}
+.hub-dark #subject-load-status{color:#f4bd81}
+@keyframes subject-wait-turn{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.subject-wait-spinner{animation:none;border-right-color:currentColor;width:7px;height:7px;background:currentColor}}
 /* The sticky rail and page share one continuous opaque dark canvas. */
 body.hub-dark.hub-home-screen { background:#080c14 !important; }
 body.hub-dark.hub-home-screen #app { background:#080c14; }
@@ -1194,7 +1202,7 @@ if(!['light','ice','dark'].includes(currentTheme))currentTheme='ice';
 
 // FMV radial reveal + Lily portfolio independent viewport entrances.
 const hubMotionReduced=matchMedia('(prefers-reduced-motion: reduce)');
-let hubThemeTransition=null,hubSubjectOrigin=null,hubNavOrigin=null,hubPageAnimation=null,hubWave=null;
+let hubThemeTransition=null,hubNavOrigin=null,hubPageAnimation=null,hubWave=null;
 let hubDiagonalFrame=0,hubDiagonalGeneration=0;
 const hubRevealStates=new Map();
 let hubRevealFrame=0;
@@ -1477,16 +1485,41 @@ function versionStudyUrl(value,base=document.baseURI){
     if(studyHubRevision&&url.origin===location.origin)url.searchParams.set('rev',studyHubRevision);
     return url.href;
 }
-// Load all parts atomically: never prune saved IDs against a half-loaded bank.
-async function loadBuiltInQuestions(subject){
-    const parts=await Promise.all([].concat(SUBJECT_BANKS[subject]).map(async path=>{
-        const response=await fetch(versionStudyUrl(path),{cache:'no-cache'});
+// A prefetch and a foreground switch for the same subject share one in-flight load.
+const subjectLoads=new Map();
+function loadBuiltInQuestions(subject,background=false){
+    if(SUBJECT_DATA[subject])return Promise.resolve(SUBJECT_DATA[subject]);
+    if(subjectLoads.has(subject))return subjectLoads.get(subject);
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+    // Only a complete, valid bank may replace the active set. Revisioned Pages URLs can reuse browser cache.
+    const load=Promise.all([].concat(SUBJECT_BANKS[subject]).map(async path=>{
+        const response=await fetch(versionStudyUrl(path),{cache:studyHubRevision?'default':'no-cache',
+            signal:controller.signal,priority:background?'low':'auto'});
         if(!response.ok)throw new Error('HTTP '+response.status);
         const rows=await response.json();
         if(!Array.isArray(rows)||!rows.length)throw new Error('题库内容不完整');
         return rows;
-    }));
-    return parts.flat();
+    })).then(parts=>{
+        const rows=parts.flat();SUBJECT_DATA[subject]=rows;return rows;
+    }).catch(error=>{
+        if(controller.signal.aborted)throw new Error('网络连接超时');
+        controller.abort();throw error;
+    }).finally(()=>{clearTimeout(timer);subjectLoads.delete(subject);});
+    subjectLoads.set(subject,load);return load;
+}
+let subjectWarmTimer=0,subjectWarmStarted=false;
+function warmAdjacentSubject(){
+    clearTimeout(subjectWarmTimer);
+    if(subjectWarmStarted||currentView!=='home'||!SUBJECT_LIST.includes(currentSubject))return;
+    subjectWarmTimer=setTimeout(()=>{
+        const conn=navigator.connection;
+        if(subjectWarmStarted||requestedSubject||currentView!=='home'||document.hidden||
+            conn?.saveData||/^(?:slow-)?2g$/.test(conn?.effectiveType||''))return;
+        const ordered=[...subjectTrack.querySelectorAll('[data-subject]')].map(tab=>tab.dataset.subject);
+        const i=ordered.indexOf(currentSubject);
+        const next=[ordered[i-1],ordered[i+1]].find(key=>key&&!SUBJECT_DATA[key]&&!subjectLoads.has(key));
+        if(next){subjectWarmStarted=true;loadBuiltInQuestions(next,true).catch(()=>{});}
+    },450);
 }
 const isArchive=q=>q?.answerSource==='archived-paper';
 // Only subjective answers are self-review; historical notes never override the answer key.
@@ -1552,7 +1585,7 @@ function layoutSubjectRows(){
 }
 subjectRail.addEventListener('click', event => {
     const tab = event.target.closest('[data-subject]');
-    if (tab && subjectRail.contains(tab)) {subjectReorder.bumpSelection();switchSubject(tab.dataset.subject,hubPoint(event,tab));}
+    if (tab && subjectRail.contains(tab)) {subjectReorder.bumpSelection();switchSubject(tab.dataset.subject);}
 });
 const subjectThumb = document.getElementById('subject-thumb');
 function drawSubjectThumb(center, width, y) {
@@ -1640,37 +1673,46 @@ function showSubject(subject, questions) {
     requestedSubject = null;
     document.getElementById('subject-load-status').textContent='';
     if (currentView === 'home') {
-        const origin=hubSubjectOrigin;hubSubjectOrigin=null;
-        searchQuery = ''; savedScrollY = 0; window.scrollTo(0,0);render({tabTurn:!!origin});
-        warmStudyHome(questions);
+        searchQuery = ''; savedScrollY = 0; window.scrollTo(0,0);render({subjectCommit:true});
+        warmStudyHome(questions);warmAdjacentSubject();
     } else render();
 }
 
-async function switchSubject(subject,origin=null) {
+async function switchSubject(subject) {
     if (!SUBJECT_LIST.includes(subject) && !localBankCatalog.has(subject)) return;
-    if (subject === currentSubject && !requestedSubject && ALL_QUESTIONS.length) return;
-    const request = ++subjectRequest;
-    hubSubjectOrigin=origin;
+    if(subject===requestedSubject)return;
+    if(subject===currentSubject&&ALL_QUESTIONS.length){
+        if(requestedSubject){
+            ++subjectRequest;requestedSubject=null;
+            document.getElementById('subject-load-status').textContent='';
+            if(currentView==='home')render({subjectCommit:true});
+            warmAdjacentSubject();
+        }
+        return;
+    }
+    const request=++subjectRequest;
     requestedSubject=subject; selectSubjectVisual(subject);
-    const status=document.getElementById("subject-load-status"); status.textContent="";
+    const status=document.getElementById('subject-load-status');status.textContent='';
+    const local=localBankCatalog.get(subject),ready=!local&&SUBJECT_DATA[subject]&&(subject!=='行测'||personalFigureLoaded);
+    if(!ready&&currentView==='home'){window.scrollTo(0,0);render();}
     try {
-        if (localBankCatalog.has(subject)) {
-            const bank = await QuestionBank.get(localBankCatalog.get(subject).id);
-            if (!bank) throw new Error('未找到导入的题库');
-            if (request === subjectRequest) selectLocalBank(bank);
+        if(local){
+            const bank=await QuestionBank.get(local.id);
+            if(!bank)throw new Error('未找到导入的题库');
+            if(request===subjectRequest)selectLocalBank(bank);
             return;
         }
-        if (!SUBJECT_LIST.includes(subject)) return;
-        if (!SUBJECT_DATA[subject]) {
-            SUBJECT_DATA[subject] = await loadBuiltInQuestions(subject);
-        }
-        if (request !== subjectRequest) return;
-        if(subject==='行测'){try{await loadPersonalFigureBank();}catch(e){console.warn('个人图推读取失败',e);}}
+        const bank=SUBJECT_DATA[subject]||await loadBuiltInQuestions(subject);
         if(request!==subjectRequest)return;
-        activeBankMedia = emptyMedia;
-        showSubject(subject, subject==='行测'?mergePersonalFigureBank(SUBJECT_DATA[subject]):SUBJECT_DATA[subject]);
-    } catch (error) {
-        if (request === subjectRequest) { requestedSubject=null; hubSubjectOrigin=null; syncSubjectRail(); status.textContent='题库加载失败，点击科目可重试：'+error.message; }
+        if(subject==='行测'&&!personalFigureLoaded){try{await loadPersonalFigureBank();}catch(e){console.warn('个人图推读取失败',e);}}
+        if(request!==subjectRequest)return;
+        activeBankMedia=emptyMedia;
+        showSubject(subject,subject==='行测'?mergePersonalFigureBank(bank):bank);
+    } catch(error){
+        if(request!==subjectRequest)return;
+        requestedSubject=null;
+        if(currentView==='home')render({subjectCommit:true});
+        status.textContent=subjectLabel(subject)+'加载失败，可点击该科目重试：'+error.message;
     }
 }
 
@@ -2691,14 +2733,19 @@ function renderHome() {
         const imageGroup=hwGroups.findIndex(g=>g.items.includes('图形推理·图片专项'));
         if(imageGroup>=0){const [g]=hwGroups.splice(imageGroup,1);g.items=['图形推理·图片专项',...g.items.filter(hw=>hw!=='图形推理·图片专项')];hwGroups.unshift(g);}
     }
-    const hwStats = Object.create(null);
+    const hwStats = Object.create(null), byHomework=new Map(), wrongIds=new Set(wrong);
     const meta = SUBJECT_META[currentSubject] || {};
     const hwLabels = meta.homeworkLabels || {};
+    for(const q of ALL_QUESTIONS){
+        let row=byHomework.get(q.homework);
+        if(!row){row={archive:isArchive(q),total:0,answered:0,wrong:0};byHomework.set(q.homework,row);}
+        row.total++;
+        if(saved[q.id])row.answered++;
+        if(wrongIds.has(q.id))row.wrong++;
+    }
     hwGroups.forEach(g => g.items.forEach(hw => {
-        const qs = ALL_QUESTIONS.filter(q => q.homework === hw);
-        const ans = qs.filter(q => saved[q.id]).length;
-        const wr = qs.filter(q => wrong.includes(q.id)).length;
-        hwStats[hw] = { archive:isArchive(qs[0]), total: qs.length, answered: ans, wrong: wr, label: Object.hasOwn(hwLabels, hw) ? hwLabels[hw] : (typeof hw === 'number' ? '作业'+hw : String(hw)) };
+        hwStats[hw] = { ...(byHomework.get(hw)||{archive:false,total:0,answered:0,wrong:0}),
+            label: Object.hasOwn(hwLabels, hw) ? hwLabels[hw] : (typeof hw === 'number' ? '作业'+hw : String(hw)) };
     }));
 
     // 暂无数据的科目显示占位
@@ -3810,7 +3857,9 @@ function render(options={}) {
     } else app.removeAttribute('aria-labelledby');
     syncSubjectRail();
     if (currentView === 'home') {
-        app.innerHTML = renderHome();
+        app.innerHTML = requestedSubject
+            ? '<section class="subject-wait" aria-labelledby="subject-wait-title"><h1 id="subject-wait-title">'+escapeContentHtml(subjectLabel(requestedSubject))+'</h1><p role="status"><span class="subject-wait-spinner" aria-hidden="true"></span>正在载入题库…</p></section>'
+            : renderHome();
         // 生成星空
         const starsEl = document.getElementById('home-stars');
         if (starsEl && !starsEl.children.length) {
@@ -3822,9 +3871,9 @@ function render(options={}) {
                 starsEl.appendChild(d);
             }
         }
-        if (searchQuery) setTimeout(() => handleSearchInput(searchQuery), 50);
+        if (searchQuery&&!requestedSubject) setTimeout(() => {if(!requestedSubject&&currentView==='home')handleSearchInput(searchQuery);}, 50);
         // 恢复滚动位置
-        if (savedScrollY > 0) { if(pageTurning)window.scrollTo(0,savedScrollY);else setTimeout(() => {if(currentView==='home')window.scrollTo(0,savedScrollY);},60); }
+        if (savedScrollY > 0&&!requestedSubject) { if(pageTurning)window.scrollTo(0,savedScrollY);else setTimeout(() => {if(currentView==='home')window.scrollTo(0,savedScrollY);},60); }
     }
     else if (currentView === 'knowledge') app.innerHTML = renderKnowledge();
     else if (currentView === 'mine') app.innerHTML = renderMine();
@@ -3832,7 +3881,7 @@ function render(options={}) {
     else if (currentView === 'quiz') {app.innerHTML = renderQuiz();scheduleStudyMedia(questionList,currentQuestionIndex);}
     else if (currentView === 'result') app.innerHTML = renderResult();
     finishThemeChoiceDrawer();
-    setupHubReveals(pageTurning);
+    setupHubReveals(pageTurning||!!options.subjectCommit);
     if(pageTurning)revealHubDiagonal();
 }
 
@@ -3858,9 +3907,9 @@ function render(options={}) {
         return;
     }
     for (const subj of SUBJECT_LIST) {
+        if(subjectRequest!==0)return;
         try {
             const data = await loadBuiltInQuestions(subj);
-            SUBJECT_DATA[subj] = data;
             if(subj==='行测'){try{await loadPersonalFigureBank();}catch(e){console.warn('个人图推读取失败',e);}}
             if (subjectRequest === 0) showSubject(subj, subj==='行测'?mergePersonalFigureBank(data):data);
             return;

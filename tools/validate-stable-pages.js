@@ -189,7 +189,9 @@ assert.equal(JSON.parse(read('manifest.webmanifest')).start_url,'/study-hub/');
 assert.match(read('android/app/src/main/java/io/github/c666249/studyhub/MainActivity.kt'),/STUDY_HUB_URL = "https:\/\/c666249\.github\.io\/study-hub\/"/);
 assert.match(source,/\(entry\.s\.bankSubject\?\?entry\.s\.name\)!==currentSubject/);
 assert.match(source,/function refreshStudyContent\(/);
-assert.match(source,/cache:'no-cache'/);
+// Unstamped pages still revalidate. Immutable deployment URLs can use the browser cache.
+assert.match(source,/if\(studyHubRevision&&url\.origin===location\.origin\)url\.searchParams\.set\('rev',studyHubRevision\)/);
+assert.match(source,/fetch\(versionStudyUrl\(path\),\{cache:studyHubRevision\?'default':'no-cache'/);
 const legalCorrection=load('mindmap/chapters/criminal-procedure/book-p221/chapter.js','KnowledgeChapter');
 assert.equal(nodesByChapter.get('criminal-procedure/book-p221').get('root-3-4'),'撤销附条件不起诉并起诉，或期满不起诉');
 assert.ok(legalCorrection.nodeTitleAliases?.['root-3-4']?.includes('撤销起诉还是期满不起诉'),'Preserve bookmarked deep link to the exact corrected node');

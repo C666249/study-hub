@@ -1,0 +1,120 @@
+'use strict';
+// Exercise the real home page with a controlled slow/failing bank, not mock UI.
+const {createServer}=require('node:http'),{spawn}=require('node:child_process');
+const {readFile,mkdtemp,rm}=require('node:fs/promises');
+const {tmpdir}=require('node:os'),path=require('node:path');
+const root=path.resolve(__dirname,'..');
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const assert=(ok,message)=>{if(!ok)throw Error(message)};
+const bank='/study-hub/data/public-security-hukou.json';
+const types={'.json':'application/json','.js':'application/javascript','.css':'text/css','.html':'text/html','.svg':'image/svg+xml'};
+async function validateSubjectSwitch(){
+ const tmp=await mkdtemp(path.join(tmpdir(),'studyhub-subject-switch-'));
+ let count=0,reply=false;const waiters=[];
+ const server=createServer(async(req,res)=>{
+  try{
+   const url=new URL(req.url,'http://localhost'),name=decodeURIComponent(url.pathname);
+   if(!name.startsWith('/study-hub/')||name.includes('..')){res.writeHead(404).end();return}
+   if(name===bank){
+    count++;
+    if(reply===false)await new Promise(resolve=>waiters.push(resolve));
+    if(reply===503){res.writeHead(503).end('unavailable');return}
+   }
+   const file=path.join(root,name.slice('/study-hub/'.length)||'index.html');
+   const body=await readFile(file);
+   res.writeHead(200,{'content-type':types[path.extname(file)]||'application/octet-stream','cache-control':'no-store'}).end(body);
+  }catch{res.writeHead(404).end();}
+ });
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const chrome=spawn(process.env.CHROME_BIN||'google-chrome',['--headless=new','--no-sandbox','--disable-dev-shm-usage','--remote-debugging-pipe','--user-data-dir='+tmp,'about:blank'],{stdio:['ignore','ignore','ignore','pipe','pipe']});
+ const pending=new Map();let serial=0,buffer='';
+ const abort=error=>{for(const {reject} of pending.values())reject(error);pending.clear()};
+ chrome.on('error',abort);chrome.on('exit',()=>abort(Error('Chromium exited')));
+ chrome.stdio[3].on('error',abort);chrome.stdio[4].on('error',abort);
+ chrome.stdio[4].setEncoding('utf8').on('data',chunk=>{
+  buffer+=chunk;let i;
+  while((i=buffer.indexOf('\0'))>=0){
+   const data=JSON.parse(buffer.slice(0,i));buffer=buffer.slice(i+1);
+   const entry=pending.get(data.id);if(!entry)continue;pending.delete(data.id);
+   if(data.error)entry.reject(Error(data.error.message));else entry.resolve(data.result);
+  }
+ });
+ const send=(method,params={},sessionId)=>new Promise((resolve,reject)=>{
+  const id=++serial;pending.set(id,{resolve,reject});chrome.stdio[3].write(JSON.stringify({id,method,params,sessionId})+'\0');
+ });
+ const deadline=setTimeout(()=>{abort(Error('Subject-switch Chromium test timed out'));chrome.kill()},38000);
+ const release=status=>{reply=status;for(const resolve of waiters.splice(0))resolve()};
+ try{
+  for(const [name,warm] of [['cold',false],['prefetch',true]]){
+   count=0;reply=false;
+   const {targetId}=await send('Target.createTarget',{url:'about:blank'});
+   const {sessionId}=await send('Target.attachToTarget',{targetId,flatten:true});
+   const c=(method,args)=>send(method,args,sessionId);
+   const ev=async expression=>{
+    const r=await c('Runtime.evaluate',{expression,returnByValue:true});
+    if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);
+    return r.result.value;
+   };
+   const until=async(fn,error)=>{for(let i=0;i<100;i++){if(await fn())return;await sleep(35)}throw Error(name+': '+error)};
+   await c('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
+   await c('Emulation.setTouchEmulationEnabled',{enabled:true});
+   await c('Page.enable',{});
+   await c('Network.enable',{});
+   await c('Network.setBlockedURLs',{urls:['https://*']});
+   await c('Page.addScriptToEvaluateOnNewDocument',{source:
+    'localStorage.setItem("studyhub_last_subject","管理学");Object.defineProperty(navigator,"connection",{configurable:true,value:{saveData:'+(!warm)+',effectiveType:"4g"}});'});
+   await c('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/study-hub/'});
+   const state=()=>ev(`typeof currentSubject!=='string'?null:({
+    current:currentSubject,wanted:requestedSubject,pressed:document.querySelector('.subject-pill[aria-pressed=true]')?.dataset.subject,
+    loading:document.querySelector('.subject-wait h1')?.textContent,ready:ALL_QUESTIONS.length,
+    oldExercises:!!document.querySelector('#app [onclick*="startPractice"]'),
+    status:document.querySelector('#subject-load-status')?.textContent,anim:!!hubPageAnimation
+   })`);
+   const security='治安管理学',mgmt='管理学';
+   const click=(subject)=>ev(`[...document.querySelectorAll('.subject-pill')].find(b=>b.dataset.subject===${JSON.stringify(subject)}).click()`);
+   await until(async()=>{const x=await state().catch(()=>null);return x&&!x.wanted&&x.ready>0},'starting subject did not load');
+   await ev('Object.defineProperty(navigator,"connection",{configurable:true,value:{saveData:'+(!warm)+',effectiveType:"4g"}})');
+   if((await state()).current!==mgmt)await click(mgmt);
+   await until(async()=>{const x=await state();return x?.current===mgmt&&x.ready>=400},'management did not load');
+   if(warm){await until(()=>count===1,'adjacent bank did not prefetch');}
+   else assert(count===0,'Save-Data must not prefetch');
+   await click(security);
+   const selected=await state();
+   assert(selected.pressed===security&&selected.loading===security&&!selected.oldExercises,'new capsule must not expose old exercises during fetch');
+   await until(()=>count===1,'no requested bank load');
+   if(!warm){
+    await click(mgmt);
+    const back=await state();
+    assert(back.current===mgmt&&back.pressed===mgmt&&!back.loading&&back.oldExercises,'back to cached subject did not restore exercises');
+    await click(security);
+    assert((await state()).loading===security&&count===1,'same in-flight load was not reused');
+    release(503);
+    await until(async()=>{const x=await state();return x?.status?.includes('加载失败')&&x.pressed===mgmt&&x.oldExercises},'failed load did not restore management / retry hint');
+    await click(security);
+    await until(()=>count===2,'failed load was not retried');
+    await until(async()=>!!(await state()).status?.includes('加载失败'),'retry still failed fixture');
+    reply=200;
+    await click(security);
+   }else{
+    await click(mgmt);release(200);
+    await until(()=>ev('!!SUBJECT_DATA["治安管理学"]'),'superseded download did not populate the cache');
+    const superseded=await state();
+    assert(superseded.current===mgmt&&superseded.pressed===mgmt&&superseded.oldExercises,'late result overwrote the newer choice');
+    await click(security);
+   }
+   await until(async()=>{const x=await state();return x?.current===security&&x.ready>=440&&!x.loading&&x.pressed===security},'security bank failed to replace body');
+   assert(!(await state()).anim,'a second full panel transition played after the wait');
+   const loads=count;
+   await click(mgmt);await click(security);
+   const cached=await state();
+   assert(cached.current===security&&cached.ready>=440&&!cached.loading&&count===loads,'warm revisit showed loading or re-downloaded');
+   await send('Target.closeTarget',{targetId});
+   console.log('Home subject switch '+name+': selections, exercises, loading, retry and cache verified ('+count+' security requests)');
+  }
+ }finally{
+  clearTimeout(deadline);release(503);chrome.kill();server.close();
+  await rm(tmp,{recursive:true,force:true,maxRetries:3,retryDelay:50});
+ }
+}
+module.exports=validateSubjectSwitch;
+if(require.main===module)validateSubjectSwitch().catch(e=>{console.error(e.message);process.exitCode=1});
