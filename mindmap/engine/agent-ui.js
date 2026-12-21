@@ -493,30 +493,57 @@ function quizMotionMs(){
 const quadMix=(a,b,t)=>a+(b-a)*t;
 const quadClamp=(x)=>Math.max(0,Math.min(1,x));
 const quadSmooth=x=>x*x*(3-2*x);
-function quizLiquidFrame(r,phase,seed){
- const w=r.width,h=r.height,rad=Math.min(22,w/2,h/2);
- const ctr=[[w-rad,rad],[w-rad,h-rad],[rad,h-rad],[rad,rad]],out=[];
- const amount=Math.min(23,Math.min(w,h)*.29)*Math.pow(Math.sin(Math.PI*phase),.86);
- const vertex=(x,y,nx,ny)=>{
-  const u=x/Math.max(1,w),v=y/Math.max(1,h);
-  const wave=.52+.37*Math.sin(5.2*u+4.5*v+seed+phase*4)+.11*Math.cos(7.3*v-2.4*u+seed);
-  const depth=amount*wave;
-  return [x+nx*depth,y+ny*depth];
- };
+// Exact v1.4 lab geometry; only its rendering adapters differ from the stand-alone lab.
+const quizClampRange=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
+function quizLabRing(w,h){
+ const rad=Math.min(20,w/4,h/4),out=[];
  for(let side=0;side<4;side++){
-  const len=side%2===0?w:h;
-  for(let j=0;j<=6;j++){
-   const d=quadMix(rad,len-rad,j/6);
-   const [x,y,nx,ny]=[[d,0,0,1],[w,d,-1,0],[w-d,h,0,-1],[0,h-d,1,0]][side];
-   out.push(vertex(x,y,nx,ny));
+  const v=side%2===0?w:h;
+  for(let i=0;i<=8;i++){
+   const u=i/8,d=quadMix(rad,v-rad,u),pick=[[d,0,0,1],[w,d,-1,0],[w-d,h,0,-1],[0,h-d,1,0]][side];
+   out.push({x:pick[0]/w,y:pick[1]/h,nx:pick[2],ny:pick[3],side,u});
   }
-  for(let j=1;j<=4;j++){
-   const a=(side-1+j/5)*Math.PI/2,c=Math.cos(a),d=Math.sin(a);
-   out.push(vertex(ctr[side][0]+rad*c,ctr[side][1]+rad*d,-c,-d));
+  const center=[[w-rad,rad],[w-rad,h-rad],[rad,h-rad],[rad,rad]][side];
+  for(let j=1;j<=3;j++){
+   const angle=(side-1+j/4)*Math.PI/2;
+   out.push({x:(center[0]+Math.cos(angle)*rad)/w,y:(center[1]+Math.sin(angle)*rad)/h,nx:-Math.cos(angle),ny:-Math.sin(angle),side,u:1});
   }
  }
  return out;
 }
+
+function quizLabOutline(source,home,t,kind,seed,points){
+ const q=quadSmooth(t);
+ const w0=source.w,h0=source.h;
+ const bump=Math.pow(Math.max(0,Math.sin(Math.PI*q)),.78);
+ const small=5;
+ const pinch=quadSmooth(quizClampRange((t-.79)/.09,0,1));
+ return points.map(({x,y,nx,ny,side,u},i)=>{
+  const phase=kind==='liquid'?x*2.9+y*2.5+seed.phase:(side+.5)*1.55+seed.phase;
+  // Different edges travel at different rates; the same field is traversed in reverse.
+  const sway=kind==='flat'?0:kind==='paper'?.18:.24;
+  const qx=quizClampRange(q+bump*sway*Math.sin(phase+x*2.3-y*.5+seed.skew),0,1);
+  const qy=quizClampRange(q+bump*sway*Math.sin(phase+.8+y*2.5+x*.32-seed.skew),0,1);
+  const w=quadMix(w0,small,q),h=quadMix(h0,small,q);
+  const px=quadMix(source.l+w0*x,home.x+small*(x-.5),qx);
+  const py=quadMix(source.t+h0*y,home.y+small*(y-.5),qy);
+  const max=Math.min(kind==='paper'?40:33,Math.min(w,h)*(kind==='paper'?.32:.25));
+  const ripple=kind==='paper'
+   ? .18+.53*Math.sin(i*.83+seed.phase+t*3.6)+.26*Math.sin(i*1.44-seed.phase-t*2.1)
+   : .38+.68*Math.sin(x*6.2+y*3.1+seed.phase+t*5.2)+.20*Math.cos(y*3.4-x*2.8-t*3);
+  const edgeWeight=.52+.48*Math.sin(Math.PI*u);
+  const dent=kind==='flat'?0:max*bump*edgeWeight*ripple*seed.relief;
+  if (kind==='flat') return [px,py];
+  // Finish with an actual small circle at the button, not a tiny irregular box.
+  // As pinch approaches one the same ordered perimeter becomes this circle.
+  const angle=Math.atan2(y-.5,x-.5);
+  const dotX=home.x+1.5*Math.cos(angle),dotY=home.y+1.5*Math.sin(angle);
+  return [quadMix(px+nx*dent,dotX,pinch),quadMix(py+ny*dent,dotY,pinch)];
+ });
+}
+
+const quizLabBox=r=>({l:r.left,t:r.top,w:r.width,h:r.height});
+const quizLabHome=r=>({x:r.left+r.width*.5,y:r.top+r.height*.5});
 function quizPolygon(pts,x=0,y=0){
  return 'polygon('+pts.map(([a,b])=>(a+x).toFixed(2)+'px '+(b+y).toFixed(2)+'px').join(',')+')';
 }
@@ -562,7 +589,6 @@ function setQuizPopover(next,immediate=false){
  const carry=running?quizReadPolygon(running.windowMask)?.map(([x,y])=>[x+runningShell.left,y+runningShell.top]):null;
  const owner=next||old||running?.owner;
  const anchor=quizTrigger(owner);
- const currentOpacity=running?getComputedStyle(running.edge).opacity:'1';
  const visibility=running?Number(getComputedStyle(running.shell).opacity):1;
  const from=running?quizBox(running.edge):fromView&&!fromView.hidden?quizBox(fromView):anchor?quizBox(anchor,true):null;
  let outgoing=quizSnapshot(fromView),outBox=from;
@@ -595,12 +621,15 @@ function setQuizPopover(next,immediate=false){
  const incoming=quizSnapshot(target);
  const shell=el('div','quiz-popover-morph');shell.setAttribute('aria-hidden','true');shell.inert=true;
  const edge=el('span','quiz-morph-glass'),windowMask=el('div','quiz-morph-window');
- shell.append(edge,windowMask);
+ const optics=el('span','quiz-morph-optics'),liquid=el('span','quiz-morph-liquid');
+ optics.append(liquid);
+ shell.append(edge,optics,windowMask);
  const swap=!!old&&!!next&&old!==next;
  shell.dataset.phase=next?(swap?'swap':'open'):'close';
- const left=Math.floor(Math.min(from.left,to.left)),top=Math.floor(Math.min(from.top,to.top));
- const width=Math.ceil(Math.max(from.left+from.width,to.left+to.width)-left);
- const height=Math.ceil(Math.max(from.top+from.height,to.top+to.height)-top);
+ const pad=27; // allow the lab outline to pull outwards instead of clipping it inside a moving rectangle
+ const left=Math.floor(Math.min(from.left,to.left)-pad),top=Math.floor(Math.min(from.top,to.top)-pad);
+ const width=Math.ceil(Math.max(from.left+from.width,to.left+to.width)+pad-left);
+ const height=Math.ceil(Math.max(from.top+from.height,to.top+to.height)+pad-top);
  const px=r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[k,v+'px']));
  Object.assign(shell.style,px({left,top,width,height}));
  const layer=(copy,role,box)=>{
@@ -614,29 +643,43 @@ function setQuizPopover(next,immediate=false){
  const baseMs=quizMotionMs(),duration=swap?Math.round(baseMs*.92):baseMs;
  const options={duration,fill:'both'};
  const edgeFrames=[],clipFrames=[],opacityFrames=[];
- const seed=running?.seed??Math.random()*Math.PI*2;
+ const seed=running?.seed??{phase:Math.random()*Math.PI*2,relief:.86+Math.random()*.31,skew:(Math.random()-.5)*.28};
+ const fr=quizLabRing(from.width,from.height),tr=quizLabRing(to.width,to.height);
+ const opening=!!next&&!swap, closing=!next;
+ const mid=quizLabHome(to),entry=quizLabHome(from),dest=quizLabBox(to),source=quizLabBox(from);
+ const firstOutline=quizLabOutline(source,mid,0,'flat',seed,fr);
+ const endOutline=quizLabOutline(dest,entry,0,'flat',seed,tr);
  for(let i=0;i<=50;i++){
   const offset=i/50;
-  // Reuse the lab finish: the outer contour reaches the real 3px dot before fade.
-  const a=next&&!swap&&!old?1-quadSmooth(quadClamp((1-offset)/.88)):quadSmooth(quadClamp(offset/(next?1:.88)));
-  const r=Object.fromEntries(Object.keys(from).map(k=>[k,quadMix(from[k],to[k],a)]));
-  const phase=swap?Math.sin(Math.PI*a)*.65:next?1-a:a;
-  let points=quizLiquidFrame(r,phase,seed);
-  const blend=carry?.length===points.length?1-quadSmooth(quadClamp(offset/.24)):0;
+  const t=closing?quadSmooth(quadClamp(offset/.88)):opening?1-quadSmooth(quadClamp((1-offset)/.88)):quadSmooth(offset);
+  const r=Object.fromEntries(Object.keys(from).map(k=>[k,quadMix(from[k],to[k],t)]));
+  let points;
+  if(swap){
+   const swell=8*Math.pow(Math.sin(Math.PI*offset),1.3);
+   points=endOutline.map(([x,y],j)=>{
+    const u=fr[j],dent=swell*Math.sin(u.x*5+u.y*3.1+seed.phase+offset*2);
+    return [quadMix(firstOutline[j][0],x,t)+u.nx*dent,quadMix(firstOutline[j][1],y,t)+u.ny*dent];
+   });
+  }else if(opening){
+   points=quizLabOutline(dest,entry,1-offset,'liquid',seed,tr);
+  }else{
+   points=quizLabOutline(source,mid,offset,'liquid',seed,fr);
+  }
+  const blend=carry?.length===points.length?1-quadSmooth(quadClamp(offset/.30)):0;
   if(blend>0)points=points.map(([x,y],j)=>[
-   quadMix(x,carry[j][0]-r.left,blend),quadMix(y,carry[j][1]-r.top,blend)
+   quadMix(x,carry[j][0],blend),quadMix(y,carry[j][1],blend)
   ]);
-  edgeFrames.push({offset,...px({...r,left:r.left-left,top:r.top-top}),clipPath:quizPolygon(points),
-   borderRadius:Math.min(22,r.width/2,r.height/2)+'px',
-   opacity:running?quadMix(Number(currentOpacity),1,Math.min(1,offset*3)):1});
-  clipFrames.push({offset,clipPath:quizPolygon(points,r.left-left,r.top-top)});
+  edgeFrames.push({offset,...px({...r,left:r.left-left,top:r.top-top}),clipPath:quizPolygon(points,-r.left,-r.top)});
+  clipFrames.push({offset,clipPath:quizPolygon(points,-left,-top)});
   const alpha=next?quadMix(visibility,1,quadSmooth(quadClamp(offset/.36))):visibility*(1-quadSmooth(quadClamp((offset-.90)/.10)));
   opacityFrames.push({offset,opacity:alpha});
  }
  const shape=edge.animate(edgeFrames,options);
- // Text lives on a fixed plane. Both planes use the very same generated outline.
+ // The optics are an unscaled plane, like the lab. Do not clip into a shrinking rectangle.
+ // Render the shape itself and the fixed text through identical stencils.
+ const glassShape=liquid.animate(clipFrames,options);
  const mask=windowMask.animate(clipFrames,options);
- const animations=[shape,mask,shell.animate(opacityFrames,options)];
+ const animations=[shape,glassShape,mask,shell.animate(opacityFrames,options)];
  if(swap&&oldMask&&newMask){
   // Complementary polygons share the same mask boundary, in opposite directions.
   const forward=next==='effort',startTop=forward?0:135,startBottom=forward?-35:100;

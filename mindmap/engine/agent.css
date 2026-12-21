@@ -471,3 +471,18 @@ body.dark .map-agent-host,.map-agent-host.agent-dark{--agent-emphasis:#c4b5fd;--
 .map-agent-config .quiz-motion-speed{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 10px}
 .map-agent-config .quiz-motion-speed-slider{grid-column:1/-1;width:100%;accent-color:var(--agent-send,#5486ec)}
 .map-agent-config .quiz-motion-speed-value{font-variant-numeric:tabular-nums}
+
+/* Actual v1.4 optics: the irregular silhouette is the painted surface. The tracking rectangle owns no pixels. */
+.map-agent-host .quiz-popover-morph .quiz-morph-glass{visibility:hidden!important;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.map-agent-host .quiz-morph-optics,.map-agent-host .quiz-morph-liquid{position:absolute;inset:0;display:block;pointer-events:none}
+.map-agent-host .quiz-morph-optics{filter:drop-shadow(0 3px 5px #242f5849) drop-shadow(0 1px 1px #45537146)}
+.map-agent-host .quiz-morph-liquid{
+ background:linear-gradient(145deg,#fbfdfff7,#e2edfff2 55%,#f3eefff2);
+ backdrop-filter:blur(12px) saturate(114%);-webkit-backdrop-filter:blur(12px) saturate(114%);
+}
+.map-agent-host.agent-dark .quiz-morph-liquid,body.dark .map-agent-host .quiz-morph-liquid{
+ background:linear-gradient(145deg,#364858f7,#222f43f0 55%,#33334bf1);
+}
+@media(prefers-reduced-transparency:reduce){
+ .map-agent-host .quiz-morph-liquid{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--agent-surface)}
+}

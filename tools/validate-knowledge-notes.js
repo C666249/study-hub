@@ -78,6 +78,19 @@ async function probe({width,height,image,capture,dark}){
  if(!reduce){
   const folding=find('.quiz-popover-morph'), glass=folding?.querySelector('.quiz-morph-glass');
   assert(folding?.dataset.phase==='close'&&glass,'effort exit is not animated');
+  const optics=folding.querySelector('.quiz-morph-liquid'), windowMask=folding.querySelector('.quiz-morph-window');
+  const painted=optics.getAnimations()[0], contentMask=windowMask.getAnimations()[0];
+  assert(getComputedStyle(optics).backgroundImage.includes('gradient')&&getComputedStyle(glass).visibility==='hidden',
+    'moving outline must paint real contrast; tracker must be invisible');
+  const geometry=painted.effect.getKeyframes(), content=contentMask.effect.getKeyframes();
+  assert(geometry.every((f,i)=>f.clipPath===content[i].clipPath),'paint and text use different outlines');
+  const broad=geometry[21].clipPath.slice(8,-1).split(',').slice(0,9).map(p=>parseFloat(p.trim().split(/\s+/)[1]));
+  assert(Math.max(...broad)-Math.min(...broad)>1.5,'lab liquid field collapsed to a straight upper edge');
+  // Capture the production paint at mid-phase on screen, not just a final rounded box.
+  const moving=folding.getAnimations({subtree:true});
+  for(const animation of moving){animation.pause();animation.currentTime=105;}
+  await shot('05-effort-liquid-mid-frame');
+  for(const animation of moving)animation.play();
   const shape=glass.getAnimations()[0], target=shape.effect.getKeyframes().at(-1), frame=folding.getBoundingClientRect();
   const home=effort.getBoundingClientRect(), wrong=plus.getBoundingClientRect(), x=parseFloat(target.left)+frame.left+1.5, y=parseFloat(target.top)+frame.top+1.5;
   assert(Math.abs(x-home.left-home.width/2)<1.5&&Math.abs(y-home.top-home.height/2)<1.5
