@@ -360,8 +360,8 @@ function config(){
  return {provider,region,route:storageGet('studyhub_agnes_route')||'auto',model:client.modelFor(provider,storageGet(provider==='agnes'?'studyhub_agnes_model':'studyhub_deepseek_model')),apiKey:storageGet(provider==='deepseek'?'studyhub_deepseek_key':region==='china'?'studyhub_agnes_key_cn':'studyhub_agnes_key')};
 }
 function refresh(){provider.textContent=config().provider==='agnes'?'Agnes AI':'DeepSeek';provider.title='单击切换 · 长按设置'}
-// Single viewport owner. Native animation samples win over stale visualViewport
-// when available; legacy APKs and browsers use actual visible geometry only.
+// Single viewport owner. Native animation samples bridge unresized frames;
+// measured live browser geometry wins once the WebView itself has resized.
 let viewportBase=0,viewportWidth=0,viewportFrame=0,viewportSettle=0;
 let nativeImeKnown=false,nativeImeMoving=false,nativeImeVisibleBottom=0,nativeImeActive=false,nativeImeWasVisible=false;
 function viewport(){
@@ -370,13 +370,24 @@ function viewport(){
  if(!rect.height||!visible)return;
  if(viewportWidth&&Math.abs(width-viewportWidth)>40){viewportBase=0;nativeImeKnown=false;nativeImeMoving=false;nativeImeActive=false;nativeImeWasVisible=false}
  viewportWidth=width;
- const visibleBottom=nativeImeKnown?Math.min(rect.bottom,nativeImeVisibleBottom):offset+visible;
- const visibleTop=nativeImeKnown?rect.top:Math.max(rect.top,offset);
+ // Native WebView may have already resized its fixed viewport (or its
+ // visualViewport) before an Android IME callback arrives. Its physical
+ // coordinate can then contain the keyboard offset a second time. Trust
+ // measurable browser geometry whenever it already accounts for the IME;
+ // use the native animation edge only while the WebView is still unresized.
+ const browserBottom=Math.min(rect.bottom,offset+visible),browserTop=Math.max(rect.top,offset);
+ const browserUsable=Math.max(1,browserBottom-browserTop);
+ const browserOcclusion=Math.max(0,rect.bottom-browserBottom);
+ const browserShrink=Math.max(0,viewportBase-browserUsable);
+ const browserAccountsForIme=Math.max(browserOcclusion,browserShrink)>18;
+ const useNativeEdge=nativeImeKnown&&(nativeImeActive||nativeImeMoving)&&!browserAccountsForIme;
+ const visibleBottom=useNativeEdge?Math.min(browserBottom,nativeImeVisibleBottom):browserBottom;
+ const visibleTop=browserTop;
  const bottom=Math.max(0,rect.bottom-visibleBottom);
  const usable=Math.max(1,Math.min(rect.bottom,visibleBottom)-visibleTop);
  if(!viewportBase)viewportBase=Math.max(rect.height,usable);
  const shrink=Math.max(0,viewportBase-usable);
- const ime=nativeImeKnown?nativeImeActive||nativeImeMoving:Math.max(bottom,shrink)>48;
+ const ime=(nativeImeKnown&&(nativeImeActive||nativeImeMoving))||Math.max(bottom,shrink)>48;
  if(!ime&&shrink<40)viewportBase=Math.max(rect.height,usable);
  host.classList.toggle('agent-ime',ime);
  const full=heightRatio>=.93,mobile=width<=480;panel.classList.toggle('is-full',full);
@@ -395,7 +406,7 @@ function scheduleViewport(){
  clearTimeout(viewportSettle);viewportSettle=setTimeout(()=>{viewport();if(!nativeImeMoving)host.classList.remove('agent-ime-tracking')},160)
 }
 // Physical pixels relative to the WebView top. Never add the native inset
-// to visualViewport compensation, and never let stale fallback win over zero.
+// to visualViewport compensation, and discard duplicate offsets when the viewport has resized.
 window.studyHubAgentImeFrame=function(phase,visibleBottomPx,visible){
  const next=Number(visibleBottomPx);if(!Number.isFinite(next)||next<=0)return;
  if(viewportWidth&&Math.abs(innerWidth-viewportWidth)>40){viewportBase=0;viewportWidth=innerWidth}

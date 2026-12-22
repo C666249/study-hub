@@ -61,7 +61,7 @@
      const range=document.createRange();range.selectNodeContents(node);
      for(const r of range.getClientRects())if(r.width>1&&r.height>1)out.push(box(r,base));
    }
-   for(const el of scope.querySelectorAll('img,.quiz-c-result,.option-image-zoom,[data-multi-mark]')){const r=el.getBoundingClientRect();if(r.width>1&&r.height>1)out.push(box(r,base))}
+   for(const el of scope.querySelectorAll('img,.quiz-c-result,.option-image-zoom,[data-multi-mark],.quiz-fallback-arrow')){const r=el.getBoundingClientRect();if(r.width>1&&r.height>1)out.push(box(r,base))}
    return out;
  }
  function boundary(rect,toward,gap=2){
@@ -194,12 +194,39 @@
    }
    return null;
  }
+ // A fully annotated option with no remaining collision-free route gets
+ // a small in-flow corridor, rather than silently losing its entire annotation.
+ // The arrow starts just inside the real card edge (not inside its text).
+ function wholeFallback(scope,target,row,isStem){
+   if(target.hasAttribute('data-ink-fallback'))return false;
+   const wrapper=isStem?scope:row.el.parentElement;
+   if(!wrapper)return false;
+   if(wrapper.hasAttribute('data-ink-gap')){wrapper.style.paddingTop='';wrapper.style.paddingBottom='';delete wrapper.dataset.inkGap}
+   const strip=document.createElement('div');strip.className='quiz-fallback-note';
+   strip.setAttribute('aria-hidden','true');
+   const choice=isStem?'stem':row.el.querySelector('.quiz-c-letter')?.textContent||'';
+   const svg=document.createElementNS(NS,'svg');svg.setAttribute('class','quiz-ink-arrows quiz-fallback-arrow');svg.setAttribute('viewBox','0 0 18 24');
+   const path=document.createElementNS(NS,'path'),shaft='M9 2 L9 19',head='M5.3 13.2 L9 19 L12.7 13.2';
+   path.setAttribute('d',shaft+' '+head);path.setAttribute('pathLength','1');path.setAttribute('class','ink-arrow-blue');
+   path.dataset.inkChoice=choice;path.dataset.inkLength='17';path.dataset.inkShaft=shaft;path.dataset.inkHead=head;path.dataset.inkTerminal='17';path.dataset.inkHeadDepth='5.8';
+   svg.append(path);
+   const note=document.createElement('span');note.className='quiz-ink-caption';
+   note.textContent=compact(target.dataset.inkCorrection);note.title=target.dataset.inkCorrection;
+   note.dataset.inkDirection='down';note.dataset.inkChoice=choice;
+   strip.append(svg,note);wrapper.append(strip);target.dataset.inkFallback='true';
+   return true;
+ }
  function place(scope,attempt=0){
    if(!scope||!scope.isConnected)return{placed:0,unplaced:0};
    scope.querySelector('.quiz-ink-plane')?.remove();
-   if(!attempt)for(const e of scope.querySelectorAll('[data-ink-gap]')){e.style.paddingTop='';e.style.paddingBottom='';delete e.dataset.inkGap}
-   const targets=[...scope.querySelectorAll('.quiz-annotation-target[data-ink-correction]')];
-   if(!targets.length)return{placed:0,unplaced:0};
+   if(!attempt){
+     scope.querySelectorAll('.quiz-fallback-note').forEach(e=>e.remove());
+     for(const e of scope.querySelectorAll('[data-ink-fallback]'))delete e.dataset.inkFallback;
+     for(const e of scope.querySelectorAll('[data-ink-gap]')){e.style.paddingTop='';e.style.paddingBottom='';delete e.dataset.inkGap}
+   }
+   const fallbackCount=scope.querySelectorAll('.quiz-fallback-note').length;
+   const targets=[...scope.querySelectorAll('.quiz-annotation-target[data-ink-correction]:not([data-ink-fallback])')];
+   if(!targets.length&&!fallbackCount)return{placed:0,unplaced:0};
    if(document.fonts&&!document.fonts.check('15px "StudyHub Brush"'))return{placed:0,unplaced:targets.length,waitingFont:true};
    const rect=scope.getBoundingClientRect(),card=scope.closest('#quiz-question-card')||scope;
    if(rect.width<30)return{placed:0,unplaced:targets.length};
@@ -212,7 +239,7 @@
    const svg=document.createElementNS(NS,'svg');svg.setAttribute('class','quiz-ink-arrows');svg.setAttribute('viewBox','0 0 '+rect.width+' '+rect.height);plane.append(svg);
    const all=textRects(card,rect).filter(r=>r.y+r.h>=lowerBound-7&&r.y<=upperBound+7),reserved=[],strokes=[],rows=isStem?[{el:scope,r:box(rect,rect),solid:false}]:[...scope.querySelectorAll('.quiz-c-option')].map(el=>({el,r:box(el.getBoundingClientRect(),rect),solid:el.matches('.bg-red-50,.bg-green-50')}));
    const circles=targets.flatMap(target=>{const r=document.createRange();r.selectNodeContents(target);return [...r.getClientRects()].filter(r=>r.width>1&&r.height>1).map(r=>({target,r:box(r,rect)}))});
-   let placed=0,unplaced=0;const missed=new Map();
+   let placed=0,unplaced=0;const missed=new Map(),missedWhole=[];
    for(const target of targets){
      const fragments=circles.filter(c=>c.target===target).map(c=>c.r);if(!fragments.length){unplaced++;continue}
      const rowIndex=isStem?0:rows.findIndex(v=>v.el===target.closest('.quiz-c-option'));if(rowIndex<0){unplaced++;continue}
@@ -268,6 +295,7 @@
      }
      if(!chosen){
        note.remove();unplaced++;
+       if(target.hasAttribute('data-ink-whole'))missedWhole.push({target,row:rows[rowIndex]});
        if(!isStem){
          const wrapper=rows[rowIndex].el.parentElement,head=fragments[0],tail=fragments.at(-1);
          const above=head.y-row.y,below=row.y+row.h-tail.y-tail.h;
@@ -281,22 +309,32 @@
      note.style.cssText='left:'+nrect.x+'px;top:'+nrect.y+'px;max-width:'+max+'px';note.classList.toggle('ink-over-solid',solid);
      note.dataset.inkDirection=direction;note.dataset.inkChoice=isStem?'stem':rows[rowIndex].el.querySelector('.quiz-c-letter')?.textContent||'';
      const path=document.createElementNS(NS,'path');path.setAttribute('d',arc.d);path.setAttribute('pathLength','1');
-     path.setAttribute('class','ink-arrow-red');
-     // Single crisp stroke. Red on paper; pale yellow on the actual verdict
-     // background. A hard-stop gradient at the card boundary avoids the former
-     // doubled/outlined stroke, especially at the arrowhead.
-     if(rows[rowIndex].solid){
-       let defs=svg.querySelector('defs');if(!defs){defs=document.createElementNS(NS,'defs');svg.prepend(defs)}
-       const gradient=document.createElementNS(NS,'linearGradient'),id='quiz-ink-color-'+placed;
-       gradient.setAttribute('id',id);gradient.setAttribute('gradientUnits','userSpaceOnUse');
-       gradient.setAttribute('x1','0');gradient.setAttribute('x2','0');
-       gradient.setAttribute('y1',String(row.y-40));gradient.setAttribute('y2',String(row.y+row.h+40));
-       const total=row.h+80,top=40/total,bottom=(40+row.h)/total;
-       const red=getComputedStyle(scope).getPropertyValue('--annotation-ink').trim()||'#c52b43';
-       for(const [off,color] of [[0,red],[top,red],[top,'#fff4aa'],[bottom,'#fff4aa'],[bottom,red],[1,red]]){
-         const stop=document.createElementNS(NS,'stop');stop.setAttribute('offset',String(off));stop.setAttribute('stop-color',color);gradient.append(stop);
+     path.setAttribute('class','ink-arrow-blue');
+     // One continuous blue pen stroke; deeper navy over a solid verdict
+     // card, dark blue on the paper, with the same clean open arrowhead.
+     if(rows.some(r=>r.solid)){
+       const id='quiz-ink-blue-'+(isStem?'stem':'options');
+       if(!svg.querySelector('defs')){
+         const defs=document.createElementNS(NS,'defs'),gradient=document.createElementNS(NS,'linearGradient');
+         gradient.setAttribute('id',id);gradient.setAttribute('gradientUnits','userSpaceOnUse');
+         const top=lowerBound-1,bottom=upperBound+1,span=bottom-top;
+         gradient.setAttribute('x1','0');gradient.setAttribute('x2','0');
+         gradient.setAttribute('y1',String(top));gradient.setAttribute('y2',String(bottom));
+         const blue=getComputedStyle(scope).getPropertyValue('--annotation-correct').trim()||'#194fa5',ice='#00134f';
+         const stops=[[0,blue]];
+         // All option cards share the same vertical column. Merge coincident
+         // rows (judge buttons) so gradient stops stay monotonically ordered.
+         const bands=rows.filter(r=>r.solid).map(r=>[r.r.y,r.r.y+r.r.h]).sort((a,b)=>a[0]-b[0]),merged=[];
+         for(const band of bands){const last=merged.at(-1);if(last&&band[0]<=last[1])last[1]=Math.max(last[1],band[1]);else merged.push(band.slice())}
+         for(const [start,end] of merged){
+           const a=clamp((start-top)/span,0,1),b=clamp((end-top)/span,0,1);
+           stops.push([a,blue],[a,ice],[b,ice],[b,blue]);
+         }
+         stops.push([1,blue]);
+         for(const [off,color] of stops){const stop=document.createElementNS(NS,'stop');stop.setAttribute('offset',String(off));stop.setAttribute('stop-color',color);gradient.append(stop)}
+         defs.append(gradient);svg.prepend(defs);
        }
-       defs.append(gradient);path.style.stroke='url(#'+id+')';
+       path.style.stroke='url(#'+id+')';
      }
      path.dataset.inkChoice=note.dataset.inkChoice;path.dataset.inkLength=arc.length.toFixed(1);path.dataset.inkShaft=arc.shaft;path.dataset.inkHead=arc.head;path.dataset.inkTerminal=arc.terminal.toFixed(2);path.dataset.inkHeadDepth=arc.headDepth;svg.append(path);placed++;
    }
@@ -315,7 +353,12 @@
      for(const [w] of missed){if(w?.dataset.inkGap){w.style.paddingTop='';w.style.paddingBottom='';delete w.dataset.inkGap}}
      return place(scope,3);
    }
-   plane.dataset.placed=String(placed);plane.dataset.unplaced=String(unplaced);return{placed,unplaced};
+   if(attempt>=2&&missedWhole.length){
+     let added=0;
+     for(const item of missedWhole)if(wholeFallback(scope,item.target,item.row,isStem))added++;
+     if(added)return place(scope,Math.max(4,attempt+1));
+   }
+   plane.dataset.placed=String(placed+fallbackCount);plane.dataset.unplaced=String(unplaced);return{placed:placed+fallbackCount,unplaced};
  }
  root.StudyHubAnnotationInk=Object.freeze({place,compact});
 })(typeof window==='undefined'?globalThis:window);

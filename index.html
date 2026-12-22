@@ -672,8 +672,8 @@ body.hub-dark .criminal-topic-pools button:disabled{background:transparent;color
 <script src="/study-hub/src/criminal-procedure-topics.js"></script>
 <script src="/study-hub/src/quiz-annotation-evidence.js"></script>
 <script src="/study-hub/src/quiz-annotation-expanded.js?v=bank1"></script>
-<script src="/study-hub/src/quiz-annotations.js?v=bank1"></script>
-<script src="/study-hub/src/quiz-annotation-ink.js?v=bank1"></script>
+<script src="/study-hub/src/quiz-annotations.js?v=whole-blue2"></script>
+<script src="/study-hub/src/quiz-annotation-ink.js?v=whole-blue3"></script>
 <link rel="stylesheet" href="src/navigation.css">
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
 <script>mermaid.initialize({startOnLoad:false,theme:"neutral",securityLevel:"loose"});</script>
@@ -906,24 +906,29 @@ body.hub-dark #quiz-screen{--annotation-ink:#ff8b98;--annotation-correct:#8fcaff
 .quiz-annotation-target{display:inline;box-decoration-break:clone;-webkit-box-decoration-break:clone;border-radius:5px;transition:color .24s ease,background-color .24s ease}
 .quiz-annotation-glyph{position:absolute;pointer-events:none;opacity:0;overflow:visible;transition:opacity .24s ease}
 .quiz-annotation-glyph path{fill:none;stroke:var(--annotation-ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .42s cubic-bezier(.22,.61,.36,1)}
-#quiz-question-card[data-annotation-visible=true] .quiz-annotation-target{color:var(--annotation-ink)!important}
+#quiz-question-card[data-annotation-visible=true] .quiz-annotation-target:not([data-ink-whole]){color:var(--annotation-ink)!important}
 #quiz-question-card[data-annotation-visible=true] .quiz-annotation-glyph{opacity:1}
 #quiz-question-card[data-annotation-visible=true] .quiz-annotation-glyph path{stroke-dashoffset:0}
 /* Both saturated verdict backgrounds need a high-contrast pen; do not
    introduce a white patch or change the red/green card itself. */
 #quiz-question-card .quiz-c-option:is(.bg-red-50,.bg-green-50){--annotation-ink:#fff4aa}
-#quiz-question-card[data-annotation-visible=true] .quiz-c-option:is(.bg-red-50,.bg-green-50) .quiz-annotation-target{color:var(--annotation-ink)!important;text-shadow:none}
+#quiz-question-card[data-annotation-visible=true] .quiz-c-option:is(.bg-red-50,.bg-green-50) .quiz-annotation-target:not([data-ink-whole]){color:var(--annotation-ink)!important;text-shadow:none}
 #quiz-question-card [data-quiz-turn="options"],#quiz-question-card [data-quiz-turn="stem"]{position:relative;overflow:visible}
 #quiz-question-card .quiz-ink-plane{position:absolute;inset:0;margin:0!important;z-index:7;pointer-events:none;overflow:visible;opacity:0;transition:opacity .25s ease}
 #quiz-question-card[data-annotation-visible=true] .quiz-ink-plane{opacity:1}
+#quiz-question-card[data-annotation-moving] .quiz-ink-plane,#quiz-question-card[data-annotation-moving] .quiz-annotation-glyph{opacity:0!important}
 .quiz-ink-plane .quiz-ink-arrows{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .quiz-ink-arrows path{stroke-width:1.55;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .42s cubic-bezier(.22,.61,.36,1);vector-effect:non-scaling-stroke}
 #quiz-question-card[data-annotation-visible=true] .quiz-ink-arrows path{stroke-dashoffset:0}
-.quiz-ink-arrows .ink-arrow-red{stroke:var(--annotation-ink)}
-.quiz-ink-arrows .ink-arrow-ice{stroke:#fff4aa}
-.quiz-ink-arrows .ink-arrow-underlay{stroke:#fff4aa;stroke-width:3}
+.quiz-ink-arrows .ink-arrow-blue{stroke:var(--annotation-correct)}
 .quiz-ink-plane .quiz-ink-caption{position:absolute;display:block;width:max-content;white-space:normal;word-break:normal;overflow-wrap:anywhere;font-family:"StudyHub Brush","STXingkai","KaiTi",serif!important;font-weight:400!important;font-size:14px!important;line-height:1.1!important;letter-spacing:.18px;color:var(--annotation-correct);background:none;text-shadow:none!important;filter:none!important}
-.quiz-ink-plane .quiz-ink-caption.ink-over-solid{color:#d9f3ff;text-shadow:none!important}
+.quiz-ink-plane .quiz-ink-caption.ink-over-solid{color:#00134f;text-shadow:none!important}
+#quiz-question-card .quiz-fallback-note{position:relative;min-width:0;padding:22px 8px 3px;opacity:0;transition:opacity .25s ease}
+#quiz-question-card[data-annotation-visible=true] .quiz-fallback-note{opacity:1}
+#quiz-question-card[data-annotation-moving] .quiz-fallback-note{opacity:0!important}
+#quiz-question-card .quiz-fallback-arrow{position:absolute;top:-2px;left:16px;width:18px;height:24px;fill:none;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+#quiz-question-card .quiz-fallback-note .quiz-ink-caption{display:block;color:var(--annotation-correct);font-family:"StudyHub Brush","STXingkai","KaiTi",serif!important;font-weight:400!important;font-size:14px!important;line-height:1.12!important;letter-spacing:.18px;overflow-wrap:anywhere;text-shadow:none!important}
+@media(prefers-reduced-motion:reduce){#quiz-question-card .quiz-fallback-note{transition:none}}
 #quiz-c-dock{position:relative}
 #quiz-c-dock button.quiz-annotation-eye{position:absolute;right:12px;bottom:calc(100% + 10px);width:39px;min-height:39px;height:39px;border:0;border-radius:50%;display:grid;place-items:center;color:var(--q-blue);background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(243,247,252,.91));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 5px 16px #213b5920,inset 0 1px 1px #fff9;transition:background .2s,color .2s;-webkit-tap-highlight-color:transparent}
 #quiz-c-dock button.quiz-annotation-eye[hidden]{display:none}
@@ -3515,10 +3520,10 @@ const quizAnnotationUnderline='<svg class="quiz-annotation-glyph quiz-annotation
 function renderQuizAnnotatedLine(text,note){
     const api=window.StudyHubQuizAnnotations;
     if(!api||note?.kind!=='exact')return escapeContentHtml(text);
-    return api.segments(String(text),note).map(x=>x.mark?'<span class="quiz-annotation-target" data-ink-correction="'+escapeContentHtml(x.correction)+'">'+escapeContentHtml(x.text)+'</span>':escapeContentHtml(x.text)).join('');
+    return api.segments(String(text),note).map(x=>x.mark?'<span class="quiz-annotation-target"'+(x.whole?' data-ink-whole="true"':'')+' data-ink-correction="'+escapeContentHtml(x.correction)+'">'+escapeContentHtml(x.text)+'</span>':escapeContentHtml(x.text)).join('');
 }
 // Paint one short underline per actual wrapped text fragment, below glyphs. No duplicate text and no
-// inline-block reflow: hiding removes only the annotation plane.
+// inline-block reflow: whole-option anchors never get underlines.
 const quizInkGeometrySignatures=new WeakMap();
 function quizInkGeometrySignature(card){
     const root=card.getBoundingClientRect(),snap=n=>Math.round(n*2)/2;
@@ -3528,18 +3533,19 @@ function quizInkGeometrySignature(card){
     });
     return JSON.stringify([snap(root.width),document.fonts?.check('15px "StudyHub Brush"'),ranges]);
 }
-function layoutQuizAnnotationCircles(){
-    if(!quizAnnotationLab||currentView!=='quiz')return;
+function layoutQuizAnnotationCircles(animated=false){
+    if(!quizAnnotationLab||!quizAnnotationsVisible||currentView!=='quiz')return;
     const inkCard=document.getElementById('quiz-question-card');
-    if(!inkCard?.querySelector('.quiz-annotation-target'))return;
+    if(!inkCard?.querySelector('.quiz-annotation-target')||inkCard.hasAttribute('data-annotation-moving'))return;
+    const positions=animated&&!hubMotionReduced.matches&&!inkCard.querySelector('[data-ink-gap],.quiz-fallback-note')? [...inkCard.querySelectorAll('.quiz-c-option,#quiz-answer-feedback')].map(el=>({el,top:el.getBoundingClientRect().top})):[];
     const signature=quizInkGeometrySignature(inkCard);
     // The settle callback does not re-route or re-draw unchanged geometry;
     // a new card/resize/font-completion still recalculates the real positions.
-    if(quizInkGeometrySignatures.get(inkCard)===signature&&inkCard.querySelector('.quiz-annotation-underline')&&inkCard.querySelector('.quiz-ink-plane'))return;
+    if(quizInkGeometrySignatures.get(inkCard)===signature&&inkCard.querySelector('.quiz-ink-plane'))return;
     for(const host of document.querySelectorAll('#quiz-question-card .content-text:has(.quiz-annotation-target)')){
         host.querySelectorAll('.quiz-annotation-glyph').forEach(el=>el.remove());
         const box=host.getBoundingClientRect();if(!box.width)continue;
-        for(const node of host.querySelectorAll('.quiz-annotation-target')){
+        for(const node of host.querySelectorAll('.quiz-annotation-target:not([data-ink-whole])')){
             const range=document.createRange();range.selectNodeContents(node);
             for(const rect of range.getClientRects()){
                 if(rect.width<2||rect.height<2)continue;
@@ -3559,29 +3565,77 @@ function layoutQuizAnnotationCircles(){
     const stem=document.querySelector('#quiz-question-card [data-quiz-turn="stem"]');
     if(stem?.querySelector('.quiz-annotation-target'))window.StudyHubAnnotationInk?.place(stem);
     quizInkGeometrySignatures.set(inkCard,quizInkGeometrySignature(inkCard));
+    if(positions.length&&inkCard.querySelector('[data-ink-gap],.quiz-fallback-note')){
+        // Actual layout already fits every placed note. Only animate the displaced
+        // original elements, and reveal the ink plane after they settle.
+        const motions=positions.map(({el,top})=>{
+            const dy=top-el.getBoundingClientRect().top;
+            return Math.abs(dy)>.5?el.animate([{transform:'translateY('+dy+'px)'},{transform:'none'}],{duration:170,easing:'cubic-bezier(.2,.75,.25,1)'}):null;
+        }).filter(Boolean);
+        if(motions.length){
+            inkCard.setAttribute('data-annotation-moving','');quizInkCollapseAnimations.set(inkCard,motions);
+            Promise.allSettled(motions.map(a=>a.finished)).then(()=>{
+                if(quizInkCollapseAnimations.get(inkCard)!==motions)return;
+                quizInkCollapseAnimations.delete(inkCard);inkCard.removeAttribute('data-annotation-moving');
+            });
+        }
+    }
 }
 let quizAnnotationLayoutFrame=0,quizAnnotationSettleTimer=0,quizAnnotationFontPromise=null;
 function refreshQuizAnnotationLayout(){
-    if(!quizAnnotationLab)return;
+    if(!quizAnnotationLab||!quizAnnotationsVisible)return;
     // Load the expanded calligraphy glyph set only when the current answered
     // question actually has a verified annotation, not on the homepage.
     if(!quizAnnotationFontPromise&&document.fonts&&document.querySelector('#quiz-question-card .quiz-annotation-target')){
         quizAnnotationFontPromise=document.fonts.load('15px "StudyHub Brush"','酌定义务执行机关').then(()=>{if(currentView==='quiz')refreshQuizAnnotationLayout();}).catch(()=>{quizAnnotationFontPromise=null;});
     }
     cancelAnimationFrame(quizAnnotationLayoutFrame);clearTimeout(quizAnnotationSettleTimer);
-    quizAnnotationLayoutFrame=requestAnimationFrame(layoutQuizAnnotationCircles);
+    quizAnnotationLayoutFrame=requestAnimationFrame(()=>layoutQuizAnnotationCircles(true));
     quizAnnotationSettleTimer=setTimeout(layoutQuizAnnotationCircles,420);
 }
 window.addEventListener('resize',refreshQuizAnnotationLayout);
 
-function syncQuizAnnotationControl(){
+let quizInkHideTimer=0;
+const quizInkCollapseAnimations=new WeakMap();
+function cancelInkCollapse(card){
+    for(const a of quizInkCollapseAnimations.get(card)||[])a.cancel();
+    quizInkCollapseAnimations.delete(card);card.removeAttribute('data-annotation-moving');
+}
+function clearQuizInk(card,animate=false){
+    if(!card||!card.isConnected)return;
+    cancelInkCollapse(card);
+    const gaps=[...card.querySelectorAll('[data-ink-gap]')],fallback=card.querySelectorAll('.quiz-fallback-note');
+    const moving=animate&&(gaps.length||fallback.length)&&!hubMotionReduced.matches?
+        [...card.querySelectorAll('.quiz-c-option,#quiz-answer-feedback')].map(el=>({el,top:el.getBoundingClientRect().top})):[];
+    for(const el of gaps){el.style.paddingTop='';el.style.paddingBottom='';delete el.dataset.inkGap}
+    card.querySelectorAll('.quiz-ink-plane,.quiz-annotation-glyph,.quiz-fallback-note').forEach(el=>el.remove());
+    card.querySelectorAll('[data-ink-fallback]').forEach(el=>delete el.dataset.inkFallback);
+    quizInkGeometrySignatures.delete(card);
+    // Geometry is already back to its native layout; animate only the visual
+    // settling of displaced rows after the ink has faded.
+    const motions=moving.map(({el,top})=>{
+        const dy=top-el.getBoundingClientRect().top;
+        return Math.abs(dy)>.5?el.animate([{transform:'translateY('+dy+'px)'},{transform:'none'}],{duration:170,easing:'cubic-bezier(.2,.75,.25,1)'}):null;
+    }).filter(Boolean);
+    if(motions.length)quizInkCollapseAnimations.set(card,motions);
+}
+function syncQuizAnnotationControl(animate=false){
     const card=document.getElementById('quiz-question-card'),eye=document.getElementById('quiz-annotation-eye');
     if(!card||!eye)return;
+    clearTimeout(quizInkHideTimer);quizInkHideTimer=0;
     eye.hidden=card.dataset.annotationHasNotes!=='true';
     card.dataset.annotationVisible=String(quizAnnotationsVisible);
     eye.setAttribute('aria-pressed',String(quizAnnotationsVisible));
     eye.setAttribute('aria-label',quizAnnotationsVisible?'隐藏选项标注':'显示选项标注');
-
+    if(quizAnnotationsVisible){
+        cancelInkCollapse(card);refreshQuizAnnotationLayout();
+    }else{
+        cancelInkCollapse(card);cancelAnimationFrame(quizAnnotationLayoutFrame);clearTimeout(quizAnnotationSettleTimer);
+        if(animate&&!hubMotionReduced.matches&&card.querySelector('.quiz-ink-plane,.quiz-fallback-note')){
+            // The old geometry stays fixed until the stroke/text has faded.
+            quizInkHideTimer=setTimeout(()=>{if(!quizAnnotationsVisible&&card.isConnected)clearQuizInk(card,true)},250);
+        }else clearQuizInk(card,false);
+    }
 }
 function drawQuizAnnotationMarks(){
     if(!quizAnnotationsVisible||hubMotionReduced.matches)return;
@@ -3589,7 +3643,7 @@ function drawQuizAnnotationMarks(){
     paths.forEach((path,i)=>path.animate?.([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:360,delay:Math.min(i*35,100),fill:'backwards',easing:'cubic-bezier(.22,.61,.36,1)'}));
 }
 function toggleQuizAnnotations(){
-    quizAnnotationsVisible=!quizAnnotationsVisible;syncQuizAnnotationControl();
+    quizAnnotationsVisible=!quizAnnotationsVisible;syncQuizAnnotationControl(true);
 }
 
 function renderQuiz() {
@@ -4470,6 +4524,6 @@ function render(options={}) {
 })();
 </script>
 <script src="/study-hub/src/unified-study-agent.js?v=session-ink-1"></script>
-<script src="/study-hub/mindmap/engine/agent-ui.js?v=quiz-liquid-lavender-13"></script>
+<script src="/study-hub/mindmap/engine/agent-ui.js?v=quiz-ime-single-edge-14"></script>
 </body>
 </html>

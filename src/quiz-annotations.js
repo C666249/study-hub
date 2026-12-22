@@ -41,7 +41,7 @@
      const text=typeof v==='string'?v:'', researched=entry.options?.[k];
      if(!Array.isArray(researched))continue;
      const notes=researched.filter(n=>Array.isArray(n)&&n.length===2&&typeof n[0]==='string'&&n[0]&&typeof n[1]==='string'&&n[1]&&text.indexOf(n[0])>=0&&text.indexOf(n[0])===text.lastIndexOf(n[0]));
-     if(notes.length)out[k]={kind:'exact',marks:notes.map(([phrase,correction])=>({phrase,correction}))};
+     if(notes.length)out[k]={kind:'exact',marks:notes.map(([phrase,correction])=>({phrase,correction,whole:phrase.trim().replace(/[。；，！？、.!?;,]+$/u,'')===text.trim().replace(/[。；，！？、.!?;,]+$/u,'')}))};
    }
    return out;
  }
@@ -51,7 +51,7 @@
   for(const m of marks){
    if(m.at<offset)continue;
    if(m.at>offset)out.push({text:text.slice(offset,m.at)});
-   out.push({text:m.phrase,mark:true,correction:m.correction});offset=m.at+m.phrase.length;
+   out.push({text:m.phrase,mark:true,correction:m.correction,whole:!!m.whole});offset=m.at+m.phrase.length;
   }
   if(offset<text.length)out.push({text:text.slice(offset)});
   return out;
