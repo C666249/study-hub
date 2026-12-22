@@ -107,3 +107,5 @@
 Study Hub Android 壳通过原生 IME 动画回调发送可视底边，但部分系统还会先把 WebView 或 visualViewport 本身缩小；如果强制采用原生回调里的旧底边，就可能重复避让。共享答疑引擎在原生键盘仍覆盖未缩小视口时使用原生帧；一旦实测的浏览器视口已经缩小，使用实际可视底边，不再叠加 IME 高度。关闭时也以真实视口复位。保持浏览器、知图、答题面板的其他交互不变；Android 壳加载固定 HTTPS Pages，修复无需更换签名或迁移 App 数据。
 
 复现与验收：`python tools/validate-quiz-agent-ime-browser.py --chrome <Chromium> --tailwind <Tailwind CDN JS>`，在移动视口模拟 Android 原生回调与 WebView 已缩小的交叠顺序。原代码在可视底边 530px 时把面板放到216px（多抬高314px）；修复后面板与可视底边同为530px；原生覆盖未缩小视口、普通网页和键盘关闭回到844px都通过。此为可复现的浏览器/原生回调模拟，非用户设备实测。
+
+Android 壳 1.2.13 新增原生可视区所有权握手：IME 回调可传第四项 `nativeViewportOwned=true`。此时原生消耗 IME 并实际调整 WebView 可视高度，共享 Agent 只用当前容器底边，不再使用原生数字或 visualViewport 再次扣减键盘。旧版 APK 和普通网页仍沿用原逻辑。浏览器测试分别覆盖三条协议路由；APK 真实系统键盘另由发布流程验证。

@@ -363,12 +363,12 @@ function refresh(){provider.textContent=config().provider==='agnes'?'Agnes AI':'
 // Single viewport owner. Native animation samples bridge unresized frames;
 // measured live browser geometry wins once the WebView itself has resized.
 let viewportBase=0,viewportWidth=0,viewportFrame=0,viewportSettle=0;
-let nativeImeKnown=false,nativeImeMoving=false,nativeImeVisibleBottom=0,nativeImeActive=false,nativeImeWasVisible=false;
+let nativeImeKnown=false,nativeImeMoving=false,nativeImeVisibleBottom=0,nativeImeActive=false,nativeImeWasVisible=false,nativeImeViewportOwned=false;
 function viewport(){
  const vv=window.visualViewport;if(vv&&Math.abs(vv.scale-1)>.025&&!nativeImeKnown)return;
  const rect=host.getBoundingClientRect(),visible=vv?.height||innerHeight,offset=Math.max(0,vv?.offsetTop||0),width=innerWidth;
  if(!rect.height||!visible)return;
- if(viewportWidth&&Math.abs(width-viewportWidth)>40){viewportBase=0;nativeImeKnown=false;nativeImeMoving=false;nativeImeActive=false;nativeImeWasVisible=false}
+ if(viewportWidth&&Math.abs(width-viewportWidth)>40){viewportBase=0;nativeImeKnown=false;nativeImeMoving=false;nativeImeActive=false;nativeImeWasVisible=false;nativeImeViewportOwned=false}
  viewportWidth=width;
  // Native WebView may have already resized its fixed viewport (or its
  // visualViewport) before an Android IME callback arrives. Its physical
@@ -385,9 +385,12 @@ function viewport(){
  // frame the live visualViewport may also be the resize owner.
  const browserOwnsIme=hostShrink>18||(!nativeImeMoving&&nativeImeActive&&browserOcclusion>48);
  const nativeOwnsIme=nativeImeKnown&&!browserOwnsIme;
- const visibleBottom=nativeOwnsIme?
+ // Native shell >=1.2.13 consumes IME and physically resizes the WebView.
+ // Its notification carries lifecycle only; even an inconsistent vendor
+ // visualViewport or transient native sample cannot move the panel again.
+ const visibleBottom=nativeImeViewportOwned?rect.bottom:nativeOwnsIme?
      (nativeImeActive||nativeImeMoving?Math.min(rect.bottom,nativeImeVisibleBottom):rect.bottom):browserBottom;
- const visibleTop=nativeOwnsIme?rect.top:browserTop;
+ const visibleTop=nativeImeViewportOwned||nativeOwnsIme?rect.top:browserTop;
  const bottom=Math.max(0,rect.bottom-visibleBottom);
  const usable=Math.max(1,Math.min(rect.bottom,visibleBottom)-visibleTop);
  if(!viewportBase)viewportBase=Math.max(rect.height,usable);
@@ -412,10 +415,10 @@ function scheduleViewport(){
 }
 // Physical pixels relative to the WebView top. Never add the native inset
 // to visualViewport compensation, and discard duplicate offsets when the viewport has resized.
-window.studyHubAgentImeFrame=function(phase,visibleBottomPx,visible){
+window.studyHubAgentImeFrame=function(phase,visibleBottomPx,visible,nativeViewportOwned=false){
  const next=Number(visibleBottomPx);if(!Number.isFinite(next)||next<=0)return;
  if(viewportWidth&&Math.abs(innerWidth-viewportWidth)>40){viewportBase=0;viewportWidth=innerWidth}
- nativeImeKnown=true;nativeImeMoving=phase==='start'||phase==='progress';nativeImeActive=!!visible;
+ nativeImeKnown=true;nativeImeViewportOwned=nativeViewportOwned===true;nativeImeMoving=phase==='start'||phase==='progress';nativeImeActive=!!visible;
  nativeImeVisibleBottom=next/Math.max(1,Number(window.devicePixelRatio)||1);
  if(visible)nativeImeWasVisible=true;
  // Android Back can hide the keyboard yet leave a live text-editor focus.

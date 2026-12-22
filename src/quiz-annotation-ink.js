@@ -47,7 +47,57 @@
   '要求休庭，并按规定记入庭审笔录。':'休庭，记入庭审笔录',
   '中国海警局侦查（按本题公海外籍船舶情形）。':'本题由中国海警局侦查'
  };
- const compact=s=>labels[s]||s.replace(/[。；]$/,'');
+ const brief=Object.freeze({
+  "侦查人员出庭说明取证情况不等于变成法定诉讼参与人":"出庭说明≠诉讼参与人",
+  "提供专业意见以协助审查鉴定，不等于担任鉴定人":"协助审查鉴定≠鉴定人",
+  "校长转述同一来源，不能据此构成独立补强":"同源转述≠独立补强",
+  "不能照搬域外的普遍传闻排除":"传闻证据并非一概排除",
+  "依实际认知和表达能力判断，不能因年龄一概排除或要求补强":"认知表达能力为准，年龄≠必补强",
+  "神态不足以合理推定肇事者身份":"神态不足以认定肇事者",
+  "只说明被车撞倒，不能独立证明行为人":"不能独立证明行为人",
+  "仅说主要事实查清，不能替代对影响定罪量刑事实的审查":"影响定罪量刑的事实须查清",
+  "此处问对不立案决定的直接法定救济，不是泛称申诉":"不立案的直接法定救济",
+  "对公安移送起诉的案件，检察院不以直接撤案代替不起诉":"不能以撤案代替不起诉",
+  "审查起诉是律师阅卷等权利的关键节点，不是最早介入点":"审查起诉是阅卷节点",
+  "所在单位不是独立列举的传唤地点，不能仅凭工作关系认定":"所在单位非独立列举地点",
+  "四级说的是法院设置，不是法律采用的审级制度名称":"四级法院≠审级制度",
+  "需追责是立案时就要判断的事项，不能替代终结标准":"立案判断≠终结标准",
+  "公安机关虽承担侦查和部分执行事项，不负责全程法律监督":"公安不负责全程法律监督",
+  "法院主要行使审判权，不能兼做通常的侦查、公诉机关":"法院行使审判权",
+  "需要专业判断时可以另行鉴定，但不等同于检查本身":"另行鉴定≠检查",
+  "搜查是寻找特定人员或证据，不以确定生理状态为目的":"搜查是寻找人员或证据",
+  "检察院在法定自侦案件中能决定拘留，故不能选“没有”":"法定自侦案可决定拘留",
+  "公安机关对符合条件的现行犯或重大嫌疑分子有先行拘留权":"现行犯或重大嫌疑分子符合条件可先拘",
+  "证据和逮捕条件具备时可以直接提请，不必先行拘留":"符合条件可直接提请逮捕",
+  "把检察院派员参与公安机关重大案件讨论的方向写反了":"检察院派员参与公安重大案讨论",
+  "证据确实、充分是侦查终结移送起诉等阶段的更高要求":"侦查终结等需证据确实充分",
+  "中院一审判死刑立即执行的，不能只报高级法院核准":"死刑立即执行须最高院核准",
+  "即使经历二审，死刑立即执行仍需按规定报最高法院核准":"二审后仍须最高院核准",
+  "这里是法院上下级审级监督，不是公检法三机关分工配合制约":"法院审级监督",
+  "程序公正提高实体公正可能性，不能保证实体绝对正确":"程序公正≠实体绝对公正",
+  "条文直接说的是人权保障，不是在表达两种公正的关系":"直接体现人权保障",
+  "上级法院不能借汇报在二审裁判前指导具体案件如何审理":"二审裁判前不得指导个案",
+  "刑事共同侵害中的在逃同案犯不当然一并列为附民被告":"在逃同伙不当然列为附民被告",
+  "仅称有碍侦查不足，罪名也不是危害国家安全或恐怖活动犯罪":"有碍侦查例外限国安、恐怖犯罪",
+  "发回重审后再次进入二审，原二审合议庭不当然回避":"原二审合议庭不当然回避",
+  "提高保证金不是变更强制措施，也不是发现另罪的当然后果":"提高保证金≠变更强制措施",
+  "并无一般性的讯问在场权，签署具结书时在场是另一程序":"无一般讯问在场权",
+  "没有见证人签名不当然排除，要审查真实性、程序和解释":"缺见证签名不当然排除",
+  "外出原则上由执行机关批准，不能说一律由法院批准":"原则由执行机关批准外出",
+  "外国籍叔叔不属于刑诉法列明的近亲属，不能援引例外":"叔叔非法定近亲属",
+  "搜查妇女身体只可由女工作人员进行；检查则还可由医师":"搜查仅女工作人员；检查可医师",
+  "指派、聘请有专门知识的人是勘验、检查的规定，并非搜查要求":"勘验检查要求，非搜查",
+  "负强化通过移除厌恶刺激提高行为频率，不是停止强化":"移除厌恶刺激以强化行为",
+  "适度强调数量，建设性强调性质，题目问应激发类型":"适度：数量；建设性：性质",
+  "灌溉和改种主要是两种纠偏方式，并非按控制时间分类":"纠偏方式≠控制时间分类",
+  "戴明循环通过计划、执行、检查、处理实现持续改进":"PDCA：计划执行检查处理",
+  "黑带是实施改进项目的重要专业骨干，通常接受黑带大师指导":"黑带实施项目，黑带大师指导",
+  "风险热图综合概率与影响，不能直接替代概率分布模型":"风险热图≠概率分布模型",
+  "立案是程序开始标志，未立案并非终止已经开始的程序":"立案是程序开始标志",
+  "本题中,只体现了部分的程序公正的内容,并没有体现实体公正":"仅体现程序公正",
+  "该规定是法院内部二审监督，不涉及公检法之间配合制约":"法院内部二审监督",
+ });
+ const compact=s=>brief[s]||labels[s]||s.replace(/^(?:本题中[，,：:]|本项中[，,：:])/u,'').replace(/[。；]$/,'');
  const NS='http://www.w3.org/2000/svg';
  const overlap=(a,b,p=0)=>a.x<b.x+b.w+p&&a.x+a.w>b.x-p&&a.y<b.y+b.h+p&&a.y+a.h>b.y-p;
  const pointInside=(p,r,margin=0)=>p.x>r.x-margin&&p.x<r.x+r.w+margin&&p.y>r.y-margin&&p.y<r.y+r.h+margin;
@@ -194,41 +244,18 @@
    }
    return null;
  }
- // A fully annotated option with no remaining collision-free route gets
- // a small in-flow corridor, rather than silently losing its entire annotation.
- // The arrow starts just inside the real card edge (not inside its text).
- function wholeFallback(scope,target,row,isStem){
-   if(target.hasAttribute('data-ink-fallback'))return false;
-   const wrapper=isStem?scope:row.el.parentElement;
-   if(!wrapper)return false;
-   if(wrapper.hasAttribute('data-ink-gap')){wrapper.style.paddingTop='';wrapper.style.paddingBottom='';delete wrapper.dataset.inkGap}
-   const strip=document.createElement('div');strip.className='quiz-fallback-note';
-   strip.setAttribute('aria-hidden','true');
-   const choice=isStem?'stem':row.el.querySelector('.quiz-c-letter')?.textContent||'';
-   const svg=document.createElementNS(NS,'svg');svg.setAttribute('class','quiz-ink-arrows quiz-fallback-arrow');svg.setAttribute('viewBox','0 0 18 24');
-   const path=document.createElementNS(NS,'path'),shaft='M9 2 L9 19',head='M5.3 13.2 L9 19 L12.7 13.2';
-   path.setAttribute('d',shaft+' '+head);path.setAttribute('pathLength','1');path.setAttribute('class','ink-arrow-blue');
-   path.dataset.inkChoice=choice;path.dataset.inkLength='17';path.dataset.inkShaft=shaft;path.dataset.inkHead=head;path.dataset.inkTerminal='17';path.dataset.inkHeadDepth='5.8';
-   svg.append(path);
-   const note=document.createElement('span');note.className='quiz-ink-caption';
-   note.textContent=compact(target.dataset.inkCorrection);note.title=target.dataset.inkCorrection;
-   note.dataset.inkDirection='down';note.dataset.inkChoice=choice;
-   strip.append(svg,note);wrapper.append(strip);target.dataset.inkFallback='true';
-   return true;
- }
- function place(scope,attempt=0){
+ // Geometry-only overlay. Never change row spacing or insert an in-flow note.
+ function place(scope){
    if(!scope||!scope.isConnected)return{placed:0,unplaced:0};
    scope.querySelector('.quiz-ink-plane')?.remove();
-   if(!attempt){
-     scope.querySelectorAll('.quiz-fallback-note').forEach(e=>e.remove());
-     for(const e of scope.querySelectorAll('[data-ink-fallback]'))delete e.dataset.inkFallback;
-     for(const e of scope.querySelectorAll('[data-ink-gap]')){e.style.paddingTop='';e.style.paddingBottom='';delete e.dataset.inkGap}
-   }
-   const fallbackCount=scope.querySelectorAll('.quiz-fallback-note').length;
-   const targets=[...scope.querySelectorAll('.quiz-annotation-target[data-ink-correction]:not([data-ink-fallback])')];
-   if(!targets.length&&!fallbackCount)return{placed:0,unplaced:0};
+   scope.querySelectorAll('.quiz-fallback-note').forEach(e=>e.remove());
+   for(const e of scope.querySelectorAll('[data-ink-fallback]'))delete e.dataset.inkFallback;
+   for(const e of scope.querySelectorAll('[data-ink-gap]')){e.style.paddingTop='';e.style.paddingBottom='';delete e.dataset.inkGap}
+   const targets=[...scope.querySelectorAll('.quiz-annotation-target[data-ink-correction]')];
+   if(!targets.length)return{placed:0,unplaced:0};
    if(document.fonts&&!document.fonts.check('15px "StudyHub Brush"'))return{placed:0,unplaced:targets.length,waitingFont:true};
-   const rect=scope.getBoundingClientRect(),card=scope.closest('#quiz-question-card')||scope;
+   const rect=scope.getBoundingClientRect(),card=scope.closest('#quiz-question-card')||scope,cardRect=card.getBoundingClientRect();
+   const leftBound=Math.max(-12,cardRect.left-rect.left+5),rightBound=Math.min(rect.width+12,cardRect.right-rect.left-5);
    if(rect.width<30)return{placed:0,unplaced:targets.length};
    const isStem=scope.matches('[data-quiz-turn="stem"]');
    const stem=card.querySelector(isStem?'[data-quiz-turn="tags"]':'[data-quiz-turn="stem"]')?.getBoundingClientRect(),feedback=card.querySelector(isStem?'[data-quiz-turn="options"]':'#quiz-answer-feedback')?.getBoundingClientRect();
@@ -239,25 +266,26 @@
    const svg=document.createElementNS(NS,'svg');svg.setAttribute('class','quiz-ink-arrows');svg.setAttribute('viewBox','0 0 '+rect.width+' '+rect.height);plane.append(svg);
    const all=textRects(card,rect).filter(r=>r.y+r.h>=lowerBound-7&&r.y<=upperBound+7),reserved=[],strokes=[],rows=isStem?[{el:scope,r:box(rect,rect),solid:false}]:[...scope.querySelectorAll('.quiz-c-option')].map(el=>({el,r:box(el.getBoundingClientRect(),rect),solid:el.matches('.bg-red-50,.bg-green-50')}));
    const circles=targets.flatMap(target=>{const r=document.createRange();r.selectNodeContents(target);return [...r.getClientRects()].filter(r=>r.width>1&&r.height>1).map(r=>({target,r:box(r,rect)}))});
-   let placed=0,unplaced=0;const missed=new Map(),missedWhole=[];
+   let placed=0,unplaced=0;
    for(const target of targets){
      const fragments=circles.filter(c=>c.target===target).map(c=>c.r);if(!fragments.length){unplaced++;continue}
      const rowIndex=isStem?0:rows.findIndex(v=>v.el===target.closest('.quiz-c-option'));if(rowIndex<0){unplaced++;continue}
      const row=rows[rowIndex].r,preferred=isStem?'down':rowIndex<(rows.length/2)?'up':'down';
      const note=document.createElement('span');note.className='quiz-ink-caption';note.textContent=compact(target.dataset.inkCorrection);note.title=target.dataset.inkCorrection;note.style.visibility='hidden';plane.append(note);
      const obstacles=[...all,...reserved,...strokes,...circles.filter(c=>c.target!==target).map(c=>({x:c.r.x-3,y:c.r.y-2,w:c.r.w+6,h:c.r.h+4}))];
-     const choices=[],seen=new Set();let minNoteHeight=100;
-     for(const max of [Math.min(260,rect.width-8),Math.min(180,rect.width-8),Math.min(130,rect.width-8)]){
-       note.style.maxWidth=max+'px';const n=note.getBoundingClientRect(),w=n.width,h=n.height;if(w<5||h<5||h>48)continue;minNoteHeight=Math.min(minNoteHeight,h);
+     const choices=[],seen=new Set();
+     for(const [size,max] of [14,12].flatMap(size=>[Math.min(280,rightBound-leftBound-8),Math.min(180,rect.width-8),Math.min(130,rect.width-8),Math.min(100,rect.width-8),Math.min(78,rect.width-8)].map(max=>[size,max]))){
+       note.style.setProperty('font-size',size+'px','important');
+       note.style.maxWidth=max+'px';const n=note.getBoundingClientRect(),w=n.width,h=n.height;if(w<5||h<5||h>48)continue;
        for(const anchor of fragments){
          const ys=[anchor.y-h-10,anchor.y+anchor.h+10,row.y+2,row.y+row.h-h-2,row.y+row.h+1,row.y-h-1,lowerBound,upperBound-h];
-         const wrapper=rows[rowIndex].el.parentElement,upperRoom=Math.max(35,parseFloat(wrapper?.style.paddingTop)||0),lowerRoom=Math.max(35,parseFloat(wrapper?.style.paddingBottom)||0);
+         const upperRoom=35,lowerRoom=35;
          for(let y=Math.max(lowerBound,row.y-upperRoom-5);y<=Math.min(upperBound-h,row.y+row.h+lowerRoom+5);y+=2.5)ys.push(y);
          const xs=[anchor.x+anchor.w+6,anchor.x+anchor.w+15,anchor.x+anchor.w-w*.13,anchor.x-w-15,anchor.x+anchor.w-w,anchor.x,rect.width-w-4,4,anchor.x+anchor.w/2-w/2];
-         for(let x=4;x<=rect.width-w-4;x+=8)xs.push(x);
+         for(let x=leftBound+3;x<=rightBound-w-3;x+=8)xs.push(x);
          for(const y0 of ys)for(const x0 of xs){
-           const x=clamp(x0,3,rect.width-w-3),y=y0;if(y<lowerBound||y+h>upperBound)continue;
-           const key=[Math.round(x*2),Math.round(y*2),Math.round(w),Math.round(h),Math.round(anchor.x),Math.round(anchor.y)].join(':');if(seen.has(key))continue;seen.add(key);
+           const x=clamp(x0,leftBound+3,rightBound-w-3),y=y0;if(y<lowerBound||y+h>upperBound)continue;
+           const key=[size,Math.round(x*2),Math.round(y*2),Math.round(w),Math.round(h),Math.round(anchor.x),Math.round(anchor.y)].join(':');if(seen.has(key))continue;seen.add(key);
            const nrect={x,y,w,h};
            if(obstacles.some(r=>overlap(nrect,r,3)))continue;
            const d=Math.hypot(center(anchor).x-center(nrect).x,center(anchor).y-center(nrect).y);if(d>195)continue;
@@ -268,9 +296,9 @@
            const direction=y+h<=anchor.y-3?'up':y>=anchor.y+anchor.h+3?'down':'side';
            const dirPenalty=direction===preferred?0:direction==='side'?22:48;
            const edgeDist=Math.hypot(Math.max(0,anchor.x-x-w,x-anchor.x-anchor.w),Math.max(0,anchor.y-y-h,y-anchor.y-anchor.h));
-           const penalty=dirPenalty+(otherRow?62:0)+(inColor?17:0)+(h>19?7:0)+Math.max(0,10-edgeDist)*1.5;
+           const penalty=dirPenalty+(otherRow?62:0)+(inColor?17:0)+(h>19?7:0)+(size===12?22:0)+Math.max(0,10-edgeDist)*1.5;
            const align=direction==='side'?0:(x+w<anchor.x?12:0);
-           choices.push({nrect,anchor,max,solid:!!inColor,direction,penalty:penalty+align,score:edgeDist+d*.06+penalty+align});
+           choices.push({nrect,anchor,max,size,solid:!!inColor,direction,penalty:penalty+align,score:edgeDist+d*.06+penalty+align});
          }
        }
      }
@@ -293,20 +321,10 @@
          if(arc){chosen=c;break}
        }
      }
-     if(!chosen){
-       note.remove();unplaced++;
-       if(target.hasAttribute('data-ink-whole'))missedWhole.push({target,row:rows[rowIndex]});
-       if(!isStem){
-         const wrapper=rows[rowIndex].el.parentElement,head=fragments[0],tail=fragments.at(-1);
-         const above=head.y-row.y,below=row.y+row.h-tail.y-tail.h;
-         const gapDirection=Math.abs(above-below)<7?preferred:(above<below?'up':'down');
-         missed.set(wrapper,{direction:gapDirection,height:minNoteHeight===100?28:minNoteHeight});
-       }
-       continue;
-     }
-     const {nrect,max,solid,direction}=chosen;
+     if(!chosen){note.remove();unplaced++;continue;}
+     const {nrect,max,size,solid,direction}=chosen;
      reserved.push(nrect);strokes.push(...arc.boxes);
-     note.style.cssText='left:'+nrect.x+'px;top:'+nrect.y+'px;max-width:'+max+'px';note.classList.toggle('ink-over-solid',solid);
+     note.style.cssText='left:'+nrect.x+'px;top:'+nrect.y+'px;max-width:'+max+'px;font-size:'+size+'px!important';note.classList.toggle('ink-over-solid',solid);
      note.dataset.inkDirection=direction;note.dataset.inkChoice=isStem?'stem':rows[rowIndex].el.querySelector('.quiz-c-letter')?.textContent||'';
      const path=document.createElementNS(NS,'path');path.setAttribute('d',arc.d);path.setAttribute('pathLength','1');
      path.setAttribute('class','ink-arrow-blue');
@@ -338,27 +356,8 @@
      }
      path.dataset.inkChoice=note.dataset.inkChoice;path.dataset.inkLength=arc.length.toFixed(1);path.dataset.inkShaft=arc.shaft;path.dataset.inkHead=arc.head;path.dataset.inkTerminal=arc.terminal.toFixed(2);path.dataset.inkHeadDepth=arc.headDepth;svg.append(path);placed++;
    }
-   if(unplaced&&attempt<2&&missed.size){
-     // When actual white space has no collision-free route, reserve the
-     // smallest corridor that can contain the real handwritten note and head.
-     // No fake source text, never cover the original word.
-     for(const [wrapper,info] of missed){if(!wrapper)continue;
-       const size=attempt===0?Math.min(42,Math.max(26,Math.ceil(info.height+13))):Math.min(56,Math.max(38,Math.ceil(info.height+24)));
-       wrapper.dataset.inkGap=String(attempt+1);wrapper.style.paddingTop='';wrapper.style.paddingBottom='';
-       wrapper.style[info.direction==='up'?'paddingTop':'paddingBottom']=size+'px';
-     }
-     return place(scope,attempt+1);
-   }
-   if(attempt===2&&unplaced&&[...missed].some(([w])=>w?.dataset.inkGap)){
-     for(const [w] of missed){if(w?.dataset.inkGap){w.style.paddingTop='';w.style.paddingBottom='';delete w.dataset.inkGap}}
-     return place(scope,3);
-   }
-   if(attempt>=2&&missedWhole.length){
-     let added=0;
-     for(const item of missedWhole)if(wholeFallback(scope,item.target,item.row,isStem))added++;
-     if(added)return place(scope,Math.max(4,attempt+1));
-   }
-   plane.dataset.placed=String(placed+fallbackCount);plane.dataset.unplaced=String(unplaced);return{placed:placed+fallbackCount,unplaced};
+   plane.dataset.placed=String(placed);plane.dataset.unplaced=String(unplaced);return{placed,unplaced};
+
  }
  root.StudyHubAnnotationInk=Object.freeze({place,compact});
 })(typeof window==='undefined'?globalThis:window);

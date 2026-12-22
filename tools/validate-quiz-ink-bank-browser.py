@@ -48,7 +48,7 @@ with sync_playwright() as p:
       if(pp[i].some(p=>text.some(b=>contains(b,p,.1))))errors.push(q.id+' arrow crosses original text');
       for(let j=i+1;j<pp.length;j++)if(pp[i].some(a=>pp[j].some(b=>Math.hypot(a.x-b.x,a.y-b.y)<1.2)))errors.push(q.id+' two arrows cross')
     }
-    const h=card.getBoundingClientRect().height,gaps=card.querySelectorAll('[data-ink-gap],.quiz-fallback-note').length;quizAnnotationsVisible=false;syncQuizAnnotationControl();if(card.querySelector('[data-ink-gap],.quiz-ink-plane,.quiz-annotation-glyph,.quiz-fallback-note')||card.getBoundingClientRect().height>h+.1||(gaps&&card.getBoundingClientRect().height>=h))errors.push(q.id+' eye did not restore natural spacing');quizAnnotationsVisible=true;
+    const h=card.getBoundingClientRect().height,gaps=card.querySelectorAll('[data-ink-gap],.quiz-fallback-note').length;if(gaps)errors.push(q.id+' unexpected reserved option spacing');quizAnnotationsVisible=false;syncQuizAnnotationControl();if(card.querySelector('[data-ink-gap],.quiz-ink-plane,.quiz-annotation-glyph,.quiz-fallback-note')||card.getBoundingClientRect().height>h+.1||(gaps&&card.getBoundingClientRect().height>=h))errors.push(q.id+' eye did not restore natural spacing');quizAnnotationsVisible=true;
   }
   return{all:all.length,questions,marks,placed,wholeFallback,missingCount:missing.length,unplaced:missing.reduce((n,x)=>n+x[1],0),errors,maxMs};
  }""",{'shard':args.shard,'shards':args.shards})
