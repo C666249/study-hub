@@ -64,6 +64,11 @@ class MainActivity : Activity() {
     private var agentImeAnimating = false
     private var agentImeLastBottom = 0
     private var agentImeLastVisible = false
+    private var agentImeInsetBottom = 0
+    private var agentImeWindowBottom = 0
+    private var agentImeWindowWidth = 0
+    private var safeBaseBottom = 0
+    private var agentImeManaged = false
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -78,7 +83,13 @@ class MainActivity : Activity() {
                 else WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
             }
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) window.setDecorFitsSystemWindows(false)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            window.setDecorFitsSystemWindows(false)
+            // Exactly one IME owner: the native content root. Never let the
+            // framework also pan/resize the same fullscreen WebView.
+            window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING)
+            agentImeManaged = true
+        }
 
         webView = WebView(this).apply {
             settings.apply {
@@ -137,9 +148,6 @@ class MainActivity : Activity() {
         safeContent = findViewById<View>(android.R.id.content)
         safeContent.setBackgroundColor(chromeColor)
         safeContent.setOnApplyWindowInsetsListener { view, insets ->
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !agentImeAnimating) {
-                webView.post { if (!agentImeAnimating && !isDestroyed) publishAgentImeFrame("end", window.decorView.rootWindowInsets ?: insets) }
-            }
             var left = 0
             var right = 0
             var bottom = 0
@@ -197,6 +205,11 @@ class MainActivity : Activity() {
                 left = 0; top = 0; right = 0; bottom = 0
                 publishMapInsets(mapLeft, mapTop, mapRight, mapBottom)
             }
+            safeBaseBottom = bottom
+            if (agentImeManaged) {
+                if (!agentImeAnimating) agentImeInsetBottom = insets.getInsets(WindowInsets.Type.ime()).bottom
+                bottom = managedImePadding()
+            }
             // Never change normal-page padding just because transient system bars appear.
             // The hidden status bar has the same reserved height as when shown.
             if (view.paddingLeft != left || view.paddingTop != top ||
@@ -205,15 +218,18 @@ class MainActivity : Activity() {
             }
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                // Zero only the inset types already handled natively; leave
-                // IME and navigation insets flowing to WebView, avoiding
-                // double-padding and keyboard resize regressions.
+                // Native root padding has already changed the WebView's real
+                // height. Sending IME insets on to Chromium can subtract it again.
                 val handled = WindowInsets.Type.displayCutout() or WindowInsets.Type.statusBars()
-                WindowInsets.Builder(insets)
+                val childInsets = WindowInsets.Builder(insets)
                     .setDisplayCutout(null)
                     .setInsets(handled, Insets.NONE)
                     .setInsetsIgnoringVisibility(handled, Insets.NONE)
                     .build()
+                if (!agentImeAnimating) {
+                    webView.post { if (!agentImeAnimating && !isDestroyed) publishAgentImeFrame("end", window.decorView.rootWindowInsets ?: insets) }
+                }
+                withoutIme(childInsets)
             } else {
                 val consumedTop = if (mapEdgeToEdge) maxOf(insets.stableInsetTop, mapTop) else top
                 val remaining = insets.replaceSystemWindowInsets(
@@ -225,6 +241,11 @@ class MainActivity : Activity() {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) remaining.consumeDisplayCutout() else remaining
             }
         }
+        // Some OEMs change the content size despite ADJUST_NOTHING. Reconcile
+        // the remaining overlap with the *actual* laid-out root, not raw IME.
+        safeContent.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            if (agentImeManaged && !isDestroyed) applyManagedImePadding()
+        }
     }
 
     private fun setMapMode(enabled: Boolean) {
@@ -232,8 +253,10 @@ class MainActivity : Activity() {
         mapEdgeToEdge = enabled
         lastMapInsets = null
         // Reapply the real window insets on entry/exit, not a background-only change.
-        if (enabled) safeContent.setPadding(0, 0, 0, 0)
-        else requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        if (enabled) {
+            safeBaseBottom = 0
+            safeContent.setPadding(0, 0, 0, if (agentImeManaged) managedImePadding() else 0)
+        } else requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         safeContent.requestApplyInsets()
     }
 
@@ -241,22 +264,50 @@ class MainActivity : Activity() {
     // system bars, map safe-area logic and input mode of every other screen.
     private fun sendAgentImeFrame(phase: String, bottomPx: Int, visible: Boolean) {
         if (isDestroyed || bottomPx <= 0 || webView.url?.let { isStudyHubUrl(Uri.parse(it)) } != true) return
-        webView.evaluateJavascript("if(typeof window.studyHubAgentImeFrame==='function')window.studyHubAgentImeFrame('$phase',$bottomPx,$visible)", null)
+        webView.evaluateJavascript("if(typeof window.studyHubAgentImeFrame==='function')window.studyHubAgentImeFrame('$phase',$bottomPx,$visible,$agentImeManaged)", null)
+    }
+
+    private fun managedImePadding(): Int {
+        if (!agentImeManaged || Build.VERSION.SDK_INT < Build.VERSION_CODES.R || !::safeContent.isInitialized) return safeBaseBottom
+        val bounds = windowManager.currentWindowMetrics.bounds
+        val location = IntArray(2)
+        safeContent.getLocationOnScreen(location)
+        val rootHeight = safeContent.height
+        val rootBottom = location[1] + rootHeight
+        // Keep the keyboard-closed window bottom. An OEM may report resized
+        // metrics while IME is open, which must NOT become a second subtraction.
+        if (agentImeWindowBottom <= 0 || bounds.width() != agentImeWindowWidth || agentImeInsetBottom == 0) {
+            agentImeWindowBottom = maxOf(bounds.bottom, rootBottom)
+            agentImeWindowWidth = bounds.width()
+        }
+        return ImeGeometry.bottomPadding(rootHeight, rootBottom, agentImeWindowBottom, agentImeInsetBottom, safeBaseBottom)
+    }
+
+    private fun applyManagedImePadding() {
+        val padding = managedImePadding()
+        if (safeContent.paddingBottom != padding) {
+            safeContent.setPadding(safeContent.paddingLeft, safeContent.paddingTop, safeContent.paddingRight, padding)
+        }
+    }
+
+    private fun withoutIme(insets: WindowInsets): WindowInsets {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || !agentImeManaged) return insets
+        return WindowInsets.Builder(insets)
+            .setInsets(WindowInsets.Type.ime(), Insets.NONE)
+            .setVisible(WindowInsets.Type.ime(), false)
+            .build()
     }
 
     private fun publishAgentImeFrame(phase: String, insets: WindowInsets) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || webView.height <= 0) return
-        val ime = insets.getInsets(WindowInsets.Type.ime()).bottom
-        val location = IntArray(2)
-        webView.getLocationOnScreen(location)
-        // Physical keyboard top relative to the actual WebView. Do not
-        // subtract the IME twice when a device has already resized the view.
-        val available = if (ime > 0) {
-            (windowManager.currentWindowMetrics.bounds.bottom - ime - location[1]).coerceIn(1, webView.height)
-        } else webView.height
-        agentImeLastBottom = available
-        agentImeLastVisible = ime > 0
-        sendAgentImeFrame(phase, available, agentImeLastVisible)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || !agentImeManaged) return
+        agentImeInsetBottom = insets.getInsets(WindowInsets.Type.ime()).bottom
+        applyManagedImePadding()
+        if (webView.height <= 0) return
+        // This frame is informational: managed viewport geometry is the source
+        // of truth for WebView layout, and its IME must not be subtracted again.
+        agentImeLastBottom = webView.height
+        agentImeLastVisible = agentImeInsetBottom > 0
+        sendAgentImeFrame(phase, agentImeLastBottom, agentImeLastVisible)
     }
 
     private fun installAgentImeAnimation() {
@@ -270,7 +321,7 @@ class MainActivity : Activity() {
             }
             override fun onProgress(insets: WindowInsets, runningAnimations: MutableList<WindowInsetsAnimation>): WindowInsets {
                 if (agentImeAnimating) publishAgentImeFrame("progress", insets)
-                return insets
+                return withoutIme(insets)
             }
             override fun onEnd(animation: WindowInsetsAnimation) {
                 if ((animation.typeMask and WindowInsets.Type.ime()) != 0) {

@@ -11,9 +11,9 @@ android {
         applicationId = "io.github.c666249.studyhub"
         minSdk = 26
         targetSdk = 35
-        // Route image inputs to the system photo picker; preserve package and signing identity.
-        versionCode = 17
-        versionName = "1.2.12"
+        // Give the native root sole ownership of keyboard insets. Preserve signing identity.
+        versionCode = 18
+        versionName = "1.2.13"
     }
 
     buildTypes {
@@ -38,4 +38,8 @@ android {
     buildFeatures {
         buildConfig = true
     }
+}
+
+dependencies {
+    testImplementation("junit:junit:4.13.2")
 }

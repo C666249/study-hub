@@ -142,14 +142,17 @@ test('manual orientation is confined to the chapter overlay and normal pages rem
  assert.match(bridge,/window\.StudyHubChrome\.setMapLandscape\(landscape\)/);
 });
 
-test('Agent native IME bridge uses actual animation samples and preserves existing viewport policy',()=>{
+test('Agent native IME root owns viewport geometry and consumes child IME insets',()=>{
  const activity=read('app/src/main/java/io/github/c666249/studyhub/MainActivity.kt');
  assert.match(activity,/installAgentImeAnimation\(\)/);
  assert.match(activity,/WindowInsetsAnimation\.Callback\(WindowInsetsAnimation\.Callback\.DISPATCH_MODE_CONTINUE_ON_SUBTREE\)/);
  assert.match(activity,/publishAgentImeFrame\("progress", insets\)/);
- assert.match(activity,/currentWindowMetrics\.bounds\.bottom - ime - location\[1\]/);
+ assert.match(activity,/ImeGeometry\.bottomPadding\(rootHeight, rootBottom, agentImeWindowBottom, agentImeInsetBottom, safeBaseBottom\)/);
  assert.match(activity,/studyHubAgentImeFrame/);
- assert.doesNotMatch(activity,/SOFT_INPUT_ADJUST_NOTHING|SOFT_INPUT_ADJUST_PAN/);
+ assert.match(activity,/SOFT_INPUT_ADJUST_NOTHING/);
+ assert.match(activity,/\.setInsets\(WindowInsets\.Type\.ime\(\), Insets\.NONE\)/);
+ assert.match(activity,/\.setVisible\(WindowInsets\.Type\.ime\(\), false\)/);
+ assert.match(activity,/studyHubAgentImeFrame\('\$phase',\$bottomPx,\$visible,\$agentImeManaged\)/);
 });
 
 test('system photo picker is isolated from user-selected text documents', () => {

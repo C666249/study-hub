@@ -36,7 +36,32 @@ jobs:
           node --test tests/core.test.js tests/question-bank.test.js tests/android-contract.test.js tests/android-update-contract.test.js
           node tools/validate-question-bank.js docs/examples/intro.studyhub.json
           node tools/validate-question-bank.js docs/examples/diagram.studyhub.json
-          bash android/gradlew -p android :app:assembleRelease --no-daemon
+          bash android/gradlew -p android :app:testReleaseUnitTest :app:assembleDebug :app:assembleRelease --no-daemon
+      - name: Enable KVM access for Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install WebView DevTools QA dependency
+        run: python3 -m pip install websocket-client==1.8.0
+      - name: Verify real system keyboard layout on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: false
+          script: |
+            adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+            python3 tools/validate-android-agent-ime.py
+      - name: Retain real Android keyboard screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: studyhub-android-ime-qa
+          path: android-ime-qa/
+          if-no-files-found: ignore
       - name: Sign and verify APK
         id: apk
         env:
