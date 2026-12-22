@@ -69,117 +69,137 @@
    const ratio=Math.min((rect.w/2+gap)/Math.max(Math.abs(dx),.001),(rect.h/2+gap)/Math.max(Math.abs(dy),.001));
    return {x:c.x+dx*ratio,y:c.y+dy*ratio};
  }
- function route(anchor,note,obstacles,minLength=11){
-   const a0=boundary(anchor,center(note),4),b0=boundary(note,a0,2),ac=center(anchor),bc=center(note);
-   const ports=[a0,{x:ac.x,y:anchor.y-4},{x:ac.x,y:anchor.y+anchor.h+4},{x:anchor.x-4,y:ac.y},{x:anchor.x+anchor.w+4,y:ac.y}];
-   const candidates=[b0,{x:bc.x,y:note.y-2},{x:bc.x,y:note.y+note.h+2},{x:note.x-2,y:bc.y},{x:note.x+note.w+2,y:bc.y}];
-   const clear=points=>!points.some(p=>obstacles.some(r=>pointInside(p,r,1.25)));
-   const arrow=(a,b,ctl,d)=>{
-     const vx=b.x-ctl.x,vy=b.y-ctl.y,n=Math.hypot(vx,vy)||1,ux=vx/n,uy=vy/n;
-     const p={x:b.x-6*ux-4*uy,y:b.y-6*uy+4*ux},q={x:b.x-6*ux+4*uy,y:b.y-6*uy-4*ux};
-     if(!clear([p,q]))return null;
-     return{a,b,ctl,d:d+' M'+p.x+' '+p.y+' L'+b.x+' '+b.y+' L'+q.x+' '+q.y};
-   };
-   // First choice: a simple handwritten quadratic arc.
-   for(const a of ports)for(const b of candidates){
-    const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);
-    if(len<minLength)continue;
-    const baseBend=clamp(len*.35,8,22);
-    for(const bend of [baseBend,-baseBend,baseBend*.5,-baseBend*.5,0]){
-      const ctl={x:(a.x+b.x)/2-dy/len*bend,y:(a.y+b.y)/2+dx/len*bend},points=[];
-      for(let i=1;i<18;i++){const t=i/18,k=1-t;points.push({x:k*k*a.x+2*k*t*ctl.x+t*t*b.x,y:k*k*a.y+2*k*t*ctl.y+t*t*b.y})}
-      if(clear(points)){const r=arrow(a,b,ctl,'M'+a.x+' '+a.y+' Q'+ctl.x+' '+ctl.y+' '+b.x+' '+b.y);if(r)return r}
-    }
+ // Liang-Barsky: test the full stroke segment, not just sampled endpoints.
+ function segmentHits(a,b,r,pad=2){
+   const x0=r.x-pad,x1=r.x+r.w+pad,y0=r.y-pad,y1=r.y+r.h+pad,dx=b.x-a.x,dy=b.y-a.y;
+   let t0=0,t1=1;
+   for(const [p,q] of [[-dx,a.x-x0],[dx,x1-a.x],[-dy,a.y-y0],[dy,y1-a.y]]){
+     if(Math.abs(p)<1e-7){if(q<0)return false;continue}
+     const t=q/p;if(p<0)t0=Math.max(t0,t);else t1=Math.min(t1,t);
+     if(t0>t1)return false;
    }
-   // Dense wrapped text: exit vertically or horizontally from the circled word
-   // before bending toward the note, rather than crossing a neighboring word.
-   for(const a of ports.slice(1))for(const b of candidates.slice(1)){
+   return true;
+ }
+ const strokeClear=(points,obstacles)=>points.every((p,i)=>!i||!obstacles.some(r=>segmentHits(points[i-1],p,r)));
+ const pathBoxes=(points)=>points.slice(1).map((p,i)=>({x:Math.min(p.x,points[i].x)-1.3,y:Math.min(p.y,points[i].y)-1.3,w:Math.abs(p.x-points[i].x)+2.6,h:Math.abs(p.y-points[i].y)+2.6}));
+ function route(anchor,note,obstacles,minLength=11){
+   const ac=center(anchor),bc=center(note);
+   const a0=boundary(anchor,bc,4),b0=boundary(note,a0,5);
+   const ports=[a0,{x:ac.x,y:anchor.y-4},{x:ac.x,y:anchor.y+anchor.h+4},{x:anchor.x-4,y:ac.y},{x:anchor.x+anchor.w+4,y:ac.y}];
+   const ends=[b0,{x:bc.x,y:note.y-5},{x:bc.x,y:note.y+note.h+5},{x:note.x-5,y:bc.y},{x:note.x+note.w+5,y:bc.y}];
+   // The destination text itself is also an obstacle. A curve may never sweep
+   // through its own caption to point at the far side.
+   const blockers=[...obstacles,note];
+   const clear=pts=>strokeClear(pts,blockers);
+   function arrow(a,b,ctl,d,body){
+     const vx=b.x-ctl.x,vy=b.y-ctl.y,n=Math.hypot(vx,vy)||1,ux=vx/n,uy=vy/n;
+     // The tip must approach the note, never point away from it.
+     const toward={x:bc.x-b.x,y:bc.y-b.y};
+     if(ux*toward.x+uy*toward.y<.25*Math.hypot(toward.x,toward.y))return null;
+     const p={x:b.x-7*ux-3.7*uy,y:b.y-7*uy+3.7*ux},q={x:b.x-7*ux+3.7*uy,y:b.y-7*uy-3.7*ux};
+     if(!clear([p,b,q]))return null;
+     return{a,b,ctl,d:d+' M'+p.x+' '+p.y+' L'+b.x+' '+b.y+' L'+q.x+' '+q.y,boxes:[...pathBoxes(body),...pathBoxes([p,b,q])]};
+   }
+   for(const a of ports)for(const b of ends){
+     const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);if(len<minLength)continue;
+     const bend=clamp(len*.28,5,18);
+     for(const shift of [bend,-bend,bend*.5,-bend*.5,2,-2]){
+       const c={x:(a.x+b.x)/2-dy/len*shift,y:(a.y+b.y)/2+dx/len*shift};
+       const pts=[a];for(let i=1;i<=22;i++){const t=i/22,u=1-t;pts.push({x:u*u*a.x+2*u*t*c.x+t*t*b.x,y:u*u*a.y+2*u*t*c.y+t*t*b.y})}
+       if(clear(pts)){const r=arrow(a,b,c,'M'+a.x+' '+a.y+' Q'+c.x+' '+c.y+' '+b.x+' '+b.y,pts);if(r)return r}
+     }
+   }
+   // Try an outward curve from the circle, around neighboring text.
+   for(const a of ports.slice(1))for(const b of ends.slice(1)){
      if(Math.hypot(b.x-a.x,b.y-a.y)<minLength)continue;
      const ax=Math.sign(a.x-ac.x),ay=Math.sign(a.y-ac.y),bx=Math.sign(b.x-bc.x),by=Math.sign(b.y-bc.y);
-     for(const k of [8,14,24]){
-       const c1={x:a.x+ax*k,y:a.y+ay*k},c2={x:b.x+bx*k,y:b.y+by*k},points=[];
-       for(let i=1;i<22;i++){const t=i/22,u=1-t;points.push({x:u*u*u*a.x+3*u*u*t*c1.x+3*u*t*t*c2.x+t*t*t*b.x,y:u*u*u*a.y+3*u*u*t*c1.y+3*u*t*t*c2.y+t*t*t*b.y})}
-       if(clear(points)){const r=arrow(a,b,c2,'M'+a.x+' '+a.y+' C'+c1.x+' '+c1.y+' '+c2.x+' '+c2.y+' '+b.x+' '+b.y);if(r)return r}
+     for(const k of [8,14,22]){
+       const c1={x:a.x+ax*k,y:a.y+ay*k},c2={x:b.x+bx*k,y:b.y+by*k},pts=[a];
+       for(let i=1;i<=26;i++){const t=i/26,u=1-t;pts.push({x:u*u*u*a.x+3*u*u*t*c1.x+3*u*t*t*c2.x+t*t*t*b.x,y:u*u*u*a.y+3*u*u*t*c1.y+3*u*t*t*c2.y+t*t*t*b.y})}
+       if(clear(pts)){const r=arrow(a,b,c2,'M'+a.x+' '+a.y+' C'+c1.x+' '+c1.y+' '+c2.x+' '+c2.y+' '+b.x+' '+b.y,pts);if(r)return r}
      }
-   }return null;
+   }
+   return null;
  }
  function place(scope,attempt=0){
-   if(!scope||!scope.isConnected)return {placed:0,unplaced:0};
+   if(!scope||!scope.isConnected)return{placed:0,unplaced:0};
    scope.querySelector('.quiz-ink-plane')?.remove();
-   if(!attempt)for(const el of scope.querySelectorAll('[data-ink-gap]')){el.style.paddingBottom='';delete el.dataset.inkGap;}
+   if(!attempt)for(const e of scope.querySelectorAll('[data-ink-gap]')){e.style.paddingTop='';e.style.paddingBottom='';delete e.dataset.inkGap}
    const targets=[...scope.querySelectorAll('.quiz-annotation-target[data-ink-correction]')];
-   if(!targets.length)return {placed:0,unplaced:0};
-   // Suppress initial font substitution on slow phones; the circle remains.
-   if(document.fonts&&!document.fonts.check('15px "StudyHub Brush"'))return {placed:0,unplaced:targets.length,waitingFont:true};
-   const rect=scope.getBoundingClientRect();
-   if(rect.width<30)return {placed:0,unplaced:targets.length};
+   if(!targets.length)return{placed:0,unplaced:0};
+   if(document.fonts&&!document.fonts.check('15px "StudyHub Brush"'))return{placed:0,unplaced:targets.length,waitingFont:true};
+   const rect=scope.getBoundingClientRect(),card=scope.closest('#quiz-question-card')||scope;
+   if(rect.width<30)return{placed:0,unplaced:targets.length};
+   const stem=card.querySelector('[data-quiz-turn="stem"]')?.getBoundingClientRect(),feedback=card.querySelector('#quiz-answer-feedback')?.getBoundingClientRect();
+   // Use the real white space above first option and below last option too.
+   const lowerBound=Math.min(0,Math.max(-34,stem?stem.bottom-rect.top+2:-6));
+   const upperBound=Math.max(rect.height,Math.min(rect.height+36,feedback?feedback.top-rect.top-3:rect.height+9));
    const plane=document.createElement('div');plane.className='quiz-ink-plane';plane.setAttribute('aria-hidden','true');scope.append(plane);
    const svg=document.createElementNS(NS,'svg');svg.setAttribute('class','quiz-ink-arrows');svg.setAttribute('viewBox','0 0 '+rect.width+' '+rect.height);plane.append(svg);
-   const all=textRects(scope,rect),reserved=[],rows=[...scope.querySelectorAll('.quiz-c-option')].map(el=>({r:box(el.getBoundingClientRect(),rect),solid:el.matches('.bg-red-50,.bg-green-50')}));
-   let placed=0,unplaced=0;const missed=new Set();
+   const all=textRects(card,rect).filter(r=>r.y+r.h>=lowerBound-7&&r.y<=upperBound+7),reserved=[],strokes=[],rows=[...scope.querySelectorAll('.quiz-c-option')].map(el=>({el,r:box(el.getBoundingClientRect(),rect),solid:el.matches('.bg-red-50,.bg-green-50')}));
+   const circles=targets.flatMap(target=>{const r=document.createRange();r.selectNodeContents(target);return [...r.getClientRects()].filter(r=>r.width>1&&r.height>1).map(r=>({target,r:box(r,rect)}))});
+   let placed=0,unplaced=0;const missed=new Map();
    for(const target of targets){
-     const range=document.createRange();range.selectNodeContents(target);
-     const fragments=[...range.getClientRects()].filter(r=>r.width>1&&r.height>1).map(r=>box(r,rect));if(!fragments.length){unplaced++;continue;}
+     const fragments=circles.filter(c=>c.target===target).map(c=>c.r);if(!fragments.length){unplaced++;continue}
+     const rowIndex=rows.findIndex(v=>v.el===target.closest('.quiz-c-option'));if(rowIndex<0){unplaced++;continue}
+     const row=rows[rowIndex].r,preferred=rowIndex<(rows.length/2)?'up':'down';
      const note=document.createElement('span');note.className='quiz-ink-caption';note.textContent=compact(target.dataset.inkCorrection);note.title=target.dataset.inkCorrection;note.style.visibility='hidden';plane.append(note);
-     // One short handwritten phrase; try 1 line first, plus 2-line widths if room.
-     const elBox=target.closest('.quiz-c-option').getBoundingClientRect(),row=box(elBox,rect);
-     let choices=[];
-     for(const max of [Math.min(250,rect.width-8),Math.min(175,rect.width-8),Math.min(125,rect.width-8)]){
-       note.style.maxWidth=max+'px';const n=note.getBoundingClientRect(),w=n.width,h=n.height;if(w<5||h<5||h>33)continue;
+     const obstacles=[...all,...reserved,...strokes,...circles.filter(c=>c.target!==target).map(c=>({x:c.r.x-3,y:c.r.y-2,w:c.r.w+6,h:c.r.h+4}))];
+     const choices=[],seen=new Set();
+     for(const max of [Math.min(260,rect.width-8),Math.min(180,rect.width-8),Math.min(130,rect.width-8)]){
+       note.style.maxWidth=max+'px';const n=note.getBoundingClientRect(),w=n.width,h=n.height;if(w<5||h<5||h>36)continue;
        for(const anchor of fragments){
-         const ys=[anchor.y-h-6,anchor.y+anchor.h+6,row.y+1,row.y+row.h-h-1,row.y+row.h+1,row.y-h-1];
-         for(let y=Math.max(-5,row.y-13);y<=Math.min(rect.height+8-h,row.y+row.h+Math.max(12,Number(target.closest('.quiz-c-option')?.parentElement.dataset.inkGap)||0));y+=3)ys.push(y);
-         const xs=[anchor.x+anchor.w+12,anchor.x-w-12,anchor.x+anchor.w-w,anchor.x,rect.width-w-5,5,(anchor.x+anchor.w/2)-w/2];
-         for(let x=4;x<=rect.width-w-4;x+=9)xs.push(x);
+         const ys=[anchor.y-h-10,anchor.y+anchor.h+10,row.y+2,row.y+row.h-h-2,row.y+row.h+1,row.y-h-1,lowerBound,upperBound-h];
+         for(let y=Math.max(lowerBound,row.y-35);y<=Math.min(upperBound-h,row.y+row.h+35);y+=2.5)ys.push(y);
+         const xs=[anchor.x+anchor.w+15,anchor.x-w-15,anchor.x+anchor.w-w,anchor.x,rect.width-w-4,4,anchor.x+anchor.w/2-w/2];
+         for(let x=4;x<=rect.width-w-4;x+=8)xs.push(x);
          for(const y0 of ys)for(const x0 of xs){
-           const x=clamp(x0,3,rect.width-w-3),y=y0;
-           if(y<-8||y+h>rect.height+9)continue;
+           const x=clamp(x0,3,rect.width-w-3),y=y0;if(y<lowerBound||y+h>upperBound)continue;
+           const key=[Math.round(x*2),Math.round(y*2),Math.round(w),Math.round(h),Math.round(anchor.x),Math.round(anchor.y)].join(':');if(seen.has(key))continue;seen.add(key);
            const nrect={x,y,w,h};
-           if(all.some(r=>overlap(nrect,r,3))||reserved.some(r=>overlap(nrect,r,4)))continue;
-           const d=Math.hypot(center(anchor).x-center(nrect).x,center(anchor).y-center(nrect).y);
-           if(d>180)continue;
-           // A saturated card has yellow lettering; green ink preferred on paper.
-           const solid=rows.some(v=>v.solid&&nrect.x>=v.r.x+2&&nrect.x+nrect.w<=v.r.x+v.r.w-2&&nrect.y>=v.r.y+2&&nrect.y+nrect.h<=v.r.y+v.r.h-2);
-           const crosses=rows.some(v=>v.solid&&overlap(nrect,v.r)&&!solid);
-           const otherRow=rows.some(v=>Math.abs(v.r.y-row.y)>2&&overlap(nrect,v.r));
-           const inside=nrect.y>=row.y&&nrect.y+nrect.h<=row.y+row.h;
-           const penalty=(solid?3:0)+(crosses?18:0)+(h>18?6:0)+(inside?0:20)+(otherRow?48:0);
+           if(obstacles.some(r=>overlap(nrect,r,3)))continue;
+           const d=Math.hypot(center(anchor).x-center(nrect).x,center(anchor).y-center(nrect).y);if(d>195)continue;
+           const inColor=rows.find(v=>v.solid&&nrect.x>=v.r.x+2&&nrect.x+nrect.w<=v.r.x+v.r.w-2&&nrect.y>=v.r.y+2&&nrect.y+nrect.h<=v.r.y+v.r.h-2);
+           // No mixed red/white or green/white caption; avoid unclear two backgrounds.
+           if(rows.some(v=>v.solid&&overlap(nrect,v.r,1)&&v!==inColor))continue;
+           const otherRow=rows.some(v=>v.el!==rows[rowIndex].el&&overlap(nrect,v.r));
+           const direction=y+h<=anchor.y-3?'up':y>=anchor.y+anchor.h+3?'down':'side';
+           const dirPenalty=direction===preferred?0:direction==='side'?24:55;
            const edgeDist=Math.hypot(Math.max(0,anchor.x-x-w,x-anchor.x-anchor.w),Math.max(0,anchor.y-y-h,y-anchor.y-anchor.h));
-           choices.push({nrect,anchor,max,solid,score:edgeDist+d*.12+penalty+Math.max(0,12-edgeDist)*2});
+           const penalty=dirPenalty+(otherRow?62:0)+(inColor?13:0)+(h>19?7:0)+Math.max(0,15-edgeDist)*1.8;
+           choices.push({nrect,anchor,max,solid:!!inColor,direction,score:edgeDist+d*.1+penalty});
          }
        }
-       if(choices.length>1000)break;
      }
      choices.sort((a,b)=>a.score-b.score);
      let chosen,arc;
-     for(const min of [11,5]){
-       for(const c of choices.slice(0,180)){
-         // The stroke never passes through an option's actual lettering.
-         arc=route(c.anchor,c.nrect,[...all,...reserved],min);
-         if(arc){chosen=c;break}
-       }
-       if(chosen)break;
-     }
-     if(!chosen){note.remove();unplaced++;missed.add(target.closest('.quiz-c-option')?.parentElement);continue}
-     const {nrect,max,solid}=chosen;reserved.push(nrect);
-     note.style.cssText='left:'+nrect.x+'px;top:'+nrect.y+'px;max-width:'+max+'px';
-     note.classList.toggle('ink-over-solid',solid);
+     // Explore both preferred and alternate positions: reserve some candidates
+     // per direction instead of letting nearly identical choices starve another.
+     const shortlist=['up','down','side'].flatMap(d=>choices.filter(c=>c.direction===d).slice(0,90)).sort((a,b)=>a.score-b.score);
+     for(const min of [10,5]){for(const c of shortlist){arc=route(c.anchor,c.nrect,obstacles,min);if(arc){chosen=c;break}}if(chosen)break}
+     if(!chosen){note.remove();unplaced++;missed.set(rows[rowIndex].el.parentElement,preferred);continue}
+     const {nrect,max,solid,direction}=chosen;
+     reserved.push(nrect);strokes.push(...arc.boxes);
+     note.style.cssText='left:'+nrect.x+'px;top:'+nrect.y+'px;max-width:'+max+'px';note.classList.toggle('ink-over-solid',solid);
+     note.dataset.inkDirection=direction;note.dataset.inkChoice=rows[rowIndex].el.querySelector('.quiz-c-letter')?.textContent||'';
      const path=document.createElementNS(NS,'path');path.setAttribute('d',arc.d);path.setAttribute('pathLength','1');
-     const solidSource=target.closest('.quiz-c-option')?.matches('.bg-red-50,.bg-green-50');
-     path.setAttribute('class',solidSource&&[arc.a,arc.b,arc.ctl].every(p=>pointInside(p,row))?'ink-arrow-yellow':solidSource?'ink-arrow-light':'ink-arrow-red');
-     svg.append(path);placed++;
+     path.setAttribute('class',rows[rowIndex].solid&&[arc.a,arc.b,arc.ctl].every(p=>pointInside(p,row))?'ink-arrow-ice':'ink-arrow-blue');
+     // When a blue stroke crosses a verdict color, a thin light-blue stroke
+     // underneath maintains contrast without a blurred drop-shadow.
+     if(rows[rowIndex].solid&&path.getAttribute('class')==='ink-arrow-blue'){
+       const under=path.cloneNode();under.setAttribute('class','ink-arrow-underlay');svg.append(under);
+     }
+     path.dataset.inkChoice=note.dataset.inkChoice;svg.append(path);placed++;
    }
-   if(unplaced&&attempt<1&&missed.size){
-     // Only dense rows with no safe empty position gain a small note corridor.
-     // Keep it on eye-toggle; never shift the quiz just because ink is hidden.
-     for(const wrapper of missed){if(!wrapper)continue;const extra=(Number(wrapper.dataset.inkGap)||0)+16;wrapper.dataset.inkGap=String(extra);wrapper.style.paddingBottom=extra+'px'}
+   if(unplaced&&attempt<2&&missed.size){
+     for(const [wrapper,dir] of missed){if(!wrapper)continue;wrapper.dataset.inkGap=String(attempt+1);wrapper.style[dir==='up'?'paddingTop':'paddingBottom']=(attempt===0?'18px':'28px')}
      return place(scope,attempt+1);
    }
-   if(attempt===1&&unplaced&&[...missed].some(w=>w?.dataset.inkGap)){
-     for(const w of missed){if(w?.dataset.inkGap){w.style.paddingBottom='';delete w.dataset.inkGap}}
-     return place(scope,2);
+   if(attempt===2&&unplaced&&[...missed].some(([w])=>w?.dataset.inkGap)){
+     for(const [w] of missed){if(w?.dataset.inkGap){w.style.paddingTop='';w.style.paddingBottom='';delete w.dataset.inkGap}}
+     return place(scope,3);
    }
-   plane.dataset.placed=String(placed);plane.dataset.unplaced=String(unplaced);return {placed,unplaced};
+   plane.dataset.placed=String(placed);plane.dataset.unplaced=String(unplaced);return{placed,unplaced};
  }
  root.StudyHubAnnotationInk=Object.freeze({place,compact});
 })(typeof window==='undefined'?globalThis:window);

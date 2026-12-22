@@ -6,3 +6,10 @@
 - 动画：描边生长和渐隐；支持减少动态效果。红绿实底以浅黄色标词，旁注依实际底色切换；白底红圈绿字。
 - 字体：自托管马善政毛笔楷书子集（Ma Shan Zheng / OFL 1.1；不是系统华文行楷）。上游 https://github.com/googlefonts/mashanzheng ，取自 https://github.com/google/fonts/tree/main/ofl/mashanzheng ，原 TTF SHA-256 6d2546bb189c732a8ca29af9e22457b152387d158aa459e4ac2ce1e51788b7fb，授权随字体附带。
 - 测试：`node tools/validate-quiz-ink.js`、`node tools/validate-stable-pages.js`。真实 Chromium 手机宽度 390/320 运行原答题页，核验示例、开关无布局变化与原始答题状态。尚未针对未核对题目批量生成标注，不声称全库精标。
+
+## V3 · 蓝墨悬浮批注（仍为实验）
+- 真实手机反馈：旧曲线会穿过自己的旁注；原搜索未利用题干与答案区真实留白。以前对阴影的处理也让小字显得发虚。
+- 统一蓝色（实色卡上的笔迹使用高对比浅冰蓝），移除文字阴影和描边滤镜，保留毛笔字体和原红绿判分。
+- 基于选项实际位置为上半区优先向上、下半区优先向下，仍动态选择可用方向；利用首项上方、末项下方、卡片内空白，并避免文字跨饱和背景。极密区才尝试局部18–28px留白。
+- 使用完整曲线采样线段和扩张矩形相交检查，目的旁注本身、已放旁注、已画箭头、其他错词圈与原文字均参与避让；箭头尖端朝向旁注，箭身不穿过其文字。没有安全位置时不强绘。
+- 浏览器复测：`python tools/validate-quiz-ink-browser.py --chrome <Chromium> --tailwind <Tailwind CDN runtime JS>`；390、360、320px，真实题及红底变体。实验不开启时无新增标注。

@@ -1,0 +1,50 @@
+import argparse,json,http.server,threading,pathlib,os
+from playwright.sync_api import sync_playwright
+parser=argparse.ArgumentParser();parser.add_argument('--chrome',required=True);parser.add_argument('--tailwind',required=True,help='locally downloaded Tailwind CDN runtime');parser.add_argument('--captures',default='/tmp/study-hub-ink-qa');args=parser.parse_args();root=pathlib.Path(__file__).resolve().parents[1]
+class Handler(http.server.SimpleHTTPRequestHandler):
+ def translate_path(self,path):
+  from urllib.parse import urlsplit,unquote
+  p=unquote(urlsplit(path).path)
+  if p.startswith('/study-hub/'): p=p[len('/study-hub/'):]
+  elif p.startswith('/mindmap/'): p=p[1:]
+  else: p=p.lstrip('/')
+  return str(root / p)
+ def log_message(self,*a): pass
+server=http.server.ThreadingHTTPServer(('127.0.0.1',0),Handler)
+threading.Thread(target=server.serve_forever,daemon=True).start()
+url=f'http://127.0.0.1:{server.server_port}/study-hub/'
+os.makedirs(args.captures,exist_ok=True)
+bank=json.loads((root/'v1.2/data/刑事诉讼法学.json').read_text())+json.loads((root/'data/criminal-procedure-finals.json').read_text())
+with sync_playwright() as p:
+ browser=p.chromium.launch(executable_path=args.chrome,headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
+ for width in [390,360,320]:
+  page=browser.new_page(viewport={'width':width,'height':844},device_scale_factor=1,is_mobile=True,has_touch=True)
+  page.route('https://cdn.tailwindcss.com/**',lambda r:r.fulfill(path=args.tailwind,content_type='application/javascript'))
+  page.route('https://**',lambda r:r.abort() if 'cdn.tailwindcss.com' not in r.request.url else r.fallback())
+  page.goto(url+'?annotationLab=2',wait_until='domcontentloaded')
+  page.wait_for_function('typeof ALL_QUESTIONS!=="undefined" && typeof renderQuiz==="function"')
+  page.wait_for_timeout(1000)
+  for qid,ans in [('wen2026-156','B'),('wen2026-158','ABC'),('wen2026-158','ABCD'),('cpl-finals-p1-single-01','B'),('wen2026-154','B')]:
+   q=next(q for q in bank if q['id']==qid)
+   page.evaluate('''({q,ans})=>{currentSubject='刑事诉讼法学';currentView='quiz';questionList=[q];currentQuestionIndex=0;userAnswers={[q.id]:ans};render();}''',{'q':q,'ans':ans})
+   page.wait_for_timeout(850)
+   result=page.evaluate('''()=>{const s=document.querySelector('[data-quiz-turn="options"]'),r=s.getBoundingClientRect(),p=s.querySelector('.quiz-ink-plane');const notes=[...s.querySelectorAll('.quiz-ink-caption')];const paths=[...s.querySelectorAll('.quiz-ink-arrows path:not(.ink-arrow-underlay)')];const intersections=[];let sample=[];for(const a of paths){let l=a.getTotalLength();for(let d=0;d<=l;d+=.6){let x=a.getPointAtLength(d);let pt=new DOMPoint(x.x,x.y).matrixTransform(a.getScreenCTM());for(const n of notes){let b=n.getBoundingClientRect();if(pt.x>b.left&&pt.x<b.right&&pt.y>b.top&&pt.y<b.bottom){intersections.push([a.dataset.inkChoice,n.dataset.inkChoice]);break}}} }const out=notes.map(x=>({choice:x.dataset.inkChoice,direction:x.dataset.inkDirection,text:x.textContent,x:Math.round(x.getBoundingClientRect().x),y:Math.round(x.getBoundingClientRect().y),color:getComputedStyle(x).color,shadow:getComputedStyle(x).textShadow}));return{optionHeight:r.height,targets:s.querySelectorAll('.quiz-annotation-target').length,placed:p?.dataset.placed,unplaced:p?.dataset.unplaced,notes:out,intersections,arrows:paths.length,font:document.fonts.check('15px "StudyHub Brush"')}}''')
+   print(width,qid,ans,json.dumps(result,ensure_ascii=False),flush=True)
+   assert not result['intersections'],result
+   assert int(result['placed'])==result['targets'],result
+   if qid=='wen2026-156' and width in [390,360]: assert {x['choice']:x['direction'] for x in result['notes']}=={'A':'up','B':'up','D':'down'},result
+   assert all(x['shadow']=='none' for x in result['notes'])
+   page.screenshot(path=f'{args.captures}/{width}-{qid}-{ans}.png',full_page=True)
+   before=result['optionHeight']
+   if result['targets']:
+    page.locator('#quiz-annotation-eye').click(force=True)
+    page.wait_for_timeout(320)
+    assert page.evaluate('document.querySelector(\'[data-quiz-turn="options"]\').getBoundingClientRect().height')==before
+    assert page.evaluate('getComputedStyle(document.querySelector(".quiz-ink-plane")).opacity')=='0'
+    page.locator('#quiz-annotation-eye').click(force=True)
+    page.wait_for_timeout(300)
+  page.goto(url,wait_until='domcontentloaded');page.wait_for_timeout(500)
+  page.evaluate('''q=>{currentView='quiz';questionList=[q];currentQuestionIndex=0;userAnswers={[q.id]:'B'};render()}''',q)
+  assert page.locator('.quiz-annotation-target').count()==0
+  page.close()
+ browser.close()
