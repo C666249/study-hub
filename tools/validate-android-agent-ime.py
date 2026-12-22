@@ -127,7 +127,15 @@ def connect():
     for dep in DEPENDENCIES.values():
         assert (DEPS / dep).stat().st_size > 1000, f'Missing real CDN dependency: {dep}'
     adb('shell', 'settings', 'put', 'secure', 'show_ime_with_hard_keyboard', '1')
+    # A brand-new emulator displays a system-coachmark over immersive apps.
+    # This is a disposable QA device; acknowledge it, not a product change.
+    adb('shell', 'settings', 'put', 'secure', 'immersive_mode_confirmations', 'confirmed')
     adb('shell', 'am', 'start', '-W', '-n', PACKAGE + '/.MainActivity')
+    # API35 Google emulator's background Pixel Launcher was ANR, blocking all
+    # input despite the foreground Study Hub DOM already being fully ready.
+    # Stop only that unrelated launcher after app launch; never hide an ANR of
+    # the application under test.
+    adb('shell', 'am', 'force-stop', 'com.google.android.apps.nexuslauncher')
     pid = wait(lambda: adb('shell', 'pidof', PACKAGE), 'app process')
     adb('forward', 'tcp:9223', 'localabstract:webview_devtools_remote_' + pid)
     target = wait(lambda: next((r for r in json.load(urllib.request.urlopen('http://127.0.0.1:9223/json', timeout=3))
@@ -154,17 +162,55 @@ def tap(selector):
     cdp('Input.dispatchTouchEvent', dict(type='touchEnd', touchPoints=[]))
 
 
-def physical_tap(selector):
-    # If CDP focuses DOM without asking Android for an IME, tap device pixels.
+def hierarchy():
     adb('shell', 'uiautomator', 'dump', '/sdcard/studyhub-ime-window.xml')
-    xml = ET.fromstring(adb('shell', 'cat', '/sdcard/studyhub-ime-window.xml'))
-    bounds = next((n.get('bounds') for n in xml.iter('node') if n.get('class') == 'android.webkit.WebView'), None)
-    assert bounds, 'WebView physical bounds not found'
-    coords = re.findall(r'\d+', bounds)
-    assert len(coords) == 4, bounds
-    left, top, _, _ = map(int, coords)
+    raw = adb('shell', 'cat', '/sdcard/studyhub-ime-window.xml')
+    return ET.fromstring(raw), raw
+
+
+def tap_node(node):
+    bounds = re.findall(r'\d+', node.get('bounds', ''))
+    assert len(bounds) == 4, node.attrib
+    x0, y0, x1, y1 = map(int, bounds)
+    adb('shell', 'input', 'tap', str((x0+x1)//2), str((y0+y1)//2))
+
+
+def physical_webview():
+    xml, raw = hierarchy()
+    (OUTPUT / 'native-hierarchy.xml').write_text(raw, encoding='utf-8')
+    nodes = list(xml.iter('node'))
+    text = ' '.join(n.get('text', '') for n in nodes)
+    # The two dialogs were observed in run 51108713736. Handle only these
+    # emulator-generated prompts; never dismiss app failures or fake focus.
+    if 'Viewing full screen' in text:
+        button = next((n for n in nodes if n.get('text', '').strip() == 'Got it'), None)
+        assert button is not None, 'Android full-screen coachmark button missing'
+        tap_node(button)
+        EVENTS.append({'kind': 'dismissed_emulator_fullscreen_coachmark'})
+        return None
+    if "Pixel Launcher isn't responding" in text:
+        button = next((n for n in nodes if n.get('text', '').strip() == 'Close app'), None)
+        assert button is not None, 'Pixel Launcher ANR close button missing'
+        tap_node(button)
+        EVENTS.append({'kind': 'dismissed_background_pixel_launcher_anr'})
+        return None
+    assert "Study Hub isn't responding" not in text and 'Study Hub keeps stopping' not in text, text
+    webview = next((n for n in nodes if n.get('class') == 'android.webkit.WebView' and n.get('package') == PACKAGE), None)
+    if webview is None:
+        return None
+    return webview.attrib
+
+
+def physical_tap(selector):
+    # A real device touch, with actual screen coordinates read from Android.
+    node = wait(physical_webview, 'unobstructed Study Hub WebView physical bounds', 60)
+    coords = re.findall(r'\d+', node.get('bounds', ''))
+    assert len(coords) == 4, node
+    left, top, right, bottom = map(int, coords)
     p = js(f"""(()=>{{let r=document.querySelector({json.dumps(selector)}).getBoundingClientRect();return {{x:(r.x+r.width/2)*devicePixelRatio,y:(r.y+r.height/2)*devicePixelRatio}}}})()""")
-    adb('shell', 'input', 'tap', str(round(left+p['x'])), str(round(top+p['y'])))
+    x, y = round(left+p['x']), round(top+p['y'])
+    assert left <= x < right and top <= y < bottom, (selector, x, y, coords)
+    adb('shell', 'input', 'tap', str(x), str(y))
 
 
 def state():
@@ -181,18 +227,14 @@ def run():
     wait(lambda: js("typeof ALL_QUESTIONS!=='undefined'&&ALL_QUESTIONS.length>0&&currentView==='home'"), 'question bank ready', 150)
     js("startPractice({shuffle:false})")
     wait(lambda: js("!!document.querySelector('#quiz-c-dock .quiz-c-ai')"), 'AI launch')
-    tap('#quiz-c-dock .quiz-c-ai')
+    physical_tap('#quiz-c-dock .quiz-c-ai')
     wait(lambda: js("!!document.querySelector('.map-agent-host.is-open .map-agent-panel')"), 'AI panel')
     time.sleep(.8)
     closed = state()
     shot('01-closed')
 
-    tap('.map-agent-input')
-    try:
-        wait(keyboard_shown, 'CDP keyboard visible', 5)
-    except AssertionError:
-        physical_tap('.map-agent-input')
-        wait(keyboard_shown, 'real system keyboard visible', 30)
+    physical_tap('.map-agent-input')
+    wait(keyboard_shown, 'real system keyboard visible', 30)
     time.sleep(1.2)
     opened = state()
     shot('02-keyboard-open')
