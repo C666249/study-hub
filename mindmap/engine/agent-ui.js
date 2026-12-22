@@ -378,16 +378,21 @@ function viewport(){
  const browserBottom=Math.min(rect.bottom,offset+visible),browserTop=Math.max(rect.top,offset);
  const browserUsable=Math.max(1,browserBottom-browserTop);
  const browserOcclusion=Math.max(0,rect.bottom-browserBottom);
- const browserShrink=Math.max(0,viewportBase-browserUsable);
- const browserAccountsForIme=Math.max(browserOcclusion,browserShrink)>18;
- const useNativeEdge=nativeImeKnown&&(nativeImeActive||nativeImeMoving)&&!browserAccountsForIme;
- const visibleBottom=useNativeEdge?Math.min(browserBottom,nativeImeVisibleBottom):browserBottom;
- const visibleTop=browserTop;
+ const hostShrink=Math.max(0,viewportBase-rect.height);
+ // During native animation an unresized host can have a stale visualViewport
+ // snapshot from the keyboard's final frame. A genuinely resized host is the
+ // independent evidence of already-consumed IME insets. At a settled open
+ // frame the live visualViewport may also be the resize owner.
+ const browserOwnsIme=hostShrink>18||(!nativeImeMoving&&nativeImeActive&&browserOcclusion>48);
+ const nativeOwnsIme=nativeImeKnown&&!browserOwnsIme;
+ const visibleBottom=nativeOwnsIme?
+     (nativeImeActive||nativeImeMoving?Math.min(rect.bottom,nativeImeVisibleBottom):rect.bottom):browserBottom;
+ const visibleTop=nativeOwnsIme?rect.top:browserTop;
  const bottom=Math.max(0,rect.bottom-visibleBottom);
  const usable=Math.max(1,Math.min(rect.bottom,visibleBottom)-visibleTop);
  if(!viewportBase)viewportBase=Math.max(rect.height,usable);
  const shrink=Math.max(0,viewportBase-usable);
- const ime=(nativeImeKnown&&(nativeImeActive||nativeImeMoving))||Math.max(bottom,shrink)>48;
+ const ime=(nativeImeKnown&&(nativeImeActive||nativeImeMoving))||(!nativeOwnsIme&&Math.max(bottom,shrink)>48);
  if(!ime&&shrink<40)viewportBase=Math.max(rect.height,usable);
  host.classList.toggle('agent-ime',ime);
  const full=heightRatio>=.93,mobile=width<=480;panel.classList.toggle('is-full',full);
