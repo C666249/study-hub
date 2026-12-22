@@ -787,8 +787,15 @@ html.quiz-answer-in-place{overflow-anchor:none}
 #quiz-screen .quiz-answer-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;padding-top:5px;border-top:1px solid var(--q-line)}
 #quiz-screen .quiz-answer-actions>a,#quiz-screen .quiz-answer-actions>button{min-height:42px}
 #quiz-screen .quiz-answer-actions{display:grid;grid-template-columns:1fr auto 1fr;column-gap:8px;row-gap:0}
-.quiz-answer-actions #quiz-favorite-button{grid-column:1;grid-row:1;justify-self:start}
-.quiz-answer-actions .quiz-book-trigger{grid-column:2;grid-row:1;justify-self:center}
+#quiz-screen .quiz-meta-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.quiz-meta-badges{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0;flex:1}
+.quiz-meta-actions{display:flex;align-items:center;gap:8px;flex-shrink:0;min-height:22px}
+.quiz-wrong-count{font-size:11px;color:#dc2626;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+.quiz-wrong-count b{font-size:13px;font-weight:700}
+#quiz-favorite-button{display:inline-flex;align-items:center;gap:3px;font-size:12px;line-height:18px;font-weight:600;white-space:nowrap;border:0;background:none;padding:2px 0;cursor:pointer}
+#quiz-favorite-button[aria-pressed="false"] span{filter:grayscale(1);opacity:.65}
+#quiz-favorite-button[aria-pressed="true"] span{filter:none;opacity:1}
+.quiz-answer-actions .quiz-book-trigger{grid-column:1;grid-row:1;justify-self:start}
 .quiz-answer-actions .knowledge-link{grid-column:3;grid-row:1;justify-self:end}
 .quiz-book-trigger{display:inline-flex;align-items:center;gap:5px;color:var(--q-blue);font-size:12px;white-space:nowrap;font-weight:650}
 .quiz-book-trigger svg,.quiz-review-state svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -1025,6 +1032,59 @@ function getValidIds(key) {
     } catch(e) { return []; }
 }
 function getWrongQuestions() { return getValidIds(WRONG_KEY); }
+// Lifetime wrong-attempt totals are separate from the current wrong book.
+// Older releases kept only latest answers and wrong IDs: seed a known minimum of
+// one, never invent a historical number of attempts.
+function readStudyMap(key){
+    try{const v=JSON.parse(localStorage.getItem(key)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch{return {};}
+}
+function wrongAttemptKey(){return 'studyhub_wrong_counts_'+currentSubject;}
+function seedWrongAttempts(){
+    const key=wrongAttemptKey();
+    if(localStorage.getItem(key)!==null)return;
+    const counts=Object.create(null),saved=readStudyMap(STORAGE_KEY);
+    for(const id of getWrongQuestions())counts[id]=1;
+    for(const q of ALL_QUESTIONS)if(!reviewOnly(q)&&saved[q.id]&&!isAnswerCorrect(saved[q.id],q.answer,q.type))counts[q.id]=1;
+    localStorage.setItem(key,JSON.stringify(counts));
+}
+function wrongAttemptCount(qid){const n=readStudyMap(wrongAttemptKey())[qid];return Number.isSafeInteger(n)&&n>0?n:0;}
+function latestWrongKey(){return 'studyhub_latest_wrong_'+currentSubject;}
+function recordWrongAttempt(qid,answer){
+    const key=wrongAttemptKey(),counts=readStudyMap(key);
+    counts[qid]=Math.min(Number.MAX_SAFE_INTEGER,wrongAttemptCount(qid)+1);
+    localStorage.setItem(key,JSON.stringify(counts));
+    const recent=readStudyMap(latestWrongKey());recent[qid]=answer;localStorage.setItem(latestWrongKey(),JSON.stringify(recent));
+}
+// A redo round owns its answers and cursor, scoped by subject and drill filters.
+// All-practice and wrong-book/favorites remain separate from this round.
+function redoScope(opts){
+    return JSON.stringify([opts.hw??'all',opts.type??'all',opts.topic??null,opts.tag??null,!!opts.archive,!!opts.choiceOnly,opts.searchIds??null]);
+}
+function redoStorageKey(){return 'studyhub_redo_v1_'+currentSubject;}
+function openRedoRound(opts,pool){
+    const key=redoStorageKey(),scope=redoScope(opts),rounds=readStudyMap(key),old=rounds[scope];
+    const ids=pool.map(q=>q.id);
+    let round=old&&Array.isArray(old.ids)&&old.answers&&typeof old.answers==='object'&&typeof old.id==='string'?old:null;
+    if(!round||opts.redoRestart){
+        round={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),ids,answers:{},cursor:ids[0]||null};
+    }else{
+        // Retain exact saved IDs; new/retired bank entries never inherit old answers.
+        round={...round,ids,answers:Object.fromEntries(ids.filter(id=>Object.hasOwn(round.answers,id)).map(id=>[id,round.answers[id]]))};
+    }
+    rounds[scope]=round;localStorage.setItem(key,JSON.stringify(rounds));
+    return {key,scope,id:round.id,opts:{hw:opts.hw,type:opts.type,topic:opts.topic,tag:opts.tag,archive:opts.archive,choiceOnly:opts.choiceOnly,searchIds:opts.searchIds},round};
+}
+function persistRedoRound(qid,answer){
+    if(!currentRedoSession)return;
+    const {key,scope,id}=currentRedoSession,rounds=readStudyMap(key),round=rounds[scope];
+    if(!round||round.id!==id)return; // stale history must not overwrite a newer round
+    if(qid!==undefined)round.answers[qid]=answer;
+    round.cursor=questionList[currentQuestionIndex]?.id||null;
+    rounds[scope]=round;localStorage.setItem(key,JSON.stringify(rounds));
+}
+function practiceWrongIds(){
+    return questionList.filter(q=>!reviewOnly(q)&&userAnswers[q.id]&&!isAnswerCorrect(userAnswers[q.id],q.answer,q.type)).map(q=>q.id);
+}
 function saveWrongQuestions(ids) { saveActiveIds(WRONG_KEY,ids); }
 function getFavorites() { return getValidIds(FAVORITES_KEY); }
 function saveFavorites(ids) { saveActiveIds(FAVORITES_KEY,ids); }
@@ -1314,6 +1374,7 @@ let currentQuestionIndex = 0;
 let currentHomework = 'all', currentType = 'all', currentTag = null;
 let currentShuffleMode = false, currentWrongOnlyMode = false, currentFavoritesOnlyMode = false, currentFavReviewMode = false;
 let isExamMode = false;
+let currentRedoSession=null,currentIndependentDrill=false;
 let searchQuery = '';
 let sessionWrongIds = [];  // 本轮答题中的错题ID
 let currentMultipleSelections = {};
@@ -1853,6 +1914,7 @@ function showSubject(subject, questions, waitedForBank=false) {
     ALL_QUESTIONS.length = 0;
     ALL_QUESTIONS.push(...questions);
     reconcileManagementPdfKeys();
+    seedWrongAttempts();
     localStorage.setItem('studyhub_last_subject', subject);
     requestedSubject = null;
     document.getElementById('subject-load-status').textContent='';
@@ -1959,7 +2021,7 @@ window.addEventListener('blur',()=>{quizSwipe=null;quizSwipeSuppress=0;});
 
 function startPractice(opts = {}, replaceLevel=false) {
     // Retry is a fresh drill, not another copy of quiz → results nested forever.
-    if(!replaceLevel&&currentView==='result'&&opts.resetWrong&&routeDepth>0){
+    if(!replaceLevel&&currentView==='result'&&(opts.resetWrong||opts.redoRestart)&&routeDepth>0){
         const pending={opts,depth:routeDepth-1};
         if(requestRouteBack())pendingDrillRetry=pending;
         return;
@@ -1979,6 +2041,8 @@ function startPractice(opts = {}, replaceLevel=false) {
     currentWrongOnlyMode = opts.wrongOnly || false;
     currentFavoritesOnlyMode = opts.favOnly || false;
     currentFavReviewMode = opts.favReview || false;
+    currentRedoSession=null;currentIndependentDrill=!!(opts.redo||opts.resetWrong||opts.favReview);
+    seedWrongAttempts();
     currentQuestionIndex = 0;
     currentMultipleSelections = {};
 
@@ -2015,23 +2079,25 @@ function startPractice(opts = {}, replaceLevel=false) {
     }
 
     userAnswers = {};
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-    if (opts.resetWrong) {
-        // 错题重做：错题答案清空，非错题保留
-        const wrongSet = new Set(getWrongQuestions());
-        questionList.forEach(q => { userAnswers[q.id] = wrongSet.has(q.id) ? null : (saved[q.id] || null); });
-    } else if (opts.favReview) {
-        // 收藏巩固：全部清空，重新做
-        questionList.forEach(q => { userAnswers[q.id] = null; });
-    } else {
-        questionList.forEach(q => { userAnswers[q.id] = saved[q.id] || null; });
+    const saved = readStudyMap(STORAGE_KEY);
+    if(opts.redo){
+        const session=openRedoRound(opts,questionList);
+        const {round,...identity}=session;currentRedoSession=identity;
+        questionList.forEach(q=>{userAnswers[q.id]=round.answers[q.id]||null;});
+        const at=questionList.findIndex(q=>q.id===round.cursor);
+        const next=questionList.findIndex(q=>!userAnswers[q.id]);
+        currentQuestionIndex=at>=0?at:Math.max(0,next);
+    }else if(currentIndependentDrill){
+        questionList.forEach(q=>{userAnswers[q.id]=null;});
+    }else{
+        const recentWrong=opts.wrongOnly?readStudyMap(latestWrongKey()):{};
+        questionList.forEach(q=>{userAnswers[q.id]=recentWrong[q.id]||saved[q.id]||null;});
+        if(!opts.startId&&!opts.shuffle){
+            const firstUnanswered=questionList.findIndex(q=>!saved[q.id]);
+            if(firstUnanswered>=0)currentQuestionIndex=firstUnanswered;
+        }
     }
-
-    // 进度恢复：跳到第一个未答题
-    if (!opts.startId && !opts.shuffle && !opts.resetWrong) {
-        const firstUnanswered = questionList.findIndex(q => !saved[q.id]);
-        if (firstUnanswered >= 0) currentQuestionIndex = firstUnanswered;
-    }
+    sessionWrongIds=practiceWrongIds();
 
     currentHomework = opts.hw || 'all';
     currentType = opts.type || 'all';
@@ -2043,6 +2109,7 @@ function startExam() {
     if(requestedSubject && requestedSubject!==currentSubject){document.getElementById("subject-load-status").textContent="正在加载所选科目，请稍候再开始考试";return;}
     rememberRoute();
     isExamMode = true;
+    currentRedoSession=null;currentIndependentDrill=false;seedWrongAttempts();
     sessionWrongIds = [];
     currentQuestionIndex = 0;
     currentMultipleSelections = {};
@@ -2129,7 +2196,7 @@ function requestRouteBack(steps=1){
 }
 const routeToken = 'studyhub-v12-' + Date.now() + '-' + Math.random().toString(36).slice(2);
 function snapshotRoute(){
-    return {view:currentView,subject:currentSubject,bankQuestions:[...ALL_QUESTIONS],bankMedia:activeBankMedia,questionList,userAnswers,currentQuestionIndex,currentHomework,currentType,currentTag,currentShuffleMode,currentWrongOnlyMode,currentFavoritesOnlyMode,currentFavReviewMode,isExamMode,sessionWrongIds,currentMultipleSelections,searchQuery,savedScrollY,collapsed:[...collapsedSections],scroll:window.scrollY};
+    return {view:currentView,subject:currentSubject,bankQuestions:[...ALL_QUESTIONS],bankMedia:activeBankMedia,questionList,userAnswers,currentQuestionIndex,currentHomework,currentType,currentTag,currentShuffleMode,currentWrongOnlyMode,currentFavoritesOnlyMode,currentFavReviewMode,currentRedoSession,currentIndependentDrill,isExamMode,sessionWrongIds,currentMultipleSelections,searchQuery,savedScrollY,collapsed:[...collapsedSections],scroll:window.scrollY};
 }
 function rememberRoute(){routeSnapshots.set(routeId,snapshotRoute());}
 function routeState(modal){return {studyHub:routeToken,id:routeId,depth:routeDepth,view:currentView,modal:modal||null};}
@@ -2165,7 +2232,7 @@ function restoreRoute(s){
                 ALL_QUESTIONS.splice(0,ALL_QUESTIONS.length,...snap.bankQuestions);activeBankMedia=snap.bankMedia;
                 localStorage.setItem("studyhub_last_subject",currentSubject);
             }
-            ({view:currentView,questionList,userAnswers,currentQuestionIndex,currentHomework,currentType,currentTag,currentShuffleMode,currentWrongOnlyMode,currentFavoritesOnlyMode,currentFavReviewMode,isExamMode,sessionWrongIds,currentMultipleSelections,searchQuery,savedScrollY}=snap);
+            ({view:currentView,questionList,userAnswers,currentQuestionIndex,currentHomework,currentType,currentTag,currentShuffleMode,currentWrongOnlyMode,currentFavoritesOnlyMode,currentFavReviewMode,currentRedoSession,currentIndependentDrill,isExamMode,sessionWrongIds,currentMultipleSelections,searchQuery,savedScrollY}=snap);
             collapsedSections=new Set(snap.collapsed||['kp-section']);
             if(currentView==='home')savedScrollY=snap.scroll;
         }else currentView=s.view;
@@ -2522,7 +2589,7 @@ function prepareQuizReadingCascade(card){
 function turnQuizQuestion(index){
     if(currentView!=='quiz'||!Number.isInteger(index)||index<0||index>=questionList.length||index===currentQuestionIndex)return;
     dismissQuizDisputeToast();
-    currentQuestionIndex=index;currentMultipleSelections={};
+    currentQuestionIndex=index;currentMultipleSelections={};persistRedoRound();
     const old=document.getElementById('quiz-question-card');
     const tpl=document.createElement('template');tpl.innerHTML=renderQuiz();
     const fresh=tpl.content.querySelector('#quiz-question-card');
@@ -2572,35 +2639,36 @@ function revealQuizAnswerInPlace(feedback,slot){
 }
 function submitAnswer(qid, answer) {
     if (userAnswers[qid]) return;
-    userAnswers[qid] = answer;
     const q = questionList.find(x => x.id === qid);
     if (!q) return;
-
-    // 简答/论述题不判对错，直接保存进度
-    if (q.type === 'short') {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-        saved[qid] = answer;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-        render();
-        return;
+    seedWrongAttempts();
+    // Never duplicate a submitted attempt when returning to a stale route.
+    if(currentRedoSession){
+        const {key,scope,id}=currentRedoSession,round=readStudyMap(key)[scope];
+        if(!round||round.id!==id)return;
+        if(round.answers[qid]){userAnswers[qid]=round.answers[qid];render();return;}
+    }else if(!currentIndependentDrill){
+        const saved=readStudyMap(STORAGE_KEY);
+        if(saved[qid]){userAnswers[qid]=saved[qid];render();return;}
     }
+    userAnswers[qid] = answer;
+    if(currentRedoSession)persistRedoRound(qid,answer);
+    else if(!currentIndependentDrill){
+        const saved=readStudyMap(STORAGE_KEY);saved[qid]=answer;
+        localStorage.setItem(STORAGE_KEY,JSON.stringify(saved));
+    }
+    if(reviewOnly(q)){render();return;}
 
     const correct = isAnswerCorrect(answer, q.answer, q.type);
-    // 收藏巩固模式：不操作错题列表，答对不移除
-    // Objective answers use the supplied key, including historical papers.
+    if(!correct)recordWrongAttempt(qid,answer);
+    // Keep the existing wrong-book mastery behavior, independently of totals.
     if (!currentFavReviewMode) {
         const wrongIds = getWrongQuestions();
         if (correct) { const idx = wrongIds.indexOf(qid); if (idx >= 0) wrongIds.splice(idx, 1); }
-        else { if (!wrongIds.includes(qid)) wrongIds.push(qid); if (!sessionWrongIds.includes(qid)) sessionWrongIds.push(qid); }
+        else if (!wrongIds.includes(qid)) wrongIds.push(qid);
         saveWrongQuestions(wrongIds);
-    } else {
-        // 收藏巩固模式：只记录 session 错题（用于结果页「重做本轮错题」）
-        if (!correct && !sessionWrongIds.includes(qid)) sessionWrongIds.push(qid);
     }
-
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-    saved[qid] = answer;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    sessionWrongIds=practiceWrongIds();
     const active=currentView==='quiz'&&questionList[currentQuestionIndex]?.id===qid;
     const slot=active&&q.type==='multiple'?document.getElementById('quiz-multi-confirm')?.closest('.quiz-submit-slot'):null;
     if(active)document.documentElement.classList.add('quiz-answer-in-place');
@@ -2625,7 +2693,7 @@ function toggleFavorite(qid) {
     if(currentView==='quiz'&&questionList[currentQuestionIndex]?.id===qid&&button){
         const on=favs.includes(qid);
         button.classList.toggle('text-amber-500',on);button.classList.toggle('text-gray-400',!on);
-        button.textContent=on?'⭐ 已收藏':'☆ 收藏此题';button.setAttribute('aria-pressed',String(on));
+        button.setAttribute('aria-pressed',String(on));button.setAttribute('aria-label',on?'取消收藏':'收藏');
     }
 }
 
@@ -3038,7 +3106,7 @@ function renderHome() {
                                 <div id="hw_${gkSafe}_${i}_d" class="hw-action-drawer" inert aria-hidden="true">
                                     <div class="hw-action-inner"><div class="hw-action-row">
                                     <button onclick="startPractice({hw:${escapeContentHtml(JSON.stringify(hw))},wrongOnly:true,resetWrong:true})" class="bg-red-500 text-white hover:bg-red-600">错题重做</button>
-                                    <button onclick="startPractice({hw:${escapeContentHtml(JSON.stringify(hw))},shuffle:true})" class="bg-blue-500 text-white hover:bg-blue-600">随机挑战</button>
+                                    <button onclick="startPractice({hw:${escapeContentHtml(JSON.stringify(hw))},redo:true})" class="bg-blue-500 text-white hover:bg-blue-600">重做</button>
                                     <button onclick="startPractice({hw:${escapeContentHtml(JSON.stringify(hw))},shuffle:false})" class="bg-emerald-500 text-white hover:bg-emerald-600">全部刷题</button>
                                     </div></div>
                                 </div>` : '</div>'}
@@ -3104,7 +3172,7 @@ function renderHome() {
             <div class="font-bold text-sm text-gray-800 mb-3">🎯 全局模式 & 模拟考试</div>
             <div class="grid grid-cols-2 gap-2 mb-3">
                 <button onclick="startPractice({shuffle:false})" class="py-3 bg-emerald-500 text-white rounded-xl text-sm font-medium hover:bg-emerald-600 transition-all">全部刷题</button>
-                <button onclick="startPractice({shuffle:true})" class="py-3 bg-blue-500 text-white rounded-xl text-sm font-medium hover:bg-blue-600 transition-all">随机挑战</button>
+                <button onclick="startPractice({redo:true})" class="py-3 bg-blue-500 text-white rounded-xl text-sm font-medium hover:bg-blue-600 transition-all">重做</button>
             </div>
             <button onclick="startExam()" class="w-full py-3 bg-gradient-to-r from-rose-500 to-amber-500 text-white rounded-xl font-bold text-sm hover:from-rose-600 hover:to-amber-600 transition-all">
                 🎯 模拟考试（${regular.length}题）
@@ -3532,7 +3600,6 @@ function renderQuiz() {
             ${hasDetail?renderStudyDetail(q.detail):''}
         </section>
         <div class="quiz-answer-actions">
-            <button id="quiz-favorite-button" aria-pressed="${isFav}" onclick="toggleFavorite('${q.id}')" class="text-xs font-medium ${isFav?'text-amber-500':'text-gray-400'}">${isFav?'⭐ 已收藏':'☆ 收藏此题'}</button>
             ${quizBookAction(q)}
             ${knowledgeQuestionLink(q)}
         </div>`;
@@ -3555,7 +3622,7 @@ function renderQuiz() {
                 <button onclick="goBack()" class="text-sm text-gray-500 hover:text-gray-700 px-3 py-1.5 bg-white/60 rounded-lg">← 返回</button>
                 <div class="flex flex-col items-center leading-tight">
                     <button id="quiz-index-label" onclick="showQuestionNav()" class="text-xs text-gray-500 hover:text-gray-700 bg-white/60 px-1.5 py-0.5 rounded-lg font-mono" style="font-size:11px">${currentQuestionIndex+1}/${total}</button>
-                    <span id="quiz-answered-label" class="text-gray-400" style="font-size:10px">已答${answered}</span>
+                    <span id="quiz-answered-label" class="text-gray-400" style="font-size:10px">${currentRedoSession?'重做 · ':''}已答${answered}</span>
                 </div>
                 <button onclick="showResult()" class="text-sm text-gray-500 hover:text-gray-700 px-3 py-1.5 bg-white/60 rounded-lg">统计 →</button>
             </div>
@@ -3567,12 +3634,15 @@ function renderQuiz() {
         <!-- Scrollable question area -->
         <div id="quiz-question-area" class="flex-1 px-4 py-3 pb-24">
             <div class="glass-card p-5 mb-4" id="quiz-question-card" data-annotation-visible="${quizAnnotationsVisible}" data-annotation-has-notes="${annotationAvailable}">
-                <div data-quiz-turn="tags" class="flex items-center gap-1.5 mb-3 flex-wrap">
+                <div data-quiz-turn="tags" class="quiz-meta-row mb-3"><div class="quiz-meta-badges">
                     ${isExamMode?'<span class="px-2 py-0.5 bg-red-100 text-red-500 rounded-full text-xs font-bold">考试</span>':''}
                     <span class="px-2 py-0.5 bg-amber-50 text-amber-600 rounded-full text-xs font-bold">${escapeContentHtml(hwLabel)}</span>
                     <span class="px-2 py-0.5 ${tc.bg} ${tc.text} rounded-full text-xs font-bold">${typeLabels[q.type]||q.type}</span>
                     ${displayTags.map(t => '<span class="px-2 py-0.5 bg-red-50 text-red-400 rounded-full text-xs">'+escapeContentHtml(t)+'</span>').join('')}
-                </div>
+                </div><div class="quiz-meta-actions">
+                    <span class="quiz-wrong-count" title="累计答错次数（旧记录仅保留可确认的最低次数）" aria-label="累计答错 ${wrongAttemptCount(q.id)} 次">错 <b>${wrongAttemptCount(q.id)}</b></span>
+                    <button type="button" id="quiz-favorite-button" aria-pressed="${isFav}" aria-label="${isFav?'取消收藏':'收藏'}" onclick="toggleFavorite('${escapeContentHtml(q.id)}')" class="${isFav?'text-amber-500':'text-gray-400'}"><span aria-hidden="true">⭐</span>收藏</button>
+                </div></div>
 
                 ${archiveNote}<div data-quiz-turn="stem" class="text-base text-gray-800 leading-relaxed mb-5">${questionBody}</div>
                 ${answerSection}
@@ -3585,9 +3655,6 @@ function renderQuiz() {
                     </dl>
                     ${renderStudyAnalysis(q,hasExplanation,explanationBody)}
                     <div class="quiz-answer-actions">
-                        <button id="quiz-favorite-button" aria-pressed="${isFav}" onclick="toggleFavorite('${q.id}')" class="text-xs font-medium ${isFav?'text-amber-500':'text-gray-400'} hover:text-amber-500 transition-colors">
-                            ${isFav ? '⭐ 已收藏' : '☆ 收藏此题'}
-                        </button>
                         ${quizBookAction(q)}
                         ${knowledgeQuestionLink(q)}
                     </div>
@@ -3639,7 +3706,8 @@ function renderResult() {
     const total = questionList.length;
     const answered = getAnsweredCount();
     const correct = getCorrectCount();
-    const wrongInList = sessionWrongIds.length;
+    const roundWrongIds=practiceWrongIds();
+    const wrongInList = roundWrongIds.length;
     const archived=questionList.some(isArchive);
     const selfReviewed=questionList.filter(q=>reviewOnly(q)&&userAnswers[q.id]).length;
     const scored=answered-selfReviewed;
@@ -3671,9 +3739,10 @@ function renderResult() {
             ${archived?'<p class="study-archive-note">历年卷客观题按原卷答案计分并进入错题统计；简答、论述仅记录复习进度。</p>':''}
 
             ${wrongInList>0
-                ? `<button onclick="startPractice({searchIds:'${sessionWrongIds.join(',')}',resetWrong:true})" class="w-full py-3 bg-red-500 text-white rounded-xl font-bold text-sm hover:bg-red-600 transition-all mb-3">🔄 重做本轮错题</button>`
+                ? `<button onclick="startPractice({searchIds:'${roundWrongIds.join(',')}',resetWrong:true})" class="w-full py-3 bg-red-500 text-white rounded-xl font-bold text-sm hover:bg-red-600 transition-all mb-3">🔄 重做本轮错题</button>`
                 : archived||!scored||correct!==scored?'':`<div class="text-center text-green-500 font-bold text-sm mb-3">🎉 太棒了！本轮全部正确！</div>`}
 
+            ${currentRedoSession&&answered===total&&total>0?'<button onclick="startPractice({...currentRedoSession.opts,redo:true,redoRestart:true})" class="w-full py-3 bg-blue-500 text-white rounded-xl font-bold text-sm mb-3">再重做一轮</button>':''}
             <button onclick="goBack()" class="w-full py-3 bg-red-500 text-white rounded-xl font-bold text-sm hover:bg-red-600 transition-all">返回上一层</button>
         </div>
     </div>`;
@@ -3715,7 +3784,7 @@ function openSubjectReset(){
         }
         // In-memory dictionaries shared by historical route snapshots must not
         // resurrect answers when the user navigates forward to an old quiz.
-        for(const snap of routeSnapshots.values())if(snap.subject===subject){
+        for(const snap of routeSnapshots.values())if(snap.subject===subject&&!snap.currentIndependentDrill){
             snap.userAnswers={};snap.sessionWrongIds=[];snap.currentMultipleSelections={};snap.currentQuestionIndex=0;
         }
         userAnswers={};sessionWrongIds=[];currentMultipleSelections={};currentQuestionIndex=0;
@@ -3767,7 +3836,13 @@ function importData(input) {
                 return;
             }
             if (!confirm('将恢复 ' + keys.length + ' 个存储项（覆盖当前数据），确定继续？')) return;
-            keys.forEach(k => localStorage.setItem(k, backup[k]));
+            keys.forEach(k => {
+                if(k.startsWith('studyhub_wrong_counts_')){
+                    const merged=readStudyMap(k),incoming=JSON.parse(backup[k]||'{}');
+                    for(const [id,n] of Object.entries(incoming||{}))if(Number.isSafeInteger(n)&&n>0)merged[id]=Math.max(Number(merged[id])||0,n);
+                    localStorage.setItem(k,JSON.stringify(merged));
+                }else localStorage.setItem(k, backup[k]);
+            });
             alert('恢复完成！页面将刷新。');
             location.reload();
         } catch(ex) {
