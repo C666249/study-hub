@@ -4,6 +4,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const write=(p,c)=>fs.writeFileSync(path.join(root,p),c);
 const source=read('index.html');
+require('./validate-management-source.js');
 const bankMatch=source.match(/const SUBJECT_BANKS = (\{[\s\S]*?\});/);
 assert.ok(bankMatch,'Missing canonical subject registry');
 const banks=JSON.parse(bankMatch[1]),bySubject=new Map(),pages=new Set(['index.html','mindmap/index.html']);

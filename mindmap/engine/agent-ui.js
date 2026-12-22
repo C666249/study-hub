@@ -484,11 +484,8 @@ let quizPopover=null,quizMorph=null,quizFocusAfter=false;
 const quizVisual=(id)=>id==='actions'?shortcuts:id==='effort'?modeRow:null;
 // FMV-POPOVER-HOME-001: a panel owns its own entry point, including on exit.
 const quizTrigger=(id)=>id==='effort'?modeTrigger:id==='actions'?plus:null;
-const QUIZ_MOTION_KEY='studyhub_quiz_liquid_motion_ms',QUIZ_MOTION_DEFAULT=250;
-function quizMotionMs(){
- const value=Number(storageGet(QUIZ_MOTION_KEY));
- return Number.isFinite(value)&&value>=120&&value<=650?Math.round(value):QUIZ_MOTION_DEFAULT;
-}
+// Fixed approved quiz popover timing; ignore obsolete customized values.
+function quizMotionMs(){return 250}
 const quadMix=(a,b,t)=>a+(b-a)*t;
 const quadClamp=(x)=>Math.max(0,Math.min(1,x));
 const quadSmooth=x=>x*x*(3-2*x);
@@ -926,16 +923,6 @@ function showSettings(){
  const ownKey=el('button','map-agent-save','使用个人 Key');ownKey.type='button';ownKey.hidden=true;sheet.append(ownKey);
  let classCheck=0;
  ownKey.onclick=()=>{key.readOnly=false;key.placeholder='本设备保存';key.setAttribute('aria-label','API Key');ownKey.hidden=true;status.textContent='不填个人 Key 则默认使用班级 Agnes AI。';key.focus()};
- let durationControl=null;
- if(scene?.kind==='quiz'){
-  const field=el('label','map-agent-field quiz-motion-speed','面板开合时长');
-  durationControl=el('input','quiz-motion-speed-slider');
-  durationControl.type='range';durationControl.min='120';durationControl.max='650';durationControl.step='10';durationControl.value=String(quizMotionMs());
-  durationControl.setAttribute('aria-label','面板开合时长');
-  const output=el('output','quiz-motion-speed-value');
-  const sync=()=>{output.textContent=durationControl.value+' ms';durationControl.setAttribute('aria-valuetext',durationControl.value+' 毫秒')};
-  durationControl.addEventListener('input',sync);sync();field.append(output,durationControl);sheet.append(field);
- }
  const save=el('button','map-agent-save','保存');save.type='button';sheet.append(save);
  function populate(){
   const seq=++classCheck,ag=p.value==='agnes';reg.row.hidden=!ag;route.row.hidden=!ag||reg.value==='china';mA.row.hidden=!ag;mD.row.hidden=ag;
@@ -947,7 +934,7 @@ function showSettings(){
    status.textContent='班级 Agnes AI 已配置，无需填 Key。';
   });
  }
- populate();save.onclick=()=>{try{if(durationControl)storageSet(QUIZ_MOTION_KEY,durationControl.value);storageSet('studyhub_ai_provider',p.value);if(p.value==='agnes'){storageSet('studyhub_agnes_region',reg.value);storageSet('studyhub_agnes_route',route.value);storageSet('studyhub_agnes_model',mA.value);storageSet(reg.value==='china'?'studyhub_agnes_key_cn':'studyhub_agnes_key',key.value.trim())}else{storageSet('studyhub_deepseek_model',mD.value);storageSet('studyhub_deepseek_key',key.value.trim())}dismissSettings();refresh()}catch(_){status.textContent='本地保存失败，请检查浏览器存储权限'}};
+ populate();save.onclick=()=>{try{storageSet('studyhub_ai_provider',p.value);if(p.value==='agnes'){storageSet('studyhub_agnes_region',reg.value);storageSet('studyhub_agnes_route',route.value);storageSet('studyhub_agnes_model',mA.value);storageSet(reg.value==='china'?'studyhub_agnes_key_cn':'studyhub_agnes_key',key.value.trim())}else{storageSet('studyhub_deepseek_model',mD.value);storageSet('studyhub_deepseek_key',key.value.trim())}dismissSettings();refresh()}catch(_){status.textContent='本地保存失败，请检查浏览器存储权限'}};
  log.inert=true;form.inert=true;shortcuts.inert=true;modeRow.inert=true;panel.append(layer);adapter?.onLayerOpen('settings');void layer.offsetWidth;if(settingsSheet===layer)layer.classList.add('is-open');
 }
 async function submit(question,useAttachment=true){

@@ -538,12 +538,20 @@ html.study-analysis-transition,html.study-analysis-transition body{overflow-anch
 
 .study-dispute{margin-top:12px;padding:10px 12px;border:1px solid #f1d1cf;border-radius:12px;background:#fff6f4;color:#4c3540;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
 .study-dispute-title{display:flex;align-items:baseline;gap:6px;margin:0 0 3px;font-size:13px}
-.study-dispute-title strong{color:#a82039;font-weight:800}
+.study-dispute-title strong{color:#93620d;font-weight:800}
 .study-dispute p{margin:0}
 .study-dispute-sources{display:flex;flex-wrap:wrap;gap:3px 10px;margin-top:4px}
 .study-dispute-sources a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.quiz-dispute-toast{position:fixed;z-index:48;left:50%;top:var(--dispute-top,82px);transform:translateX(-50%);display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;border:1px solid rgba(222,173,60,.24);border-radius:999px;background:linear-gradient(160deg,rgba(255,252,234,.96),rgba(255,243,194,.88));color:#865608;font:650 13px/1.35 system-ui;box-shadow:0 5px 22px #88600c21,inset 0 1px 1px #fff9;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);outline:none;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;animation:quiz-dispute-in .18s cubic-bezier(.2,.8,.3,1) both;transition:opacity .24s ease,transform .24s ease}
+.quiz-dispute-toast .quiz-dispute-icon{font-size:15px;line-height:1}
+.quiz-dispute-toast:focus-visible{outline:2px solid #b88518;outline-offset:3px}
+.quiz-dispute-toast.is-leaving{opacity:0;transform:translate(-50%,-3px);animation:none;pointer-events:none}
+body.hub-dark .quiz-dispute-toast{background:linear-gradient(160deg,rgba(74,58,29,.95),rgba(54,45,25,.91));border-color:#ac813b77;color:#ffdc80;box-shadow:0 5px 22px #0004,inset 0 1px 0 #ffffff19}
+@keyframes quiz-dispute-in{from{opacity:0;transform:translate(-50%,-6px)}to{opacity:1;transform:translate(-50%,0)}}
+@media(prefers-reduced-motion:reduce){.quiz-dispute-toast{animation:none;transition:none}}
+
 body.hub-dark .study-dispute,[data-theme="dark"] .study-dispute{background:#33222b;border-color:#623942;color:#f6dce3}
-body.hub-dark .study-dispute-title strong,[data-theme="dark"] .study-dispute-title strong{color:#ffadba}
+body.hub-dark .study-dispute-title strong,[data-theme="dark"] .study-dispute-title strong{color:#ffdc80}
 .study-analysis-single{margin-top:9px;padding-top:9px;border-top:1px solid rgba(127,127,127,.12)}
 .hub-dark .study-analysis-tabs button{color:#9daab9}
 .hub-dark .study-analysis-tabs button[aria-selected=true]{color:#e0e9f3}
@@ -943,21 +951,65 @@ let STORAGE_KEY = 'studyhub_progress_马原';
 let WRONG_KEY = 'studyhub_wrong_马原';
 let FAVORITES_KEY = 'studyhub_fav_马原';
 
+// Eight unrelated legacy questions occupied the source PDF's Chapter 13 slots.
+// Preserve their saved IDs in storage, but never attach them to the replacement
+// questions or return them as active favorites/wrong answers.
+const RETIRED_MANAGEMENT_PDF_IDS = new Set([
+    'mgmt2026-ch13-single-12','mgmt2026-ch13-single-13','mgmt2026-ch13-single-14','mgmt2026-ch13-single-15',
+    'mgmt2026-ch13-single-16','mgmt2026-ch13-single-20','mgmt2026-ch13-multiple-7','mgmt2026-ch13-multiple-10'
+]);
+const MANAGEMENT_PDF_KEY_CHANGES = Object.freeze({
+    'mgmt2026-ch3-single-3':'C','mgmt2026-ch7-single-2':'A','mgmt2026-ch7-single-9':'A',
+    'mgmt2026-ch10-multiple-2':'ABC','mgmt2026-ch11-single-2':'A'
+});
+function retiredManagementIds(key, ids) {
+    return (key==='studyhub_wrong_管理学'||key==='studyhub_fav_管理学')
+        ? ids.filter(id=>RETIRED_MANAGEMENT_PDF_IDS.has(id)) : [];
+}
+function saveActiveIds(key,ids) {
+    let old=[];
+    try{old=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(old))old=[];}catch{}
+    localStorage.setItem(key,JSON.stringify([...new Set([...ids,...retiredManagementIds(key,old)])]));
+}
 function getValidIds(key) {
     try {
         const ids = JSON.parse(localStorage.getItem(key) || '[]');
         if (!ALL_QUESTIONS.length) return ids;
         const validSet = new Set(ALL_QUESTIONS.map(q => q.id));
         const valid = ids.filter(id => validSet.has(id));
-        // Auto-clean: if stale IDs found, save cleaned list back
-        if (valid.length !== ids.length) localStorage.setItem(key, JSON.stringify(valid));
+        // Only discard unsupported IDs; keep the retired management IDs as
+        // historical records, not as visits to different questions.
+        if (valid.length + retiredManagementIds(key,ids).length !== ids.length)
+            saveActiveIds(key,valid);
         return valid;
     } catch(e) { return []; }
 }
 function getWrongQuestions() { return getValidIds(WRONG_KEY); }
-function saveWrongQuestions(ids) { localStorage.setItem(WRONG_KEY, JSON.stringify(ids)); }
+function saveWrongQuestions(ids) { saveActiveIds(WRONG_KEY,ids); }
 function getFavorites() { return getValidIds(FAVORITES_KEY); }
-function saveFavorites(ids) { localStorage.setItem(FAVORITES_KEY, JSON.stringify(ids)); }
+function saveFavorites(ids) { saveActiveIds(FAVORITES_KEY,ids); }
+function reconcileManagementPdfKeys() {
+    if(currentSubject!=='管理学')return;
+    const stamp='studyhub_management_pdf_keys_20261222';
+    try {
+        if(localStorage.getItem(stamp)==='1')return;
+        const progress=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');
+        const historical=JSON.parse(localStorage.getItem(WRONG_KEY)||'[]');
+        if(!Array.isArray(historical)||!progress||typeof progress!=='object')return;
+        const wrong=new Set(historical);
+        for(const [id,answer] of Object.entries(MANAGEMENT_PDF_KEY_CHANGES)){
+            const q=ALL_QUESTIONS.find(x=>x.id===id);
+            if(!q||q.answer!==answer)return; // Do not migrate cached old bank.
+            const saved=progress[id];
+            if(typeof saved!=='string'||!saved)continue;
+            if(isAnswerCorrect(saved,answer,q.type))wrong.delete(id);else wrong.add(id);
+        }
+        const updated=[...wrong];
+        if(JSON.stringify(updated)!==JSON.stringify(historical))
+            localStorage.setItem(WRONG_KEY,JSON.stringify(updated));
+        localStorage.setItem(stamp,'1');
+    }catch{}
+}
 
 // ============================================================
 // CORE LOGIC (from src/core.js — tested)
@@ -1760,6 +1812,7 @@ function showSubject(subject, questions, waitedForBank=false) {
     FAVORITES_KEY = 'studyhub_fav_' + subject;
     ALL_QUESTIONS.length = 0;
     ALL_QUESTIONS.push(...questions);
+    reconcileManagementPdfKeys();
     localStorage.setItem('studyhub_last_subject', subject);
     requestedSubject = null;
     document.getElementById('subject-load-status').textContent='';
@@ -2041,6 +2094,7 @@ function snapshotRoute(){
 function rememberRoute(){routeSnapshots.set(routeId,snapshotRoute());}
 function routeState(modal){return {studyHub:routeToken,id:routeId,depth:routeDepth,view:currentView,modal:modal||null};}
 function enterRoute(view, remember=true, replaceLevel=false){
+    dismissQuizDisputeToast();
     if(remember)rememberRoute();
     if(currentView==='home')savedScrollY=window.scrollY;
     currentView=view;routeId=++routeSerial;if(!replaceLevel)routeDepth++;
@@ -2082,6 +2136,7 @@ function restoreRoute(s){
     if(s.modal)history.replaceState(routeState(),'');
 }
 function clearRouteOverlays(instant=false){
+    dismissQuizDisputeToast();
     dismissSubjectReset();
     window.StudyHubKnowledgeNotesView?.dismissImport?.(instant);
     window.StudyHubUnifiedAgent?.routeClosed();
@@ -2426,6 +2481,7 @@ function prepareQuizReadingCascade(card){
 // Keep the sticky chrome mounted; update only the question and navigation values.
 function turnQuizQuestion(index){
     if(currentView!=='quiz'||!Number.isInteger(index)||index<0||index>=questionList.length||index===currentQuestionIndex)return;
+    dismissQuizDisputeToast();
     currentQuestionIndex=index;currentMultipleSelections={};
     const old=document.getElementById('quiz-question-card');
     const tpl=document.createElement('template');tpl.innerHTML=renderQuiz();
@@ -2513,6 +2569,7 @@ function submitAnswer(qid, answer) {
         revealQuizAnswerInPlace(feedback,slot);
         drawQuizVerdict(document.getElementById('quiz-question-card'));
         drawStudyAnalysisMarks(feedback);
+        showQuizDisputeToast(q);
         setTimeout(()=>document.documentElement.classList.remove('quiz-answer-in-place'),QUIZ_SUBMIT_RETRACT_MS+100);
     }
 }
@@ -3113,6 +3170,42 @@ function renderStudyDetail(detail){
     return '<div class="study-detail">'+String(detail).split(/\r?\n+/).filter(Boolean).map(line=>'<p>'+studyExplanationLine(line)+'</p>').join('')+'</div>';
 }
 
+// A dispute is additional context, never an alternative grading rule.
+let quizDisputeToast=null;
+function dismissQuizDisputeToast(){
+    const item=quizDisputeToast;quizDisputeToast=null;
+    if(!item)return;
+    clearTimeout(item.hold);clearTimeout(item.remove);item.node.remove();
+}
+function showQuizDisputeToast(q){
+    dismissQuizDisputeToast();
+    if(currentView!=='quiz'||questionList[currentQuestionIndex]?.id!==q.id||
+       !document.querySelector('#quiz-answer-feedback .study-dispute'))return;
+    const button=document.createElement('button');
+    button.type='button';button.className='quiz-dispute-toast';
+    button.setAttribute('aria-label','有争议，查看解析中的争议说明');
+    button.innerHTML='<span class="quiz-dispute-icon" aria-hidden="true">⚠️</span><span>有争议</span>';
+    button.style.setProperty('--dispute-top',Math.round(document.getElementById('quiz-sticky-header')?.getBoundingClientRect().bottom||72)+8+'px');
+    const item={node:button,hold:0,remove:0};quizDisputeToast=item;
+    const fade=()=>{
+        if(quizDisputeToast!==item)return;
+        clearTimeout(item.hold);button.classList.add('is-leaving');
+        item.remove=setTimeout(()=>{if(quizDisputeToast===item)dismissQuizDisputeToast();},hubMotionReduced.matches?0:260);
+    };
+    button.addEventListener('click',()=>{
+        if(quizDisputeToast!==item||currentView!=='quiz'||questionList[currentQuestionIndex]?.id!==q.id){dismissQuizDisputeToast();return;}
+        const note=document.querySelector('#quiz-answer-feedback .study-dispute');
+        if(note){
+            const headerBottom=document.getElementById('quiz-sticky-header')?.getBoundingClientRect().bottom||0;
+            const top=window.scrollY+note.getBoundingClientRect().top-headerBottom-12;
+            note.setAttribute('tabindex','-1');note.focus({preventScroll:true});
+            window.scrollTo({top:Math.max(0,top),behavior:hubMotionReduced.matches?'instant':'smooth'});
+        }
+        fade();
+    });
+    document.body.append(button);
+    item.hold=setTimeout(fade,1500);
+}
 function renderStudyDispute(note){
     if(!note || typeof note.headline !== 'string' || !note.headline.trim() || typeof note.body !== 'string' || !note.body.trim())return '';
     const links=(Array.isArray(note.sources)?note.sources:[]).slice(0,4).map(source=>{
@@ -3171,8 +3264,8 @@ function renderStudyAnalysis(q,hasExplanation,explanationBody){
         : detail.length?renderContentBlocks(detail,'',{analysis:true}):'';
     return '<section class="study-c-analysis" aria-label="题目解析">'+
       (first?'<div><h3>'+(separate?'逐项解析':'解析')+'</h3>'+first+'</div>':'')+
-      renderStudyDispute(q.dispute)+
       (second?'<div class="study-c-detail"><h3>详细解析</h3>'+second+'</div>':'')+
+      renderStudyDispute(q.dispute)+
       renderQuizLawSource(q)+'</section>';
 }
 

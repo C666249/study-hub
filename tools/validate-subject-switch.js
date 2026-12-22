@@ -121,6 +121,86 @@ async function validateSubjectSwitch(){
    }
    if((await state()).current!==mgmt)await click(mgmt);
    await until(async()=>{const x=await state();return x?.current===mgmt&&x.ready>=400},'management did not load');
+
+   if(!warm){
+    const source=require('./management-pdf-answer-audit.json').questions.map(([id,answer])=>({id,answer}));
+    assert(await ev(`(()=>{
+      const expected=${JSON.stringify(source)}, saved={questionList,userAnswers,currentQuestionIndex};
+      try {
+        questionList=[...ALL_QUESTIONS];userAnswers=Object.fromEntries(expected.map(({id,answer})=>[id,answer]));
+        for(let i=0;i<expected.length;i++){
+          currentQuestionIndex=i;const {id,answer}=expected[i],q=questionList[i];
+          if(q.id!==id||getCorrectCount()!==expected.length)return false;
+          const t=document.createElement('template');t.innerHTML=renderQuiz();
+          const comparison=t.content.querySelector('.quiz-answer-comparison');
+          const options=[...t.content.querySelectorAll('.quiz-c-option')];
+          const greens=options.filter(b=>b.classList.contains('border-green-500')).map(b=>b.querySelector('.quiz-c-letter').textContent).join('');
+          const marks=[...t.content.querySelectorAll('.study-option.study-right .study-letter')].map(b=>b.textContent).join('');
+          const reasons=[...t.content.querySelectorAll('.study-option .study-reason')];
+          if(comparison?.querySelectorAll('dd')[1]?.textContent!==answer ||
+             !comparison.querySelector('dd').classList.contains('is-correct') || greens!==answer || marks!==answer ||
+             options.length!==Object.keys(q.options).length || reasons.length!==options.length ||
+             reasons.some(r=>!r.textContent.trim()))return false;
+        }
+        return true;
+      }finally{questionList=saved.questionList;userAnswers=saved.userAnswers;currentQuestionIndex=saved.currentQuestionIndex;}
+    })()`),'renderQuiz did not display source key and corresponding green/analysis marks for all 425');
+    // Synthetic old key and legacy-identity records. No real user data.
+    assert(await ev(`(()=>{
+      const id='mgmt2026-ch7-single-9',legacy='mgmt2026-ch13-single-12',other='mgmt2026-ch1-single-1';
+      localStorage.removeItem('studyhub_management_pdf_keys_20261222');
+      localStorage.setItem(STORAGE_KEY,JSON.stringify({[id]:'A',[legacy]:'C',[other]:'B'}));
+      localStorage.setItem(WRONG_KEY,JSON.stringify([id,legacy,other]));
+      localStorage.setItem(FAVORITES_KEY,JSON.stringify([legacy,other]));
+      const original=localStorage.getItem(STORAGE_KEY);reconcileManagementPdfKeys();
+      const wrong=getWrongQuestions(),fav=getFavorites();
+      saveWrongQuestions(wrong);saveFavorites(fav);
+      const ok=localStorage.getItem(STORAGE_KEY)===original&&!wrong.includes(id)&&wrong.includes(other)&&
+        !wrong.includes(legacy)&&!fav.includes(legacy)&&fav.includes(other)&&
+        JSON.parse(localStorage.getItem(WRONG_KEY)).includes(legacy)&&JSON.parse(localStorage.getItem(FAVORITES_KEY)).includes(legacy)&&
+        !!ALL_QUESTIONS.find(q=>q.id===legacy+'-pdf')&&!ALL_QUESTIONS.find(q=>q.id===legacy);
+      [STORAGE_KEY,WRONG_KEY,FAVORITES_KEY].forEach(k=>localStorage.removeItem(k));return ok;
+    })()`),'source correction mixed historical answers or failed to reclassify earlier grading');
+    await ev(`startPractice({searchIds:'mgmt2026-ch7-single-9',startId:'mgmt2026-ch7-single-9'})`);
+    await ev(`[...document.querySelectorAll('.quiz-c-option')].find(b=>b.querySelector('.quiz-c-letter').textContent==='A').click()`);
+    assert(await ev(`document.querySelector('.quiz-answer-comparison dd').classList.contains('is-correct')&&
+      document.querySelector('.quiz-answer-comparison dd:last-child').textContent==='A'&&
+      document.querySelector('.quiz-c-option.border-green-500 .quiz-c-letter').textContent==='A'&&
+      JSON.parse(localStorage.getItem(STORAGE_KEY))['mgmt2026-ch7-single-9']==='A'&&
+      !getWrongQuestions().includes('mgmt2026-ch7-single-9')`),'actual click on screenshot A did not grade and save as correct');
+    assert(await ev(`document.querySelector('.quiz-dispute-toast')?.textContent==='⚠️有争议'&&
+      document.querySelector('#quiz-answer-feedback .study-dispute').previousElementSibling.classList.contains('study-c-detail')`),'dispute warning or final analysis placement missing');
+    if(process.env.MGMT_CAPTURE_DIR){
+      const {writeFile}=require('node:fs/promises');
+      await writeFile(path.join(process.env.MGMT_CAPTURE_DIR,'management-dispute-toast.png'),Buffer.from((await c('Page.captureScreenshot',{format:'png'})).data,'base64'));
+    }
+    const beforeDisputeScroll=await ev('window.scrollY');
+    await ev("document.querySelector('.quiz-dispute-toast').click()");
+    await until(()=>ev(`window.scrollY>${beforeDisputeScroll}&&document.querySelector('#quiz-answer-feedback .study-dispute').getBoundingClientRect().top < innerHeight-60`),'warning click did not scroll to dispute');
+    await until(()=>ev("!document.querySelector('.quiz-dispute-toast')"),'clicked warning did not disappear');
+    await ev('goBack()');
+    await until(()=>ev('currentView==="home"'),'management source drill back failed');
+    // A different disputed question times out without moving the page.
+    await ev(`startPractice({searchIds:'mgmt2026-ch7-single-2'})`);
+    await ev(`[...document.querySelectorAll('.quiz-c-option')].find(b=>b.querySelector('.quiz-c-letter').textContent==='A').click()`);
+    assert(await ev("!!document.querySelector('.quiz-dispute-toast:not(.is-leaving)')"),'second disputed question warning missing');
+    const autoScroll=await ev('window.scrollY');
+    await sleep(1000);
+    assert(await ev("!!document.querySelector('.quiz-dispute-toast:not(.is-leaving)')"),'warning left before its 1.5s dwell');
+    await until(()=>ev("!!document.querySelector('.quiz-dispute-toast.is-leaving')"),'warning did not start fading');
+    await until(()=>ev("!document.querySelector('.quiz-dispute-toast')"),'warning did not finish fade');
+    assert(await ev('window.scrollY')===autoScroll,'unattended warning triggered scroll');
+    await ev('goBack()');await until(()=>ev('currentView==="home"'),'second disputed drill back failed');
+    await ev(`startPractice({searchIds:'mgmt2026-ch13-multiple-7-pdf'})`);
+    await ev(`document.querySelector('[data-multi-key="B"]').click();document.querySelector('[data-multi-key="C"]').click();document.getElementById('quiz-multi-confirm').click()`);
+    assert(await ev(`document.querySelector('.quiz-answer-comparison dd').classList.contains('is-correct')&&
+      document.querySelector('.quiz-answer-comparison dd:last-child').textContent==='BC'`),'actual multi-select BC did not grade as correct');
+    assert(await ev("!document.querySelector('.quiz-dispute-toast')"),'normal question wrongly emitted dispute warning');
+
+    await ev('goBack()');await until(()=>ev('currentView==="home"'),'management second drill back failed');
+    await ev('[STORAGE_KEY,WRONG_KEY,FAVORITES_KEY].forEach(k=>localStorage.removeItem(k));render({subjectCommit:true})');
+    console.log('Management PDF: all 425 actual quiz renderings and source-key marks, real single/multi clicks, historical data isolation verified');
+   }
    if(warm){await until(()=>count===1,'adjacent bank did not prefetch');}
    else assert(count===0,'Save-Data must not prefetch');
    await click(security);
