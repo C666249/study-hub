@@ -18,5 +18,6 @@ assert.equal(count,Object.keys(evidence).length);
 assert.equal(count,51);assert.equal(marks,90);
 const html=fs.readFileSync('index.html','utf8');
 assert.match(html,/quizAnnotationLab&&isAns/);
+assert.match(html,/get\("annotationLab"\)!=="off"/);
 assert.doesNotMatch(html,/renderQuizAnnotationNote\(/);
-console.log('51 exact questions, 90 source-anchored option corrections; non-reviewed questions stay clean; original text preserved; lab flag only.');
+console.log('51 exact questions, 90 source-anchored option corrections; non-reviewed questions stay clean; original text preserved; stable default enabled; diagnostic opt-out available.');

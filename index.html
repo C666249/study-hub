@@ -3353,7 +3353,9 @@ function markQuizReviewed(button){
         path.animate([{strokeDasharray:len+' '+(len+1),strokeDashoffset:len},{strokeDasharray:len+' '+(len+1),strokeDashoffset:0}],{duration:280,easing:'ease-out'});
     }
 }
-const quizAnnotationLab=new URLSearchParams(location.search).get("annotationLab")==="2";
+// V5 confirmed by owner: enable the verified annotations in the stable reader.
+// A diagnostic explicit opt-out keeps the no-ink path testable.
+const quizAnnotationLab=new URLSearchParams(location.search).get("annotationLab")!=="off";
 let quizAnnotationsVisible=true;
 const quizAnnotationEyeIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12C4.9 7.5 8.2 6 12 6s7.1 1.5 10 6c-2.9 4.2-6.1 6-10 6S5 16.2 2 12Z"/><path d="M14.9 12a2.9 2.9 0 1 1-5.8 0 2.9 2.9 0 0 1 5.8 0Z"/><path class="eye-slash" pathLength="1" d="M3.4 3.9 20.5 20.4"/></svg>';
 const quizAnnotationUnderline='<svg class="quiz-annotation-glyph quiz-annotation-underline" viewBox="0 0 100 3" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M1 1.65 Q28 1.25 51 1.5 T99 1.45"/></svg>';

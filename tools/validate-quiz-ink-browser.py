@@ -21,7 +21,7 @@ with sync_playwright() as p:
   page=browser.new_page(viewport={'width':width,'height':844},device_scale_factor=1,is_mobile=True,has_touch=True)
   page.route('https://cdn.tailwindcss.com/**',lambda r:r.fulfill(path=args.tailwind,content_type='application/javascript'))
   page.route('https://**',lambda r:r.abort() if 'cdn.tailwindcss.com' not in r.request.url else r.fallback())
-  page.goto(url+'?annotationLab=2',wait_until='domcontentloaded')
+  page.goto(url,wait_until='domcontentloaded')
   page.wait_for_function('typeof ALL_QUESTIONS!=="undefined" && typeof renderQuiz==="function"')
   page.wait_for_timeout(1000)
   for qid,ans in [('wen2026-156','B'),('wen2026-158','BC'),('wen2026-158','ABC'),('wen2026-158','ABCD'),('cpl-finals-p1-single-01','B'),('wen2026-154','B')]:
@@ -47,7 +47,7 @@ with sync_playwright() as p:
     assert page.evaluate('getComputedStyle(document.querySelector(".quiz-ink-plane")).opacity')=='0'
     page.locator('#quiz-annotation-eye').click(force=True)
     page.wait_for_timeout(300)
-  page.goto(url,wait_until='domcontentloaded');page.wait_for_timeout(500)
+  page.goto(url+'?annotationLab=off',wait_until='domcontentloaded');page.wait_for_timeout(500)
   page.evaluate('''q=>{currentView='quiz';questionList=[q];currentQuestionIndex=0;userAnswers={[q.id]:'B'};render()}''',q)
   assert page.locator('.quiz-annotation-target').count()==0
   page.close()
