@@ -328,7 +328,7 @@
      note.dataset.inkDirection=direction;note.dataset.inkChoice=isStem?'stem':rows[rowIndex].el.querySelector('.quiz-c-letter')?.textContent||'';
      const path=document.createElementNS(NS,'path');path.setAttribute('d',arc.d);path.setAttribute('pathLength','1');
      path.setAttribute('class','ink-arrow-blue');
-     // One continuous blue pen stroke; deeper navy over a solid verdict
+     // One continuous pen stroke; pale gold over a solid verdict
      // card, dark blue on the paper, with the same clean open arrowhead.
      if(rows.some(r=>r.solid)){
        const id='quiz-ink-blue-'+(isStem?'stem':'options');
@@ -338,7 +338,7 @@
          const top=lowerBound-1,bottom=upperBound+1,span=bottom-top;
          gradient.setAttribute('x1','0');gradient.setAttribute('x2','0');
          gradient.setAttribute('y1',String(top));gradient.setAttribute('y2',String(bottom));
-         const blue=getComputedStyle(scope).getPropertyValue('--annotation-correct').trim()||'#194fa5',ice='#00134f';
+         const blue=getComputedStyle(scope).getPropertyValue('--annotation-correct').trim()||'#194fa5',ice='#fff4aa';
          const stops=[[0,blue]];
          // All option cards share the same vertical column. Merge coincident
          // rows (judge buttons) so gradient stops stay monotonically ordered.

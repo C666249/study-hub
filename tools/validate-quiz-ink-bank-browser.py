@@ -39,7 +39,7 @@ with sync_playwright() as p:
     const notes=[...card.querySelectorAll('.quiz-ink-caption')].map(x=>x.getBoundingClientRect()),paths=[...card.querySelectorAll('.quiz-ink-arrows path:not(.ink-arrow-underlay)')];
     placed+=notes.length;wholeFallback+=card.querySelectorAll('.quiz-fallback-note').length;if(notes.length<actual)missing.push([q.id,actual-notes.length]);
     if(notes.length!==paths.length)errors.push(q.id+' arrow/caption mismatch');
-    if(paths.some(p=>!p.classList.contains('ink-arrow-blue')||[...p.closest('svg').querySelectorAll('stop')].some(s=>!['#194fa5','#00134f','#8fcaff'].includes(s.getAttribute('stop-color')))))errors.push(q.id+' non-blue arrow');
+    if(paths.some(p=>!p.classList.contains('ink-arrow-blue')||[...p.closest('svg').querySelectorAll('stop')].some(s=>!['#194fa5','#fff4aa','#8fcaff'].includes(s.getAttribute('stop-color')))))errors.push(q.id+' non-blue arrow');
     const text=textRects(card),pp=paths.map(points);
     for(let i=0;i<notes.length;i++)for(let j=i+1;j<notes.length;j++){const a=notes[i],b=notes[j];if(a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top)errors.push(q.id+' caption collision')}
     for(let i=0;i<pp.length;i++){
