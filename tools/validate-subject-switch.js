@@ -7,7 +7,7 @@ const root=path.resolve(__dirname,'..');
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const assert=(ok,message)=>{if(!ok)throw Error(message)};
 const bank='/study-hub/data/public-security-hukou.json';
-const types={'.json':'application/json','.js':'application/javascript','.css':'text/css','.html':'text/html','.svg':'image/svg+xml'};
+const types={'.json':'application/json','.js':'application/javascript','.css':'text/css','.html':'text/html','.svg':'image/svg+xml','.woff':'font/woff'};
 async function validateSubjectSwitch(){
  const tmp=await mkdtemp(path.join(tmpdir(),'studyhub-subject-switch-'));
  let count=0,reply=false,split=false,mains=0,archives=0;const waiters=[];
@@ -22,8 +22,13 @@ async function validateSubjectSwitch(){
    }
    if(split&&name.endsWith('/刑事诉讼法学.json'))mains++;
    if(split&&name.endsWith('/criminal-procedure-finals.json')){archives++;await new Promise(resolve=>waiters.push(resolve));}
+   if(name==='/study-hub/__qa-tailwind.js'&&process.env.ANNOTATION_TAILWIND){
+    res.writeHead(200,{'content-type':'application/javascript'}).end(await readFile(process.env.ANNOTATION_TAILWIND));return;
+   }
    const file=path.join(root,name.slice('/study-hub/'.length)||'index.html');
-   const body=await readFile(file);
+   let body=await readFile(file);
+   if(process.env.ANNOTATION_TAILWIND&&file===path.join(root,'index.html'))
+    body=Buffer.from(body.toString().replace('https://cdn.tailwindcss.com','/study-hub/__qa-tailwind.js'));
    res.writeHead(200,{'content-type':types[path.extname(file)]||'application/octet-stream','cache-control':'no-store'}).end(body);
   }catch{res.writeHead(404).end();}
  });
@@ -94,6 +99,71 @@ async function validateSubjectSwitch(){
       return document.querySelector('#app h1').textContent==='刑事诉讼法学'&&frames?.[0]?.opacity==='0.25'&&!document.querySelector('#app').style.maskImage;
     })()`),'ready list should fade in after a cold load');
     await until(()=>ev('!document.querySelector("#hub-home-normal").getAnimations().length'),'subject fade did not finish');
+    // Answer the actual question from the reported screenshot. Annotation
+    // state is separate from grading and from the stored answer characters.
+    await ev(`startPractice({searchIds:'wen2026-154,wen2026-170',startId:'wen2026-154'})`);
+    assert(await ev(`document.getElementById('quiz-annotation-eye').hidden&&!document.querySelector('.quiz-annotation-target')`),'annotation leaked before the answer');
+    await ev(`[...document.querySelectorAll('.quiz-c-option')].find(b=>b.querySelector('.quiz-c-letter').textContent==='B').click()`);
+    assert(await ev(`(()=>{
+      const root=document.querySelector('#quiz-question-card');
+      const spans=[...root.querySelectorAll('.quiz-annotation-target')].map(s=>s.textContent);
+      return spans.length===3&&spans.includes('检察院')&&spans.includes('民事连带赔偿责任')&&
+        root.querySelector('[onclick*="wen2026-154"][onclick*="D"]').parentElement.querySelector('.quiz-annotation-correct').textContent.includes('公安机关')&&
+        document.querySelector('.quiz-answer-comparison dd:last-child').textContent==='B'&&
+        document.querySelector('.quiz-c-option.border-green-500 .quiz-c-letter').textContent==='B'&&
+        !document.getElementById('quiz-annotation-eye').hidden;
+    })()`),'screenshot question did not show A/C/D corrections with original B grading');
+    const font=await c('Runtime.evaluate',{expression:"document.fonts.load('14px \"StudyHub Annotation Kai\"','执行机关').then(fs=>fs.length>0&&fs.every(f=>f.status==='loaded'))",awaitPromise:true,returnByValue:true});
+    assert(font.result.value===true,'self-hosted handwritten note font failed to load');
+    assert(await ev(`getComputedStyle(document.querySelector('.quiz-annotation-correct')).fontFamily.includes('StudyHub Annotation Kai')`),'note did not use handwriting font');
+    await sleep(530);
+    if(process.env.ANNOTATION_TAILWIND)assert(await ev(`(()=>{
+      const eye=document.getElementById('quiz-annotation-eye').getBoundingClientRect(),dock=document.getElementById('quiz-c-dock').getBoundingClientRect();
+      return eye.right<=dock.right&&eye.bottom<dock.top&&eye.top>0&&eye.right<=innerWidth;
+    })()`),'eye was not above the right edge of navigation');
+    if(process.env.ANNOTATION_CAPTURE_DIR){
+      const {writeFile}=require('node:fs/promises');
+      await writeFile(path.join(process.env.ANNOTATION_CAPTURE_DIR,'annotation-visible.png'),Buffer.from((await c('Page.captureScreenshot',{format:'png'})).data,'base64'));
+    }
+    await ev('document.getElementById("quiz-annotation-eye").click()');
+    assert(await ev(`document.getElementById('quiz-annotation-eye').getAttribute('aria-pressed')==='false'&&
+      document.querySelector('#quiz-question-card').dataset.annotationVisible==='false'&&
+      [...document.querySelectorAll('.quiz-annotation-note')].every(n=>n.inert)`),'eye did not turn off annotation layer');
+    await sleep(310);
+    assert(await ev(`[...document.querySelectorAll('.quiz-annotation-glyph,.quiz-annotation-note')].every(n=>+getComputedStyle(n).opacity===0)&&
+       +getComputedStyle(document.querySelector('.eye-slash')).opacity===1&&
+       document.querySelector('.quiz-c-option.border-green-500 .quiz-c-letter').textContent==='B'`),'hide did not fade independently from grading');
+    if(process.env.ANNOTATION_CAPTURE_DIR){
+      const {writeFile}=require('node:fs/promises');
+      await writeFile(path.join(process.env.ANNOTATION_CAPTURE_DIR,'annotation-hidden.png'),Buffer.from((await c('Page.captureScreenshot',{format:'png'})).data,'base64'));
+    }
+    await ev('document.getElementById("quiz-annotation-eye").click()');
+    await until(()=>ev(`+getComputedStyle(document.querySelector('.quiz-annotation-glyph')).opacity===1`),'annotation did not restore');
+    await c('Emulation.setDeviceMetricsOverride',{width:320,height:720,deviceScaleFactor:2,mobile:true});
+    await until(()=>ev(`document.querySelectorAll('.quiz-annotation-glyph').length>=3&&document.documentElement.scrollWidth<=innerWidth+1`),'narrow resize lost annotations or overflowed');
+    await c('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
+    await ev('nextQuestion()');assert(await ev('document.getElementById("quiz-annotation-eye").hidden'),'old annotation button leaked to next unanswered question');
+    await ev(`[...document.querySelectorAll('.quiz-c-option')].find(b=>b.querySelector('.quiz-c-letter').textContent==='C').click()`);
+    assert(await ev(`document.querySelector('.quiz-c-option.border-green-500 .quiz-annotation-target').textContent==='应及时释放或变更'&&getCorrectCount()===2`),'negative question must annotate false proposition while grading C as correct');
+    await ev('goBack()');await until(()=>ev('currentView==="home"'),'annotation drill returned incorrectly');
+    await ev(`startPractice({searchIds:'wen2026-152',startId:'wen2026-152'})`);
+    await ev(`document.querySelector('[data-multi-key="A"]').click();document.querySelector('[data-multi-key="C"]').click();document.getElementById('quiz-multi-confirm').click()`);
+    await sleep(300);
+    assert(await ev(`(()=>{
+      const red=document.querySelector('.quiz-c-option.bg-red-50[data-multi-key="A"]');
+      const target=red?.querySelector('.quiz-annotation-target'),stroke=red?.querySelector('.quiz-annotation-glyph path');
+      const green=document.querySelector('.quiz-c-option.bg-green-50[data-multi-key="C"]');
+      return target?.textContent==='法院'&&getComputedStyle(target).color==='rgb(255, 244, 170)'&&getComputedStyle(stroke).stroke==='rgb(255, 244, 170)'&&
+        getComputedStyle(target).backgroundColor==='rgba(0, 0, 0, 0)'&&!!green&&
+        document.querySelector('.quiz-answer-comparison dd:last-child').textContent==='CD';
+    })()`),'multi-select incorrect red card must use yellow annotation without changing grading or adding an opaque backing');
+    if(process.env.ANNOTATION_CAPTURE_DIR){
+      const {writeFile}=require('node:fs/promises');
+      await writeFile(path.join(process.env.ANNOTATION_CAPTURE_DIR,'annotation-red-card.png'),Buffer.from((await c('Page.captureScreenshot',{format:'png'})).data,'base64'));
+    }
+    await ev('goBack()');await until(()=>ev('currentView==="home"'),'multiple annotation drill returned incorrectly');
+    console.log('Option annotation: exact A/C/D spans, original scoring, eye fade/reverse, negative question and yellow pen on wrong multichoice card verified');
+
     await click(security);
     assert(await ev(`(() => {
       const list=document.querySelector('#hub-home-normal');
