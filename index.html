@@ -434,6 +434,30 @@ html.hub-theme-wave::view-transition-new(root) { z-index:2; animation:hub-theme-
 .hub-search-result-row:active{transform:scale(.99)}
 #app[data-subject-pushing]{overflow-x:clip}
 #hub-home-normal[hidden],.hub-search-pagination[hidden]{display:none!important}
+.subject-progress-footer{padding:13px 0 5px;text-align:center}
+.subject-progress-reset{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 15px;border:0;border-radius:13px;background:transparent;color:#a3404d;font-size:13px;font-weight:650;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.subject-progress-reset svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.subject-progress-reset:active{background:#cb425810}
+.subject-progress-reset:disabled{opacity:.45;cursor:default}
+.subject-progress-reset-status{margin:2px 0 0;font-size:12px;color:#237c57}
+.subject-progress-reset-status:empty{display:none}
+.hub-dark .subject-progress-reset{color:#f3a3ad}.hub-dark .subject-progress-reset-status{color:#9be3c0}
+.subject-reset-dialog{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(calc(100% - 40px),340px);max-height:calc(100% - 36px);overflow:auto;padding:22px;border:0;border-radius:25px;background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(246,248,251,.86));backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);color:#263141;box-shadow:0 16px 45px #24324730,inset 0 1px 1px #fff;overscroll-behavior:contain}
+.subject-reset-dialog[open]{animation:subject-reset-enter 180ms cubic-bezier(.2,.75,.3,1) both}
+.subject-reset-dialog::backdrop{background:#16223742}
+.subject-reset-dialog h2{font-size:19px;font-weight:750;line-height:1.35;margin:0 0 11px}
+.subject-reset-dialog p{font-size:14px;line-height:1.65;margin:0 0 18px;color:#546172;overflow-wrap:anywhere}
+.subject-reset-dialog p strong{color:#263141}
+.subject-reset-dialog .reset-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.subject-reset-dialog button{min-height:44px;border:0;border-radius:14px;background:#e7ebf1;color:#3c495b;font-weight:650;font-size:14px}
+.subject-reset-dialog button[data-reset-confirm]{background:#b93a4d;color:#fff}
+.subject-reset-dialog button:focus-visible,.subject-progress-reset:focus-visible{outline:2px solid #397fe7;outline-offset:3px}
+.hub-dark .subject-reset-dialog{background:linear-gradient(145deg,#283142ec,#191f2bea);color:#f1f4f9;box-shadow:0 16px 42px #0007,inset 0 1px 0 #ffffff15}
+.hub-dark .subject-reset-dialog p{color:#b9c5d4}.hub-dark .subject-reset-dialog p strong{color:#f1f4f9}
+.hub-dark .subject-reset-dialog button[data-reset-cancel]{background:#354153;color:#e6eaf1}
+@keyframes subject-reset-enter{from{opacity:0;transform:translateY(9px) scale(.98)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.subject-reset-dialog[open]{animation:none}}
+
 .hub-search-list-heading{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#89777c;margin:12px 0 8px}
 .hub-dark .hub-search-list-heading{color:#9aa8ba}
 .hub-search-pages{display:flex;width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y;align-items:flex-start;outline:none}
@@ -2058,6 +2082,7 @@ function restoreRoute(s){
     if(s.modal)history.replaceState(routeState(),'');
 }
 function clearRouteOverlays(instant=false){
+    dismissSubjectReset();
     window.StudyHubKnowledgeNotesView?.dismissImport?.(instant);
     window.StudyHubUnifiedAgent?.routeClosed();
     dismissPersonalFigurePicker(instant);
@@ -2315,7 +2340,7 @@ function renderMine() {
         <section aria-labelledby="mine-data"><h2 id="mine-data">学习记录</h2>
             <button type="button" onclick="exportData()">备份学习记录</button>
             <button type="button" onclick="document.getElementById('import-file').click()">恢复学习记录</button>
-            <button type="button" class="hub-danger" onclick="resetAll()">重置当前题库进度</button>
+            <button type="button" class="hub-danger" onclick="resetAll()">清除当前题库全部学习记录</button>
             <input type="file" id="import-file" accept=".json,application/json" onchange="importData(this)" hidden>
         </section>
         <section aria-labelledby="mine-app"><h2 id="mine-app">应用</h2>
@@ -2987,6 +3012,10 @@ function renderHome() {
             </button>
         </div>
 
+        <footer class="subject-progress-footer">
+            <button type="button" id="subject-progress-reset" class="subject-progress-reset" onclick="openSubjectReset()" ${allAnswered===0?'disabled':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9a7.5 7.5 0 1 1-.4 5.2M5 4.5V9h4.5"/></svg>重置本科进度</button>
+            <p id="subject-progress-reset-status" class="subject-progress-reset-status" role="status" aria-live="polite" tabindex="-1"></p>
+        </footer>
         </div>
     </div>`;
     if (isDark) {
@@ -3426,8 +3455,58 @@ function renderResult() {
     </div>`;
 }
 
+// A practice restart is not a data wipe: the only durable write is removal of
+// the exact captured subject's progress key. Never clear wrong/favorite IDs.
+let subjectResetDialog=null;
+function dismissSubjectReset(){
+    const d=subjectResetDialog;subjectResetDialog=null;
+    if(!d)return;
+    if(d.open)d.close();
+    d.remove();
+}
+function closeSubjectReset(){
+    dismissSubjectReset();
+    closeRouteOverlay('subject-reset');
+}
+function openSubjectReset(){
+    if(currentView!=='home'||requestedSubject||subjectResetDialog||history.state?.modal)return;
+    const subject=currentSubject,invokingRoute=routeId,key='studyhub_progress_'+subject;
+    if(STORAGE_KEY!==key)return;
+    const d=document.createElement('dialog');
+    subjectResetDialog=d;
+    d.className='subject-reset-dialog';d.id='subject-reset-dialog';
+    d.setAttribute('aria-labelledby','subject-reset-title');d.setAttribute('aria-describedby','subject-reset-description');
+    d.innerHTML='<h2 id="subject-reset-title">重置本科进度？</h2><p id="subject-reset-description">仅将<strong>'+escapeContentHtml(subjectLabel(subject))+'</strong>的已答题和复习进度清零。错题本、收藏本、知识笔记及其他科目均不受影响。</p><div class="reset-actions"><button type="button" data-reset-cancel autofocus>取消</button><button type="button" data-reset-confirm>确认重置</button></div>';
+    d.querySelector('[data-reset-cancel]').onclick=closeSubjectReset;
+    d.addEventListener('cancel',e=>{e.preventDefault();closeSubjectReset();});
+    d.addEventListener('click',e=>{if(e.target===d){const box=d.getBoundingClientRect();if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)closeSubjectReset();}});
+    d.querySelector('[data-reset-confirm]').onclick=()=>{
+        // Even a stale confirmation may not affect a different subject.
+        if(subjectResetDialog!==d||currentView!=='home'||requestedSubject||currentSubject!==subject||routeId!==invokingRoute||STORAGE_KEY!==key){closeSubjectReset();return;}
+        try{
+            localStorage.removeItem(key);
+            if(localStorage.getItem(key)!==null)throw new Error('reset not saved');
+        }catch(_){
+            d.querySelector('#subject-reset-description').textContent='重置未完成，无法写入本地学习记录。请重试。';return;
+        }
+        // In-memory dictionaries shared by historical route snapshots must not
+        // resurrect answers when the user navigates forward to an old quiz.
+        for(const snap of routeSnapshots.values())if(snap.subject===subject){
+            snap.userAnswers={};snap.sessionWrongIds=[];snap.currentMultipleSelections={};snap.currentQuestionIndex=0;
+        }
+        userAnswers={};sessionWrongIds=[];currentMultipleSelections={};currentQuestionIndex=0;
+        const scroll=window.scrollY;
+        closeSubjectReset();
+        savedScrollY=scroll;render({subjectCommit:true});
+        const status=document.getElementById('subject-progress-reset-status');
+        if(status){status.textContent='已重置本科进度，可以重新刷题了。';status.focus({preventScroll:true});}
+    };
+    document.body.append(d);
+    try{d.showModal();openRouteOverlay('subject-reset');}catch(_){dismissSubjectReset();}
+}
+
 function resetAll() {
-    if (confirm('确定要清除所有答题进度、错题和收藏记录吗？此操作不可撤销。')) {
+    if (confirm('确定要清除「'+subjectLabel(currentSubject)+'」的答题进度、错题和收藏记录吗？此操作不可撤销。')) {
         localStorage.removeItem(STORAGE_KEY);
         localStorage.removeItem(WRONG_KEY);
         localStorage.removeItem(FAVORITES_KEY);

@@ -185,6 +185,55 @@ async function validateSubjectSwitch(){
     await c('Emulation.setDeviceMetricsOverride',{width:320,height:720,deviceScaleFactor:2,mobile:true});
     await until(align,'capsule did not reconcile after the rail resized');
    }
+   if(!warm){
+    // Real home entry and route history with two distinct subject records.
+    await ev(`(()=>{const id=ALL_QUESTIONS[0].id;
+      for(const [k,v] of [['studyhub_progress_', {[id]:'A'}],['studyhub_wrong_', [id]],['studyhub_fav_', [id]]])
+       localStorage.setItem(k+currentSubject,JSON.stringify(v));
+     })()`);
+    await click(mgmt);
+    await until(async()=>{const x=await state();return x?.current===mgmt&&x.ready>=400},'management reset fixture failed');
+    const fixture=await ev(`(()=>{const id=ALL_QUESTIONS[0].id;
+      localStorage.setItem(STORAGE_KEY,JSON.stringify({[id]:'A'}));
+      localStorage.setItem(WRONG_KEY,JSON.stringify([id]));
+      localStorage.setItem(FAVORITES_KEY,JSON.stringify([id]));
+      localStorage.setItem('studyhub_test_unrelated','keep');
+      const keys=[STORAGE_KEY,WRONG_KEY,FAVORITES_KEY,'studyhub_progress_治安管理学','studyhub_wrong_治安管理学','studyhub_fav_治安管理学','studyhub_test_unrelated'];
+      render({subjectCommit:true});return Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)]));
+    })()`);
+    const progressKey='studyhub_progress_管理学';
+    const openReset=()=>ev('document.querySelector("#subject-progress-reset").click()');
+    const closeReset=()=>until(()=>ev('!document.querySelector("#subject-reset-dialog")&&!history.state.modal'),'reset modal not dismissed');
+    await ev('startPractice({shuffle:false})');
+    assert(await ev('currentQuestionIndex===1'),'fixture should resume after answered first question');
+    await ev('goBack()');
+    await until(()=>ev('currentView==="home"'),'quiz back to home failed');
+    await openReset();
+    assert(await ev('document.querySelector("#subject-reset-dialog[open] #subject-reset-description").textContent.includes("管理学")'),'confirmation did not name current subject');
+    await ev('document.querySelector("[data-reset-cancel]").click()');
+    await closeReset();
+    assert(await ev('localStorage.getItem('+JSON.stringify(progressKey)+')')===fixture[progressKey],'cancel modified progress');
+    await openReset();await ev('history.back()');await closeReset();
+    assert(await ev('localStorage.getItem('+JSON.stringify(progressKey)+')')===fixture[progressKey],'system back modified progress');
+    await openReset();
+    // Simulate a new tab selection while the confirmation is present.
+    await click(security);
+    await ev('document.querySelector("[data-reset-confirm]")?.click()');
+    await closeReset();
+    assert(await ev('localStorage.getItem('+JSON.stringify(progressKey)+')')===fixture[progressKey],'stale reset removed a subject');
+    await click(mgmt);await until(()=>ev('currentSubject==="管理学"&&!requestedSubject'),'could not return to management');
+    await openReset();
+    await ev('document.querySelector("[data-reset-confirm]").click()');
+    await closeReset();
+    for(const [key,value] of Object.entries(fixture)){
+      assert(await ev('localStorage.getItem('+JSON.stringify(key)+')')===(key===progressKey?null:value),'reset changed wrong key: '+key);
+    }
+    assert(await ev(`document.querySelector('#subject-progress-reset').disabled&&document.querySelector('#subject-progress-reset-status').textContent.includes('已重置')`),'zero progress was not reflected in footer');
+    assert(await ev(`[...routeSnapshots.values()].filter(s=>s.subject==='管理学').every(s=>!Object.keys(s.userAnswers).length)`),'stale management answers remain in route history');
+    await ev('startPractice({shuffle:false})');
+    assert(await ev('currentQuestionIndex===0&&!Object.values(userAnswers).some(Boolean)'),'new practice did not start from first unanswered question');
+    console.log('Reset management: cancel, Back, stale target guard, exact localStorage scope, historical snapshots and first-question restart verified');
+   }
    await send('Target.closeTarget',{targetId});
    console.log('Home subject switch '+name+': selections, exercises, loading, retry, cache and actual capsule position verified ('+count+' security requests)');
   }
