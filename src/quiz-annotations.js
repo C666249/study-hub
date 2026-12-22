@@ -1,8 +1,8 @@
 // Text-only, source-bound correction layer. No network/model calls or grading writes.
 (function(root,factory){
- if(typeof module!=='undefined'&&module.exports)module.exports=factory(require('./quiz-annotation-evidence.js'));
- else root.StudyHubQuizAnnotations=factory(root.StudyHubQuizAnnotationEvidence||{});
-})(typeof window!=='undefined'?window:globalThis,function(evidence){
+ if(typeof module!=='undefined'&&module.exports)module.exports=factory(require('./quiz-annotation-evidence.js'),require('./quiz-annotation-expanded.js'));
+ else root.StudyHubQuizAnnotations=factory(root.StudyHubQuizAnnotationEvidence||{},root.StudyHubQuizAnnotationExpanded||{});
+})(typeof window!=='undefined'?window:globalThis,function(evidence,expanded){
  'use strict';
  const clean=s=>String(s||'').replace(/\*\*|==/g,'').replace(/\s+/g,' ').trim();
  const explicitNegative=q=>/(?:不正确|错误|有误|不恰当|不妥|违法|违反[^。？?]{0,12}规定)[^。？?]{0,16}(?:是|有|[？?])|(?:哪|哪些)[^。？?]{0,20}(?:违法|错误|不正确|违反[^。？?]{0,12}规定)/u.test(q.question||'');
@@ -24,21 +24,26 @@
   const cut=s.slice(0,115),stop=Math.max(cut.lastIndexOf('。'),cut.lastIndexOf('；'),cut.lastIndexOf('！'));
   return (stop>=38?cut.slice(0,stop+1):cut)+'…';
  }
+ // Source identity check prevents stale authored annotations after edits.
+ function sourceSignature(q){
+   const norm=s=>String(s??'').trim();
+   const ordered=o=>Object.keys(o||{}).sort().map(k=>[k,norm(o[k])]);
+   const str=JSON.stringify([norm(q.question),ordered(q.options),norm(q.answer),ordered(q.optionAnalysis),norm(q.explanation),q.questionContent||null,q.optionContent||null]);
+   let hash=2166136261;for(let i=0;i<str.length;i++){hash^=str.charCodeAt(i);hash=Math.imul(hash,16777619)}return (hash>>>0).toString(16).padStart(8,'0');
+ }
  function get(q){
-  if(!q||!['single','multiple'].includes(q.type)||!q.options||!q.answer)return {};
-  const keyed=new Set(String(q.answer).match(/[A-E]/g)||[]);
-  const precise=evidence[q.id]?.answer===q.answer?evidence[q.id].options:{};
-  const negative=explicitNegative(q), out={};
-  for(const [k,v] of Object.entries(q.options)){
-   const text=typeof v==='string'?v:'';
-   const researched=precise?.[k];
-   if(Array.isArray(researched)){
-    const notes=researched.filter(n=>Array.isArray(n)&&n.length===2&&typeof n[0]==='string'&&n[0]&&typeof n[1]==='string'&&n[1]&&text.indexOf(n[0])>=0&&text.indexOf(n[0])===text.lastIndexOf(n[0]));
-    if(notes.length){out[k]={kind:'exact',marks:notes.map(([phrase,correction])=>({phrase,correction}))};continue;}
+   if(!q||!['single','multiple','judge'].includes(q.type)||!q.answer)return {};
+   const entry=expanded[q.id]||evidence[q.id];
+   if(!entry||entry.answer!==q.answer||entry.sourceFingerprint&&entry.sourceFingerprint!==sourceSignature(q))return {};
+   const fields=q.type==='judge'?(q.answer==='错'?{stem:q.question}:{}):(q.options||{});
+   const out={};
+   for(const [k,v] of Object.entries(fields)){
+     const text=typeof v==='string'?v:'', researched=entry.options?.[k];
+     if(!Array.isArray(researched))continue;
+     const notes=researched.filter(n=>Array.isArray(n)&&n.length===2&&typeof n[0]==='string'&&n[0]&&typeof n[1]==='string'&&n[1]&&text.indexOf(n[0])>=0&&text.indexOf(n[0])===text.lastIndexOf(n[0]));
+     if(notes.length)out[k]={kind:'exact',marks:notes.map(([phrase,correction])=>({phrase,correction}))};
    }
-   // Unlocated explanations stay in the original analysis section, not on the choices.
-  }
-  return out;
+   return out;
  }
  function segments(text,notes){
   const marks=(notes?.marks||[]).map(m=>({...m,at:text.indexOf(m.phrase)})).filter(m=>m.at>=0&&m.at===text.lastIndexOf(m.phrase)).sort((a,b)=>a.at-b.at);
@@ -51,5 +56,5 @@
   if(offset<text.length)out.push({text:text.slice(offset)});
   return out;
  }
- return Object.freeze({get,segments,directReason,explicitNegative});
+ return Object.freeze({get,segments,directReason,explicitNegative,sourceSignature});
 });

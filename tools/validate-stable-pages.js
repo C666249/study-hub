@@ -198,6 +198,8 @@ const legalCorrection=load('mindmap/chapters/criminal-procedure/book-p221/chapte
 assert.equal(nodesByChapter.get('criminal-procedure/book-p221').get('root-3-4'),'撤销附条件不起诉并起诉，或期满不起诉');
 assert.ok(legalCorrection.nodeTitleAliases?.['root-3-4']?.includes('撤销起诉还是期满不起诉'),'Preserve bookmarked deep link to the exact corrected node');
 console.log('Validated '+Object.keys(links).length+' precise question-to-node links and canonical entries');
+// Keep source-grounded annotation checks in the existing Pages acceptance gate.
+require('./validate-quiz-ink.js');
 if(process.argv[2]==='--prepare'){
  const rev=process.argv[3];assert.match(rev,/^[a-f0-9]{40}$/);
  const {createHash}=require('node:crypto');

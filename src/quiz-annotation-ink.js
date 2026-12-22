@@ -203,27 +203,29 @@
    if(document.fonts&&!document.fonts.check('15px "StudyHub Brush"'))return{placed:0,unplaced:targets.length,waitingFont:true};
    const rect=scope.getBoundingClientRect(),card=scope.closest('#quiz-question-card')||scope;
    if(rect.width<30)return{placed:0,unplaced:targets.length};
-   const stem=card.querySelector('[data-quiz-turn="stem"]')?.getBoundingClientRect(),feedback=card.querySelector('#quiz-answer-feedback')?.getBoundingClientRect();
+   const isStem=scope.matches('[data-quiz-turn="stem"]');
+   const stem=card.querySelector(isStem?'[data-quiz-turn="tags"]':'[data-quiz-turn="stem"]')?.getBoundingClientRect(),feedback=card.querySelector(isStem?'[data-quiz-turn="options"]':'#quiz-answer-feedback')?.getBoundingClientRect();
    // Use the real white space above first option and below last option too.
    const lowerBound=Math.min(0,Math.max(-34,stem?stem.bottom-rect.top+2:-6));
    const upperBound=Math.max(rect.height,Math.min(rect.height+36,feedback?feedback.top-rect.top-3:rect.height+9));
    const plane=document.createElement('div');plane.className='quiz-ink-plane';plane.setAttribute('aria-hidden','true');scope.append(plane);
    const svg=document.createElementNS(NS,'svg');svg.setAttribute('class','quiz-ink-arrows');svg.setAttribute('viewBox','0 0 '+rect.width+' '+rect.height);plane.append(svg);
-   const all=textRects(card,rect).filter(r=>r.y+r.h>=lowerBound-7&&r.y<=upperBound+7),reserved=[],strokes=[],rows=[...scope.querySelectorAll('.quiz-c-option')].map(el=>({el,r:box(el.getBoundingClientRect(),rect),solid:el.matches('.bg-red-50,.bg-green-50')}));
+   const all=textRects(card,rect).filter(r=>r.y+r.h>=lowerBound-7&&r.y<=upperBound+7),reserved=[],strokes=[],rows=isStem?[{el:scope,r:box(rect,rect),solid:false}]:[...scope.querySelectorAll('.quiz-c-option')].map(el=>({el,r:box(el.getBoundingClientRect(),rect),solid:el.matches('.bg-red-50,.bg-green-50')}));
    const circles=targets.flatMap(target=>{const r=document.createRange();r.selectNodeContents(target);return [...r.getClientRects()].filter(r=>r.width>1&&r.height>1).map(r=>({target,r:box(r,rect)}))});
    let placed=0,unplaced=0;const missed=new Map();
    for(const target of targets){
      const fragments=circles.filter(c=>c.target===target).map(c=>c.r);if(!fragments.length){unplaced++;continue}
-     const rowIndex=rows.findIndex(v=>v.el===target.closest('.quiz-c-option'));if(rowIndex<0){unplaced++;continue}
-     const row=rows[rowIndex].r,preferred=rowIndex<(rows.length/2)?'up':'down';
+     const rowIndex=isStem?0:rows.findIndex(v=>v.el===target.closest('.quiz-c-option'));if(rowIndex<0){unplaced++;continue}
+     const row=rows[rowIndex].r,preferred=isStem?'down':rowIndex<(rows.length/2)?'up':'down';
      const note=document.createElement('span');note.className='quiz-ink-caption';note.textContent=compact(target.dataset.inkCorrection);note.title=target.dataset.inkCorrection;note.style.visibility='hidden';plane.append(note);
      const obstacles=[...all,...reserved,...strokes,...circles.filter(c=>c.target!==target).map(c=>({x:c.r.x-3,y:c.r.y-2,w:c.r.w+6,h:c.r.h+4}))];
-     const choices=[],seen=new Set();
+     const choices=[],seen=new Set();let minNoteHeight=100;
      for(const max of [Math.min(260,rect.width-8),Math.min(180,rect.width-8),Math.min(130,rect.width-8)]){
-       note.style.maxWidth=max+'px';const n=note.getBoundingClientRect(),w=n.width,h=n.height;if(w<5||h<5||h>36)continue;
+       note.style.maxWidth=max+'px';const n=note.getBoundingClientRect(),w=n.width,h=n.height;if(w<5||h<5||h>48)continue;minNoteHeight=Math.min(minNoteHeight,h);
        for(const anchor of fragments){
          const ys=[anchor.y-h-10,anchor.y+anchor.h+10,row.y+2,row.y+row.h-h-2,row.y+row.h+1,row.y-h-1,lowerBound,upperBound-h];
-         for(let y=Math.max(lowerBound,row.y-35);y<=Math.min(upperBound-h,row.y+row.h+35);y+=2.5)ys.push(y);
+         const wrapper=rows[rowIndex].el.parentElement,upperRoom=Math.max(35,parseFloat(wrapper?.style.paddingTop)||0),lowerRoom=Math.max(35,parseFloat(wrapper?.style.paddingBottom)||0);
+         for(let y=Math.max(lowerBound,row.y-upperRoom-5);y<=Math.min(upperBound-h,row.y+row.h+lowerRoom+5);y+=2.5)ys.push(y);
          const xs=[anchor.x+anchor.w+6,anchor.x+anchor.w+15,anchor.x+anchor.w-w*.13,anchor.x-w-15,anchor.x+anchor.w-w,anchor.x,rect.width-w-4,4,anchor.x+anchor.w/2-w/2];
          for(let x=4;x<=rect.width-w-4;x+=8)xs.push(x);
          for(const y0 of ys)for(const x0 of xs){
@@ -264,11 +266,20 @@
          if(arc){chosen=c;break}
        }
      }
-     if(!chosen){note.remove();unplaced++;missed.set(rows[rowIndex].el.parentElement,preferred);continue}
+     if(!chosen){
+       note.remove();unplaced++;
+       if(!isStem){
+         const wrapper=rows[rowIndex].el.parentElement,head=fragments[0],tail=fragments.at(-1);
+         const above=head.y-row.y,below=row.y+row.h-tail.y-tail.h;
+         const gapDirection=Math.abs(above-below)<7?preferred:(above<below?'up':'down');
+         missed.set(wrapper,{direction:gapDirection,height:minNoteHeight===100?28:minNoteHeight});
+       }
+       continue;
+     }
      const {nrect,max,solid,direction}=chosen;
      reserved.push(nrect);strokes.push(...arc.boxes);
      note.style.cssText='left:'+nrect.x+'px;top:'+nrect.y+'px;max-width:'+max+'px';note.classList.toggle('ink-over-solid',solid);
-     note.dataset.inkDirection=direction;note.dataset.inkChoice=rows[rowIndex].el.querySelector('.quiz-c-letter')?.textContent||'';
+     note.dataset.inkDirection=direction;note.dataset.inkChoice=isStem?'stem':rows[rowIndex].el.querySelector('.quiz-c-letter')?.textContent||'';
      const path=document.createElementNS(NS,'path');path.setAttribute('d',arc.d);path.setAttribute('pathLength','1');
      path.setAttribute('class','ink-arrow-red');
      // Single crisp stroke. Red on paper; pale yellow on the actual verdict
@@ -290,7 +301,14 @@
      path.dataset.inkChoice=note.dataset.inkChoice;path.dataset.inkLength=arc.length.toFixed(1);path.dataset.inkShaft=arc.shaft;path.dataset.inkHead=arc.head;path.dataset.inkTerminal=arc.terminal.toFixed(2);path.dataset.inkHeadDepth=arc.headDepth;svg.append(path);placed++;
    }
    if(unplaced&&attempt<2&&missed.size){
-     for(const [wrapper,dir] of missed){if(!wrapper)continue;wrapper.dataset.inkGap=String(attempt+1);wrapper.style[dir==='up'?'paddingTop':'paddingBottom']=(attempt===0?'18px':'28px')}
+     // When actual white space has no collision-free route, reserve the
+     // smallest corridor that can contain the real handwritten note and head.
+     // No fake source text, never cover the original word.
+     for(const [wrapper,info] of missed){if(!wrapper)continue;
+       const size=attempt===0?Math.min(42,Math.max(26,Math.ceil(info.height+13))):Math.min(56,Math.max(38,Math.ceil(info.height+24)));
+       wrapper.dataset.inkGap=String(attempt+1);wrapper.style.paddingTop='';wrapper.style.paddingBottom='';
+       wrapper.style[info.direction==='up'?'paddingTop':'paddingBottom']=size+'px';
+     }
      return place(scope,attempt+1);
    }
    if(attempt===2&&unplaced&&[...missed].some(([w])=>w?.dataset.inkGap)){

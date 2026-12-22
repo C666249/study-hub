@@ -671,8 +671,9 @@ body.hub-dark .criminal-topic-pools button:disabled{background:transparent;color
 <script src="../mindmap/question-links.js"></script>
 <script src="/study-hub/src/criminal-procedure-topics.js"></script>
 <script src="/study-hub/src/quiz-annotation-evidence.js"></script>
-<script src="/study-hub/src/quiz-annotations.js?v=ink-2"></script>
-<script src="/study-hub/src/quiz-annotation-ink.js?v=ink-5"></script>
+<script src="/study-hub/src/quiz-annotation-expanded.js?v=bank1"></script>
+<script src="/study-hub/src/quiz-annotations.js?v=bank1"></script>
+<script src="/study-hub/src/quiz-annotation-ink.js?v=bank1"></script>
 <link rel="stylesheet" href="src/navigation.css">
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
 <script>mermaid.initialize({startOnLoad:false,theme:"neutral",securityLevel:"loose"});</script>
@@ -880,7 +881,7 @@ html.quiz-textbook-open{overflow:hidden;overscroll-behavior:none}
 @media (forced-colors:active){#quiz-screen #quiz-question-area .quiz-c-option:is(.bg-green-50,.bg-red-50,[data-multi-key][aria-pressed=true]:not(:disabled)){outline:2px solid Highlight;color:ButtonText;text-shadow:none}#quiz-screen #quiz-question-area .quiz-c-option .quiz-c-letter{color:ButtonText}}
 /* The annotation plane is independent of the grading/fill plane. */
 #quiz-screen .content-text:has(.quiz-annotation-target){position:relative}
-@font-face{font-family:"StudyHub Brush";src:url("/study-hub/assets/annotation-font/brush-annotation.woff") format("woff");font-display:block;font-style:normal;font-weight:400}
+@font-face{font-family:"StudyHub Brush";src:url("/study-hub/assets/annotation-font/brush-annotation.woff?v=bank1") format("woff");font-display:block;font-style:normal;font-weight:400}
 
 #quiz-screen{--annotation-ink:#c52b43;--annotation-correct:#194fa5;--annotation-paper:#fff8f6;--annotation-note:#6b4853}
 body.hub-dark #quiz-screen{--annotation-ink:#ff8b98;--annotation-correct:#8fcaff;--annotation-paper:#402c32;--annotation-note:#e0b9c0}
@@ -894,7 +895,7 @@ body.hub-dark #quiz-screen{--annotation-ink:#ff8b98;--annotation-correct:#8fcaff
    introduce a white patch or change the red/green card itself. */
 #quiz-question-card .quiz-c-option:is(.bg-red-50,.bg-green-50){--annotation-ink:#fff4aa}
 #quiz-question-card[data-annotation-visible=true] .quiz-c-option:is(.bg-red-50,.bg-green-50) .quiz-annotation-target{color:var(--annotation-ink)!important;text-shadow:none}
-#quiz-question-card [data-quiz-turn="options"]{position:relative;overflow:visible}
+#quiz-question-card [data-quiz-turn="options"],#quiz-question-card [data-quiz-turn="stem"]{position:relative;overflow:visible}
 #quiz-question-card .quiz-ink-plane{position:absolute;inset:0;margin:0!important;z-index:7;pointer-events:none;overflow:visible;opacity:0;transition:opacity .25s ease}
 #quiz-question-card[data-annotation-visible=true] .quiz-ink-plane{opacity:1}
 .quiz-ink-plane .quiz-ink-arrows{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -3366,8 +3367,23 @@ function renderQuizAnnotatedLine(text,note){
 }
 // Paint one short underline per actual wrapped text fragment, below glyphs. No duplicate text and no
 // inline-block reflow: hiding removes only the annotation plane.
+const quizInkGeometrySignatures=new WeakMap();
+function quizInkGeometrySignature(card){
+    const root=card.getBoundingClientRect(),snap=n=>Math.round(n*2)/2;
+    const ranges=[...card.querySelectorAll('.quiz-annotation-target')].map(node=>{
+        const range=document.createRange();range.selectNodeContents(node);
+        return [node.textContent,node.dataset.inkCorrection,[...range.getClientRects()].map(r=>[snap(r.left-root.left),snap(r.top-root.top),snap(r.width),snap(r.height)])];
+    });
+    return JSON.stringify([snap(root.width),document.fonts?.check('15px "StudyHub Brush"'),ranges]);
+}
 function layoutQuizAnnotationCircles(){
     if(!quizAnnotationLab||currentView!=='quiz')return;
+    const inkCard=document.getElementById('quiz-question-card');
+    if(!inkCard?.querySelector('.quiz-annotation-target'))return;
+    const signature=quizInkGeometrySignature(inkCard);
+    // The settle callback does not re-route or re-draw unchanged geometry;
+    // a new card/resize/font-completion still recalculates the real positions.
+    if(quizInkGeometrySignatures.get(inkCard)===signature&&inkCard.querySelector('.quiz-annotation-underline')&&inkCard.querySelector('.quiz-ink-plane'))return;
     for(const host of document.querySelectorAll('#quiz-question-card .content-text:has(.quiz-annotation-target)')){
         host.querySelectorAll('.quiz-annotation-glyph').forEach(el=>el.remove());
         const box=host.getBoundingClientRect();if(!box.width)continue;
@@ -3388,16 +3404,24 @@ function layoutQuizAnnotationCircles(){
     }
     const scope=document.querySelector('#quiz-question-card [data-quiz-turn="options"]');
     if(scope)window.StudyHubAnnotationInk?.place(scope);
+    const stem=document.querySelector('#quiz-question-card [data-quiz-turn="stem"]');
+    if(stem?.querySelector('.quiz-annotation-target'))window.StudyHubAnnotationInk?.place(stem);
+    quizInkGeometrySignatures.set(inkCard,quizInkGeometrySignature(inkCard));
 }
-let quizAnnotationLayoutFrame=0,quizAnnotationSettleTimer=0;
+let quizAnnotationLayoutFrame=0,quizAnnotationSettleTimer=0,quizAnnotationFontPromise=null;
 function refreshQuizAnnotationLayout(){
     if(!quizAnnotationLab)return;
+    // Load the expanded calligraphy glyph set only when the current answered
+    // question actually has a verified annotation, not on the homepage.
+    if(!quizAnnotationFontPromise&&document.fonts&&document.querySelector('#quiz-question-card .quiz-annotation-target')){
+        quizAnnotationFontPromise=document.fonts.load('15px "StudyHub Brush"','酌定义务执行机关').then(()=>{if(currentView==='quiz')refreshQuizAnnotationLayout();}).catch(()=>{quizAnnotationFontPromise=null;});
+    }
     cancelAnimationFrame(quizAnnotationLayoutFrame);clearTimeout(quizAnnotationSettleTimer);
     quizAnnotationLayoutFrame=requestAnimationFrame(layoutQuizAnnotationCircles);
     quizAnnotationSettleTimer=setTimeout(layoutQuizAnnotationCircles,420);
 }
 window.addEventListener('resize',refreshQuizAnnotationLayout);
-if(quizAnnotationLab&&document.fonts)document.fonts.load('15px "StudyHub Brush"','酌定义务执行机关').then(refreshQuizAnnotationLayout).catch(()=>{});
+
 function syncQuizAnnotationControl(){
     const card=document.getElementById('quiz-question-card'),eye=document.getElementById('quiz-annotation-eye');
     if(!card||!eye)return;
@@ -3451,7 +3475,7 @@ function renderQuiz() {
     const typeLabels = {judge:'判断',single:'单选',multiple:'多选',short:'简答'};
     const typeColors = {judge:{bg:'bg-purple-50',text:'text-purple-600'},single:{bg:'bg-blue-50',text:'text-blue-600'},multiple:{bg:'bg-green-50',text:'text-green-600'},short:{bg:'bg-orange-50',text:'text-orange-600'}};
     const tc = typeColors[q.type] || typeColors.single;
-    const questionBody = renderContentBlocks(q.questionContent, q.question || '', {eager:true,priority:true});
+    const questionBody = renderContentBlocks(q.questionContent, q.question || '', {eager:true,priority:true,annotation:annotationNotes.stem});
     const hasExplanation = !!q.explanation || (Array.isArray(q.explanationContent) && q.explanationContent.length > 0);
     const hasDetail = !!q.detail || (Array.isArray(q.detailContent) && q.detailContent.length > 0);
     const explanationBody = Array.isArray(q.explanationContent) && q.explanationContent.length > 0
