@@ -6,6 +6,8 @@ on:
     branches: [master]
     paths:
       - 'android/app/build.gradle.kts'
+      - '.github/workflows/studyhub-android-release.yml'
+      - 'tools/validate-android-agent-ime.py'
 
 permissions:
   contents: write
@@ -42,8 +44,18 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Install WebView DevTools QA dependency
-        run: python3 -m pip install websocket-client==1.8.0
+      - name: Prepare deterministic WebView QA resources
+        run: |
+          set -euo pipefail
+          python3 -m pip install websocket-client==1.8.0
+          mkdir -p android-ime-deps
+          # Download the real libraries used by the checked-in production HTML.
+          # Android CDP serves these bytes and the exact checkout at its real
+          # HTTPS origin; emulator connectivity/Pages propagation cannot race QA.
+          curl --fail --location --retry 3 --max-time 120 https://cdn.tailwindcss.com -o android-ime-deps/tailwind.js
+          curl --fail --location --retry 3 --max-time 120 https://cdn.jsdelivr.net/npm/marked/marked.min.js -o android-ime-deps/marked.js
+          curl --fail --location --retry 3 --max-time 120 https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js -o android-ime-deps/mermaid.js
+          sha256sum android-ime-deps/*.js
       - name: Verify real system keyboard layout on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
