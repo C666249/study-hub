@@ -789,9 +789,20 @@ html.quiz-answer-in-place{overflow-anchor:none}
 #quiz-screen .quiz-answer-actions{display:grid;grid-template-columns:1fr auto 1fr;column-gap:8px;row-gap:0}
 #quiz-screen .quiz-meta-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .quiz-meta-badges{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0;flex:1}
-.quiz-meta-actions{display:flex;align-items:center;gap:8px;flex-shrink:0;min-height:22px}
-.quiz-wrong-count{font-size:11px;color:#dc2626;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
-.quiz-wrong-count b{font-size:13px;font-weight:700}
+.quiz-meta-actions{display:flex;align-items:center;gap:8px;flex-shrink:0;min-height:22px;position:relative}
+.quiz-wrong-count{min-width:24px;min-height:26px;display:inline-grid;place-items:center;padding:0 2px;border:0;background:none;color:#dc2626;font-size:14px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;cursor:pointer}
+.hub-dark .quiz-wrong-count{color:#ff7676}
+.quiz-wrong-history-open{position:relative;z-index:12}
+#quiz-wrong-history{position:absolute;right:0;top:calc(100% + 8px);z-index:6;width:158px;max-width:calc(100vw - 36px);padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--q-paper) 96%,var(--q-blue));color:var(--q-ink);box-shadow:0 5px 23px rgba(37,53,75,.15);border:1px solid var(--q-line);transform-origin:80% 0;animation:wrong-history-enter 180ms cubic-bezier(.2,.75,.25,1) both}
+#quiz-wrong-history h3{font-size:12px;font-weight:650;color:var(--q-muted);margin:0 0 8px}
+#quiz-wrong-history ol{list-style:none;margin:0;padding:0;max-height:clamp(90px,32vh,250px);overflow:auto;overscroll-behavior:contain}
+#quiz-wrong-history li{display:flex;gap:6px;align-items:baseline;font-size:13px;line-height:1.6;padding:2px 0;font-variant-numeric:tabular-nums}
+#quiz-wrong-history li span{white-space:nowrap;flex-shrink:0}
+#quiz-wrong-history li strong{color:var(--quiz-wrong);overflow-wrap:anywhere;font-weight:650}
+#quiz-wrong-history li .history-unknown{font-size:11px;color:var(--q-muted);font-weight:400}
+#quiz-wrong-history p{font-size:12px;color:var(--q-muted);margin:0}
+@keyframes wrong-history-enter{from{opacity:0;transform:translateY(-4px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){#quiz-wrong-history{animation:none}}
 #quiz-favorite-button{display:inline-flex;align-items:center;gap:3px;font-size:12px;line-height:18px;font-weight:600;white-space:nowrap;border:0;background:none;padding:2px 0;cursor:pointer}
 #quiz-favorite-button[aria-pressed="false"] span{filter:grayscale(1);opacity:.65}
 #quiz-favorite-button[aria-pressed="true"] span{filter:none;opacity:1}
@@ -1049,10 +1060,29 @@ function seedWrongAttempts(){
 }
 function wrongAttemptCount(qid){const n=readStudyMap(wrongAttemptKey())[qid];return Number.isSafeInteger(n)&&n>0?n:0;}
 function latestWrongKey(){return 'studyhub_latest_wrong_'+currentSubject;}
+function wrongHistoryKey(){return 'studyhub_wrong_history_v1_'+currentSubject;}
+// Sparse ordinal -> actual submitted answer. Older versions did not store a
+// sequence. Keep recovered last-known answer only; never reconstruct guesses.
+function wrongHistoryFor(qid){
+    const all=readStudyMap(wrongHistoryKey()),existing=all[qid];
+    if(existing&&typeof existing==='object'&&!Array.isArray(existing))return {...existing};
+    const history={},count=wrongAttemptCount(qid);
+    if(!count)return history;
+    const recent=readStudyMap(latestWrongKey())[qid];
+    if(typeof recent==='string'&&recent)history[count]=recent;
+    else if(count===1){
+        const q=ALL_QUESTIONS.find(x=>x.id===qid),saved=readStudyMap(STORAGE_KEY)[qid];
+        if(q&&!reviewOnly(q)&&typeof saved==='string'&&saved&&!isAnswerCorrect(saved,q.answer,q.type))history[1]=saved;
+    }
+    return history;
+}
 function recordWrongAttempt(qid,answer){
-    const key=wrongAttemptKey(),counts=readStudyMap(key);
-    counts[qid]=Math.min(Number.MAX_SAFE_INTEGER,wrongAttemptCount(qid)+1);
-    localStorage.setItem(key,JSON.stringify(counts));
+    const key=wrongAttemptKey(),counts=readStudyMap(key),history=wrongHistoryFor(qid);
+    const next=Math.min(Number.MAX_SAFE_INTEGER,wrongAttemptCount(qid)+1);
+    history[next]=answer;
+    const all=readStudyMap(wrongHistoryKey());all[qid]=history;
+    localStorage.setItem(wrongHistoryKey(),JSON.stringify(all));
+    counts[qid]=next;localStorage.setItem(key,JSON.stringify(counts));
     const recent=readStudyMap(latestWrongKey());recent[qid]=answer;localStorage.setItem(latestWrongKey(),JSON.stringify(recent));
 }
 // A redo round owns its answers and cursor, scoped by subject and drill filters.
@@ -1980,6 +2010,7 @@ function quizSwipeAxis(dx,dy){
     return x>0&&y<=x*QUIZ_SWIPE_SLOPE?'x':'y';
 }
 function quizSwipeEligible(e){
+    if(document.getElementById('quiz-wrong-history'))return false;
     const screen=document.getElementById('quiz-screen');
     if(!screen||!screen.contains(e.target))return false;
     if(document.getElementById('qnav-overlay')||document.getElementById('image-viewer')||aiChatOpen)return false;
@@ -2244,6 +2275,7 @@ function restoreRoute(s){
 }
 function clearRouteOverlays(instant=false){
     dismissQuizDisputeToast();
+    dismissWrongHistory();
     dismissSubjectReset();
     window.StudyHubKnowledgeNotesView?.dismissImport?.(instant);
     window.StudyHubUnifiedAgent?.routeClosed();
@@ -2587,6 +2619,7 @@ function prepareQuizReadingCascade(card){
 }
 // Keep the sticky chrome mounted; update only the question and navigation values.
 function turnQuizQuestion(index){
+    if(document.getElementById('quiz-wrong-history')){closeWrongHistory();return;}
     if(currentView!=='quiz'||!Number.isInteger(index)||index<0||index>=questionList.length||index===currentQuestionIndex)return;
     dismissQuizDisputeToast();
     currentQuestionIndex=index;currentMultipleSelections={};persistRedoRound();
@@ -2684,6 +2717,57 @@ function submitAnswer(qid, answer) {
     }
 }
 
+function dismissWrongHistory(){
+    const panel=document.getElementById('quiz-wrong-history');
+    panel?.closest('[data-quiz-turn="tags"]')?.classList.remove('quiz-wrong-history-open');
+    panel?.remove();
+    document.getElementById('quiz-wrong-count')?.setAttribute('aria-expanded','false');
+}
+function closeWrongHistory(){
+    dismissWrongHistory();closeRouteOverlay('quiz-wrong-history');
+}
+function toggleWrongHistory(button){
+    if(document.getElementById('quiz-wrong-history')){closeWrongHistory();return;}
+    if(currentView!=='quiz'||history.state?.modal)return;
+    const q=questionList[currentQuestionIndex];if(!q)return;
+    const count=wrongAttemptCount(q.id),records=wrongHistoryFor(q.id);
+    const panel=document.createElement('section');
+    panel.id='quiz-wrong-history';panel.setAttribute('aria-label','历史错误选择');
+    const title=document.createElement('h3');title.textContent='历史错误选择';panel.append(title);
+    if(!count){
+        const empty=document.createElement('p');empty.textContent='暂无错误记录';panel.append(empty);
+    }else{
+        const list=document.createElement('ol');
+        // Display every genuine ordinal; very large old gaps are summarized
+        // without allocating thousands of placeholder DOM nodes.
+        const recorded=Object.keys(records).map(Number).filter(n=>Number.isSafeInteger(n)&&n>=1&&n<=count&&typeof records[n]==='string'&&records[n]).sort((a,b)=>a-b);
+        const add=(label,value,unknown=false)=>{
+            const row=document.createElement('li'),time=document.createElement('span'),answer=document.createElement('strong');
+            time.textContent=label;answer.textContent=value;if(unknown)answer.className='history-unknown';
+            row.append(time,answer);list.append(row);
+        };
+        let from=1;
+        const gap=(start,end)=>{
+            if(end<start)return;
+            if(end-start>=20){add(start+'–'+end+'次：','旧版未记录',true);return;}
+            for(let n=start;n<=end;n++)add(n+'次：','旧版未记录',true);
+        };
+        for(const n of recorded){gap(from,n-1);add(n+'次：',records[n]);from=n+1;}
+        gap(from,count);panel.append(list);
+    }
+    button.parentElement.append(panel);
+    button.closest('[data-quiz-turn="tags"]')?.classList.add('quiz-wrong-history-open');
+    button.setAttribute('aria-expanded','true');
+    openRouteOverlay('quiz-wrong-history');
+}
+document.addEventListener('click',e=>{
+    const panel=document.getElementById('quiz-wrong-history');
+    if(!panel||panel.contains(e.target)||e.target.closest?.('#quiz-wrong-count'))return;
+    e.preventDefault();e.stopImmediatePropagation();closeWrongHistory();
+},true);
+document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&document.getElementById('quiz-wrong-history')){e.preventDefault();closeWrongHistory();document.getElementById('quiz-wrong-count')?.focus({preventScroll:true});}
+});
 function toggleFavorite(qid) {
     const favs = getFavorites();
     const idx = favs.indexOf(qid);
@@ -3640,7 +3724,7 @@ function renderQuiz() {
                     <span class="px-2 py-0.5 ${tc.bg} ${tc.text} rounded-full text-xs font-bold">${typeLabels[q.type]||q.type}</span>
                     ${displayTags.map(t => '<span class="px-2 py-0.5 bg-red-50 text-red-400 rounded-full text-xs">'+escapeContentHtml(t)+'</span>').join('')}
                 </div><div class="quiz-meta-actions">
-                    <span class="quiz-wrong-count" title="累计答错次数（旧记录仅保留可确认的最低次数）" aria-label="累计答错 ${wrongAttemptCount(q.id)} 次">错 <b>${wrongAttemptCount(q.id)}</b></span>
+                    <button type="button" id="quiz-wrong-count" class="quiz-wrong-count" title="查看历史错误选择" aria-label="累计答错 ${wrongAttemptCount(q.id)} 次，查看历史错误选择" aria-expanded="false" aria-controls="quiz-wrong-history" onclick="toggleWrongHistory(this)">${wrongAttemptCount(q.id)}</button>
                     <button type="button" id="quiz-favorite-button" aria-pressed="${isFav}" aria-label="${isFav?'取消收藏':'收藏'}" onclick="toggleFavorite('${escapeContentHtml(q.id)}')" class="${isFav?'text-amber-500':'text-gray-400'}"><span aria-hidden="true">⭐</span>收藏</button>
                 </div></div>
 
@@ -3840,6 +3924,10 @@ function importData(input) {
                 if(k.startsWith('studyhub_wrong_counts_')){
                     const merged=readStudyMap(k),incoming=JSON.parse(backup[k]||'{}');
                     for(const [id,n] of Object.entries(incoming||{}))if(Number.isSafeInteger(n)&&n>0)merged[id]=Math.max(Number(merged[id])||0,n);
+                    localStorage.setItem(k,JSON.stringify(merged));
+                }else if(k.startsWith('studyhub_wrong_history_v1_')){
+                    const merged=readStudyMap(k),incoming=JSON.parse(backup[k]||'{}');
+                    for(const [id,records] of Object.entries(incoming||{}))if(records&&typeof records==='object'&&!Array.isArray(records))merged[id]={...records,...(merged[id]||{})};
                     localStorage.setItem(k,JSON.stringify(merged));
                 }else localStorage.setItem(k, backup[k]);
             });

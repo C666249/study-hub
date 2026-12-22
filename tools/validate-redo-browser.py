@@ -43,7 +43,7 @@ with sync_playwright() as pw:
   assert page.locator('#quiz-favorite-button').get_attribute('aria-pressed')=='true'
   page.locator('.option-btn').nth(0).click()
   page.wait_for_timeout(700)
-  assert page.locator('.quiz-wrong-count b').inner_text()=='1'
+  assert page.locator('#quiz-wrong-count').inner_text()=='1'
   assert page.evaluate("localStorage.getItem(STORAGE_KEY)")==original
   assert page.locator('.quiz-annotation-target').count()>0
   box=page.locator('#quiz-favorite-button').bounding_box();card=page.locator('#quiz-question-card').bounding_box()
@@ -60,10 +60,10 @@ with sync_playwright() as pw:
   assert page.evaluate("currentQuestionIndex===1&&getAnsweredCount()===1")
   page.locator('#quiz-prev-button').click()
   assert page.evaluate("userAnswers[questionList[0].id]")=='A'
-  assert page.locator('.quiz-wrong-count b').inner_text()=='1'
+  assert page.locator('#quiz-wrong-count').inner_text()=='1'
   # Refresh/reveal/revisit must not increment.
   page.evaluate("submitAnswer(questionList[0].id,'A')")
-  assert page.locator('.quiz-wrong-count b').inner_text()=='1'
+  assert page.locator('#quiz-wrong-count').inner_text()=='1'
   page.get_by_role('button',name='← 返回',exact=True).click()
   page.wait_for_function("currentView==='home'")
   page.evaluate('hw=>startPractice({hw,shuffle:false})',hw)
@@ -74,13 +74,21 @@ with sync_playwright() as pw:
   page.evaluate('hw=>startPractice({hw,wrongOnly:true,resetWrong:true})',hw)
   idx=page.evaluate('id=>questionList.findIndex(q=>q.id===id)',qid);assert idx>=0
   page.evaluate('idx=>turnQuizQuestion(idx)',idx)
-  page.locator('.option-btn').nth(0).click()
-  assert page.locator('.quiz-wrong-count b').inner_text()=='2'
+  page.locator('.option-btn').nth(1).click()
+  assert page.locator('#quiz-wrong-count').inner_text()=='2'
+  page.locator('#quiz-wrong-count').click()
+  page.wait_for_selector('#quiz-wrong-history')
+  assert page.locator('#quiz-wrong-history li').all_text_contents()==['1次：A','2次：B']
+  page.wait_for_timeout(250)
+  b=page.locator('#quiz-wrong-history').bounding_box()
+  assert b['x']>=0 and b['x']+b['width']<=width
+  page.screenshot(path=str(captures/f'{width}-wrong-history.png'))
+  page.go_back();page.wait_for_function("currentView==='quiz'&&!document.getElementById('quiz-wrong-history')&&!history.state.modal")
   page.get_by_role('button',name='← 返回',exact=True).click();page.wait_for_function("currentView==='home'")
   page.evaluate('hw=>startPractice({hw,wrongOnly:true,resetWrong:true})',hw)
   page.evaluate('id=>turnQuizQuestion(questionList.findIndex(q=>q.id===id))',qid)
   page.locator('.option-btn').nth(2).click()
-  assert page.locator('.quiz-wrong-count b').inner_text()=='2'
+  assert page.locator('#quiz-wrong-count').inner_text()=='2'
   assert page.evaluate('id=>!getWrongQuestions().includes(id)',qid)
   assert page.evaluate("localStorage.getItem(STORAGE_KEY)")==original
   page.get_by_role('button',name='← 返回',exact=True).click();page.wait_for_function("currentView==='home'")
@@ -91,8 +99,42 @@ with sync_playwright() as pw:
   page.get_by_role('button',name='再重做一轮',exact=True).click()
   page.wait_for_function("currentView==='quiz'&&getAnsweredCount()===0")
   assert page.evaluate("localStorage.getItem(STORAGE_KEY)")==original
-  assert page.locator('.quiz-wrong-count b').inner_text()=='2'
+  assert page.locator('#quiz-wrong-count').inner_text()=='2'
   assert page.evaluate("localStorage.getItem('studyhub_progress_治安管理学')")==json.dumps({'keep':'A'},separators=(',',':'))
-  print(f'{width}px: original preserved, round saved after reload, wrong attempts 1→2→2, favorite shared, explicit new round, subject isolation',flush=True)
+  page.locator('#quiz-wrong-count').click()
+  assert page.locator('#quiz-wrong-history li').all_text_contents()==['1次：A','2次：B']
+  page.locator('#quiz-wrong-count').click()
+  page.wait_for_function("!history.state.modal")
+  # New unanswered question and old count-only migration.
+  page.evaluate("turnQuizQuestion(1)")
+  assert page.locator('#quiz-wrong-count').inner_text()=='1'
+  page.locator('#quiz-wrong-count').click()
+  assert '1次：' in page.locator('#quiz-wrong-history li').text_content()
+  page.locator('#quiz-wrong-count').click();page.wait_for_function("!history.state.modal")
+  page.evaluate("turnQuizQuestion(2)")
+  page.evaluate("()=>{const q=questionList[2];let c=readStudyMap(wrongAttemptKey());c[q.id]=3;localStorage.setItem(wrongAttemptKey(),JSON.stringify(c));let w=readStudyMap(latestWrongKey());w[q.id]='D';localStorage.setItem(latestWrongKey(),JSON.stringify(w));render()}")
+  page.locator('#quiz-wrong-count').click()
+  assert page.locator('#quiz-wrong-history li').all_text_contents()==['1次：旧版未记录','2次：旧版未记录','3次：D']
+  page.locator('.option-btn').first.click(position={'x':10,'y':10})
+  page.wait_for_function("!history.state.modal")
+  assert page.evaluate("getAnsweredCount()===0")
+  # Multiple selections preserve exactly the submitted letters, not toggles.
+  mi=page.evaluate("questionList.findIndex(q=>q.type==='multiple'&&q.answer.length>1)")
+  assert mi>=0
+  page.evaluate('i=>turnQuizQuestion(i)',mi)
+  page.locator('#quiz-wrong-count').click();assert page.locator('#quiz-wrong-history p').inner_text()=='暂无错误记录'
+  page.locator('#quiz-wrong-count').click();page.wait_for_function("!history.state.modal")
+  page.locator('.option-btn[data-multi-key]').first.click()
+  assert page.locator('#quiz-wrong-count').inner_text()=='0'
+  page.locator('#quiz-multi-confirm').click()
+  page.locator('#quiz-wrong-count').click()
+  assert page.locator('#quiz-wrong-history li').all_text_contents()==['1次：A']
+  page.locator('#quiz-wrong-count').click();page.wait_for_function("!history.state.modal")
+  page.reload(wait_until='domcontentloaded');page.wait_for_function("currentSubject==='管理学'&&ALL_QUESTIONS.length===425&&currentView==='home'")
+  page.evaluate('hw=>startPractice({hw,redo:true})',hw)
+  page.evaluate("turnQuizQuestion(0)")
+  page.locator('#quiz-wrong-count').click()
+  assert page.locator('#quiz-wrong-history li').all_text_contents()==['1次：A','2次：B']
+  print(f'{width}px: original preserved, round saved after reload, wrong attempts 1→2→2, favorite shared, explicit new round, subject isolation; history A/B, legacy gaps, multiple submission, Back and refresh verified',flush=True)
   page.close()
  browser.close()
