@@ -82,7 +82,50 @@
  }
  const strokeClear=(points,obstacles)=>points.every((p,i)=>!i||!obstacles.some(r=>segmentHits(points[i-1],p,r)));
  const pathBoxes=(points)=>points.slice(1).map((p,i)=>({x:Math.min(p.x,points[i].x)-1.3,y:Math.min(p.y,points[i].y)-1.3,w:Math.abs(p.x-points[i].x)+2.6,h:Math.abs(p.y-points[i].y)+2.6}));
- function route(anchor,note,obstacles,minLength=11){
+ // Natural pen motion: exit the circled term near the note, turn once,
+ // and finish on the facing note edge. Never select a long U-shaped detour.
+ function route(anchor,note,obstacles,minLength=13,direction='side'){
+   const ac=center(anchor),bc=center(note),blockers=[...obstacles,note];
+   const clear=pts=>strokeClear(pts,blockers),vertical=direction!=='side',sign=direction==='up'?-1:1;
+   const edgeY=sign<0?anchor.y-4:anchor.y+anchor.h+4;
+   const ports=vertical?[
+     {x:clamp(bc.x,anchor.x+3,anchor.x+anchor.w-3),y:edgeY,kind:'edge'},
+     ...[.78,.52,.24,.94].map(t=>({x:anchor.x+anchor.w*t,y:edgeY,kind:'edge'})),
+     {x:anchor.x+anchor.w+4,y:ac.y,kind:'right'},
+     {x:anchor.x-4,y:ac.y,kind:'left'}
+   ]:[{...boundary(anchor,bc,4),kind:'edge'},{x:anchor.x+anchor.w+4,y:ac.y,kind:'right'},{x:anchor.x-4,y:ac.y,kind:'left'},{x:ac.x,y:anchor.y-4,kind:'edge'},{x:ac.x,y:anchor.y+anchor.h+4,kind:'edge'}];
+   // Downwards arrows point to the top of the writing, upward arrows to its
+   // bottom. A small offset in x is natural, but a reversed arrowhead is not.
+   const ends=vertical?[.11,.28,.48,.68,.87].map(t=>({x:note.x+note.w*t,y:sign<0?note.y+note.h+4:note.y-4}))
+     :[{...boundary(note,ac,4)},{x:bc.x,y:note.y-4},{x:bc.x,y:note.y+note.h+4}];
+   let best=null;
+   for(const a of ports)for(const b of ends){
+     const dx=b.x-a.x,dy=b.y-a.y,straight=Math.hypot(dx,dy);
+     if(straight<minLength||straight>74)continue;
+     if(vertical&&dy*sign<6)continue;
+     // A side exit must initially travel outward, not fold back into the word.
+     if(a.kind==='right'&&dx<3||a.kind==='left'&&dx>-3)continue;
+     const controls=vertical?[
+       {x:b.x,y:a.y+dy*.13},
+       {x:a.x+dx*.78,y:a.y+dy*.28},
+       {x:a.x+dx*.54+(Math.abs(dx)<6?4:0),y:a.y+dy*.32}
+     ]:[{x:a.x+dx*.68,y:b.y},{x:a.x+dx*.5,y:a.y+dy*.25}];
+     for(const c of controls){
+       const tx=b.x-c.x,ty=b.y-c.y,tan=Math.hypot(tx,ty)||1,ux=tx/tan,uy=ty/tan;
+       if(vertical&&uy*sign<.60)continue;
+       if(a.kind==='right'&&c.x<a.x+.8||a.kind==='left'&&c.x>a.x-.8)continue;
+       const pts=[a];let length=0;for(let i=1;i<=24;i++){const t=i/24,u=1-t,p={x:u*u*a.x+2*u*t*c.x+t*t*b.x,y:u*u*a.y+2*u*t*c.y+t*t*b.y};length+=Math.hypot(p.x-pts.at(-1).x,p.y-pts.at(-1).y);pts.push(p)}
+       if(length>79||length>straight*1.17)continue;
+       const p={x:b.x-6.2*ux-3.3*uy,y:b.y-6.2*uy+3.3*ux},q={x:b.x-6.2*ux+3.3*uy,y:b.y-6.2*uy-3.3*ux};
+       if(!clear(pts)||!clear([p,b,q]))continue;
+       const score=length+Math.max(0,19-length)*1.45+(a.kind==='left'?8:0)+(vertical?Math.abs(ux)*4:0);
+       if(!best||score<best.score)best={a,b,ctl:c,length,score,d:'M'+a.x+' '+a.y+' Q'+c.x+' '+c.y+' '+b.x+' '+b.y+' M'+p.x+' '+p.y+' L'+b.x+' '+b.y+' L'+q.x+' '+q.y,boxes:[...pathBoxes(pts),...pathBoxes([p,b,q])]};
+     }
+   }
+   return best;
+ }
+ // Dense wrapped text may need a short safe side exit after the natural path search.
+ function routeDense(anchor,note,obstacles,minLength=10){
    const ac=center(anchor),bc=center(note);
    const a0=boundary(anchor,bc,4),b0=boundary(note,a0,5);
    const ports=[a0,{x:ac.x,y:anchor.y-4},{x:ac.x,y:anchor.y+anchor.h+4},{x:anchor.x-4,y:ac.y},{x:anchor.x+anchor.w+4,y:ac.y}];
@@ -98,11 +141,13 @@
      if(ux*toward.x+uy*toward.y<.25*Math.hypot(toward.x,toward.y))return null;
      const p={x:b.x-7*ux-3.7*uy,y:b.y-7*uy+3.7*ux},q={x:b.x-7*ux+3.7*uy,y:b.y-7*uy-3.7*ux};
      if(!clear([p,b,q]))return null;
-     return{a,b,ctl,d:d+' M'+p.x+' '+p.y+' L'+b.x+' '+b.y+' L'+q.x+' '+q.y,boxes:[...pathBoxes(body),...pathBoxes([p,b,q])]};
+     const length=body.slice(1).reduce((sum,p,i)=>sum+Math.hypot(p.x-body[i].x,p.y-body[i].y),0);
+     if(length>70||length<9||length>Math.hypot(b.x-a.x,b.y-a.y)*1.35)return null;
+     return{a,b,ctl,length,score:length+12,d:d+' M'+p.x+' '+p.y+' L'+b.x+' '+b.y+' L'+q.x+' '+q.y,boxes:[...pathBoxes(body),...pathBoxes([p,b,q])]};
    }
    for(const a of ports)for(const b of ends){
      const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);if(len<minLength)continue;
-     const bend=clamp(len*.28,5,18);
+     const bend=clamp(len*.22,4,14);
      for(const shift of [bend,-bend,bend*.5,-bend*.5,2,-2]){
        const c={x:(a.x+b.x)/2-dy/len*shift,y:(a.y+b.y)/2+dx/len*shift};
        const pts=[a];for(let i=1;i<=22;i++){const t=i/22,u=1-t;pts.push({x:u*u*a.x+2*u*t*c.x+t*t*b.x,y:u*u*a.y+2*u*t*c.y+t*t*b.y})}
@@ -151,7 +196,7 @@
        for(const anchor of fragments){
          const ys=[anchor.y-h-10,anchor.y+anchor.h+10,row.y+2,row.y+row.h-h-2,row.y+row.h+1,row.y-h-1,lowerBound,upperBound-h];
          for(let y=Math.max(lowerBound,row.y-35);y<=Math.min(upperBound-h,row.y+row.h+35);y+=2.5)ys.push(y);
-         const xs=[anchor.x+anchor.w+15,anchor.x-w-15,anchor.x+anchor.w-w,anchor.x,rect.width-w-4,4,anchor.x+anchor.w/2-w/2];
+         const xs=[anchor.x+anchor.w+6,anchor.x+anchor.w+15,anchor.x+anchor.w-w*.13,anchor.x-w-15,anchor.x+anchor.w-w,anchor.x,rect.width-w-4,4,anchor.x+anchor.w/2-w/2];
          for(let x=4;x<=rect.width-w-4;x+=8)xs.push(x);
          for(const y0 of ys)for(const x0 of xs){
            const x=clamp(x0,3,rect.width-w-3),y=y0;if(y<lowerBound||y+h>upperBound)continue;
@@ -164,10 +209,11 @@
            if(rows.some(v=>v.solid&&overlap(nrect,v.r,1)&&v!==inColor))continue;
            const otherRow=rows.some(v=>v.el!==rows[rowIndex].el&&overlap(nrect,v.r));
            const direction=y+h<=anchor.y-3?'up':y>=anchor.y+anchor.h+3?'down':'side';
-           const dirPenalty=direction===preferred?0:direction==='side'?24:55;
+           const dirPenalty=direction===preferred?0:direction==='side'?22:48;
            const edgeDist=Math.hypot(Math.max(0,anchor.x-x-w,x-anchor.x-anchor.w),Math.max(0,anchor.y-y-h,y-anchor.y-anchor.h));
-           const penalty=dirPenalty+(otherRow?62:0)+(inColor?13:0)+(h>19?7:0)+Math.max(0,15-edgeDist)*1.8;
-           choices.push({nrect,anchor,max,solid:!!inColor,direction,score:edgeDist+d*.1+penalty});
+           const penalty=dirPenalty+(otherRow?62:0)+(inColor?17:0)+(h>19?7:0)+Math.max(0,10-edgeDist)*1.5;
+           const align=direction==='side'?0:(x+w<anchor.x?12:0);
+           choices.push({nrect,anchor,max,solid:!!inColor,direction,penalty:penalty+align,score:edgeDist+d*.06+penalty+align});
          }
        }
      }
@@ -175,21 +221,34 @@
      let chosen,arc;
      // Explore both preferred and alternate positions: reserve some candidates
      // per direction instead of letting nearly identical choices starve another.
-     const shortlist=['up','down','side'].flatMap(d=>choices.filter(c=>c.direction===d).slice(0,90)).sort((a,b)=>a.score-b.score);
-     for(const min of [10,5]){for(const c of shortlist){arc=route(c.anchor,c.nrect,obstacles,min);if(arc){chosen=c;break}}if(chosen)break}
+     const shortlist=['up','down','side'].flatMap(d=>choices.filter(c=>c.direction===d).slice(0,95)).sort((a,b)=>a.score-b.score);
+     let bestScore=Infinity;
+     for(const c of shortlist){
+       if(c.score>bestScore+10)break;
+       const candidate=route(c.anchor,c.nrect,obstacles,13,c.direction);
+       if(!candidate)continue;
+       const score=candidate.score+c.penalty;
+       if(score<bestScore){bestScore=score;chosen=c;arc=candidate}
+     }
+     if(!chosen){
+       for(const c of shortlist){
+         arc=routeDense(c.anchor,c.nrect,obstacles,10);
+         if(arc){chosen=c;break}
+       }
+     }
      if(!chosen){note.remove();unplaced++;missed.set(rows[rowIndex].el.parentElement,preferred);continue}
      const {nrect,max,solid,direction}=chosen;
      reserved.push(nrect);strokes.push(...arc.boxes);
      note.style.cssText='left:'+nrect.x+'px;top:'+nrect.y+'px;max-width:'+max+'px';note.classList.toggle('ink-over-solid',solid);
      note.dataset.inkDirection=direction;note.dataset.inkChoice=rows[rowIndex].el.querySelector('.quiz-c-letter')?.textContent||'';
      const path=document.createElementNS(NS,'path');path.setAttribute('d',arc.d);path.setAttribute('pathLength','1');
-     path.setAttribute('class',rows[rowIndex].solid&&[arc.a,arc.b,arc.ctl].every(p=>pointInside(p,row))?'ink-arrow-ice':'ink-arrow-blue');
+     path.setAttribute('class','ink-arrow-red');
      // When a blue stroke crosses a verdict color, a thin light-blue stroke
      // underneath maintains contrast without a blurred drop-shadow.
-     if(rows[rowIndex].solid&&path.getAttribute('class')==='ink-arrow-blue'){
+     if(rows[rowIndex].solid&&path.getAttribute('class')==='ink-arrow-red'){
        const under=path.cloneNode();under.setAttribute('class','ink-arrow-underlay');svg.append(under);
      }
-     path.dataset.inkChoice=note.dataset.inkChoice;svg.append(path);placed++;
+     path.dataset.inkChoice=note.dataset.inkChoice;path.dataset.inkLength=arc.length.toFixed(1);svg.append(path);placed++;
    }
    if(unplaced&&attempt<2&&missed.size){
      for(const [wrapper,dir] of missed){if(!wrapper)continue;wrapper.dataset.inkGap=String(attempt+1);wrapper.style[dir==='up'?'paddingTop':'paddingBottom']=(attempt===0?'18px':'28px')}
