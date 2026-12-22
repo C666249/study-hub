@@ -672,7 +672,7 @@ body.hub-dark .criminal-topic-pools button:disabled{background:transparent;color
 <script src="/study-hub/src/criminal-procedure-topics.js"></script>
 <script src="/study-hub/src/quiz-annotation-evidence.js"></script>
 <script src="/study-hub/src/quiz-annotations.js?v=ink-2"></script>
-<script src="/study-hub/src/quiz-annotation-ink.js?v=ink-4"></script>
+<script src="/study-hub/src/quiz-annotation-ink.js?v=ink-5"></script>
 <link rel="stylesheet" href="src/navigation.css">
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
 <script>mermaid.initialize({startOnLoad:false,theme:"neutral",securityLevel:"loose"});</script>
@@ -3356,13 +3356,13 @@ function markQuizReviewed(button){
 const quizAnnotationLab=new URLSearchParams(location.search).get("annotationLab")==="2";
 let quizAnnotationsVisible=true;
 const quizAnnotationEyeIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12C4.9 7.5 8.2 6 12 6s7.1 1.5 10 6c-2.9 4.2-6.1 6-10 6S5 16.2 2 12Z"/><path d="M14.9 12a2.9 2.9 0 1 1-5.8 0 2.9 2.9 0 0 1 5.8 0Z"/><path class="eye-slash" pathLength="1" d="M3.4 3.9 20.5 20.4"/></svg>';
-const quizAnnotationCircle='<svg class="quiz-annotation-glyph" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M11 6C23 1 74 0 91 5C102 8 99 20 91 25C78 31 27 31 10 26C1 23 0 13 5 9C8 5 13 4 20 3"/></svg>';
+const quizAnnotationUnderline='<svg class="quiz-annotation-glyph quiz-annotation-underline" viewBox="0 0 100 3" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M1 1.65 Q28 1.25 51 1.5 T99 1.45"/></svg>';
 function renderQuizAnnotatedLine(text,note){
     const api=window.StudyHubQuizAnnotations;
     if(!api||note?.kind!=='exact')return escapeContentHtml(text);
     return api.segments(String(text),note).map(x=>x.mark?'<span class="quiz-annotation-target" data-ink-correction="'+escapeContentHtml(x.correction)+'">'+escapeContentHtml(x.text)+'</span>':escapeContentHtml(x.text)).join('');
 }
-// Paint one circle per actual wrapped text fragment. No duplicate text and no
+// Paint one short underline per actual wrapped text fragment, below glyphs. No duplicate text and no
 // inline-block reflow: hiding removes only the annotation plane.
 function layoutQuizAnnotationCircles(){
     if(!quizAnnotationLab||currentView!=='quiz')return;
@@ -3373,9 +3373,13 @@ function layoutQuizAnnotationCircles(){
             const range=document.createRange();range.selectNodeContents(node);
             for(const rect of range.getClientRects()){
                 if(rect.width<2||rect.height<2)continue;
-                const t=document.createElement('template');t.innerHTML=quizAnnotationCircle;
+                const t=document.createElement('template');t.innerHTML=quizAnnotationUnderline;
                 const svg=t.content.firstElementChild;
-                svg.style.cssText='left:'+(rect.left-box.left-3)+'px;top:'+(rect.top-box.top-2)+'px;width:'+(rect.width+6)+'px;height:'+(rect.height+4)+'px';
+                // Match viewBox to physical CSS width; non-scaling stroke and a
+                // fixed 100-unit viewBox can otherwise reveal only part of a long underline.
+                svg.setAttribute('viewBox','0 0 '+rect.width+' 3');
+                svg.querySelector('path').setAttribute('d','M0.7 1.65 Q'+(rect.width*.28)+' 1.25 '+(rect.width*.51)+' 1.5 T'+(rect.width-.7)+' 1.45');
+                svg.style.cssText='left:'+(rect.left-box.left)+'px;top:'+(rect.bottom-box.top+.1)+'px;width:'+rect.width+'px;height:3px';
                 host.append(svg);
             }
         }

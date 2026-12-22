@@ -82,7 +82,47 @@
  }
  const strokeClear=(points,obstacles)=>points.every((p,i)=>!i||!obstacles.some(r=>segmentHits(points[i-1],p,r)));
  const pathBoxes=(points)=>points.slice(1).map((p,i)=>({x:Math.min(p.x,points[i].x)-1.3,y:Math.min(p.y,points[i].y)-1.3,w:Math.abs(p.x-points[i].x)+2.6,h:Math.abs(p.y-points[i].y)+2.6}));
- // Natural pen motion: exit the circled term near the note, turn once,
+ // Draw the shaft and the open V as separate geometric subpaths. The last
+ // 9.5px of the shaft are always straight. The 5.8px-deep head wings start
+ // AFTER that join, therefore the preceding curve cannot fold onto a wing.
+ function finishArrow(a,b,wish,blockers,options={}){
+   const dx=b.x-a.x,dy=b.y-a.y,direct=Math.hypot(dx,dy),terminal=9.5,depth=5.8,half=3.7;
+   if(direct<terminal+1)return null;
+   const chord={x:dx/direct,y:dy/direct};
+   const want=Math.hypot(wish.x,wish.y)||1;
+   const axes=[{x:wish.x/want,y:wish.y/want},chord];
+   const results=[];
+   for(const u of axes){
+     const projection=dx*u.x+dy*u.y;
+     if(projection<terminal+1)continue;
+     if(options.vertical&&u.y*options.sign<.45)continue;
+     if(options.toward&&u.x*options.toward.x+u.y*options.toward.y<.12*Math.hypot(options.toward.x,options.toward.y))continue;
+     const join={x:b.x-terminal*u.x,y:b.y-terminal*u.y};
+     const before=Math.min(5,(projection-terminal)*.52);
+     const control={x:join.x-u.x*before,y:join.y-u.y*before};
+     if(options.kind==='right'&&control.x<a.x-0.5||options.kind==='left'&&control.x>a.x+0.5)continue;
+     const straight=Math.abs(u.x*dy-u.y*dx)<.7;
+     const shaft=straight?'M'+a.x+' '+a.y+' L'+b.x+' '+b.y:
+       'M'+a.x+' '+a.y+' Q'+control.x+' '+control.y+' '+join.x+' '+join.y+' L'+b.x+' '+b.y;
+     const body=[a];let length=0;
+     if(straight)body.push(b);
+     else{
+       for(let i=1;i<=16;i++){const t=i/16,k=1-t;body.push({x:k*k*a.x+2*k*t*control.x+t*t*join.x,y:k*k*a.y+2*k*t*control.y+t*t*join.y})}
+       if(body.some(p=>(p.x-b.x)*u.x+(p.y-b.y)*u.y>-terminal+.025))continue;
+       body.push(b);
+     }
+     for(let i=1;i<body.length;i++)length+=Math.hypot(body[i].x-body[i-1].x,body[i].y-body[i-1].y);
+     if(length>(options.maxLength||79)||length>direct*1.27)continue;
+     const left={x:b.x-depth*u.x-half*u.y,y:b.y-depth*u.y+half*u.x};
+     const right={x:b.x-depth*u.x+half*u.y,y:b.y-depth*u.y-half*u.x};
+     if(!strokeClear(body,blockers)||!strokeClear([left,b,right],blockers))continue;
+     const head='M'+left.x+' '+left.y+' L'+b.x+' '+b.y+' L'+right.x+' '+right.y;
+     const score=length+Math.max(0,19-length)*1.45+(straight?0.35:0);
+     results.push({a,b,ctl:control,length,score,d:shaft+' '+head,shaft,head,terminal:straight?length:terminal,headDepth:depth,halfWing:half,boxes:[...pathBoxes(body),...pathBoxes([left,b,right])]});
+   }
+   results.sort((a,b)=>a.score-b.score);return results[0]||null;
+ }
+ // Natural pen motion: exit the underlined term near the note, turn once,
  // and finish on the facing note edge. Never select a long U-shaped detour.
  function route(anchor,note,obstacles,minLength=13,direction='side'){
    const ac=center(anchor),bc=center(note),blockers=[...obstacles,note];
@@ -111,15 +151,10 @@
        {x:a.x+dx*.54+(Math.abs(dx)<6?4:0),y:a.y+dy*.32}
      ]:[{x:a.x+dx*.68,y:b.y},{x:a.x+dx*.5,y:a.y+dy*.25}];
      for(const c of controls){
-       const tx=b.x-c.x,ty=b.y-c.y,tan=Math.hypot(tx,ty)||1,ux=tx/tan,uy=ty/tan;
-       if(vertical&&uy*sign<.60)continue;
-       if(a.kind==='right'&&c.x<a.x+.8||a.kind==='left'&&c.x>a.x-.8)continue;
-       const pts=[a];let length=0;for(let i=1;i<=24;i++){const t=i/24,u=1-t,p={x:u*u*a.x+2*u*t*c.x+t*t*b.x,y:u*u*a.y+2*u*t*c.y+t*t*b.y};length+=Math.hypot(p.x-pts.at(-1).x,p.y-pts.at(-1).y);pts.push(p)}
-       if(length>79||length>straight*1.17)continue;
-       const p={x:b.x-6.2*ux-3.3*uy,y:b.y-6.2*uy+3.3*ux},q={x:b.x-6.2*ux+3.3*uy,y:b.y-6.2*uy-3.3*ux};
-       if(!clear(pts)||!clear([p,b,q]))continue;
-       const score=length+Math.max(0,19-length)*1.45+(a.kind==='left'?8:0)+(vertical?Math.abs(ux)*4:0);
-       if(!best||score<best.score)best={a,b,ctl:c,length,score,d:'M'+a.x+' '+a.y+' Q'+c.x+' '+c.y+' '+b.x+' '+b.y+' M'+p.x+' '+p.y+' L'+b.x+' '+b.y+' L'+q.x+' '+q.y,boxes:[...pathBoxes(pts),...pathBoxes([p,b,q])]};
+       const candidate=finishArrow(a,b,{x:b.x-c.x,y:b.y-c.y},blockers,{vertical,sign,kind:a.kind,maxLength:79});
+       if(!candidate)continue;
+       candidate.score+=(a.kind==='left'?8:0);
+       if(!best||candidate.score<best.score)best=candidate;
      }
    }
    return best;
@@ -135,15 +170,8 @@
    const blockers=[...obstacles,note];
    const clear=pts=>strokeClear(pts,blockers);
    function arrow(a,b,ctl,d,body){
-     const vx=b.x-ctl.x,vy=b.y-ctl.y,n=Math.hypot(vx,vy)||1,ux=vx/n,uy=vy/n;
-     // The tip must approach the note, never point away from it.
-     const toward={x:bc.x-b.x,y:bc.y-b.y};
-     if(ux*toward.x+uy*toward.y<.25*Math.hypot(toward.x,toward.y))return null;
-     const p={x:b.x-7*ux-3.7*uy,y:b.y-7*uy+3.7*ux},q={x:b.x-7*ux+3.7*uy,y:b.y-7*uy-3.7*ux};
-     if(!clear([p,b,q]))return null;
-     const length=body.slice(1).reduce((sum,p,i)=>sum+Math.hypot(p.x-body[i].x,p.y-body[i].y),0);
-     if(length>70||length<9||length>Math.hypot(b.x-a.x,b.y-a.y)*1.35)return null;
-     return{a,b,ctl,length,score:length+12,d:d+' M'+p.x+' '+p.y+' L'+b.x+' '+b.y+' L'+q.x+' '+q.y,boxes:[...pathBoxes(body),...pathBoxes([p,b,q])]};
+     const res=finishArrow(a,b,{x:b.x-ctl.x,y:b.y-ctl.y},blockers,{toward:{x:bc.x-b.x,y:bc.y-b.y},maxLength:70});
+     if(res)res.score+=12;return res;
    }
    for(const a of ports)for(const b of ends){
      const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);if(len<minLength)continue;
@@ -243,12 +271,23 @@
      note.dataset.inkDirection=direction;note.dataset.inkChoice=rows[rowIndex].el.querySelector('.quiz-c-letter')?.textContent||'';
      const path=document.createElementNS(NS,'path');path.setAttribute('d',arc.d);path.setAttribute('pathLength','1');
      path.setAttribute('class','ink-arrow-red');
-     // When a blue stroke crosses a verdict color, a thin light-blue stroke
-     // underneath maintains contrast without a blurred drop-shadow.
-     if(rows[rowIndex].solid&&path.getAttribute('class')==='ink-arrow-red'){
-       const under=path.cloneNode();under.setAttribute('class','ink-arrow-underlay');svg.append(under);
+     // Single crisp stroke. Red on paper; pale yellow on the actual verdict
+     // background. A hard-stop gradient at the card boundary avoids the former
+     // doubled/outlined stroke, especially at the arrowhead.
+     if(rows[rowIndex].solid){
+       let defs=svg.querySelector('defs');if(!defs){defs=document.createElementNS(NS,'defs');svg.prepend(defs)}
+       const gradient=document.createElementNS(NS,'linearGradient'),id='quiz-ink-color-'+placed;
+       gradient.setAttribute('id',id);gradient.setAttribute('gradientUnits','userSpaceOnUse');
+       gradient.setAttribute('x1','0');gradient.setAttribute('x2','0');
+       gradient.setAttribute('y1',String(row.y-40));gradient.setAttribute('y2',String(row.y+row.h+40));
+       const total=row.h+80,top=40/total,bottom=(40+row.h)/total;
+       const red=getComputedStyle(scope).getPropertyValue('--annotation-ink').trim()||'#c52b43';
+       for(const [off,color] of [[0,red],[top,red],[top,'#fff4aa'],[bottom,'#fff4aa'],[bottom,red],[1,red]]){
+         const stop=document.createElementNS(NS,'stop');stop.setAttribute('offset',String(off));stop.setAttribute('stop-color',color);gradient.append(stop);
+       }
+       defs.append(gradient);path.style.stroke='url(#'+id+')';
      }
-     path.dataset.inkChoice=note.dataset.inkChoice;path.dataset.inkLength=arc.length.toFixed(1);svg.append(path);placed++;
+     path.dataset.inkChoice=note.dataset.inkChoice;path.dataset.inkLength=arc.length.toFixed(1);path.dataset.inkShaft=arc.shaft;path.dataset.inkHead=arc.head;path.dataset.inkTerminal=arc.terminal.toFixed(2);path.dataset.inkHeadDepth=arc.headDepth;svg.append(path);placed++;
    }
    if(unplaced&&attempt<2&&missed.size){
      for(const [wrapper,dir] of missed){if(!wrapper)continue;wrapper.dataset.inkGap=String(attempt+1);wrapper.style[dir==='up'?'paddingTop':'paddingBottom']=(attempt===0?'18px':'28px')}
