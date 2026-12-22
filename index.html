@@ -670,6 +670,9 @@ body.hub-dark .criminal-topic-pools button:disabled{background:transparent;color
 <script src="../mindmap/catalog.js"></script>
 <script src="../mindmap/question-links.js"></script>
 <script src="/study-hub/src/criminal-procedure-topics.js"></script>
+<script src="/study-hub/src/quiz-annotation-evidence.js"></script>
+<script src="/study-hub/src/quiz-annotations.js?v=ink-2"></script>
+<script src="/study-hub/src/quiz-annotation-ink.js?v=ink-2"></script>
 <link rel="stylesheet" href="src/navigation.css">
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
 <script>mermaid.initialize({startOnLoad:false,theme:"neutral",securityLevel:"loose"});</script>
@@ -875,6 +878,42 @@ html.quiz-textbook-open{overflow:hidden;overscroll-behavior:none}
 #quiz-screen #quiz-question-area .quiz-c-option:not(.quiz-c-boolean)>div{grid-template-columns:28px minmax(0,1fr) 23px}
 #quiz-screen #quiz-question-area .quiz-c-option:is(.bg-green-50,.bg-red-50,[data-multi-key][aria-pressed=true]:not(:disabled)){color:#fff;text-shadow:none;font-weight:600}
 @media (forced-colors:active){#quiz-screen #quiz-question-area .quiz-c-option:is(.bg-green-50,.bg-red-50,[data-multi-key][aria-pressed=true]:not(:disabled)){outline:2px solid Highlight;color:ButtonText;text-shadow:none}#quiz-screen #quiz-question-area .quiz-c-option .quiz-c-letter{color:ButtonText}}
+/* The annotation plane is independent of the grading/fill plane. */
+#quiz-screen .content-text:has(.quiz-annotation-target){position:relative}
+@font-face{font-family:"StudyHub Brush";src:url("/study-hub/assets/annotation-font/brush-annotation.woff") format("woff");font-display:block;font-style:normal;font-weight:400}
+
+#quiz-screen{--annotation-ink:#c52b43;--annotation-correct:#16734c;--annotation-paper:#fff8f6;--annotation-note:#6b4853}
+body.hub-dark #quiz-screen{--annotation-ink:#ff8b98;--annotation-correct:#8ce0b4;--annotation-paper:#402c32;--annotation-note:#e0b9c0}
+.quiz-annotation-target{display:inline;box-decoration-break:clone;-webkit-box-decoration-break:clone;border-radius:5px;transition:color .24s ease,background-color .24s ease}
+.quiz-annotation-glyph{position:absolute;pointer-events:none;opacity:0;overflow:visible;transition:opacity .24s ease}
+.quiz-annotation-glyph path{fill:none;stroke:var(--annotation-ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .42s cubic-bezier(.22,.61,.36,1)}
+#quiz-question-card[data-annotation-visible=true] .quiz-annotation-target{color:var(--annotation-ink)!important}
+#quiz-question-card[data-annotation-visible=true] .quiz-annotation-glyph{opacity:1}
+#quiz-question-card[data-annotation-visible=true] .quiz-annotation-glyph path{stroke-dashoffset:0}
+/* Both saturated verdict backgrounds need a high-contrast pen; do not
+   introduce a white patch or change the red/green card itself. */
+#quiz-question-card .quiz-c-option:is(.bg-red-50,.bg-green-50){--annotation-ink:#fff4aa}
+#quiz-question-card[data-annotation-visible=true] .quiz-c-option:is(.bg-red-50,.bg-green-50) .quiz-annotation-target{color:var(--annotation-ink)!important;text-shadow:none}
+#quiz-question-card [data-quiz-turn="options"]{position:relative;overflow:visible}
+#quiz-question-card .quiz-ink-plane{position:absolute;inset:0;margin:0!important;z-index:7;pointer-events:none;overflow:visible;opacity:0;transition:opacity .25s ease}
+#quiz-question-card[data-annotation-visible=true] .quiz-ink-plane{opacity:1}
+.quiz-ink-plane .quiz-ink-arrows{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.quiz-ink-arrows path{stroke-width:1.55;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .42s cubic-bezier(.22,.61,.36,1);vector-effect:non-scaling-stroke}
+#quiz-question-card[data-annotation-visible=true] .quiz-ink-arrows path{stroke-dashoffset:0}
+.quiz-ink-arrows .ink-arrow-red{stroke:var(--annotation-ink)}
+.quiz-ink-arrows .ink-arrow-yellow{stroke:#fff4aa}
+.quiz-ink-arrows .ink-arrow-light{stroke:#b92d45;filter:drop-shadow(0 0 1px #fff4aa)}
+.quiz-ink-plane .quiz-ink-caption{position:absolute;display:block;width:max-content;white-space:normal;word-break:normal;overflow-wrap:anywhere;font-family:"StudyHub Brush","STXingkai","KaiTi",serif!important;font-weight:400!important;font-size:14px!important;line-height:1.1!important;letter-spacing:.15px;color:var(--annotation-correct);background:none;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff}
+.quiz-ink-plane .quiz-ink-caption.ink-over-solid{color:#fff4aa;text-shadow:0 1px 1px #2335}
+#quiz-c-dock{position:relative}
+#quiz-c-dock button.quiz-annotation-eye{position:absolute;right:12px;bottom:calc(100% + 10px);width:39px;min-height:39px;height:39px;border:0;border-radius:50%;display:grid;place-items:center;color:var(--q-blue);background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(243,247,252,.91));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 5px 16px #213b5920,inset 0 1px 1px #fff9;transition:background .2s,color .2s;-webkit-tap-highlight-color:transparent}
+#quiz-c-dock button.quiz-annotation-eye[hidden]{display:none}
+#quiz-c-dock .quiz-annotation-eye svg{width:23px;height:23px;stroke-width:1.65}
+.quiz-annotation-eye .eye-slash{stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .28s cubic-bezier(.18,.7,.32,1),opacity .18s}
+.quiz-annotation-eye[aria-pressed=false] .eye-slash{stroke-dashoffset:0;opacity:1}
+body.hub-dark #quiz-c-dock button.quiz-annotation-eye{background:linear-gradient(145deg,#334354f2,#243244e8);box-shadow:0 5px 16px #0005,inset 0 1px 1px #ffffff15;color:#a8cffc}
+@media(prefers-reduced-motion:reduce){.quiz-annotation-glyph,.quiz-annotation-glyph path,.quiz-annotation-target,.quiz-ink-plane,.quiz-ink-arrows path,.quiz-annotation-eye .eye-slash{transition:none!important}}
+
 /* R15: borderless choices use Study Hub's agent composer elevation. */
 #quiz-screen {
   --q15-option-shadow: 0 2px 12px #242a3410, 0 1px 3px #242a340d;
@@ -1127,7 +1166,7 @@ function renderContentBlocks(blocks, fallbackText = '', options = {}) {
         if (!block || typeof block !== 'object') return '';
         if (block.type === 'text') {
             const lines=String(block.text??'').split(/\r?\n/);
-            return `<div class="content-text">${lines.map(options.analysis?studyExplanationLine:escapeContentHtml).join('<br>')}</div>`;
+            return `<div class="content-text">${lines.map(options.analysis?studyExplanationLine:options.annotation?line=>renderQuizAnnotatedLine(line,options.annotation):escapeContentHtml).join('<br>')}</div>`;
         }
         if (block.type !== 'image') return '';
         const src = sanitizeMediaSrc(block.src);
@@ -2500,6 +2539,7 @@ function turnQuizQuestion(index){
     // the row border, background and text throughout its delay. Keep the glass surface.
     if(!hubMotionReduced.matches)prepareQuizReadingCascade(fresh);
     old.replaceChildren(...fresh.childNodes);
+    old.dataset.annotationHasNotes=fresh.dataset.annotationHasNotes;syncQuizAnnotationControl();refreshQuizAnnotationLayout();
     window.scrollTo({top:0,behavior:'instant'});
     scheduleStudyMedia(questionList,currentQuestionIndex);
 }
@@ -2569,6 +2609,7 @@ function submitAnswer(qid, answer) {
         revealQuizAnswerInPlace(feedback,slot);
         drawQuizVerdict(document.getElementById('quiz-question-card'));
         drawStudyAnalysisMarks(feedback);
+        drawQuizAnnotationMarks();
         showQuizDisputeToast(q);
         setTimeout(()=>document.documentElement.classList.remove('quiz-answer-in-place'),QUIZ_SUBMIT_RETRACT_MS+100);
     }
@@ -3312,6 +3353,63 @@ function markQuizReviewed(button){
         path.animate([{strokeDasharray:len+' '+(len+1),strokeDashoffset:len},{strokeDasharray:len+' '+(len+1),strokeDashoffset:0}],{duration:280,easing:'ease-out'});
     }
 }
+const quizAnnotationLab=new URLSearchParams(location.search).get("annotationLab")==="2";
+let quizAnnotationsVisible=true;
+const quizAnnotationEyeIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12C4.9 7.5 8.2 6 12 6s7.1 1.5 10 6c-2.9 4.2-6.1 6-10 6S5 16.2 2 12Z"/><path d="M14.9 12a2.9 2.9 0 1 1-5.8 0 2.9 2.9 0 0 1 5.8 0Z"/><path class="eye-slash" pathLength="1" d="M3.4 3.9 20.5 20.4"/></svg>';
+const quizAnnotationCircle='<svg class="quiz-annotation-glyph" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M11 6C23 1 74 0 91 5C102 8 99 20 91 25C78 31 27 31 10 26C1 23 0 13 5 9C8 5 13 4 20 3"/></svg>';
+function renderQuizAnnotatedLine(text,note){
+    const api=window.StudyHubQuizAnnotations;
+    if(!api||note?.kind!=='exact')return escapeContentHtml(text);
+    return api.segments(String(text),note).map(x=>x.mark?'<span class="quiz-annotation-target" data-ink-correction="'+escapeContentHtml(x.correction)+'">'+escapeContentHtml(x.text)+'</span>':escapeContentHtml(x.text)).join('');
+}
+// Paint one circle per actual wrapped text fragment. No duplicate text and no
+// inline-block reflow: hiding removes only the annotation plane.
+function layoutQuizAnnotationCircles(){
+    if(!quizAnnotationLab||currentView!=='quiz')return;
+    for(const host of document.querySelectorAll('#quiz-question-card .content-text:has(.quiz-annotation-target)')){
+        host.querySelectorAll('.quiz-annotation-glyph').forEach(el=>el.remove());
+        const box=host.getBoundingClientRect();if(!box.width)continue;
+        for(const node of host.querySelectorAll('.quiz-annotation-target')){
+            const range=document.createRange();range.selectNodeContents(node);
+            for(const rect of range.getClientRects()){
+                if(rect.width<2||rect.height<2)continue;
+                const t=document.createElement('template');t.innerHTML=quizAnnotationCircle;
+                const svg=t.content.firstElementChild;
+                svg.style.cssText='left:'+(rect.left-box.left-3)+'px;top:'+(rect.top-box.top-2)+'px;width:'+(rect.width+6)+'px;height:'+(rect.height+4)+'px';
+                host.append(svg);
+            }
+        }
+    }
+    const scope=document.querySelector('#quiz-question-card [data-quiz-turn="options"]');
+    if(scope)window.StudyHubAnnotationInk?.place(scope);
+}
+let quizAnnotationLayoutFrame=0,quizAnnotationSettleTimer=0;
+function refreshQuizAnnotationLayout(){
+    if(!quizAnnotationLab)return;
+    cancelAnimationFrame(quizAnnotationLayoutFrame);clearTimeout(quizAnnotationSettleTimer);
+    quizAnnotationLayoutFrame=requestAnimationFrame(layoutQuizAnnotationCircles);
+    quizAnnotationSettleTimer=setTimeout(layoutQuizAnnotationCircles,420);
+}
+window.addEventListener('resize',refreshQuizAnnotationLayout);
+if(quizAnnotationLab&&document.fonts)document.fonts.load('15px "StudyHub Brush"','酌定义务执行机关').then(refreshQuizAnnotationLayout).catch(()=>{});
+function syncQuizAnnotationControl(){
+    const card=document.getElementById('quiz-question-card'),eye=document.getElementById('quiz-annotation-eye');
+    if(!card||!eye)return;
+    eye.hidden=card.dataset.annotationHasNotes!=='true';
+    card.dataset.annotationVisible=String(quizAnnotationsVisible);
+    eye.setAttribute('aria-pressed',String(quizAnnotationsVisible));
+    eye.setAttribute('aria-label',quizAnnotationsVisible?'隐藏选项标注':'显示选项标注');
+
+}
+function drawQuizAnnotationMarks(){
+    if(!quizAnnotationsVisible||hubMotionReduced.matches)return;
+    const paths=document.querySelectorAll('#quiz-question-card .quiz-annotation-glyph path,#quiz-question-card .quiz-ink-arrows path');
+    paths.forEach((path,i)=>path.animate?.([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:360,delay:Math.min(i*35,100),fill:'backwards',easing:'cubic-bezier(.22,.61,.36,1)'}));
+}
+function toggleQuizAnnotations(){
+    quizAnnotationsVisible=!quizAnnotationsVisible;syncQuizAnnotationControl();
+}
+
 function renderQuiz() {
     if (!questionList.length) {
         return `<div class="max-w-md mx-auto p-6 text-center pt-20">
@@ -3329,6 +3427,8 @@ function renderQuiz() {
     const ua = userAnswers[q.id];
     const isAns = !!ua;
     const feedback=quizOptionFeedback(q,ua);
+    const annotationNotes=quizAnnotationLab&&isAns?window.StudyHubQuizAnnotations?.get(q)||{}:{};
+    const annotationAvailable=Object.keys(annotationNotes).length>0;
     const compareClass=feedback ? (feedback.matches?'is-correct':'is-wrong') : '';
     const isFav = getFavorites().includes(q.id);
 
@@ -3355,7 +3455,7 @@ function renderQuiz() {
     const optionBody = (key, legacyText) => renderContentBlocks(
         q.optionContent && q.optionContent[key],
         typeof legacyText === 'string' ? legacyText : '',
-        { interactiveImages: false, compact: true, eager: true }
+        { interactiveImages: false, compact: true, eager: true, annotation: annotationNotes[key] }
     );
     const optionHasImage = key => Array.isArray(q.optionContent && q.optionContent[key]) &&
         q.optionContent[key].some(block => block && block.type === 'image' && sanitizeMediaSrc(block.src));
@@ -3436,7 +3536,7 @@ function renderQuiz() {
 
         <!-- Scrollable question area -->
         <div id="quiz-question-area" class="flex-1 px-4 py-3 pb-24">
-            <div class="glass-card p-5 mb-4" id="quiz-question-card">
+            <div class="glass-card p-5 mb-4" id="quiz-question-card" data-annotation-visible="${quizAnnotationsVisible}" data-annotation-has-notes="${annotationAvailable}">
                 <div data-quiz-turn="tags" class="flex items-center gap-1.5 mb-3 flex-wrap">
                     ${isExamMode?'<span class="px-2 py-0.5 bg-red-100 text-red-500 rounded-full text-xs font-bold">考试</span>':''}
                     <span class="px-2 py-0.5 bg-amber-50 text-amber-600 rounded-full text-xs font-bold">${escapeContentHtml(hwLabel)}</span>
@@ -3468,6 +3568,7 @@ function renderQuiz() {
         <!-- Sticky bottom nav -->
         <div class="quiz-dock-shell fixed bottom-0 left-0 right-0 z-20 bg-white/90 backdrop-blur-sm border-t border-gray-100">
             <div id="quiz-c-dock" class="max-w-md mx-auto px-4">
+                <button id="quiz-annotation-eye" class="quiz-annotation-eye" type="button" onclick="toggleQuizAnnotations()" aria-pressed="${quizAnnotationsVisible}" aria-label="${quizAnnotationsVisible?'隐藏选项标注':'显示选项标注'}" ${annotationAvailable?'':'hidden'}>${quizAnnotationEyeIcon}</button>
                 <button onclick="prevQuestion()" id="quiz-prev-button" ${currentQuestionIndex===0?'disabled':''}>${quizChevron(false)}上一题</button>
                 <button onclick="toggleAiChat(this)" class="quiz-c-ai" title="AI 答疑" aria-label="AI 答疑">${quizAiBubble}</button>
                 <button onclick="${currentQuestionIndex>=total-1?'showResult()':'nextQuestion()'}" id="quiz-next-button">${currentQuestionIndex>=total-1?'查看结果':'下一题'}${quizChevron(true)}</button>
@@ -4133,7 +4234,7 @@ function render(options={}) {
     else if (currentView === 'knowledge') app.innerHTML = renderKnowledge();
     else if (currentView === 'mine') app.innerHTML = renderMine();
     else if (currentView === 'notes') {if(!app.querySelector('.sh-notebook'))window.StudyHubKnowledgeNotesView.mount(app,{back:goBack,destinations:knowledgeNoteDestinations(),openSource:revisitNotebookQuestion,openLayer:openNoteOverlay,closeLayer:closeNoteOverlay});}
-    else if (currentView === 'quiz') {app.innerHTML = renderQuiz();scheduleStudyMedia(questionList,currentQuestionIndex);}
+    else if (currentView === 'quiz') {app.innerHTML = renderQuiz();refreshQuizAnnotationLayout();scheduleStudyMedia(questionList,currentQuestionIndex);}
     else if (currentView === 'result') app.innerHTML = renderResult();
     finishThemeChoiceDrawer();
     setupHubReveals(pageTurning||!!options.subjectCommit);
