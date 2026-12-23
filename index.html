@@ -665,6 +665,7 @@ body.hub-dark .criminal-topic-pools button:disabled{background:transparent;color
 <link rel="stylesheet" href="/study-hub/src/ai-settings-stable.css">
 <script src="/study-hub/src/personal-figure-import.js"></script>
 <script src="src/question-bank.js"></script>
+<script src="/study-hub/src/builtin-bank-cache.js"></script>
 <script src="src/question-bank-ui.js"></script>
 <script src="src/elastic-tabs.js"></script>
 <script src="../mindmap/catalog.js"></script>
@@ -1745,27 +1746,126 @@ function versionStudyUrl(value,base=document.baseURI){
     if(studyHubRevision&&url.origin===location.origin)url.searchParams.set('rev',studyHubRevision);
     return url.href;
 }
-// A prefetch and a foreground switch for the same subject share one in-flight load.
-const subjectLoads=new Map();
+// Foreground and idle prefetch share a normal-priority in-flight request.
+const subjectLoads=new Map(),subjectRefreshes=new Map(),subjectCacheNotice=new Map();
+const loadedBankParts=new Map();
+const BANK_ATTEMPT_TIMEOUTS=[30000,45000];
+const validBankRows=rows=>Array.isArray(rows)&&rows.length>0&&rows.every(q=>q&&typeof q.id==='string'&&q.id)&&new Set(rows.map(q=>q.id)).size===rows.length;
+function bankResources(subject){
+    return [].concat(SUBJECT_BANKS[subject]).map(path=>({path,revision:studyHubBankRevisions[path]||studyHubRevision||'',...studyBankRequest(path)}));
+}
+function validBankPart(part,resource,allowOld=false){
+    return part?.path===resource.path&&typeof part.revision==='string'&&!!part.revision&&(allowOld||part.revision===resource.revision)&&validBankRows(part.rows);
+}
+function completeBankRows(parts){
+    const rows=parts.flatMap(part=>part.rows);
+    if(!validBankRows(rows))throw new Error('题库内容不完整或题号重复');
+    return rows;
+}
+function validBankSnapshot(snapshot,resources){
+    if(!Array.isArray(snapshot?.parts)||snapshot.parts.length!==resources.length||
+       !snapshot.parts.every((part,i)=>validBankPart(part,resources[i],true)))return false;
+    try{completeBankRows(snapshot.parts);return true;}catch{return false;}
+}
+function bankProgress(subject,ready,total,message='正在下载题库'){
+    if(requestedSubject!==subject)return;
+    const detail=document.getElementById('subject-wait-detail');
+    if(detail)detail.textContent=message+' · '+ready+'/'+total+' 份已就绪';
+}
+async function fetchBankPart(resource,onRetry){
+    let failure;
+    for(let attempt=0;attempt<BANK_ATTEMPT_TIMEOUTS.length;attempt++){
+        const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),BANK_ATTEMPT_TIMEOUTS[attempt]);
+        try{
+            const response=await fetch(resource.url,{cache:attempt?'reload':resource.cache,signal:controller.signal,priority:'auto'});
+            if(!response.ok){
+                const error=new Error('HTTP '+response.status);error.retryable=response.status===408||response.status===429||response.status>=500;throw error;
+            }
+            const bytes=await response.arrayBuffer();
+            // The published manifest uses the first 20 hex characters of each file's SHA-256.
+            // Reject a mixed CDN revision rather than poisoning the offline cache.
+            if(/^[a-f0-9]{20}$/.test(resource.revision)&&globalThis.crypto?.subtle){
+                const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+                if(digest.slice(0,20)!==resource.revision){
+                    const error=new Error('题库版本尚未同步');error.retryable=true;throw error;
+                }
+            }
+            const rows=JSON.parse(new TextDecoder().decode(bytes));
+            if(!validBankRows(rows))throw new Error('题库内容不完整或题号重复');
+            return {path:resource.path,revision:resource.revision,rows};
+        }catch(error){
+            failure=controller.signal.aborted?new Error('网络连接超时'):error;
+            const canRetry=controller.signal.aborted||error instanceof TypeError||error.retryable===true;
+            if(!canRetry||attempt===BANK_ATTEMPT_TIMEOUTS.length-1)throw failure;
+            onRetry();
+        }finally{clearTimeout(timer);}
+        await new Promise(resolve=>setTimeout(resolve,350));
+    }
+    throw failure;
+}
+async function fetchCompleteBuiltIn(subject,resources,snapshot){
+    const cache=window.StudyHubBuiltInCache,startedAt=Date.now();
+    const durable=resources.every(r=>r.revision);
+    let ready=0;
+    // Await all parts even when one fails; successful parts survive for the next retry.
+    const results=await Promise.allSettled(resources.map(async resource=>{
+        let part=loadedBankParts.get(resource.path);
+        if(!validBankPart(part,resource))part=snapshot?.parts.find(p=>validBankPart(p,resource));
+        if(!part&&durable)part=await cache?.getPart(resource.path);
+        if(!validBankPart(part,resource)){
+            part=await fetchBankPart(resource,()=>bankProgress(subject,ready,resources.length,'网络波动，正在重试未完成部分'));
+            if(durable){
+                loadedBankParts.set(resource.path,part);
+                await cache?.savePart(part);
+            }
+        }
+        ready++;bankProgress(subject,ready,resources.length);
+        return part;
+    }));
+    const failed=results.find(r=>r.status==='rejected');
+    if(failed)throw new Error('已就绪 '+ready+'/'+resources.length+' 份，'+(failed.reason?.message||'下载失败')+'。点击科目重试剩余部分');
+    const parts=results.map(r=>r.value),rows=completeBankRows(parts);
+    if(durable)await cache?.saveSnapshot({subject,parts,startedAt});
+    return rows;
+}
+function setBankNotice(subject,value){
+    if(value)subjectCacheNotice.set(subject,value);else subjectCacheNotice.delete(subject);
+    if(currentSubject===subject&&!requestedSubject&&currentView==='home'){
+        const status=document.getElementById('subject-load-status');
+        if(status)status.textContent=value||'';
+    }
+}
+function refreshCachedSubject(subject,resources,snapshot){
+    if(subjectRefreshes.has(subject))return subjectRefreshes.get(subject);
+    setBankNotice(subject,'正在后台更新题库，可继续使用本地题库');
+    const refresh=fetchCompleteBuiltIn(subject,resources,snapshot).then(rows=>{
+        SUBJECT_DATA[subject]=rows;
+        setBankNotice(subject,'新题库已下载，下次进入本科或点击科目即可使用');
+    }).catch(()=>{
+        setBankNotice(subject,'正在使用本地题库，更新暂未成功，点击科目可重试');
+    }).finally(()=>subjectRefreshes.delete(subject));
+    subjectRefreshes.set(subject,refresh);
+    return refresh;
+}
 function loadBuiltInQuestions(subject,background=false){
     if(SUBJECT_DATA[subject])return Promise.resolve(SUBJECT_DATA[subject]);
     if(subjectLoads.has(subject))return subjectLoads.get(subject);
-    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
-    // Only a complete, valid bank may replace the active set. Revisioned Pages URLs can reuse browser cache.
-    const load=Promise.all([].concat(SUBJECT_BANKS[subject]).map(async path=>{
-        const resource=studyBankRequest(path);
-        const response=await fetch(resource.url,{cache:resource.cache,
-            signal:controller.signal,priority:background?'low':'auto'});
-        if(!response.ok)throw new Error('HTTP '+response.status);
-        const rows=await response.json();
-        if(!Array.isArray(rows)||!rows.length)throw new Error('题库内容不完整');
-        return rows;
-    })).then(parts=>{
-        const rows=parts.flat();SUBJECT_DATA[subject]=rows;return rows;
-    }).catch(error=>{
-        if(controller.signal.aborted)throw new Error('网络连接超时');
-        controller.abort();throw error;
-    }).finally(()=>{clearTimeout(timer);subjectLoads.delete(subject);});
+    const resources=bankResources(subject);
+    const load=(async()=>{
+        const durable=resources.every(r=>r.revision);
+        const record=durable?await window.StudyHubBuiltInCache?.getSnapshot(subject):null;
+        const snapshot=validBankSnapshot(record,resources)?record:null;
+        if(snapshot){
+            const rows=completeBankRows(snapshot.parts);
+            SUBJECT_DATA[subject]=rows;
+            if(!snapshot.parts.every((part,i)=>part.revision===resources[i].revision)){
+                refreshCachedSubject(subject,resources,snapshot);
+            }
+            return rows;
+        }
+        const rows=await fetchCompleteBuiltIn(subject,resources,null);
+        SUBJECT_DATA[subject]=rows;return rows;
+    })().finally(()=>subjectLoads.delete(subject));
     subjectLoads.set(subject,load);return load;
 }
 let subjectWarmTimer=0,subjectWarmStarted=false;
@@ -1980,7 +2080,8 @@ function showSubject(subject, questions, waitedForBank=false) {
     seedWrongAttempts();
     localStorage.setItem('studyhub_last_subject', subject);
     requestedSubject = null;
-    document.getElementById('subject-load-status').textContent='';
+    if(subjectCacheNotice.get(subject)?.startsWith('新题库已下载')&&(questions===SUBJECT_DATA[subject]||subject==='行测'))subjectCacheNotice.delete(subject);
+    document.getElementById('subject-load-status').textContent=subjectCacheNotice.get(subject)||'';
     if (currentView === 'home') {
         searchQuery = ''; savedScrollY = 0; window.scrollTo(0,0);render({subjectCommit:true,subjectMotion:motion});
         warmStudyHome(questions);warmAdjacentSubject();
@@ -1997,6 +2098,18 @@ async function switchSubject(subject) {
             document.getElementById('subject-load-status').textContent='';
             if(currentView==='home')render({subjectCommit:true,subjectMotion:{direction:subjectTravel(from,subject),fade:false}});
             warmAdjacentSubject();
+        }
+        if(currentView==='home'&&!localBankCatalog.has(subject)){
+            const notice=subjectCacheNotice.get(subject)||'';
+            if(notice.startsWith('新题库已下载')){
+                const bank=SUBJECT_DATA[subject];
+                showSubject(subject,subject==='行测'?mergePersonalFigureBank(bank):bank);
+            }else if(notice.startsWith('正在使用本地题库')&&!subjectRefreshes.has(subject)){
+                const resources=bankResources(subject);
+                const snapshot=await window.StudyHubBuiltInCache?.getSnapshot(subject);
+                if(currentSubject===subject&&!requestedSubject&&validBankSnapshot(snapshot,resources))
+                    refreshCachedSubject(subject,resources,snapshot);
+            }
         }
         return;
     }
@@ -2016,7 +2129,8 @@ async function switchSubject(subject) {
             if(request===subjectRequest)selectLocalBank(bank);
             return;
         }
-        const bank=SUBJECT_DATA[subject]||await loadBuiltInQuestions(subject);
+        const loaded=SUBJECT_DATA[subject]||await loadBuiltInQuestions(subject);
+        const bank=SUBJECT_DATA[subject]||loaded;
         if(request!==subjectRequest)return;
         if(subject==='行测'&&!personalFigureLoaded){try{await loadPersonalFigureBank();}catch(e){console.warn('个人图推读取失败',e);}}
         if(request!==subjectRequest)return;
@@ -3144,8 +3258,8 @@ function renderHome() {
             <div class="text-center pt-2"><h1 class="text-2xl font-extrabold break-words">${escapeContentHtml(subjectLabel(currentSubject))}</h1></div>
             <div class="text-center py-12">
                 <div class="text-5xl mb-4">📦</div>
-                <div class="text-gray-400 text-sm mb-2">题库数据准备中</div>
-                <div class="text-gray-500 text-xs">正式题库更新后，刷新网页即可查看</div>
+                <div class="text-gray-400 text-sm mb-2">题库尚未加载</div>
+                <div class="text-gray-500 text-xs">点击上方科目重新加载题库</div>
             </div>
         </div>`;
         if (isDark) return `<div class="home-dark"><div class="aurora aurora-1"></div><div class="aurora aurora-2"></div><div class="aurora aurora-3"></div><div class="stars" id="home-stars"></div>${emptyBody}</div>`;
@@ -4559,8 +4673,11 @@ function render(options={}) {
     } else app.removeAttribute('aria-labelledby');
     syncSubjectRail();
     if (currentView === 'home') {
+        if(!requestedSubject&&subjectCacheNotice.has(currentSubject)){
+            document.getElementById('subject-load-status').textContent=subjectCacheNotice.get(currentSubject);
+        }
         app.innerHTML = requestedSubject
-            ? '<section class="subject-wait" aria-labelledby="subject-wait-title"><h1 id="subject-wait-title" data-subject="'+escapeContentHtml(requestedSubject)+'">'+escapeContentHtml(subjectLabel(requestedSubject))+'</h1><p role="status"><span class="subject-wait-spinner" aria-hidden="true"></span>正在载入题库…</p><div class="subject-wait-shapes" aria-hidden="true"><i></i><i></i><i></i></div></section>'
+            ? '<section class="subject-wait" aria-labelledby="subject-wait-title"><h1 id="subject-wait-title" data-subject="'+escapeContentHtml(requestedSubject)+'">'+escapeContentHtml(subjectLabel(requestedSubject))+'</h1><p role="status"><span class="subject-wait-spinner" aria-hidden="true"></span><span id="subject-wait-detail">正在读取本地题库…</span></p><div class="subject-wait-shapes" aria-hidden="true"><i></i><i></i><i></i></div></section>'
             : renderHome();
         // 生成星空
         const starsEl = document.getElementById('home-stars');
@@ -4609,17 +4726,8 @@ function render(options={}) {
         await switchSubject(last);
         return;
     }
-    for (const subj of SUBJECT_LIST) {
-        if(subjectRequest!==0)return;
-        try {
-            const data = await loadBuiltInQuestions(subj);
-            if(subj==='行测'){try{await loadPersonalFigureBank();}catch(e){console.warn('个人图推读取失败',e);}}
-            if (subjectRequest === 0) showSubject(subj, subj==='行测'?mergePersonalFigureBank(data):data);
-            return;
-        } catch(e) { /* 继续尝试下一个科目 */ }
-    }
-    // 所有科目加载失败，显示空状态
-    render();
+    // Default to the actual selected subject; do not silently switch to another bank on slow networks.
+    if(SUBJECT_LIST.length)await switchSubject(SUBJECT_LIST[0]);
 })();
 </script>
 <script src="/study-hub/src/unified-study-agent.js?v=session-ink-1"></script>

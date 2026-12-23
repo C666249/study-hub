@@ -216,7 +216,7 @@ async function validateSubjectSwitch(){
     release(503);
     await until(async()=>{const x=await state();return x?.status?.includes('加载失败')&&x.pressed===mgmt&&x.oldExercises},'failed load did not restore management / retry hint');
     await click(security);
-    await until(()=>count===2,'failed load was not retried');
+    await until(()=>count>=3,'failed load was not retried');
     await until(async()=>!!(await state()).status?.includes('加载失败'),'retry still failed fixture');
     reply=200;
     await click(security);
