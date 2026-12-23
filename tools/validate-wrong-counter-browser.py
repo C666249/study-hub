@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Verify the real quiz count, digit reel, history, and no-motion paths."""
+import argparse,http.server,threading,pathlib
+from urllib.parse import urlsplit,unquote
+from playwright.sync_api import sync_playwright
+ap=argparse.ArgumentParser();ap.add_argument('--chrome',required=True);ap.add_argument('--tailwind',required=True);args=ap.parse_args()
+root=pathlib.Path(__file__).resolve().parents[1]
+class Handler(http.server.SimpleHTTPRequestHandler):
+ def translate_path(self,path):
+  p=unquote(urlsplit(path).path)
+  return str(root/(p[len('/study-hub/'):] if p.startswith('/study-hub/') else p.lstrip('/')))
+ def log_message(self,*a):pass
+server=http.server.ThreadingHTTPServer(('127.0.0.1',0),Handler);threading.Thread(target=server.serve_forever,daemon=True).start()
+url=f'http://127.0.0.1:{server.server_port}/study-hub/'
+with sync_playwright() as pw:
+ browser=pw.chromium.launch(executable_path=args.chrome,headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
+ for width,reduced in [(390,'no-preference'),(320,'no-preference'),(390,'reduce')]:
+  page=browser.new_page(viewport={'width':width,'height':844},is_mobile=True,has_touch=True,reduced_motion=reduced)
+  page.route('https://cdn.tailwindcss.com/**',lambda r:r.fulfill(path=args.tailwind,content_type='application/javascript'))
+  page.route('https://**',lambda r:r.abort() if 'cdn.tailwindcss.com' not in r.request.url else r.fallback())
+  page.add_init_script("""localStorage.setItem('studyhub_last_subject','管理学');""")
+  page.goto(url,wait_until='domcontentloaded')
+  page.wait_for_function("currentSubject==='管理学'&&ALL_QUESTIONS.length===425&&currentView==='home'")
+  page.evaluate("""()=>startPractice({hw:ALL_QUESTIONS[0].homework,redo:true})""")
+  page.wait_for_selector('#quiz-screen')
+  q=page.evaluate("questionList[0]")
+  n=page.locator('#quiz-wrong-count')
+  assert n.inner_text()=='0' and n.evaluate("e=>getComputedStyle(e).color")=='rgb(8, 125, 85)'
+  assert n.locator('[data-previous]').count()==0
+  page.evaluate("""()=>{window.rollEvidence=[];const old=rollWrongCount;rollWrongCount=function(a,b){old(a,b);const tracks=[...document.querySelectorAll('#quiz-wrong-count [data-previous]')];window.rollEvidence.push(tracks.map(t=>({old:t.dataset.previous,next:t.textContent,duration:getComputedStyle(t).animationDuration,easing:getComputedStyle(t).animationTimingFunction,animations:t.getAnimations().length})));}}""")
+  wrong=next(i for i,x in enumerate(q['options']) if chr(65+i)!=q['answer'])
+  page.locator('.option-btn').nth(wrong).click()
+  assert n.inner_text()=='1' and n.evaluate("e=>getComputedStyle(e).color")=='rgb(220, 38, 38)'
+  observed=page.evaluate('rollEvidence[0]')
+  if reduced=='reduce':assert observed==[]
+  else:
+   assert observed==[{'old':'0','next':'1','duration':'0.15s','easing':'cubic-bezier(0.42, 0, 0.58, 1)','animations':1}],observed
+  page.wait_for_timeout(180)
+  assert n.locator('.quiz-wrong-digit-track').evaluate("e=>getComputedStyle(e).transform") in ['none','matrix(1, 0, 0, 1, 0, 0)']
+  n.click();assert page.locator('#quiz-wrong-history li').text_content()=='1次：'+chr(65+wrong)
+  n.click();page.wait_for_function("!history.state.modal")
+  page.evaluate('turnQuizQuestion(1)');assert n.locator('[data-previous]').count()==0
+  page.evaluate('turnQuizQuestion(0)');assert n.inner_text()=='1' and n.locator('[data-previous]').count()==0
+  # Same real grade path on a fresh question with nine recorded mistakes.
+  page.evaluate("""()=>{turnQuizQuestion(1);const q=questionList[1],c=readStudyMap(wrongAttemptKey());c[q.id]=9;localStorage.setItem(wrongAttemptKey(),JSON.stringify(c));render()}""")
+  q2=page.evaluate("questionList[1]")
+  wrong2=next(i for i,x in enumerate(q2['options']) if chr(65+i)!=q2['answer'])
+  assert n.inner_text()=='9'
+  page.locator('.option-btn').nth(wrong2).click()
+  assert n.text_content()=='10',n.inner_text()
+  evidence=page.evaluate('rollEvidence[1]')
+  if reduced=='reduce':assert not evidence
+  else:assert [(x['old'],x['next']) for x in evidence]==[(' ','1'),('9','0')]
+  assert n.get_attribute('aria-label').startswith('累计答错 10 次')
+  page.wait_for_timeout(180)
+  page.evaluate('()=>{render()}');assert n.text_content()=='10' and n.locator('[data-previous]').count()==0
+  print(f'{width}px {reduced}: 0 green → 1 red; 9→10 two reels, 150ms ease-in-out; history, restore and reduced motion passed',flush=True)
+  page.close()
+ browser.close()
+

@@ -792,6 +792,16 @@ html.quiz-answer-in-place{overflow-anchor:none}
 .quiz-meta-actions{display:flex;align-items:center;gap:8px;flex-shrink:0;min-height:22px;position:relative}
 .quiz-wrong-count{min-width:24px;min-height:26px;display:inline-grid;place-items:center;padding:0 2px;border:0;background:none;color:#dc2626;font-size:14px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;cursor:pointer}
 .hub-dark .quiz-wrong-count{color:#ff7676}
+.quiz-wrong-count.is-zero{color:var(--quiz-ok)}
+.quiz-wrong-reel{display:inline-flex;align-items:center;line-height:1.2}
+.quiz-wrong-digit{display:inline-block;height:1.2em;min-width:1ch;overflow:hidden;text-align:center;vertical-align:middle}
+.quiz-wrong-digit-track{position:relative;display:block;height:100%;line-height:1.2}
+.quiz-wrong-digit-track[data-previous]{animation:quizWrongDigitRoll 150ms cubic-bezier(.42,0,.58,1) both}
+.quiz-wrong-digit-track[data-previous]::before{content:attr(data-previous);position:absolute;inset:auto 0 100%;line-height:1.2}
+.quiz-wrong-digit-track[data-previous="0"].was-zero::before{color:var(--quiz-ok)}
+@keyframes quizWrongDigitRoll{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.quiz-wrong-digit-track[data-previous]{animation:none}}
+
 .quiz-wrong-history-open{position:relative;z-index:12}
 #quiz-wrong-history{position:absolute;right:0;top:calc(100% + 8px);z-index:6;width:158px;max-width:calc(100vw - 36px);padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--q-paper) 96%,var(--q-blue));color:var(--q-ink);box-shadow:0 5px 23px rgba(37,53,75,.15);border:1px solid var(--q-line);transform-origin:80% 0;animation:wrong-history-enter 180ms cubic-bezier(.2,.75,.25,1) both}
 #quiz-wrong-history h3{font-size:12px;font-weight:650;color:var(--q-muted);margin:0 0 8px}
@@ -1065,6 +1075,23 @@ function seedWrongAttempts(){
     localStorage.setItem(key,JSON.stringify(counts));
 }
 function wrongAttemptCount(qid){const n=readStudyMap(wrongAttemptKey())[qid];return Number.isSafeInteger(n)&&n>0?n:0;}
+// FMV-NUM-COUNTER-001: preserve each decimal place in a clipped reel.
+// Only a newly recorded mistake rolls; restored questions show the stored total immediately.
+function wrongCountReelMarkup(count, previous=count){
+    const next=String(count),old=String(previous).padStart(next.length,' ');
+    return '<span class="quiz-wrong-reel" aria-hidden="true">'+Array.from(next,(digit,i)=>{
+        const before=old[i];
+        const rolling=previous<count&&before!==digit;
+        const attr=rolling?' data-previous="'+before+'"':'';
+        return '<span class="quiz-wrong-digit"><span class="quiz-wrong-digit-track'+(rolling&&previous===0?' was-zero':'')+'"'+attr+'>'+digit+'</span></span>';
+    }).join('')+'</span>';
+}
+function rollWrongCount(previous,count){
+    const button=document.getElementById('quiz-wrong-count');
+    if(!button||previous>=count||hubMotionReduced.matches||document.hidden)return;
+    button.innerHTML=wrongCountReelMarkup(count,previous);
+}
+
 function latestWrongKey(){return 'studyhub_latest_wrong_'+currentSubject;}
 function wrongHistoryKey(){return 'studyhub_wrong_history_v1_'+currentSubject;}
 // Sparse ordinal -> actual submitted answer. Older versions did not store a
@@ -2705,6 +2732,7 @@ function submitAnswer(qid, answer) {
     if(reviewOnly(q)){render();return;}
 
     const correct = isAnswerCorrect(answer, q.answer, q.type);
+    const previousWrongCount=wrongAttemptCount(qid);
     if(!correct)recordWrongAttempt(qid,answer);
     // Keep the existing wrong-book mastery behavior, independently of totals.
     if (!currentFavReviewMode) {
@@ -2719,6 +2747,7 @@ function submitAnswer(qid, answer) {
     if(active)document.documentElement.classList.add('quiz-answer-in-place');
     render({quizInkMode:active?'answer':'restore'});
     if(active){
+        if(!correct)rollWrongCount(previousWrongCount,wrongAttemptCount(qid));
         const feedback=document.getElementById('quiz-answer-feedback');
         revealQuizAnswerInPlace(feedback,slot);
         drawQuizVerdict(document.getElementById('quiz-question-card'));
@@ -3726,6 +3755,7 @@ function renderQuiz() {
 
     const q = questionList[currentQuestionIndex];
     if (!q) return '';
+    const wrongCount=wrongAttemptCount(q.id);
     const total = questionList.length;
     const answered = getAnsweredCount();
     const progress = total > 0 ? Math.round((currentQuestionIndex+1)/total*100) : 0;
@@ -3847,7 +3877,7 @@ function renderQuiz() {
                     <span class="px-2 py-0.5 ${tc.bg} ${tc.text} rounded-full text-xs font-bold">${typeLabels[q.type]||q.type}</span>
                     ${displayTags.map(t => '<span class="px-2 py-0.5 bg-red-50 text-red-400 rounded-full text-xs">'+escapeContentHtml(t)+'</span>').join('')}
                 </div><div class="quiz-meta-actions">
-                    <button type="button" id="quiz-wrong-count" class="quiz-wrong-count" title="查看历史错误选择" aria-label="累计答错 ${wrongAttemptCount(q.id)} 次，查看历史错误选择" aria-expanded="false" aria-controls="quiz-wrong-history" onclick="toggleWrongHistory(this)">${wrongAttemptCount(q.id)}</button>
+                    <button type="button" id="quiz-wrong-count" class="quiz-wrong-count${wrongCount===0?' is-zero':''}" title="查看历史错误选择" aria-label="累计答错 ${wrongCount} 次，查看历史错误选择" aria-expanded="false" aria-controls="quiz-wrong-history" onclick="toggleWrongHistory(this)">${wrongCountReelMarkup(wrongCount)}</button>
                     <button type="button" id="quiz-favorite-button" aria-pressed="${isFav}" aria-label="${isFav?'取消收藏':'收藏'}" onclick="toggleFavorite('${escapeContentHtml(q.id)}')" class="${isFav?'text-amber-500':'text-gray-400'}"><span aria-hidden="true">⭐</span>收藏</button>
                 </div></div>
 
