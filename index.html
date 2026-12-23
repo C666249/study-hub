@@ -3739,6 +3739,8 @@ function paintQuizInkUnderline(target){
 // in the same deterministic order; don't reflow rows or move finished notes.
 // Start after a painted verdict, give the browser a frame between search slices.
 let quizInkProgressive=null;
+// Short overlapping reveals: don't introduce an artificial pause between notes.
+const QUIZ_INK_REVEAL_MS=140,QUIZ_INK_GAP_MS=18;
 function cancelQuizInkProgressive(clean=false){
     const job=quizInkProgressive;if(!job)return;
     quizInkProgressive=null;cancelAnimationFrame(job.frame);
@@ -3762,7 +3764,7 @@ function startQuizInkProgressive(card,epoch,allowCache=false){
                 const notes=scope.querySelectorAll('.quiz-ink-caption[data-ink-choice]');
                 const paths=scope.querySelectorAll('.quiz-ink-arrows path');
                 notes.forEach((note,n)=>{
-                    const timing={duration:180,delay:i++*50,easing:'cubic-bezier(.22,.61,.36,1)',fill:'backwards'};
+                    const timing={duration:QUIZ_INK_REVEAL_MS,delay:i++*QUIZ_INK_GAP_MS,easing:'cubic-bezier(.22,.61,.36,1)',fill:'backwards'};
                     note.animate?.([{opacity:0},{opacity:1}],timing);
                     paths[n]?.animate?.([{opacity:0,strokeDashoffset:1},{opacity:1,strokeDashoffset:0}],timing);
                 });
@@ -3770,22 +3772,27 @@ function startQuizInkProgressive(card,epoch,allowCache=false){
         }
         return;
     }
-    const job={card,scopes,frame:0,lastReveal:-Infinity};quizInkProgressive=job;
+    const job={card,scopes,frame:0,lastReveal:-Infinity,lastFrame:0,frameInterval:16.7};quizInkProgressive=job;
     let index=0,steps=api.placementSteps(scopes[0]);
     const valid=()=>quizInkProgressive===job&&epoch===quizInkLayoutEpoch&&card.isConnected&&quizAnnotationsVisible&&currentView==='quiz'&&scopes.every(el=>el.isConnected&&card.contains(el));
     function reveal(part){
         const glyphs=paintQuizInkUnderline(part.target);
-        const now=performance.now(),delay=hubMotionReduced.matches?0:Math.max(0,job.lastReveal+50-now);
+        const now=performance.now(),delay=hubMotionReduced.matches?0:Math.max(0,job.lastReveal+QUIZ_INK_GAP_MS-now);
         job.lastReveal=now+delay;
         if(hubMotionReduced.matches)return;
-        const timing={duration:180,delay,easing:'cubic-bezier(.22,.61,.36,1)',fill:'backwards'};
+        const timing={duration:QUIZ_INK_REVEAL_MS,delay,easing:'cubic-bezier(.22,.61,.36,1)',fill:'backwards'};
         for(const el of [part.note,part.path,...glyphs].filter(Boolean))el.animate?.([{opacity:0},{opacity:1}],timing);
         for(const path of [part.path,...glyphs.map(el=>el.querySelector('path'))].filter(Boolean))
             path.animate?.([{strokeDashoffset:1},{strokeDashoffset:0}],timing);
     }
-    function tick(){
+    function tick(frameTime){
         if(!valid())return;
-        const deadline=performance.now()+5;
+        // Use more of a normal 60 Hz frame while leaving a larger reserve
+        // at 90/120 Hz. Slow-frame spikes never increase the maximum budget.
+        const dt=frameTime-job.lastFrame;
+        if(job.lastFrame&&dt>=6&&dt<=24)job.frameInterval=job.frameInterval*.7+dt*.3;
+        job.lastFrame=frameTime;
+        const deadline=performance.now()+Math.min(10,Math.max(5,job.frameInterval*.60));
         do{
             const next=steps.next();
             if(next.done){

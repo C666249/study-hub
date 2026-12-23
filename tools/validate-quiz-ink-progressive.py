@@ -37,16 +37,18 @@ with sync_playwright() as pw:
    let prev=performance.now();
    while(performance.now()-start<12000){
     await new Promise(requestAnimationFrame);let now=performance.now();times.push(now-prev);prev=now;
-    const notes=sample();frames.push({notes,height:scope().getBoundingClientRect().height});
+    const notes=sample();frames.push({notes,height:scope().getBoundingClientRect().height,ms:Math.round(now-start)});
     if(!quizInkProgressive&&notes.length&&notes.every(e=>e.opacity>.99))break;
    }
    const final=sample(),cache=quizInkScopeCache.size;
+   const appear=final.map((_,i)=>frames.find(f=>f.notes[i]?.opacity>.1)?.ms);
+   const intervals=appear.slice(1).map((ms,i)=>ms-appear[i]);
    // No previous note drifts as later notes are placed.
    const stable=frames.every(f=>f.notes.every((e,i)=>e.x===final[i]?.x&&e.y===final[i]?.y&&e.text===final[i]?.text)&&f.height===frames.at(-1).height);
    // Fast navigation and re-entry must restore the same geometry immediately.
    turnQuizQuestion(1);turnQuizQuestion(0);const revisit=sample();
    obs.disconnect();
-   return {initial,elapsed:Math.round(elapsed),frames:frames.length,counts:[...new Set(frames.map(f=>f.notes.length))],fade:frames.some(f=>f.notes.some(n=>n.opacity<.8)),final,revisit,stable,cache,maxFrame:Math.round(Math.max(...times)),long};
+   return {appear,intervals,total:frames.at(-1).ms,initial,elapsed:Math.round(elapsed),frames:frames.length,counts:[...new Set(frames.map(f=>f.notes.length))],fade:frames.some(f=>f.notes.some(n=>n.opacity<.8)),final,revisit,stable,cache,maxFrame:Math.round(Math.max(...times)),long};
   }""")
   print(width,result,flush=True)
   assert result['initial']=={'verdict':True,'notes':0},result

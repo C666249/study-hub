@@ -134,7 +134,15 @@
    }
    return true;
  }
- const strokeClear=(points,obstacles)=>points.every((p,i)=>!i||!obstacles.some(r=>segmentHits(points[i-1],p,r)));
+ // Broad phase for the entire curve: discard distant obstacles once, rather
+ // than checking every obstacle against every sampled segment. Inclusive
+ // bounds with the same padding preserve the exact segment collision test.
+ function strokeClear(points,obstacles){
+   let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+   for(const p of points){minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y)}
+   const near=obstacles.filter(r=>maxX>=r.x-2&&minX<=r.x+r.w+2&&maxY>=r.y-2&&minY<=r.y+r.h+2);
+   return !near.length||points.every((p,i)=>!i||!near.some(r=>segmentHits(points[i-1],p,r)));
+ }
  const pathBoxes=(points)=>points.slice(1).map((p,i)=>({x:Math.min(p.x,points[i].x)-1.3,y:Math.min(p.y,points[i].y)-1.3,w:Math.abs(p.x-points[i].x)+2.6,h:Math.abs(p.y-points[i].y)+2.6}));
  // Draw the shaft and the open V as separate geometric subpaths. The last
  // 9.5px of the shaft are always straight. The 5.8px-deep head wings start
@@ -304,9 +312,13 @@
          for(let y=Math.max(lowerBound,row.y-upperRoom-5);y<=Math.min(upperBound-h,row.y+row.h+lowerRoom+5);y+=2.5)ys.push(y);
          const xs=[anchor.x+anchor.w+6,anchor.x+anchor.w+15,anchor.x+anchor.w-w*.13,anchor.x-w-15,anchor.x+anchor.w-w,anchor.x,rect.width-w-4,4,anchor.x+anchor.w/2-w/2];
          for(let x=leftBound+3;x<=rightBound-w-3;x+=8)xs.push(x);
-         for(const y0 of ys)for(const x0 of xs){
+         // Keep the first representative of each half-pixel grid point
+         // (the original seen key did the same after the Cartesian product).
+         const unique=(values)=>{const seen=new Set();return values.filter(v=>{const k=Math.round(v*2);if(seen.has(k))return false;seen.add(k);return true})};
+         const xPoints=unique(xs.map(x=>clamp(x,leftBound+3,rightBound-w-3)));
+         const yPoints=unique(ys.filter(y=>y>=lowerBound&&y+h<=upperBound));
+         for(const y of yPoints)for(const x of xPoints){
            if(++work%64===0)yield;
-           const x=clamp(x0,leftBound+3,rightBound-w-3),y=y0;if(y<lowerBound||y+h>upperBound)continue;
            const key=[size,Math.round(x*2),Math.round(y*2),Math.round(w),Math.round(h),Math.round(anchor.x),Math.round(anchor.y)].join(':');if(seen.has(key))continue;seen.add(key);
            const nrect={x,y,w,h};
            if(obstacles.some(r=>overlap(nrect,r,3)))continue;
