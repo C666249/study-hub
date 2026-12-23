@@ -414,7 +414,9 @@ async function main(){
  const deadline=setTimeout(()=>{stop(Error('Knowledge Notes Chromium test timed out'));chrome.kill()},165000);
  try{
   for(const [width,height,image,dark] of [[390,844,true,false],[320,720,false,false],[844,390,false,false],[390,820,false,true]]){
-   const {targetId}=await send('Target.createTarget',{url:'about:blank'});
+   // Preserve state across reloads inside a case, not across unrelated sizes.
+   const {browserContextId}=await send('Target.createBrowserContext',{});
+   const {targetId}=await send('Target.createTarget',{url:'about:blank',browserContextId});
    const {sessionId}=await send('Target.attachToTarget',{targetId,flatten:true});
    captures.set(width+'x'+height,sessionId);
    await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:2,mobile:true},sessionId);
@@ -446,7 +448,7 @@ async function main(){
    }
    if(!survived)throw Error('Notes did not survive full page reload at width '+width);
    console.log(width+'px reload retained verified notes');
-   await send('Target.closeTarget',{targetId});
+   await send('Target.closeTarget',{targetId});await send('Target.disposeBrowserContext',{browserContextId});
   }
  }finally{
   clearTimeout(deadline);chrome.kill();server.close();
