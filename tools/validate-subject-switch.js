@@ -49,7 +49,10 @@ async function validateSubjectSwitch(){
  try{
   for(const [name,warm,reverse] of [['cold',false,false],['prefetch',true,false],['两份刑诉题库',false,true]]){
    count=0;reply=reverse?200:false;split=reverse;
-   const {targetId}=await send('Target.createTarget',{url:'about:blank'});
+   // Each scenario needs its own browser storage; the previous scenario now
+   // intentionally persists its active quiz and subject cache across tabs.
+   const {browserContextId}=await send('Target.createBrowserContext',{});
+   const {targetId}=await send('Target.createTarget',{url:'about:blank',browserContextId});
    const {sessionId}=await send('Target.attachToTarget',{targetId,flatten:true});
    const c=(method,args)=>send(method,args,sessionId);
    const ev=async expression=>{
@@ -115,7 +118,7 @@ async function validateSubjectSwitch(){
     assert(await ev('!document.querySelector("#app").style.maskImage'),'bottom transition failed to honor reduced motion');
     await click(security);
     assert(await ev(`!document.querySelector('[data-subject-outgoing]')&&!document.querySelector('#hub-home-normal').getAnimations().length`),'subject push failed to honor reduced motion');
-    await send('Target.closeTarget',{targetId});
+    await send('Target.closeTarget',{targetId});await send('Target.disposeBrowserContext',{browserContextId});
     console.log('Home subject switch security → criminal: 1190 loaded; cold fade, cached push in both directions, original bottom diagonal, and reduced motion verified');
     continue;
    }
@@ -314,7 +317,7 @@ async function validateSubjectSwitch(){
     assert(await ev('currentQuestionIndex===0&&!Object.values(userAnswers).some(Boolean)'),'new practice did not start from first unanswered question');
     console.log('Reset management: cancel, Back, stale target guard, exact localStorage scope, historical snapshots and first-question restart verified');
    }
-   await send('Target.closeTarget',{targetId});
+   await send('Target.closeTarget',{targetId});await send('Target.disposeBrowserContext',{browserContextId});
    console.log('Home subject switch '+name+': selections, exercises, loading, retry, cache and actual capsule position verified ('+count+' security requests)');
   }
  }finally{
