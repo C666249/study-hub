@@ -104,9 +104,10 @@
  const box=(r,base)=>({x:r.left-base.left,y:r.top-base.top,w:r.width,h:r.height});
  const center=r=>({x:r.x+r.w/2,y:r.y+r.h/2});
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
- function textRects(scope,base){
-   const out=[];const walk=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT);
+ function* textRects(scope,base){
+   const out=[];let work=0;const walk=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT);
    for(let node=walk.nextNode();node;node=walk.nextNode()){
+     if(++work%12===0)yield;
      if(!node.textContent.trim()||node.parentElement.closest('.quiz-ink-plane,svg'))continue;
      const range=document.createRange();range.selectNodeContents(node);
      for(const r of range.getClientRects())if(r.width>1&&r.height>1)out.push(box(r,base));
@@ -122,6 +123,9 @@
  // Liang-Barsky: test the full stroke segment, not just sampled endpoints.
  function segmentHits(a,b,r,pad=2){
    const x0=r.x-pad,x1=r.x+r.w+pad,y0=r.y-pad,y1=r.y+r.h+pad,dx=b.x-a.x,dy=b.y-a.y;
+   // Cheap bounding-box rejection before the exact segment intersection.
+   // Most text/previous stroke rectangles are nowhere near this segment.
+   if(Math.max(a.x,b.x)<x0||Math.min(a.x,b.x)>x1||Math.max(a.y,b.y)<y0||Math.min(a.y,b.y)>y1)return false;
    let t0=0,t1=1;
    for(const [p,q] of [[-dx,a.x-x0],[dx,x1-a.x],[-dy,a.y-y0],[dy,y1-a.y]]){
      if(Math.abs(p)<1e-7){if(q<0)return false;continue}
@@ -174,7 +178,7 @@
  }
  // Natural pen motion: exit the underlined term near the note, turn once,
  // and finish on the facing note edge. Never select a long U-shaped detour.
- function route(anchor,note,obstacles,minLength=13,direction='side'){
+ function* route(anchor,note,obstacles,minLength=13,direction='side'){
    const ac=center(anchor),bc=center(note),blockers=[...obstacles,note];
    const clear=pts=>strokeClear(pts,blockers),vertical=direction!=='side',sign=direction==='up'?-1:1;
    const edgeY=sign<0?anchor.y-4:anchor.y+anchor.h+4;
@@ -201,6 +205,7 @@
        {x:a.x+dx*.54+(Math.abs(dx)<6?4:0),y:a.y+dy*.32}
      ]:[{x:a.x+dx*.68,y:b.y},{x:a.x+dx*.5,y:a.y+dy*.25}];
      for(const c of controls){
+       yield;
        const candidate=finishArrow(a,b,{x:b.x-c.x,y:b.y-c.y},blockers,{vertical,sign,kind:a.kind,maxLength:79});
        if(!candidate)continue;
        candidate.score+=(a.kind==='left'?8:0);
@@ -210,7 +215,7 @@
    return best;
  }
  // Dense wrapped text may need a short safe side exit after the natural path search.
- function routeDense(anchor,note,obstacles,minLength=10){
+ function* routeDense(anchor,note,obstacles,minLength=10){
    const ac=center(anchor),bc=center(note);
    const a0=boundary(anchor,bc,4),b0=boundary(note,a0,5);
    const ports=[a0,{x:ac.x,y:anchor.y-4},{x:ac.x,y:anchor.y+anchor.h+4},{x:anchor.x-4,y:ac.y},{x:anchor.x+anchor.w+4,y:ac.y}];
@@ -227,6 +232,7 @@
      const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy);if(len<minLength)continue;
      const bend=clamp(len*.22,4,14);
      for(const shift of [bend,-bend,bend*.5,-bend*.5,2,-2]){
+       yield;
        const c={x:(a.x+b.x)/2-dy/len*shift,y:(a.y+b.y)/2+dx/len*shift};
        const pts=[a];for(let i=1;i<=22;i++){const t=i/22,u=1-t;pts.push({x:u*u*a.x+2*u*t*c.x+t*t*b.x,y:u*u*a.y+2*u*t*c.y+t*t*b.y})}
        if(clear(pts)){const r=arrow(a,b,c,'M'+a.x+' '+a.y+' Q'+c.x+' '+c.y+' '+b.x+' '+b.y,pts);if(r)return r}
@@ -237,6 +243,7 @@
      if(Math.hypot(b.x-a.x,b.y-a.y)<minLength)continue;
      const ax=Math.sign(a.x-ac.x),ay=Math.sign(a.y-ac.y),bx=Math.sign(b.x-bc.x),by=Math.sign(b.y-bc.y);
      for(const k of [8,14,22]){
+       yield;
        const c1={x:a.x+ax*k,y:a.y+ay*k},c2={x:b.x+bx*k,y:b.y+by*k},pts=[a];
        for(let i=1;i<=26;i++){const t=i/26,u=1-t;pts.push({x:u*u*u*a.x+3*u*u*t*c1.x+3*u*t*t*c2.x+t*t*t*b.x,y:u*u*u*a.y+3*u*u*t*c1.y+3*u*t*t*c2.y+t*t*t*b.y})}
        if(clear(pts)){const r=arrow(a,b,c2,'M'+a.x+' '+a.y+' C'+c1.x+' '+c1.y+' '+c2.x+' '+c2.y+' '+b.x+' '+b.y,pts);if(r)return r}
@@ -245,7 +252,7 @@
    return null;
  }
  // Geometry-only overlay. Never change row spacing or insert an in-flow note.
- function place(scope){
+ function* placementSteps(scope){
    if(!scope||!scope.isConnected)return{placed:0,unplaced:0};
    scope.querySelector('.quiz-ink-plane')?.remove();
    scope.querySelectorAll('.quiz-fallback-note').forEach(e=>e.remove());
@@ -261,22 +268,36 @@
    const stem=card.querySelector(isStem?'[data-quiz-turn="tags"]':'[data-quiz-turn="stem"]')?.getBoundingClientRect(),feedback=card.querySelector(isStem?'[data-quiz-turn="options"]':'#quiz-answer-feedback')?.getBoundingClientRect();
    // Use the real white space above first option and below last option too.
    const lowerBound=Math.min(0,Math.max(-34,stem?stem.bottom-rect.top+2:-6));
-   const upperBound=Math.max(rect.height,Math.min(rect.height+36,feedback?feedback.top-rect.top-3:rect.height+9));
+   // The multi-submit button is shrinking out of normal flow. Derive the
+   // final safe bottom bound from its leading edge, not moving feedback.
+   const retiring=card.querySelector('.quiz-submit-slot.is-retracting')?.getBoundingClientRect();
+   const feedbackTop=retiring&&!isStem?retiring.top:feedback?.top;
+   const upperBound=Math.max(rect.height,Math.min(rect.height+36,feedbackTop!=null?feedbackTop-rect.top-3:rect.height+9));
    const plane=document.createElement('div');plane.className='quiz-ink-plane';plane.setAttribute('aria-hidden','true');scope.append(plane);
    const svg=document.createElementNS(NS,'svg');svg.setAttribute('class','quiz-ink-arrows');svg.setAttribute('viewBox','0 0 '+rect.width+' '+rect.height);plane.append(svg);
-   const all=textRects(card,rect).filter(r=>r.y+r.h>=lowerBound-7&&r.y<=upperBound+7),reserved=[],strokes=[],rows=isStem?[{el:scope,r:box(rect,rect),solid:false}]:[...scope.querySelectorAll('.quiz-c-option')].map(el=>({el,r:box(el.getBoundingClientRect(),rect),solid:el.matches('.bg-red-50,.bg-green-50')}));
+   const all=(yield* textRects(card,rect)).filter(r=>r.y+r.h>=lowerBound-7&&r.y<=upperBound+7),reserved=[],strokes=[],rows=isStem?[{el:scope,r:box(rect,rect),solid:false}]:[...scope.querySelectorAll('.quiz-c-option')].map(el=>({el,r:box(el.getBoundingClientRect(),rect),solid:el.matches('.bg-red-50,.bg-green-50')}));
    const circles=targets.flatMap(target=>{const r=document.createRange();r.selectNodeContents(target);return [...r.getClientRects()].filter(r=>r.width>1&&r.height>1).map(r=>({target,r:box(r,rect)}))});
-   let placed=0,unplaced=0;
+   let placed=0,unplaced=0,work=0;
    for(const target of targets){
-     const fragments=circles.filter(c=>c.target===target).map(c=>c.r);if(!fragments.length){unplaced++;continue}
-     const rowIndex=isStem?0:rows.findIndex(v=>v.el===target.closest('.quiz-c-option'));if(rowIndex<0){unplaced++;continue}
+     const fragments=circles.filter(c=>c.target===target).map(c=>c.r);if(!fragments.length){unplaced++;yield {target};continue}
+     const rowIndex=isStem?0:rows.findIndex(v=>v.el===target.closest('.quiz-c-option'));if(rowIndex<0){unplaced++;yield {target};continue}
      const row=rows[rowIndex].r,preferred=isStem?'down':rowIndex<(rows.length/2)?'up':'down';
      const note=document.createElement('span');note.className='quiz-ink-caption';note.textContent=compact(target.dataset.inkCorrection);note.title=target.dataset.inkCorrection;note.style.visibility='hidden';plane.append(note);
      const obstacles=[...all,...reserved,...strokes,...circles.filter(c=>c.target!==target).map(c=>({x:c.r.x-3,y:c.r.y-2,w:c.r.w+6,h:c.r.h+4}))];
      const choices=[],seen=new Set();
-     for(const [size,max] of [14,12].flatMap(size=>[Math.min(280,rightBound-leftBound-8),Math.min(180,rect.width-8),Math.min(130,rect.width-8),Math.min(100,rect.width-8),Math.min(78,rect.width-8)].map(max=>[size,max]))){
-       note.style.setProperty('font-size',size+'px','important');
-       note.style.maxWidth=max+'px';const n=note.getBoundingClientRect(),w=n.width,h=n.height;if(w<5||h<5||h>48)continue;
+     // Batch width variants into one invisible measurement pass instead of
+     // alternating style writes and forced synchronous layout ten times.
+     const probes=[14,12].flatMap(size=>[Math.min(280,rightBound-leftBound-8),Math.min(180,rect.width-8),Math.min(130,rect.width-8),Math.min(100,rect.width-8),Math.min(78,rect.width-8)].map(max=>[size,max])).map(([size,max])=>{
+       const el=note.cloneNode(true);el.style.setProperty('font-size',size+'px','important');el.style.maxWidth=max+'px';return {el,size,max};
+     });
+     const fragment=document.createDocumentFragment();
+     for(const {el} of probes)fragment.append(el);
+     plane.append(fragment);
+     const sizes=probes.map(({el,size,max})=>{const n=el.getBoundingClientRect();return {size,max,w:n.width,h:n.height}});
+     for(const {el} of probes)el.remove();
+     yield;
+     for(const {size,max,w,h} of sizes){
+       if(w<5||h<5||h>48)continue;
        for(const anchor of fragments){
          const ys=[anchor.y-h-10,anchor.y+anchor.h+10,row.y+2,row.y+row.h-h-2,row.y+row.h+1,row.y-h-1,lowerBound,upperBound-h];
          const upperRoom=35,lowerRoom=35;
@@ -284,6 +305,7 @@
          const xs=[anchor.x+anchor.w+6,anchor.x+anchor.w+15,anchor.x+anchor.w-w*.13,anchor.x-w-15,anchor.x+anchor.w-w,anchor.x,rect.width-w-4,4,anchor.x+anchor.w/2-w/2];
          for(let x=leftBound+3;x<=rightBound-w-3;x+=8)xs.push(x);
          for(const y0 of ys)for(const x0 of xs){
+           if(++work%64===0)yield;
            const x=clamp(x0,leftBound+3,rightBound-w-3),y=y0;if(y<lowerBound||y+h>upperBound)continue;
            const key=[size,Math.round(x*2),Math.round(y*2),Math.round(w),Math.round(h),Math.round(anchor.x),Math.round(anchor.y)].join(':');if(seen.has(key))continue;seen.add(key);
            const nrect={x,y,w,h};
@@ -309,19 +331,21 @@
      const shortlist=['up','down','side'].flatMap(d=>choices.filter(c=>c.direction===d).slice(0,95)).sort((a,b)=>a.score-b.score);
      let bestScore=Infinity;
      for(const c of shortlist){
+       yield;
        if(c.score>bestScore+10)break;
-       const candidate=route(c.anchor,c.nrect,obstacles,13,c.direction);
+       const candidate=yield* route(c.anchor,c.nrect,obstacles,13,c.direction);
        if(!candidate)continue;
        const score=candidate.score+c.penalty;
        if(score<bestScore){bestScore=score;chosen=c;arc=candidate}
      }
      if(!chosen){
        for(const c of shortlist){
-         arc=routeDense(c.anchor,c.nrect,obstacles,10);
+         yield;
+         arc=yield* routeDense(c.anchor,c.nrect,obstacles,10);
          if(arc){chosen=c;break}
        }
      }
-     if(!chosen){note.remove();unplaced++;continue;}
+     if(!chosen){note.remove();unplaced++;yield {target};continue;}
      const {nrect,max,size,solid,direction}=chosen;
      reserved.push(nrect);strokes.push(...arc.boxes);
      note.style.cssText='left:'+nrect.x+'px;top:'+nrect.y+'px;max-width:'+max+'px;font-size:'+size+'px!important';note.classList.toggle('ink-over-solid',solid);
@@ -355,9 +379,17 @@
        path.style.stroke='url(#'+id+')';
      }
      path.dataset.inkChoice=note.dataset.inkChoice;path.dataset.inkLength=arc.length.toFixed(1);path.dataset.inkShaft=arc.shaft;path.dataset.inkHead=arc.head;path.dataset.inkTerminal=arc.terminal.toFixed(2);path.dataset.inkHeadDepth=arc.headDepth;svg.append(path);placed++;
+     yield {target,note,path};
    }
    plane.dataset.placed=String(placed);plane.dataset.unplaced=String(unplaced);return{placed,unplaced};
 
  }
- root.StudyHubAnnotationInk=Object.freeze({place,compact});
+ // One deterministic geometry engine, two consumers. Existing cold reads
+ // and geometry audits can finish synchronously; fresh grading uses a frame budget.
+ function place(scope){
+   const steps=placementSteps(scope);let next;
+   do{next=steps.next()}while(!next.done);
+   return next.value;
+ }
+ root.StudyHubAnnotationInk=Object.freeze({place,placementSteps,compact});
 })(typeof window==='undefined'?globalThis:window);

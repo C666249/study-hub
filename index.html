@@ -3675,9 +3675,9 @@ function renderQuizAnnotatedLine(text,note){
 // inline-block reflow: whole-option anchors never get underlines.
 const quizInkGeometrySignatures=new WeakMap();
 const quizInkScopeCache=new Map(),QUIZ_INK_CACHE_LIMIT=32;
-function quizInkCacheKey(card){
+function quizInkCacheKey(card,signature=quizInkGeometrySignature(card)){
     const q=questionList[currentQuestionIndex];
-    return q&&JSON.stringify([currentSubject,q.id,userAnswers[q.id],q.answer,currentTheme,window.devicePixelRatio,quizInkGeometrySignature(card)]);
+    return q&&JSON.stringify([currentSubject,q.id,userAnswers[q.id],q.answer,currentTheme,window.devicePixelRatio,signature]);
 }
 function cacheQuizInk(card,key){
     if(!key||!card.querySelector('.quiz-ink-plane,.quiz-fallback-note'))return;
@@ -3718,6 +3718,88 @@ function quizInkGeometrySignature(card){
     });
     return JSON.stringify([snap(root.width),document.fonts?.check('15px "StudyHub Brush"'),ranges]);
 }
+// Underline geometry is read and written only for the target being revealed.
+function paintQuizInkUnderline(target){
+    const host=target.closest('.content-text');
+    if(!host||target.hasAttribute('data-ink-whole'))return [];
+    const box=host.getBoundingClientRect();if(!box.width)return [];
+    const range=document.createRange(),out=[];range.selectNodeContents(target);
+    for(const rect of range.getClientRects()){
+        if(rect.width<2||rect.height<2)continue;
+        const t=document.createElement('template');t.innerHTML=quizAnnotationUnderline;
+        const svg=t.content.firstElementChild;
+        svg.setAttribute('viewBox','0 0 '+rect.width+' 3');
+        svg.querySelector('path').setAttribute('d','M0.7 1.65 Q'+(rect.width*.28)+' 1.25 '+(rect.width*.51)+' 1.5 T'+(rect.width-.7)+' 1.45');
+        svg.style.cssText='left:'+(rect.left-box.left)+'px;top:'+(rect.bottom-box.top+.1)+'px;width:'+rect.width+'px;height:3px';
+        host.append(svg);out.push(svg);
+    }
+    return out;
+}
+// Cooperative geometry search: reserve already accepted captions and strokes
+// in the same deterministic order; don't reflow rows or move finished notes.
+// Start after a painted verdict, give the browser a frame between search slices.
+let quizInkProgressive=null;
+function cancelQuizInkProgressive(clean=false){
+    const job=quizInkProgressive;if(!job)return;
+    quizInkProgressive=null;cancelAnimationFrame(job.frame);
+    if(clean&&job.card.isConnected){
+        for(const scope of job.scopes)if(scope.isConnected){
+            scope.querySelectorAll('.quiz-ink-plane,.quiz-annotation-glyph').forEach(el=>el.remove());
+        }
+    }
+}
+function startQuizInkProgressive(card,epoch,allowCache=false){
+    const api=window.StudyHubAnnotationInk;
+    if(!api?.placementSteps){layoutQuizAnnotationCircles(true);return;}
+    const scopes=['stem','options'].map(role=>card.querySelector('[data-quiz-turn="'+role+'"]')).filter(el=>el?.querySelector('.quiz-annotation-target'));
+    if(!scopes.length)return;
+    const cacheKey=quizInkCacheKey(card);
+    if(allowCache&&restoreCachedQuizInk(card,cacheKey)){
+        if(!hubMotionReduced.matches){
+            let i=0;
+            for(const scope of scopes){
+                // restoreCachedQuizInk replaces the contents, not the scope.
+                const notes=scope.querySelectorAll('.quiz-ink-caption[data-ink-choice]');
+                const paths=scope.querySelectorAll('.quiz-ink-arrows path');
+                notes.forEach((note,n)=>{
+                    const timing={duration:180,delay:i++*50,easing:'cubic-bezier(.22,.61,.36,1)',fill:'backwards'};
+                    note.animate?.([{opacity:0},{opacity:1}],timing);
+                    paths[n]?.animate?.([{opacity:0,strokeDashoffset:1},{opacity:1,strokeDashoffset:0}],timing);
+                });
+            }
+        }
+        return;
+    }
+    const job={card,scopes,frame:0,lastReveal:-Infinity};quizInkProgressive=job;
+    let index=0,steps=api.placementSteps(scopes[0]);
+    const valid=()=>quizInkProgressive===job&&epoch===quizInkLayoutEpoch&&card.isConnected&&quizAnnotationsVisible&&currentView==='quiz'&&scopes.every(el=>el.isConnected&&card.contains(el));
+    function reveal(part){
+        const glyphs=paintQuizInkUnderline(part.target);
+        const now=performance.now(),delay=hubMotionReduced.matches?0:Math.max(0,job.lastReveal+50-now);
+        job.lastReveal=now+delay;
+        if(hubMotionReduced.matches)return;
+        const timing={duration:180,delay,easing:'cubic-bezier(.22,.61,.36,1)',fill:'backwards'};
+        for(const el of [part.note,part.path,...glyphs].filter(Boolean))el.animate?.([{opacity:0},{opacity:1}],timing);
+        for(const path of [part.path,...glyphs.map(el=>el.querySelector('path'))].filter(Boolean))
+            path.animate?.([{strokeDashoffset:1},{strokeDashoffset:0}],timing);
+    }
+    function tick(){
+        if(!valid())return;
+        const deadline=performance.now()+5;
+        do{
+            const next=steps.next();
+            if(next.done){
+                if(++index===scopes.length){
+                    quizInkProgressive=null;quizInkGeometrySignatures.set(card,quizInkGeometrySignature(card));
+                    cacheQuizInk(card,cacheKey);return;
+                }
+                steps=api.placementSteps(scopes[index]);
+            }else if(next.value)reveal(next.value);
+        }while(performance.now()<deadline);
+        job.frame=requestAnimationFrame(tick);
+    }
+    job.frame=requestAnimationFrame(tick);
+}
 function layoutQuizAnnotationCircles(animated=false){
     if(!quizAnnotationLab||!quizAnnotationsVisible||currentView!=='quiz')return;
     const inkCard=document.getElementById('quiz-question-card');
@@ -3727,29 +3809,13 @@ function layoutQuizAnnotationCircles(animated=false){
     // The settle callback does not re-route or re-draw unchanged geometry;
     // a new card/resize/font-completion still recalculates the real positions.
     if(quizInkGeometrySignatures.get(inkCard)===signature&&inkCard.querySelector('.quiz-ink-plane'))return;
-    const natural=!inkCard.querySelector('.quiz-ink-plane,.quiz-fallback-note,[data-ink-gap]'),cacheKey=natural?quizInkCacheKey(inkCard):null;
+    const natural=!inkCard.querySelector('.quiz-ink-plane,.quiz-fallback-note,[data-ink-gap]'),cacheKey=natural?quizInkCacheKey(inkCard,signature):null;
     // A returning answer gets the exact final geometry before paint. New
     // submissions and eye reveals still animate from the current layout.
     const restored=!animated&&natural&&restoreCachedQuizInk(inkCard,cacheKey);
     if(restored)return;
-    for(const host of document.querySelectorAll('#quiz-question-card .content-text:has(.quiz-annotation-target)')){
-        host.querySelectorAll('.quiz-annotation-glyph').forEach(el=>el.remove());
-        const box=host.getBoundingClientRect();if(!box.width)continue;
-        for(const node of host.querySelectorAll('.quiz-annotation-target:not([data-ink-whole])')){
-            const range=document.createRange();range.selectNodeContents(node);
-            for(const rect of range.getClientRects()){
-                if(rect.width<2||rect.height<2)continue;
-                const t=document.createElement('template');t.innerHTML=quizAnnotationUnderline;
-                const svg=t.content.firstElementChild;
-                // Match viewBox to physical CSS width; non-scaling stroke and a
-                // fixed 100-unit viewBox can otherwise reveal only part of a long underline.
-                svg.setAttribute('viewBox','0 0 '+rect.width+' 3');
-                svg.querySelector('path').setAttribute('d','M0.7 1.65 Q'+(rect.width*.28)+' 1.25 '+(rect.width*.51)+' 1.5 T'+(rect.width-.7)+' 1.45');
-                svg.style.cssText='left:'+(rect.left-box.left)+'px;top:'+(rect.bottom-box.top+.1)+'px;width:'+rect.width+'px;height:3px';
-                host.append(svg);
-            }
-        }
-    }
+    inkCard.querySelectorAll('.quiz-annotation-glyph').forEach(el=>el.remove());
+    for(const target of inkCard.querySelectorAll('.quiz-annotation-target'))paintQuizInkUnderline(target);
     const scope=document.querySelector('#quiz-question-card [data-quiz-turn="options"]');
     if(scope)window.StudyHubAnnotationInk?.place(scope);
     const stem=document.querySelector('#quiz-question-card [data-quiz-turn="stem"]');
@@ -3786,6 +3852,7 @@ function warmQuizInkFont(){
 function refreshQuizAnnotationLayout(mode='restore'){
     const epoch=++quizInkLayoutEpoch,card=document.getElementById('quiz-question-card');
     cancelAnimationFrame(quizAnnotationLayoutFrame);clearTimeout(quizAnnotationSettleTimer);
+    cancelQuizInkProgressive(true);
     if(!card)return;
     card.removeAttribute('data-annotation-waiting');
     if(!quizAnnotationLab||!quizAnnotationsVisible||!card.querySelector('.quiz-annotation-target'))return;
@@ -3793,7 +3860,8 @@ function refreshQuizAnnotationLayout(mode='restore'){
     const restore=mode==='restore';
     const finish=()=>{
         if(epoch!==quizInkLayoutEpoch||!card.isConnected||!quizAnnotationsVisible)return;
-        layoutQuizAnnotationCircles(animated);
+        if(animated&&!card.querySelector('.quiz-ink-plane'))startQuizInkProgressive(card,epoch,mode==='reveal');
+        else layoutQuizAnnotationCircles(animated);
         card.removeAttribute('data-annotation-waiting');
     };
     if(document.fonts&&!document.fonts.check('15px "StudyHub Brush"')&&!quizInkFontFailed){
@@ -3840,9 +3908,10 @@ function syncQuizAnnotationControl(animate=false){
     eye.setAttribute('aria-pressed',String(quizAnnotationsVisible));
     eye.setAttribute('aria-label',quizAnnotationsVisible?'隐藏选项标注':'显示选项标注');
     if(quizAnnotationsVisible){
+        if(animate&&card.querySelector('.quiz-ink-plane:not([data-placed])'))clearQuizInk(card,false);
         cancelInkCollapse(card);refreshQuizAnnotationLayout(animate?'reveal':'restore');
     }else{
-        cancelInkCollapse(card);++quizInkLayoutEpoch;card.removeAttribute('data-annotation-waiting');cancelAnimationFrame(quizAnnotationLayoutFrame);clearTimeout(quizAnnotationSettleTimer);
+        cancelInkCollapse(card);cancelQuizInkProgressive(false);++quizInkLayoutEpoch;card.removeAttribute('data-annotation-waiting');cancelAnimationFrame(quizAnnotationLayoutFrame);clearTimeout(quizAnnotationSettleTimer);
         if(animate&&!hubMotionReduced.matches&&card.querySelector('.quiz-ink-plane,.quiz-fallback-note')){
             // The old geometry stays fixed until the stroke/text has faded.
             quizInkHideTimer=setTimeout(()=>{if(!quizAnnotationsVisible&&card.isConnected)clearQuizInk(card,true)},250);

@@ -37,14 +37,18 @@ with sync_playwright() as pw:
    turnQuizQuestion(questionList.findIndex(q=>q.id==='wen2026-160'));
    await new Promise(r=>setTimeout(r,400));
    document.querySelectorAll('.option-btn')[1].click();
-   const frames=[],start=performance.now();while(performance.now()-start<750){
-     await new Promise(requestAnimationFrame);const c=document.getElementById('quiz-question-card'),ink=c.querySelector('.quiz-ink-plane');if(ink)frames.push({opacity:Number(getComputedStyle(ink).opacity),height:c.getBoundingClientRect().height,notes:c.querySelectorAll('.quiz-ink-caption').length,gaps:c.querySelectorAll('[data-ink-gap],.quiz-fallback-note').length});
+   const frames=[],start=performance.now();while(performance.now()-start<3000){
+     await new Promise(requestAnimationFrame);const c=document.getElementById('quiz-question-card'),ink=c.querySelector('.quiz-ink-plane');
+     const notes=[...c.querySelectorAll('.quiz-ink-caption[data-ink-choice]')];
+     frames.push({opacities:notes.map(n=>Number(getComputedStyle(n).opacity)),height:c.getBoundingClientRect().height,notes:notes.length,gaps:c.querySelectorAll('[data-ink-gap],.quiz-fallback-note').length,verdict:!!c.querySelector('.quiz-c-result'),done:!!ink?.hasAttribute('data-placed')});
+     if(frames.at(-1).done&&notes.length&&frames.at(-1).opacities.every(x=>x>.99))break;
    }
    return frames;
   }""")
-  assert reveal and any(x['notes'] for x in reveal), reveal
+  assert reveal and reveal[0]['verdict'] and reveal[0]['notes']==0,reveal
+  assert reveal[-1]['done'] and reveal[-1]['notes']>0,reveal
   print(width,'fade',reveal[:4],reveal[-1],flush=True)
-  assert any(x['opacity']<.65 for x in reveal) and reveal[-1]['opacity']>.99,reveal
+  assert any(any(x<.65 for x in f['opacities']) for f in reveal),reveal
   assert all(x['gaps']==0 and abs(x['height']-reveal[-1]['height'])<.1 for x in reveal),reveal
   p.close()
  b.close()
