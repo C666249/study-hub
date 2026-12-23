@@ -1445,6 +1445,67 @@ let currentMultipleSelections = {};
 let currentSubject = '刑事诉讼法学';
 let collapsedSections = new Set(['kp-section']);  // 折叠的节
 let savedScrollY = 0;              // 离开首页时的滚动位置
+// Durable location is separate from answer records and transient browser history.
+// Keep only stable question IDs, session identity and independent drill answers.
+const STUDY_LOCATION_KEY='studyhub_location_v1';
+let pendingStudyLocation=null;
+function loadStudyLocation(){
+    const saved=readStudyMap(STUDY_LOCATION_KEY);
+    return saved.version===1&&typeof saved.subject==='string'&&['home','knowledge','mine','notes','quiz','result'].includes(saved.view)?saved:null;
+}
+function persistStudyLocation(){
+    if(pendingStudyLocation||requestedSubject||!ALL_QUESTIONS.length)return;
+    const saved={version:1,subject:currentSubject,view:currentView};
+    if(currentView==='quiz'||currentView==='result'){
+        const q=questionList[currentQuestionIndex];
+        if(!q)return;
+        Object.assign(saved,{ids:questionList.map(q=>q.id),cursor:q.id,homework:currentHomework,type:currentType,tag:currentTag,
+            shuffle:currentShuffleMode,wrongOnly:currentWrongOnlyMode,favOnly:currentFavoritesOnlyMode,favReview:currentFavReviewMode,
+            independent:currentIndependentDrill,exam:isExamMode,redo:currentRedoSession,
+            answers:currentIndependentDrill&&!currentRedoSession?Object.fromEntries(questionList.filter(q=>userAnswers[q.id]).map(q=>[q.id,userAnswers[q.id]])):null,
+            draft:!userAnswers[q.id]&&q.type==='multiple'?Object.keys(currentMultipleSelections).filter(key=>currentMultipleSelections[key]):[]});
+    }
+    try{localStorage.setItem(STUDY_LOCATION_KEY,JSON.stringify(saved));}catch(e){console.warn('学习位置未保存',e);}
+}
+function restoreStudyLocation(saved){
+    if(!saved||saved.subject!==currentSubject||currentView!=='home')return false;
+    if(saved.view==='home')return false;
+    if(saved.view==='knowledge'||saved.view==='mine'||saved.view==='notes'){
+        enterRoute(saved.view==='notes'?'mine':saved.view);
+        if(saved.view==='notes')enterRoute('notes');
+        return true;
+    }
+    if(!Array.isArray(saved.ids)||typeof saved.cursor!=='string')return false;
+    const bank=new Map(ALL_QUESTIONS.map(q=>[q.id,q]));
+    const pool=[...new Set(saved.ids)].filter(id=>bank.has(id)).map(id=>bank.get(id));
+    const index=pool.findIndex(q=>q.id===saved.cursor);
+    // Never substitute an unrelated question by ordinal after a bank update.
+    if(index<0)return false;
+    let redo=null,answers=readStudyMap(STORAGE_KEY);
+    if(saved.redo){
+        const identity=saved.redo;
+        if(identity.key!==redoStorageKey()||typeof identity.scope!=='string')return false;
+        const round=readStudyMap(identity.key)[identity.scope];
+        if(!round||round.id!==identity.id||!round.answers)return false;
+        redo=identity;answers=round.answers;
+    }else if(saved.independent)answers=saved.answers||{};
+    else if(saved.wrongOnly)answers={...answers,...readStudyMap(latestWrongKey())};
+    rememberRoute();
+    questionList=pool;currentQuestionIndex=index;
+    userAnswers=Object.fromEntries(pool.map(q=>[q.id,typeof answers[q.id]==='string'?answers[q.id]:null]));
+    currentHomework=saved.homework??'all';currentType=saved.type??'all';currentTag=saved.tag??null;
+    currentShuffleMode=!!saved.shuffle;currentWrongOnlyMode=!!saved.wrongOnly;currentFavoritesOnlyMode=!!saved.favOnly;currentFavReviewMode=!!saved.favReview;
+    currentRedoSession=redo;currentIndependentDrill=!!saved.independent;isExamMode=!!saved.exam;
+    currentMultipleSelections={};
+    const q=pool[index];
+    if(!userAnswers[q.id]&&q.type==='multiple'&&Array.isArray(saved.draft)){
+        for(const key of saved.draft)if(Object.hasOwn(q.options||{},key))currentMultipleSelections[key]=true;
+    }
+    sessionWrongIds=practiceWrongIds();
+    enterRoute('quiz',false);
+    if(saved.view==='result')enterRoute('result');
+    return true;
+}
 let currentTheme = localStorage.getItem('studyhub_theme') || 'ice';
 if(!['light','ice','dark'].includes(currentTheme))currentTheme='ice';
 
@@ -2082,6 +2143,10 @@ function showSubject(subject, questions, waitedForBank=false) {
     requestedSubject = null;
     if(subjectCacheNotice.get(subject)?.startsWith('新题库已下载')&&(questions===SUBJECT_DATA[subject]||subject==='行测'))subjectCacheNotice.delete(subject);
     document.getElementById('subject-load-status').textContent=subjectCacheNotice.get(subject)||'';
+    if(pendingStudyLocation?.subject===subject){
+        const saved=pendingStudyLocation;pendingStudyLocation=null;
+        if(restoreStudyLocation(saved)){render();return;}
+    }
     if (currentView === 'home') {
         searchQuery = ''; savedScrollY = 0; window.scrollTo(0,0);render({subjectCommit:true,subjectMotion:motion});
         warmStudyHome(questions);warmAdjacentSubject();
@@ -2090,6 +2155,7 @@ function showSubject(subject, questions, waitedForBank=false) {
 
 async function switchSubject(subject) {
     if (!SUBJECT_LIST.includes(subject) && !localBankCatalog.has(subject)) return;
+    if(pendingStudyLocation&&pendingStudyLocation.subject!==subject)pendingStudyLocation=null;
     if(subject===requestedSubject)return;
     if(subject===currentSubject&&ALL_QUESTIONS.length){
         if(requestedSubject){
@@ -2288,6 +2354,8 @@ function startExam() {
     if(requestedSubject && requestedSubject!==currentSubject){document.getElementById("subject-load-status").textContent="正在加载所选科目，请稍候再开始考试";return;}
     rememberRoute();
     isExamMode = true;
+    currentHomework='all';currentType='all';currentTag=null;
+    currentShuffleMode=true;currentWrongOnlyMode=false;currentFavoritesOnlyMode=false;currentFavReviewMode=false;
     currentRedoSession=null;currentIndependentDrill=false;seedWrongAttempts();
     sessionWrongIds = [];
     currentQuestionIndex = 0;
@@ -2464,6 +2532,7 @@ let selectedHubTab;
 
 function chooseHubTab(tab,event) {
     if(tab===currentView)return;
+    pendingStudyLocation=null;
     hubNavOrigin=hubPoint(event,event?.currentTarget||document.getElementById('hub-'+tab));
     if(tab==='home'){goHome();return;}
     if(tab==='knowledge'||tab==='mine'){
@@ -2770,7 +2839,7 @@ function turnQuizQuestion(index){
     if(document.getElementById('quiz-wrong-history')){closeWrongHistory();return;}
     if(currentView!=='quiz'||!Number.isInteger(index)||index<0||index>=questionList.length||index===currentQuestionIndex)return;
     dismissQuizDisputeToast();
-    currentQuestionIndex=index;currentMultipleSelections={};persistRedoRound();
+    currentQuestionIndex=index;currentMultipleSelections={};persistRedoRound();persistStudyLocation();
     const old=document.getElementById('quiz-question-card');
     const tpl=document.createElement('template');tpl.innerHTML=renderQuiz();
     const fresh=tpl.content.querySelector('#quiz-question-card');
@@ -2974,7 +3043,7 @@ function toggleMultipleOption(qid, key) {
     if (userAnswers[qid]) return;
     if (!currentMultipleSelections) currentMultipleSelections = {};
     if(currentView!=='quiz'||questionList[currentQuestionIndex]?.id!==qid)return;
-    const selected=!!(currentMultipleSelections[key]=!currentMultipleSelections[key]);
+    const selected=!!(currentMultipleSelections[key]=!currentMultipleSelections[key]);persistStudyLocation();
     const b=[...document.querySelectorAll('#quiz-question-area [data-multi-key]')].find(el=>el.dataset.multiKey===key);
     if(!b)return;
     drawQuizMultiCheck(b,selected);
@@ -4775,6 +4844,7 @@ function render(options={}) {
     else if (currentView === 'notes') {if(!app.querySelector('.sh-notebook'))window.StudyHubKnowledgeNotesView.mount(app,{back:goBack,destinations:knowledgeNoteDestinations(),openSource:revisitNotebookQuestion,openLayer:openNoteOverlay,closeLayer:closeNoteOverlay});}
     else if (currentView === 'quiz') {app.innerHTML = renderQuiz();refreshQuizAnnotationLayout(options.quizInkMode||'restore');scheduleStudyMedia(questionList,currentQuestionIndex);}
     else if (currentView === 'result') app.innerHTML = renderResult();
+    persistStudyLocation();
     finishThemeChoiceDrawer();
     setupHubReveals(pageTurning||!!options.subjectCommit);
     if(pageTurning)revealHubDiagonal();
@@ -4785,6 +4855,9 @@ function render(options={}) {
     importAiInvite();
     const initialTab=['#mine','#notes'].includes(location.hash)?'mine':location.hash==='#knowledge'?'knowledge':null;
     const notesRoute=location.hash==='#notes';
+    // Explicit deep links win. Opening the fixed URL or reloading a quiz uses
+    // the most recently committed page, never a transient dialog/history hash.
+    pendingStudyLocation=initialTab?null:loadStudyLocation();
     history.replaceState(routeState(),'',location.pathname+location.search+'#practice');
     if(initialTab)enterRoute(initialTab);
     if(notesRoute)enterRoute('notes');
@@ -4793,7 +4866,8 @@ function render(options={}) {
         await loadQuestionBankCatalog();
     } catch (error) { console.warn('本地题库目录读取失败', error); }
     if (subjectRequest !== 0) return;
-    const last = localStorage.getItem('studyhub_last_subject');
+    const last = pendingStudyLocation?.subject||localStorage.getItem('studyhub_last_subject');
+    if(pendingStudyLocation&&!localBankCatalog.has(last)&&!SUBJECT_LIST.includes(last))pendingStudyLocation=null;
     if (localBankCatalog.has(last)) {
         await switchSubject(last);
         return;

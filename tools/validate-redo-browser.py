@@ -130,7 +130,10 @@ with sync_playwright() as pw:
   page.locator('#quiz-wrong-count').click()
   assert page.locator('#quiz-wrong-history li').all_text_contents()==['1次：A']
   page.locator('#quiz-wrong-count').click();page.wait_for_function("!history.state.modal")
-  page.reload(wait_until='domcontentloaded');page.wait_for_function("currentSubject==='管理学'&&ALL_QUESTIONS.length===425&&currentView==='home'")
+  # Cold reload now intentionally restores the current quiz, not home.
+  page.reload(wait_until='domcontentloaded');page.wait_for_function("currentSubject==='管理学'&&ALL_QUESTIONS.length===425&&currentView==='quiz'")
+  assert page.evaluate("currentQuestionIndex")==mi
+  page.evaluate("goBack()");page.wait_for_function("currentView==='home'")
   page.evaluate('hw=>startPractice({hw,redo:true})',hw)
   page.evaluate("turnQuizQuestion(0)")
   page.locator('#quiz-wrong-count').click()
