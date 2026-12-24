@@ -2134,8 +2134,8 @@
       "D": "涉外突发事件"
     },
     "platformAnswer": "B",
-    "explanation": "补充解析：交通事故归入事故灾难，不属于社会安全事件。",
-    "analysisSource": "supplement"
+    "explanation": "交通事故属于事故灾难；经济安全、恐怖袭击及涉外社会安全突发事件属于社会安全事件范畴。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-emergency-02",
@@ -2156,8 +2156,8 @@
       "D": "事件信息应注意控制，择时发布"
     },
     "platformAnswer": "D",
-    "explanation": "补充解析：信息发布应依法及时、准确、客观，不能无故拖延或选择性控制。",
-    "analysisSource": "supplement"
+    "explanation": "突发事件信息发布应及时、准确，避免刺激性表述并及时纠正偏差；不宜以择时为由延迟发布。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-emergency-03",
@@ -2176,8 +2176,8 @@
       "D": "正常的上访演变成“打、砸、抢、烧”的骚乱事件"
     },
     "platformAnswer": "B",
-    "explanation": "补充解析：由一起事件引发周边模仿，体现扩张性。",
-    "analysisSource": "supplement"
+    "explanation": "扩张性是信息传递引发模仿、扩散至其他区域；其余选项主要表现为事件性质或严重程度变化。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-emergency-04",
@@ -2198,8 +2198,8 @@
       "D": "进行交通管制，为后续处置力量做好交通保障"
     },
     "platformAnswer": "B",
-    "explanation": "补充解析：普通先期到场人员应保护公众安全、报告并请求具备资质的专业救援，不擅自实施危险化学品处置。",
-    "analysisSource": "supplement"
+    "explanation": "化学品洗消属于专业力量的职责，先期处置重在保护人员、报告情况及协调专业救援。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-emergency-05",
@@ -2220,8 +2220,8 @@
       "D": "大型活动现场安全管理责任在主办方，未出现突发事件公安机关不应直接参与"
     },
     "platformAnswer": "B",
-    "explanation": "补充解析：平台判分为B，但公共活动拥挤应优先保护生命、组织安全疏散和协调暂停活动，不能将武器使用当作常规秩序措施。",
-    "analysisSource": "supplement",
+    "explanation": "学习通判分选B，但AI解析明确认为C更符合安全原则，B与其解析自相矛盾。拥挤场景应优先保护人员安全，避免加剧恐慌。",
+    "analysisSource": "learningpass-ai",
     "dispute": {
       "headline": "平台答案与公众安全原则存在冲突",
       "body": "平台选B照常判分，但不应当把它当作人员拥挤现场的实际处置指引；应优先保障生命、疏导和依法协调暂停演出。",
@@ -2247,8 +2247,8 @@
       "D": "进行交通疏导，保障处置力量到达"
     },
     "platformAnswer": "C",
-    "explanation": "补充解析：危险事故的专业技术处置须由具备资质的救援人员负责，先到人员不得擅自进入危险区操作。",
-    "analysisSource": "supplement"
+    "explanation": "专业抢险由具备资质的救援力量实施；民警先期处置应避免进入无安全保障的危险区域。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-emergency-07",
@@ -2269,8 +2269,8 @@
       "D": "礼貌、认真地回答记者的提问，将目前的工作进展予以告知"
     },
     "platformAnswer": "B",
-    "explanation": "补充解析：媒体沟通应服从依法统一的信息发布职责，现场人员避免擅自披露或妨碍采访；题库选项存在语义争议。",
-    "analysisSource": "supplement",
+    "explanation": "平台答案B，但AI指出将记者引导至采访区本身通常并非错误。未经授权的个人不应自行发布工作进展，题意和判分应核实。",
+    "analysisSource": "learningpass-ai",
     "dispute": {
       "headline": "选项语义存在争议",
       "body": "平台选B；是否错误需要结合采访区域设置、现场秩序和信息发布权限，题干信息不足。",
@@ -2296,8 +2296,8 @@
       "D": "对正在实施“打、砸、抢”行为的人实施立即拘留"
     },
     "platformAnswer": "D",
-    "explanation": "补充解析：隔离策略的核心是限制风险扩散而非自动采取某项强制措施；依法保护群众的安全与权利。",
-    "analysisSource": "supplement",
+    "explanation": "平台答案D；AI认为个体强制措施和隔离概念不能直接等同，题目对危机隔离的界定需要以课件为准。",
+    "analysisSource": "learningpass-ai",
     "dispute": {
       "headline": "概念与强制措施混淆",
       "body": "平台选D；危机隔离不是无条件拘留，限制人身自由须另有法定条件。",
@@ -2325,8 +2325,8 @@
       "D": "科技是推动突发事件处置工作体制、机制变革的重要因素"
     },
     "platformAnswer": "A",
-    "explanation": "补充解析：人员、装备、科技与保障缺一不可，不能将装备一概视为次要。",
-    "analysisSource": "supplement"
+    "explanation": "人力与装备均是应急处置能力的重要因素，不能简单把装备置于次要地位。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-emergency-10",
@@ -2347,8 +2347,8 @@
       "D": "2009"
     },
     "platformAnswer": "C",
-    "explanation": "补充解析：突发事件应对法首次颁布施行于2007年，但2024年已经修订并施行新版。",
-    "analysisSource": "supplement",
+    "explanation": "2007年制定并施行《突发事件应对法》，但题干所称“现行”需注意2024年修订版本。",
+    "analysisSource": "learningpass-ai",
     "dispute": {
       "headline": "新旧突发事件应对法",
       "body": "平台按2007年首次颁布实施，2024年已修订。现行版本与首次颁布时间应区分。",
@@ -2374,8 +2374,8 @@
       "D": "社会安全事件"
     },
     "platformAnswer": "A",
-    "explanation": "补充解析：森林草原火灾按自然灾害类别管理。",
-    "analysisSource": "supplement"
+    "explanation": "森林草原火灾在课程的突发事件分类中列入自然灾害。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-emergency-12",
@@ -2396,8 +2396,8 @@
       "D": "以党委和政府为统一领导维护现场秩序教育群众"
     },
     "platformAnswer": "D",
-    "explanation": "补充解析：与群众利益相关的秩序事件应依法在政府统一领导下应对，疏通诉求、保护公众安全。",
-    "analysisSource": "supplement"
+    "explanation": "欠薪纠纷应依法保护各方权利，由有关部门协调处理并维护公共秩序，不能仅凭聚集行为直接套用强制措施。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-emergency-13",
@@ -2416,8 +2416,13 @@
       "D": "30"
     },
     "platformAnswer": "C",
-    "explanation": "补充解析：题库按2025年修订治安管理处罚法第二十九条记忆；旧法条文编号不同。",
-    "analysisSource": "supplement"
+    "explanation": "平台判分C，但AI引用的条款指向旧法第25条（选项B）；需按教材和法律版本核实，不强行解释。",
+    "analysisSource": "learningpass-ai",
+    "dispute": {
+      "headline": "学习通AI讲解与判分存在疑点",
+      "body": "平台判分C，但AI引用的条款指向旧法第25条（选项B）；需按教材和法律版本核实，不强行解释。",
+      "sources": []
+    }
   },
   {
     "id": "ps-emergency-14",
@@ -2438,8 +2443,8 @@
       "D": "现场秩序维护应考虑交通秩序维护"
     },
     "platformAnswer": "A",
-    "explanation": "补充解析：公安机关依法承担现场秩序维护职责，应急管理等部门按分工负责救援等工作。",
-    "analysisSource": "supplement"
+    "explanation": "现场秩序维护是公安机关的职责之一，应急部门并非唯一负责主体。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-emergency-15",
@@ -2462,8 +2467,8 @@
       "D": "告知群众法不责众，疏导群众情绪，争取群众满意"
     },
     "platformAnswer": "C",
-    "explanation": "补充解析：公共安全处置须遵循法定权限、必要性和比例原则，保护公众和当事人合法权益。",
-    "analysisSource": "supplement"
+    "explanation": "涉及暴力违法行为时，核心是依法制止、保护人员安全；措施必须符合法定条件、必要性和比例原则。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-emergency-16",
@@ -2482,8 +2487,8 @@
       "D": "拆迁户在市政府门前集体静坐，要求提高补偿款额"
     },
     "platformAnswer": "B",
-    "explanation": "补充解析：平台将题述情形划入不同课程事件类别；仅凭题述不应推断个人责任或现实处置方式。",
-    "analysisSource": "supplement"
+    "explanation": "区分和平表达诉求与实际发生的违法扰序行为；不能把所有人员聚集一概认定为违法。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-emergency-17",
@@ -2502,8 +2507,8 @@
       "D": "特大、重大、一般重大、较大"
     },
     "platformAnswer": "C",
-    "explanation": "补充解析：四级依次是特别重大、重大、较大、一般；分级依据危害程度及影响范围。",
-    "analysisSource": "supplement"
+    "explanation": "按社会危害程度、影响范围等分为特别重大、重大、较大、一般四级，特别规定从其规定。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-emergency-18",
@@ -2522,8 +2527,8 @@
       "D": "解散"
     },
     "platformAnswer": "B",
-    "explanation": "补充解析：危险因素消除、应急处置结束后，临时指挥机构按程序撤销。",
-    "analysisSource": "supplement"
+    "explanation": "应急处置结束、危险因素消除后，现场应急指挥机构依法撤销。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-emergency-19",
@@ -2544,8 +2549,8 @@
       "D": "积极救助伤员，不得向单位和个人征用应急所需物资"
     },
     "platformAnswer": "C",
-    "explanation": "补充解析：跨区域事件须依法协同，优先防止伤害、保护生命，具体措施需有法定授权。",
-    "analysisSource": "supplement"
+    "explanation": "跨行政区域事件的应对须依法协调，保护群众安全；不得无差别地限制所有现场人员。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-emergency-20",
@@ -2566,8 +2571,8 @@
       "D": "向现场群众告知危险源"
     },
     "platformAnswer": "B",
-    "explanation": "补充解析：现场处置进展由有权主体依法统一发布，未经核实不得自行发布。",
-    "analysisSource": "supplement"
+    "explanation": "先期处置应优先保障生命安全，信息发布由依法授权的主体进行，而非一线人员擅自发布。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-emergency-21",
@@ -2588,8 +2593,8 @@
       "D": "对公众进行警示和教育"
     },
     "platformAnswer": "ABD",
-    "explanation": "补充解析：权威信息有利于澄清谣言、回应公众关切及安全教育。",
-    "analysisSource": "supplement"
+    "explanation": "信息发布用于辟谣、体现责任和提供公众安全教育，不应以转移视线为目的。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-emergency-22",
@@ -2610,8 +2615,8 @@
       "D": "恐怖分子的凶器"
     },
     "platformAnswer": "ABD",
-    "explanation": "补充解析：现场保护与证据保全应依法进行，救助生命优先于保全现场；具体物品处理须由专业人员判断。",
-    "analysisSource": "supplement",
+    "explanation": "现场应依法保护证据、避免未经许可搬动有关物品；不能因题目选项未列某类物证就认为可以任意移除。",
+    "analysisSource": "learningpass-ai",
     "dispute": {
       "headline": "现场保护与生命救助",
       "body": "平台选ABD；现场物品是否移动需根据安全、救助及依法取证的必要性判断，不能从选项得出一概禁止移动的结论。",
@@ -2639,8 +2644,8 @@
       "D": "突发事件处置工作能力的核心归根结底还是人员，装备是次要的"
     },
     "platformAnswer": "ABC",
-    "explanation": "补充解析：装备、后勤保障和科技均是应急处置能力的重要组成部分。",
-    "analysisSource": "supplement"
+    "explanation": "科技装备、保障工作及体制机制都是处置能力的重要基础，不能将装备简单归为次要。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-emergency-24",
@@ -2661,8 +2666,8 @@
       "D": "公安队伍不属于专业处置与救援队伍"
     },
     "platformAnswer": "ACD",
-    "explanation": "补充解析：专业应急力量依法按职责、资质及需要组建；公安机关仍具法定应急职能。",
-    "analysisSource": "supplement"
+    "explanation": "应急管理体系需要不同职责力量协作，公安机关应急职责并未因部门改革消失；不是所有单位都须组建专业队伍。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-emergency-25",
@@ -2685,8 +2690,8 @@
       "D": "发现并制止违法犯罪"
     },
     "platformAnswer": "ACD",
-    "explanation": "补充解析：紧急救助、维护秩序、制止违法犯罪属于先期处置职责；危险技术救援由专业部门承担。",
-    "analysisSource": "supplement"
+    "explanation": "依法维持秩序、保护生命、提供必要救助并制止违法行为；未经授权不自行对外发布信息。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-emergency-26",
@@ -2705,8 +2710,8 @@
       "D": "责令应急救援队伍、负有特定职责的人员进入待命状态，调集应急救援所需物资"
     },
     "platformAnswer": "ABCD",
-    "explanation": "补充解析：发布预警后可依法启动预案、收集信息、准备救援；限制人身权利或经营活动需独立法律依据。",
-    "analysisSource": "supplement",
+    "explanation": "预警期可依法启动预案、公开信息、组织救援准备及防范次生风险。但限制个人自由或停业须独立满足法定条件，不能仅凭二级警报实施。",
+    "analysisSource": "learningpass-ai",
     "dispute": {
       "headline": "预警不等于自动限制权利",
       "body": "平台ABCD；C项涉及限制人身或经营的措施，必须具备独立法定依据，不能由预警自动推出。",
@@ -2730,8 +2735,8 @@
       "D": "光控装置"
     },
     "platformAnswer": "BCD",
-    "explanation": "补充解析：仅记录平台参考选项；外观和监控行为不能可靠识别危险装置种类，实际应保持距离、及时报告并由专业人员处置。",
-    "analysisSource": "supplement",
+    "explanation": "仅凭外观和监控不能可靠判断可疑物品性质。保持距离、不触碰，及时通知专业人员处理。平台答案是课堂判分口径。",
+    "analysisSource": "learningpass-ai",
     "dispute": {
       "headline": "题干不足以作实际危险性判断",
       "body": "平台选BCD，外观和行为本身不足以确定危险装置类别，实际应远离并交由专业人员处理。",
@@ -2757,8 +2762,13 @@
       "D": "使用无人机拍摄现场情况"
     },
     "platformAnswer": "ABCD",
-    "explanation": "补充解析：信息收集与执法记录须有法定授权、保护隐私，不能把课程枚举当成无条件许可。",
-    "analysisSource": "supplement"
+    "explanation": "信息采集必须以法定职责、必要性及个人信息保护为边界；平台列举的方式不能据此视为无条件合法。",
+    "analysisSource": "learningpass-ai",
+    "dispute": {
+      "headline": "学习通AI讲解与判分存在疑点",
+      "body": "信息采集必须以法定职责、必要性及个人信息保护为边界；平台列举的方式不能据此视为无条件合法。",
+      "sources": []
+    }
   },
   {
     "id": "ps-emergency-29",
@@ -2779,8 +2789,8 @@
       "D": "紧迫性"
     },
     "platformAnswer": "ABCD",
-    "explanation": "补充解析：突发性、危险性、不确定性、紧迫性均为课程概括的特点。",
-    "analysisSource": "supplement"
+    "explanation": "突发事件具有突发性、危险性、不确定性、紧迫性四个核心特征。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-emergency-30",
@@ -2801,8 +2811,8 @@
       "D": "为善后恢复创造条件"
     },
     "platformAnswer": "ABCD",
-    "explanation": "补充解析：应急处置兼顾防止扩大、保护现场、救助和善后恢复。",
-    "analysisSource": "supplement"
+    "explanation": "应急处置目标涵盖防止危害扩大、保护现场、救助被害人和创造恢复条件。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-emergency-31",
@@ -2819,8 +2829,8 @@
       "突发事件的特征"
     ],
     "platformAnswer": "错",
-    "explanation": "补充解析：不同阶段风险与目标不同，处置措施应随形势调整。",
-    "analysisSource": "supplement"
+    "explanation": "事件不同发展阶段的风险与目标不同，处置措施须动态调整。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-emergency-32",
@@ -2833,8 +2843,8 @@
     "platformSet": "emergency",
     "tags": [],
     "platformAnswer": "错",
-    "explanation": "补充解析：预警级别一级最高，不是四级最高；注意与事件本身四级分类相区别。",
-    "analysisSource": "supplement"
+    "explanation": "预警等级由高至低为一级、二级、三级、四级，一级最高，不是四级。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-emergency-33",
@@ -2851,8 +2861,8 @@
       "治安应急处置的原则"
     ],
     "platformAnswer": "对",
-    "explanation": "补充解析：依法采取必要、适度的临时措施并受法定权限与期限约束，不代表可任意限制基本权利。",
-    "analysisSource": "supplement",
+    "explanation": "紧急状态下对公民权利的限制必须有法律依据，符合必要性、比例原则和法定程序，不是政府可任意减损。",
+    "analysisSource": "learningpass-ai",
     "dispute": {
       "headline": "权利限制须有法定依据",
       "body": "平台判对，但应受法定权限、必要性、比例及期限约束。",
@@ -2870,8 +2880,8 @@
     "platformSet": "emergency",
     "tags": [],
     "platformAnswer": "对",
-    "explanation": "补充解析：风险评估与应急资源调查是预案编制的必要基础。",
-    "analysisSource": "supplement"
+    "explanation": "风险评估和应急资源调查分别明确风险和可用资源，是制定应急预案的基础。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-emergency-35",
@@ -2884,8 +2894,8 @@
     "platformSet": "emergency",
     "tags": [],
     "platformAnswer": "错",
-    "explanation": "补充解析：风险评估应贯穿事前准备、事中动态研判和事后复盘。",
-    "analysisSource": "supplement"
+    "explanation": "风险评估贯穿事前与事中，情况变化时仍应开展动态评估。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-emergency-36",
@@ -2900,8 +2910,8 @@
       "治安应急处置的概念"
     ],
     "platformAnswer": "对",
-    "explanation": "补充解析：属地派出所承担联系群众、发现风险和先期处置等职责。",
-    "analysisSource": "supplement"
+    "explanation": "属地派出所是应急处置的基层一线力量，承担相应职责。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-emergency-37",
@@ -2914,8 +2924,8 @@
     "platformSet": "emergency",
     "tags": [],
     "platformAnswer": "对",
-    "explanation": "补充解析：紧急避险须有正在发生的危险、不得已、必要限度等条件；超过限度需依法承担相应责任。",
-    "analysisSource": "supplement"
+    "explanation": "紧急避险须针对正在发生的危险、不得已且不得超过必要限度；法律另有特别规定的从其规定。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-emergency-38",
@@ -2928,8 +2938,8 @@
     "platformSet": "emergency",
     "tags": [],
     "platformAnswer": "错",
-    "explanation": "补充解析：应急征用主体须依法律确定，不能直接把政府征用授权等同于公安机关自行征用。",
-    "analysisSource": "supplement",
+    "explanation": "本题区别的是应急征用的法定主体与公安机关作为处置力量的职责，不能将政府的权限直接等同于公安机关的权限。",
+    "analysisSource": "learningpass-ai",
     "dispute": {
       "headline": "征用主体区分",
       "body": "平台判错，关注人民政府与公安机关的法定职责、授权及程序之别。",
@@ -2950,8 +2960,8 @@
       "秩序维护"
     ],
     "platformAnswer": "对",
-    "explanation": "补充解析：处置对抗事件首先防止伤害；限制措施须符合权限、必要性和比例原则。",
-    "analysisSource": "supplement"
+    "explanation": "依法采取必要措施保护人员安全、制止冲突，必须以法定权限和比例原则为界。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-emergency-40",
@@ -2966,8 +2976,8 @@
       "治安应急处置的概念"
     ],
     "platformAnswer": "对",
-    "explanation": "补充解析：跨多个行政区域的突发事件由共同的上一级人民政府负责或依法协调。",
-    "analysisSource": "supplement"
+    "explanation": "跨两市事件应由共同的上级政府依法协调负责，不能机械由其中一县单独承担。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-emergency-41",
@@ -2982,8 +2992,8 @@
       "治安应急处置的概念"
     ],
     "platformAnswer": "错",
-    "explanation": "补充解析：承担属地统一领导职责的是县级人民政府，并非县级公安机关单独承担全部责任。",
-    "analysisSource": "supplement"
+    "explanation": "应对责任主体为事发地县级人民政府，公安机关是依法履行职责的力量之一。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-emergency-42",
@@ -2998,8 +3008,8 @@
       "突发事件的特征"
     ],
     "platformAnswer": "对",
-    "explanation": "补充解析：突发事件的危险性与紧迫性决定了应急管理的重要性。",
-    "analysisSource": "supplement"
+    "explanation": "突发事件的危险性、紧迫性和不确定性要求建立事前准备和及时应对的机制。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-emergency-43",
@@ -3014,8 +3024,8 @@
       "信息发布的概念"
     ],
     "platformAnswer": "错",
-    "explanation": "补充解析：平台判错；谣言形成有多种因素，不能将课程概括视作穷尽性事实。",
-    "analysisSource": "supplement",
+    "explanation": "谣言受信息不对称、信息需求及不确定性等多种因素影响，平台判分否定仅以两项概括。",
+    "analysisSource": "learningpass-ai",
     "dispute": {
       "headline": "课程表述并非普遍规律",
       "body": "平台判错；仅凭不安心态、不确定性无法穷尽谣言形成条件。",
@@ -3035,8 +3045,8 @@
       "信息发布的基本原则"
     ],
     "platformAnswer": "错",
-    "explanation": "补充解析：平台判错；传播速度受事件、媒介和信息环境影响，不能把固定24至48小时作为普遍规律。",
-    "analysisSource": "supplement",
+    "explanation": "消息传播速度与事件、媒介和信息透明程度有关，不存在适用一切突发事件的固定24—48小时裂变规律。",
+    "analysisSource": "learningpass-ai",
     "dispute": {
       "headline": "固定时间范围不能普遍化",
       "body": "平台判错；具体传播速度与事件和媒介有关。",
@@ -3056,8 +3066,8 @@
       "信息发布的措施"
     ],
     "platformAnswer": "对",
-    "explanation": "补充解析：新闻联络点有助于集中沟通、减少信息混乱；具体设置取决于事件。",
-    "analysisSource": "supplement"
+    "explanation": "新闻联络机制帮助依法提供权威信息并协调采访需求。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-emergency-46",
@@ -3072,8 +3082,8 @@
       "信息发布的措施"
     ],
     "platformAnswer": "对",
-    "explanation": "补充解析：与上一题原文重复，保留学习通原题顺序；新闻联络点用于统一依法沟通。",
-    "analysisSource": "supplement"
+    "explanation": "与第45题同文；新闻联络机制有助于规范信息发布及采访协调。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-01",
@@ -7973,8 +7983,8 @@
     "type": "single",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "在治安管理中,需要发挥政府、市场与社会三者的不同的作用,满足人民群众不断增长的治安服务需求。目前,治安管理组织分为政府、市场与社会依据的理论正确的是:( )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "B",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 1,
     "platformSet": "organization",
     "tags": [],
@@ -7984,18 +7994,23 @@
       "C": "社会治理理论",
       "D": "社会控制理论"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "公共物品理论从竞争性、排他性和供给方式解释公共、私人和准公共治安服务，对应政府、市场、社会三类组织。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": []
+    }
   },
   {
     "id": "ps-org-02",
     "type": "single",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "治安管理机构是我国公安机关的一个重要组成部分,拥有治安行政管理工作的决策权。《公安机关组织管理条例》为治安管理机构的设置提供了法律依据。下列选项符合治安管理机构职能的是:(  )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "D",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 2,
     "platformSet": "organization",
     "tags": [],
@@ -8005,18 +8020,28 @@
       "C": "某省公安厅内设的人口管理总队负责户口登记等具体治安管理业务的实施",
       "D": "某直辖市公安局内设的交通管理局负责某些具体的交通管理业务的实施"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "上级业务机构偏重指导，基层承担具体工作；直辖市公安机关相应机构可依法实施具体业务，并非所有上级机构均不办理业务。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=1554"
+        }
+      ]
+    }
   },
   {
     "id": "ps-org-03",
     "type": "single",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "公安派出所是具有公安工作基础性作用的综合性警务实体。下列选项对公安派出所性质表述正确的是:(    )\n‎",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "D",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 3,
     "platformSet": "organization",
     "tags": [],
@@ -8026,18 +8051,28 @@
       "C": "公安派出所是地、市级公安机关的下级职能部门",
       "D": "公安派出所是市县级公安机关直接派出机构"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "公安派出所是市、县公安机关直接领导的派出机构，也是基层综合性警务实体，不是乡镇政府下属机关。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=1554"
+        }
+      ]
+    }
   },
   {
     "id": "ps-org-04",
     "type": "single",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "公安派出所要加强群众工作。对于组织动员群众,理解正确的是:(  )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "C",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 4,
     "platformSet": "organization",
     "tags": [],
@@ -8047,18 +8082,23 @@
       "C": "各群众组织力量应在警察法定的范围内行使其职权",
       "D": "公安机关与群众力量之间是领导与被领导的关系"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "群众组织应在自身法定权限范围内参与治安治理；公安机关依法指导、协作，不是所有群众组织的上下级领导。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。 C的“警察法定的范围内”用词不严谨，群众不得因此行使人民警察专属职权，四项中C较接近。",
+      "sources": []
+    }
   },
   {
     "id": "ps-org-05",
     "type": "single",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "小吴经过考试合格取得保安员证,在重点单位担任门卫,某日发现一无出入证的车辆欲驶入单位。小吴的行为正确的是:(  )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "D",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 5,
     "platformSet": "organization",
     "tags": [],
@@ -8068,18 +8108,28 @@
       "C": "扣留可疑车辆",
       "D": "查看证件,登记车辆"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "保安依法履职可查验证件、登记出入服务区域车辆等；不得任意限制人员自由、搜查或扣押。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_d6183810037a43c88fca676b346ca190.html"
+        }
+      ]
+    }
   },
   {
     "id": "ps-org-06",
     "type": "single",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "治安保卫委员会,简称治保会,是设置在居民委员会、村民委员会的治安管理社会组织。下列选项属于治保会工作权限的是:(  )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "D",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 6,
     "platformSet": "organization",
     "tags": [],
@@ -8089,18 +8139,23 @@
       "C": "缩短和撤销社区帮教、监外执行期限权",
       "D": "扭送违法犯罪嫌疑人"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "治保会属于基层群众自治协作组织，不享有搜查、没收和决定执行期限等国家专属权力。D仅在法律规定条件下成立。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。 选项将适用对象概括为所有违法犯罪嫌疑人不严谨，具体适用须满足法律条件。",
+      "sources": []
+    }
   },
   {
     "id": "ps-org-07",
     "type": "single",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "《公安派出所正规化建设规范》(简称《规范》)对公安派出所的设立、警力配置等作出了相关规定。下列选项符合《规范》的是:(    )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "B",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 7,
     "platformSet": "organization",
     "tags": [],
@@ -8110,18 +8165,23 @@
       "C": "城镇公安派出所民警每所不少于二十人,乡公安派出所民警每所不少于十人",
       "D": "公安派出所的设立、撤销或者变更,由设区的市公安机关提出申请"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "按题干所指2007年《公安派出所正规化建设规范》的历史标准，B与第9条一致；城镇、乡所标准不同，设置申请也不由市级直接发起。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。 仅按题干指定历史文件，原发文官方全文链接暂未检得，未将旧配置标准推广为现行通用标准。",
+      "sources": []
+    }
   },
   {
     "id": "ps-org-08",
     "type": "single",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "《关于规范公安机关警务辅助人员管理工作的意见》明确规定了警务辅助人员的职责、义务与权利。下列关于警务辅助人员的表述正确的是:( )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "D",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 8,
     "platformSet": "organization",
     "tags": [],
@@ -8131,18 +8191,28 @@
       "C": "警务辅助人员可以直接参与公安执法工作",
       "D": "警务辅助人员在公安民警的指挥和监督下开展辅助性工作"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "国办2016年辅警管理意见将辅警定位为非人民警察身份的辅助人员；应在民警指挥、监督下工作，不能独立作为执法主体。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://www.beijing.gov.cn/zhengce/zcjd/201905/t20190523_77828.html"
+        }
+      ]
+    }
   },
   {
     "id": "ps-org-09",
     "type": "single",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "2022年9月,公安部党委书记、部长王小洪发表署名文章:新时代公安工作的历史性成就和变革。文章提到,新时代公安工作强化系统观念、注重综合施策,社会大局保持持续稳定。深化矛盾纠纷排查化解中,坚持和发展的是:( )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "C",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 9,
     "platformSet": "organization",
     "tags": [],
@@ -8152,18 +8222,28 @@
       "C": "新时代“枫桥经验”",
       "D": "平安建设"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "公安部2022年署名文章具体表述为“新时代枫桥经验”；百万警进千万家属于相关实践活动。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://gat.fj.gov.cn/jwdt/gayw/202209/t20220919_5995422.htm"
+        }
+      ]
+    }
   },
   {
     "id": "ps-org-10",
     "type": "single",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "新时代公安工作大力推进“情报、指挥、行动”一体化和市县公安机关扁平化、实战化、合成化运行机制改革。推行公安派出所警务运行机制的是:( )\n‎",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "A",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 10,
     "platformSet": "organization",
     "tags": [],
@@ -8173,18 +8253,28 @@
       "C": "“两队两室”",
       "D": "“三队两室”"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "2022年署名文章列明派出所推行两队一室，并另列一村（格）一警等机制。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://gat.fj.gov.cn/jwdt/gayw/202209/t20220919_5995422.htm"
+        }
+      ]
+    }
   },
   {
     "id": "ps-org-11",
     "type": "single",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "根据《保安服务管理条例》的规定,物业服务企业为业主提供治安服务的经费源自:( )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "D",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 11,
     "platformSet": "organization",
     "tags": [],
@@ -8194,18 +8284,23 @@
       "C": "街道居委会",
       "D": "业主"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "物业安保属于物业服务内容，服务经费最终由业主按合同负担；业委会及物业公司不是最终购买服务的业主主体。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": []
+    }
   },
   {
     "id": "ps-org-12",
     "type": "single",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "治安承包组织是以竞争、有偿方式承包某一特定区域的治安防范或者治安管理工作的治安管理组织。下列属于治安防范承包的是:( )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "D",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 12,
     "platformSet": "organization",
     "tags": [],
@@ -8215,18 +8310,23 @@
       "C": "二手车交易市场",
       "D": "治安巡逻"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "治安防范承包强调安全服务、防范风险；治安管理承包还涉及管理协助。D属于前者，不能因此取得行政执法权。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": []
+    }
   },
   {
     "id": "ps-org-13",
     "type": "single",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "党的十九大报告提出“加强社会治理制度建设,完善党委领导、政府负责、社会协同、公众参与、法治保障的社会治理制度,提高社会治理坚持社会化、法治化、智能化、专业化水平”。创新公安机关参与基层社会治理机制,下列关于治安志愿者组织表述不正确的是:( )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "D",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 13,
     "platformSet": "organization",
     "tags": [],
@@ -8236,18 +8336,23 @@
       "C": "治安志愿者是追求自身价值的自我实现",
       "D": "谋求一定利益回报"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "志愿服务基本属性是自愿、无偿、公益；追求个人价值不等于以谋取经济利益作为目的。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": []
+    }
   },
   {
     "id": "ps-org-14",
     "type": "single",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "《公安机关组织管理条例》为治安管理机构的设置提供了法律依据。下列关于治安管理职能机构表述不正确的是:( )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "C",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 14,
     "platformSet": "organization",
     "tags": [],
@@ -8257,18 +8362,23 @@
       "C": "地市级治安管理机构负责对本地市治安管理工作进行宏观指导",
       "D": "中央治安管理机构是对全国的治安管理工作进行宏观指导"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "按教学层次，地市级机构不仅承担指导，也可能具体组织实施辖区业务；中央省级偏宏观指导，县市级偏具体实施。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。 C只说负责宏观指导而未说“仅负责”，严格字面也可能成立；题意将其视为对地市级职能的不完整描述。",
+      "sources": []
+    }
   },
   {
     "id": "ps-org-15",
     "type": "single",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "当前,公安机关警力不足,治安管理辅助机构可以更好地满足人民群众日益增长的治安服务需求。下列治安管理业务可以由治安管理辅助机构进行管理的是:( )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "D",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 15,
     "platformSet": "organization",
     "tags": [],
@@ -8278,18 +8388,28 @@
       "C": "执法办案",
       "D": "流动人口专职登记"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "辅助机构可依法协助流动人口基础登记等工作，不独立从事应由人民警察行使的执法决定或其他专属职责。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://www.beijing.gov.cn/zhengce/zcjd/201905/t20190523_77828.html"
+        }
+      ]
+    }
   },
   {
     "id": "ps-org-16",
     "type": "multiple",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "公安派出所职责之一,开展群众工作。以下属于在开展群众工作时进行的宣传教育内容的有:(     )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "ACD",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 16,
     "platformSet": "organization",
     "tags": [],
@@ -8299,18 +8419,23 @@
       "C": "党的路线、方针、政策",
       "D": "法律、法规"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "群众宣传教育包括价值观、政策、法律法规等，不能把正在侦办的未公开案情作为一般宣传内容。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": []
+    }
   },
   {
     "id": "ps-org-17",
     "type": "multiple",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "公安派出所职责之一——走访群众。走访群众的任务包括:(    )\n‎",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "ABCD",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 17,
     "platformSet": "organization",
     "tags": [],
@@ -8320,18 +8445,23 @@
       "C": "落实违法犯罪高危人群调查和管控措施",
       "D": "居民住宅安全隐患排查整改"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "走访的目的包括了解人口和单位情况、发现安全隐患、了解治安风险并依法协调解决；各项均与相关职责有关。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。 原题的C须依法授权且尊重个人合法权益，具体分类仍以课程为准。",
+      "sources": []
+    }
   },
   {
     "id": "ps-org-18",
     "type": "multiple",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "‎当前,治安管理专职辅助组织的类别主要有:( )\n‏",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "ABC",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 18,
     "platformSet": "organization",
     "tags": [],
@@ -8341,18 +8471,28 @@
       "C": "流动人口专职协管员",
       "D": "特警队"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "专职巡防、交通协管和流动人口协管属于专职辅助力量；特警属于正式公安警务力量。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://www.beijing.gov.cn/zhengce/zcjd/201905/t20190523_77828.html"
+        }
+      ]
+    }
   },
   {
     "id": "ps-org-19",
     "type": "multiple",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "当前,公安派出所推行警务运行模式改革,实现“明责任、减负担、强士气、提效能”的目标。关于“两队一室”的表述正确的有( )。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "CD",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 19,
     "platformSet": "organization",
     "tags": [],
@@ -8362,18 +8502,28 @@
       "C": "“两队一室”民警组成相对固定的值班组",
       "D": "“两队一室”指社区警务队、执法办案队、综合指挥室"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "D是“两队一室”常见组织架构；为保持职责稳定，部分制度以相对固定警组组织勤务。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。 C不是名称定义，也不是各地必然一致的配置方式；若老师严格只考构成，可能只认D。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://gat.hubei.gov.cn/zfxxgk/fdzdgknr/qtzdgknr/hygq/202410/t20241009_5363098.shtml"
+        }
+      ]
+    }
   },
   {
     "id": "ps-org-20",
     "type": "multiple",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "新时代枫桥经验的内涵包括:( )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "ACD",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 20,
     "platformSet": "organization",
     "tags": [],
@@ -8383,18 +8533,28 @@
       "C": "服务不缺位",
       "D": "矛盾不上交"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "新时代枫桥经验常用“矛盾不上交、平安不出事、服务不缺位”概括，B不是这一组固定表述。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://mpa.cug.edu.cn/info/1037/1812.htm"
+        }
+      ]
+    }
   },
   {
     "id": "ps-org-21",
     "type": "multiple",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "保安服务公司根据保安服务合同,派出保安员为客户单位提供的服务有:( )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "ABCD",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 21,
     "platformSet": "organization",
     "tags": [],
@@ -8404,18 +8564,28 @@
       "C": "安全风险评估",
       "D": "安全检查"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "《保安服务管理条例》第2条将门卫、巡逻、安全检查、安全风险评估等列为服务类型；须在法定与合同范围内。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_d6183810037a43c88fca676b346ca190.html"
+        }
+      ]
+    }
   },
   {
     "id": "ps-org-22",
     "type": "multiple",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "治安承包组织从承包内容来划分,分为治安防范承包和治安管理承包。下列内容既涉及治安防范内容,又涉及部分治安管理内容的治安承包有:( )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "ABCD",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 22,
     "platformSet": "organization",
     "tags": [],
@@ -8425,18 +8595,23 @@
       "C": "二手车交易市场治安管理",
       "D": "出租房屋管理"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "旅馆、暂住登记、二手车交易市场和出租房屋都可能同时涉及防范与治安管理协助；承包不得代行国家行政权。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。 旧课程治安管理承包具体例举尚未核实，尤其B纯登记是否列为该类需确认。",
+      "sources": []
+    }
   },
   {
     "id": "ps-org-23",
     "type": "multiple",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "‎公安机关依照法律对保安服务公司的设立实行行政许可。下列关于保安服务公司设立的规定,正确的有:( )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "ABCD",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 23,
     "platformSet": "organization",
     "tags": [],
@@ -8446,18 +8621,28 @@
       "C": "审查提供保安服务的设施和装备",
       "D": "审查注册资格"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "保安服务公司许可审查涉及主要管理人员资格、注册条件、设施装备和健全的内部管理制度等，《保安服务管理条例》第8至9条规定相关要求。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_d6183810037a43c88fca676b346ca190.html"
+        }
+      ]
+    }
   },
   {
     "id": "ps-org-24",
     "type": "multiple",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "2022年9月,公安部党委书记、部长王小洪发表文章,指出新时代公安工作坚持共建共治共享,完善群防群治机制,涌现出的治安志愿者组织品牌,代表性的有:( )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "ABC",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 24,
     "platformSet": "organization",
     "tags": [],
@@ -8467,18 +8652,28 @@
       "C": "朝阳群众",
       "D": "南京守望"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "2022年王小洪署名文章实际列举朝阳群众、沈阳义勇、杭州义警、厦门百姓；不含南京守望。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://gat.fj.gov.cn/jwdt/gayw/202209/t20220919_5995422.htm"
+        }
+      ]
+    }
   },
   {
     "id": "ps-org-25",
     "type": "multiple",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "根据当前的实际情况,治安保卫委员会的主要职责有:( )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "ACD",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 25,
     "platformSet": "organization",
     "tags": [],
@@ -8488,318 +8683,478 @@
       "C": "治安宣传",
       "D": "邻里守望"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "治保会重在基层治安宣传、邻里守望和防范协作；正式社区矫正由法定机构承担。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。 治保会可依法协助有关社区矫正工作，但单写“社区矫正”容易混淆责任主体，故不选B。",
+      "sources": []
+    }
   },
   {
     "id": "ps-org-26",
     "type": "judge",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "公安机关执法勤务机构实行队建制,称为总队、支队、大队、中队。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "对",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 26,
     "platformSet": "organization",
     "tags": [],
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "《公安机关组织管理条例》第7条规定有关执法勤务机构实行队建制，并采用总队、支队、大队、中队等称谓。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=1554"
+        }
+      ]
+    }
   },
   {
     "id": "ps-org-27",
     "type": "judge",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "县级以上地方人民政府公安机关派出机构、内设执法勤务机构和不设区的市、县、自治县公安局根据工作需要,可以设置主管政治工作的政治委员、教导员、指导员等警官职务。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "对",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 27,
     "platformSet": "organization",
     "tags": [],
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "《公安机关组织管理条例》规定符合条件的派出机构、执法勤务机构及有关公安局可按工作需要设置相关政治工作警官职务。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=1554"
+        }
+      ]
+    }
   },
   {
     "id": "ps-org-28",
     "type": "judge",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "县级以上地方人民政府公安机关和公安分局内设机构分为后勤保障机构和对外执法机构。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "错",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 28,
     "platformSet": "organization",
     "tags": [],
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "《公安机关组织管理条例》使用综合管理机构、执法勤务机构的分类，不是题干所列后勤保障机构和对外执法机构。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=1554"
+        }
+      ]
+    }
   },
   {
     "id": "ps-org-29",
     "type": "judge",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "‏某公安派出所所长在日常工作中履行警务指挥职责,该所长实行警官职务序列。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "对",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 29,
     "platformSet": "organization",
     "tags": [],
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "《公安机关组织管理条例》将履行警务指挥职责的人民警察纳入警官职务序列，题干符合该职责分类。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=1554"
+        }
+      ]
+    }
   },
   {
     "id": "ps-org-30",
     "type": "judge",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "毛泽东思想诞生了“枫桥经验”,邓小平理论发展了新时期“枫桥经验”,习近平新时代中国特色社会主义思想孕育了新时代“枫桥经验”。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "对",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 30,
     "platformSet": "organization",
     "tags": [],
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "这一历史概括与公开课程论述一致，说明枫桥经验在不同时期得到传承和发展。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://mpa.cug.edu.cn/info/1037/1812.htm"
+        }
+      ]
+    }
   },
   {
     "id": "ps-org-31",
     "type": "judge",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "《禁毒法》第十条规定，国家鼓励志愿人员参与禁毒教育和戒毒服务工作，地方各级人民政府应当对志愿人员进行指导、培训，并提供必要的工作条件。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "对",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 31,
     "platformSet": "organization",
     "tags": [],
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "《禁毒法》第10条鼓励志愿人员参与禁毒教育与戒毒服务，并要求地方政府提供指导、培训和必要工作条件。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": []
+    }
   },
   {
     "id": "ps-org-32",
     "type": "judge",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "‎警务辅助人员包括文职、辅警、专职守护押运三类。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "错",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 32,
     "platformSet": "organization",
     "tags": [],
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "国办2016年意见规定辅警按职责分为文职辅警和勤务辅警；专职守护押运不属于并列的通用辅警类别。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://www.beijing.gov.cn/zhengce/zcjd/201905/t20190523_77828.html"
+        }
+      ]
+    }
   },
   {
     "id": "ps-org-33",
     "type": "judge",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "县市级治安管理机构以实施各项具体的治安管理业务为主。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "对",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 33,
     "platformSet": "organization",
     "tags": [],
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "依课程组织层次划分，县市级治安机构以辖区内的具体行政管理业务为主，上级承担统筹指导。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": []
+    }
   },
   {
     "id": "ps-org-34",
     "type": "judge",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "治安管理专项工作领导机构主要有禁毒委员会和“扫黑除恶”工作领导小组。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "对",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 34,
     "platformSet": "organization",
     "tags": [],
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "依课程专项统筹分类，禁毒委员会和扫黑除恶工作领导机构是典型例子；并非所有地方称谓必然相同。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。 机构设置随政策和地方实际调整，按教材类型理解。",
+      "sources": []
+    }
   },
   {
     "id": "ps-org-35",
     "type": "judge",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "治安管理政府组织应集中精力履行核心职能,提供核心公共治安服务。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "对",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 35,
     "platformSet": "organization",
     "tags": [],
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "政府组织承担公共责任，须集中保障具有公共性质的核心治安服务，市场、社会组织可以依法补充供给。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": []
+    }
   },
   {
     "id": "ps-org-36",
     "type": "judge",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "‎治安服务区分为公共治安服务、私人治安服务和准公共治安服务是依据公共物品理论。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "对",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 36,
     "platformSet": "organization",
     "tags": [],
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "公共物品理论解释公共性、排他性与竞争性差异，据此区分公共、私人和准公共治安服务。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": []
+    }
   },
   {
     "id": "ps-org-37",
     "type": "judge",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "县级以上人民政府公安机关依照法律、行政法规规定的权限和程序设置。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "对",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 37,
     "platformSet": "organization",
     "tags": [],
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "《公安机关组织管理条例》第5条规定县级以上人民政府公安机关依法依权限和程序设置。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=1554"
+        }
+      ]
+    }
   },
   {
     "id": "ps-org-38",
     "type": "judge",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "公安机关设执法勤务机构警员职务由高至低为:一级警长、二级警长、三级警长、四级警长、一级警员、二级警员、三级警员。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "对",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 38,
     "platformSet": "organization",
     "tags": [],
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "题干与《公安机关组织管理条例》第13条所列原执法勤务机构警员职务序列一致。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。 这是题目引用的条例原文口径，现行公务员职务职级及人民警察衔级制度的具体适用另行核对。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=1554"
+        }
+      ]
+    }
   },
   {
     "id": "ps-org-39",
     "type": "judge",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "县级以上人民政府公安机关设督察长,均由公安机关行政首长兼任。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "对",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 39,
     "platformSet": "organization",
     "tags": [],
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "2011年修订《公安机关督察条例》第3条规定县级以上地方公安机关督察长由行政首长兼任。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。 题干省略“地方”二字，按通常教学语境作答；公安部督察长由副职领导成员担任，不能将“均”扩大至公安部。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=483"
+        }
+      ]
+    }
   },
   {
     "id": "ps-org-40",
     "type": "judge",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "警务辅助人员因公伤残的,根据受伤程度、伤残等级享受工伤待遇。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "对",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 40,
     "platformSet": "organization",
     "tags": [],
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "辅警因工受伤、致残依法享有工伤保险相关待遇；应根据工伤认定与伤残等级适用，不是享有人民警察身份待遇。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://www.tj.gov.cn/zwgk/szfgb/xqk/2019/12/szfgz/202005/t20200519_2366063.html"
+        }
+      ]
+    }
   },
   {
     "id": "ps-org-41",
     "type": "judge",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "单位和个人可以开办私人侦探所性质的民间机构。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "错",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 41,
     "platformSet": "organization",
     "tags": [],
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "不能自行开办以私人侦探身份行使调查、执法或侵犯他人隐私的组织；一般合法咨询服务与侦探机构需区分。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": []
+    }
   },
   {
     "id": "ps-org-42",
     "type": "judge",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "单位内部保卫组织在本单位内部从事门卫、巡逻、守护、消防、交通等安全防范工作。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "对",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 42,
     "platformSet": "organization",
     "tags": [],
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "单位内部保卫组织主要承担本单位依法开展的安全防范与秩序维护工作，不替代公安机关行政执法。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": []
+    }
   },
   {
     "id": "ps-org-43",
     "type": "judge",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "治安保卫委员会是我国宪法规定的治安管理自治组织。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "对",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 43,
     "platformSet": "organization",
     "tags": [],
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "宪法第111条规定居民委员会、村民委员会可设治安保卫等委员会，属于基层群众自治组织体系。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://www.cac.gov.cn/2018-03/22/c_1122572643.htm"
+        }
+      ]
+    }
   },
   {
     "id": "ps-org-44",
     "type": "judge",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "治安管理行业协会是自愿组成,实行行业服务和自律管理的营业性社会团体。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "错",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 44,
     "platformSet": "organization",
     "tags": [],
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "行业协会属于非营利社会组织，提供行业服务与自律不等于以营利为目的。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": []
+    }
   },
   {
     "id": "ps-org-45",
     "type": "judge",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "我国治安管理职能机构根据治安管理层次的不同,分为中央、省级、地市级、县市级治安管理机构。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "对",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 45,
     "platformSet": "organization",
     "tags": [],
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "课程按管理层次归纳中央、省、地市、县市四级治安职能机构；实际机构名称与权限应以法定规定为准。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": []
+    }
   },
   {
     "id": "ps-org-46",
     "type": "single",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "公安派出所是具有公安工作基础性作用的综合性警务实体。下列选项对公安派出所性质表述正确的是:(    )\n‎",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "D",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 46,
     "platformSet": "organization",
     "tags": [],
@@ -8809,18 +9164,28 @@
       "C": "公安派出所是地、市级公安机关的下级职能部门",
       "D": "公安派出所是县级或市级公安机关直接派出机构"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "派出所由市、县公安机关直接领导，是派出机构而非乡镇、街道下属职能部门；与本卷第3题考点一致。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=1554"
+        }
+      ]
+    }
   },
   {
     "id": "ps-org-47",
     "type": "multiple",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "治安承包组织从承包内容来划分,分为治安防范承包和治安管理承包。下列内容既涉及治安防范内容,又涉及部分治安管理内容的治安承包有:( )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "ABCD",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 47,
     "platformSet": "organization",
     "tags": [],
@@ -8830,18 +9195,23 @@
       "C": "二手车交易市场治安管理",
       "D": "出租房屋管理"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "防范兼治安管理协助的承包类别可涉及旅馆、暂住登记、二手车市场和出租房屋；法定执法权限不能交给承包方。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。 与本卷第22题相同，旧课件具体列举仍需核实。",
+      "sources": []
+    }
   },
   {
     "id": "ps-org-48",
     "type": "multiple",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "2022年9月,公安部党委书记、部长王小洪发表文章,指出新时代公安工作坚持共建共治共享,完善群防群治机制,涌现出的治安志愿者组织品牌,代表性的有:( )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "ABC",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 48,
     "platformSet": "organization",
     "tags": [],
@@ -8851,63 +9221,98 @@
       "C": "朝阳群众",
       "D": "南京守望"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "2022年署名文章实际举例有厦门百姓、杭州义警和朝阳群众等，没有南京守望；与本卷第24题一致。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://gat.fj.gov.cn/jwdt/gayw/202209/t20220919_5995422.htm"
+        }
+      ]
+    }
   },
   {
     "id": "ps-org-49",
     "type": "judge",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "县级以上人民政府公安机关依照法律、行政法规规定的权限和程序设置。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "对",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 49,
     "platformSet": "organization",
     "tags": [],
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "公安机关组织设置遵循法律、行政法规规定的权限和程序，与本卷第37题同一考点。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=1554"
+        }
+      ]
+    }
   },
   {
     "id": "ps-org-50",
     "type": "judge",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "公安机关设执法勤务机构警员职务由高至低为:一级警长、二级警长、三级警长、四级警长、一级警员、二级警员、三级警员。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "对",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 50,
     "platformSet": "organization",
     "tags": [],
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "按《公安机关组织管理条例》第13条原文口径判定，与本卷第38题同一考点。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。 现行职务职级制度具体适用另核，本题按给出的条例表述。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=1554"
+        }
+      ]
+    }
   },
   {
     "id": "ps-org-51",
     "type": "judge",
     "homework": "单元测验：治安管理组织（待公布答案）",
     "question": "我国治安管理职能机构根据治安管理层次的不同,分为中央、省级、地市级、县市级治安管理机构。\n【正确答案】:",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "对",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 51,
     "platformSet": "organization",
     "tags": [],
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "中央、省级、地市级、县市级是本课采用的治安职能机构层级分类；与本卷第45题相同。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": []
+    }
   },
   {
     "id": "ps-intro-01",
     "type": "single",
     "homework": "第一章 导论（待公布答案）",
     "question": "据现有的考证,在我国是(     )最早将“治”和“安”连起来并系统阐述“治安”一词的。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "C",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 1,
     "platformSet": "intro",
     "tags": [],
@@ -8917,18 +9322,23 @@
       "C": "韩非的《显学》",
       "D": "司马迁《史记》"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "本套第21题明确引用韩非《显学》，其时代早于汉代贾谊；A/B为贾谊作品的不同名称，不能据此判为最早。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。 题目限定为课程考证口径；更早文献亦有相似用法。",
+      "sources": []
+    }
   },
   {
     "id": "ps-intro-02",
     "type": "single",
     "homework": "第一章 导论（待公布答案）",
     "question": "我国古代“治安”的含义是(    )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "A",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 2,
     "platformSet": "intro",
     "tags": [],
@@ -8938,18 +9348,23 @@
       "C": "古代司法活动",
       "D": "邻里守望"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "古代语境的治安意为治国安邦，涵盖政治清明和社会安定，不是现代公安机关专门业务。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": []
+    }
   },
   {
     "id": "ps-intro-03",
     "type": "single",
     "homework": "第一章 导论（待公布答案）",
     "question": "治安管理,是公安机关为维护社会治安秩序所进行的(   )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "B",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 3,
     "platformSet": "intro",
     "tags": [],
@@ -8959,18 +9374,28 @@
       "C": "社会服务",
       "D": "司法活动"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "现代治安管理的主体、依据与行为性质分别是公安机关、法律规范、行政管理；维护秩序是目的。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html"
+        }
+      ]
+    }
   },
   {
     "id": "ps-intro-04",
     "type": "single",
     "homework": "第一章 导论（待公布答案）",
     "question": "下列选项中,(   )不属于治安管理的范围。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "C",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 4,
     "platformSet": "intro",
     "tags": [],
@@ -8980,18 +9405,23 @@
       "C": "市容管理",
       "D": "道路交通管理"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "出入境、阵地控制和道路交通在传统广义治安业务范围中；市容管理一般属于城市管理。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": []
+    }
   },
   {
     "id": "ps-intro-05",
     "type": "single",
     "homework": "第一章 导论（待公布答案）",
     "question": "关于治安管理的方式,表述正确的是:(  )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "B",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 5,
     "platformSet": "intro",
     "tags": [],
@@ -9001,18 +9431,23 @@
       "C": "以秘密手段为主,适当公开一些管理内容",
       "D": "管理的手段和方式是秘密的"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "原则要求公开管理为主，同时在法定范围内采用必要的保密工作；并非完全公开或以秘密为主。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": []
+    }
   },
   {
     "id": "ps-intro-06",
     "type": "single",
     "homework": "第一章 导论（待公布答案）",
     "question": "选项中哪些人员能够作为治安管理主体开展治安工作?(    )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "A",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 6,
     "platformSet": "intro",
     "tags": [],
@@ -9022,18 +9457,28 @@
       "C": "治安志愿者",
       "D": "单位内的保卫干部"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "严格意义上治安行政管理由法定公安主体实施；保安、志愿者、内保属于参与或协助力量，不因此取得独立执法权。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。 广义治安治理也包括社会力量，题目需按法定管理主体理解。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html"
+        }
+      ]
+    }
   },
   {
     "id": "ps-intro-07",
     "type": "single",
     "homework": "第一章 导论（待公布答案）",
     "question": "治安管理的任务,哪个表述是正确的(  )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "C",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 7,
     "platformSet": "intro",
     "tags": [],
@@ -9043,18 +9488,23 @@
       "C": "不同历史时期治安管理的任务有所不同",
       "D": "治安管理的任务与刑事侦查的任务基本一致"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "治安任务随社会发展和治安形势变化，不同历史时期会调整；不能与刑事侦查等同。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": []
+    }
   },
   {
     "id": "ps-intro-08",
     "type": "single",
     "homework": "第一章 导论（待公布答案）",
     "question": "在治安管理过程中,公安民警不得非法限制、剥夺人身自由,主要是为了(   )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "A",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 8,
     "platformSet": "intro",
     "tags": [],
@@ -9064,18 +9514,28 @@
       "C": "及时查处案件",
       "D": "协助国家其他行政管理"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "禁止非法限制或剥夺人身自由是保障公民合法权益的体现；宪法第37条保护人身自由。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://www.cac.gov.cn/2018-03/22/c_1122572643.htm"
+        }
+      ]
+    }
   },
   {
     "id": "ps-intro-09",
     "type": "single",
     "homework": "第一章 导论（待公布答案）",
     "question": "治安管理的任务之一是要求治安管理部门协助国家其他行政管理,下列选项表述正确的是:(  )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "D",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 9,
     "platformSet": "intro",
     "tags": [],
@@ -9085,18 +9545,28 @@
       "C": "协助政府拆迁房屋",
       "D": "在其他行政管理机关工作人员依法履行职务受到拒绝,阻碍时,予以帮助"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "协助其他机关依法履行职责时应符合自己的法定权限；不能代替其收税、拆迁等职责。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html"
+        }
+      ]
+    }
   },
   {
     "id": "ps-intro-10",
     "type": "single",
     "homework": "第一章 导论（待公布答案）",
     "question": "下列选项中哪项不能体现治安管理“服从与服务”原则的基本含义(       )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "D",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 10,
     "platformSet": "intro",
     "tags": [],
@@ -9106,18 +9576,23 @@
       "C": "服从社会治安形势的全局",
       "D": "服从上级领导的指示"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "服从与服务强调党和国家方针、社会发展需求和治安全局，而非把服从个别领导指示本身作为原则。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": []
+    }
   },
   {
     "id": "ps-intro-11",
     "type": "single",
     "homework": "第一章 导论（待公布答案）",
     "question": "治安管理的“法治原则”要求:(      )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "C",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 11,
     "platformSet": "intro",
     "tags": [],
@@ -9127,18 +9602,28 @@
       "C": "当地方党、政领导指挥公安民警员事非警务活动时,公安民警应坚持不滥用治安管理\n权力和手段",
       "D": "当地方党、政领导指挥公安民警从事非警务活动时,公安民警必须听从指挥"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "行政权依法定权限行使，不得为非警务活动滥用职权；没有处罚依据不得擅自处罚，但不排除合法服务或其他措施。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html"
+        }
+      ]
+    }
   },
   {
     "id": "ps-intro-12",
     "type": "single",
     "homework": "第一章 导论（待公布答案）",
     "question": "治安管理中的“专群结合”原则是指:(     )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "B",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 12,
     "platformSet": "intro",
     "tags": [],
@@ -9148,18 +9633,23 @@
       "C": "专门防范与群防群治相结合",
       "D": "专门斗争与群众斗争相结合"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "专群结合的完整表述是专门机关开展工作并依靠群众；并不意味着群众取得公安行政权。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": []
+    }
   },
   {
     "id": "ps-intro-13",
     "type": "single",
     "homework": "第一章 导论（待公布答案）",
     "question": "治安管理“公开管理与秘密工作相结合”原则要求:(       )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "D",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 13,
     "platformSet": "intro",
     "tags": [],
@@ -9169,18 +9659,23 @@
       "C": "公开的治安管理工作与秘密的刑事侦查工作相结合",
       "D": "治安管理以公开管理为主,同时运用治安耳目、重点人口进行秘密调查和控制"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "D最接近公开管理为主、依法开展需要保密的工作的原则；不是公开法规与秘密法规之分。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": []
+    }
   },
   {
     "id": "ps-intro-14",
     "type": "single",
     "homework": "第一章 导论（待公布答案）",
     "question": "以下说法正确的是:(    )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "B",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 14,
     "platformSet": "intro",
     "tags": [],
@@ -9190,18 +9685,23 @@
       "C": "维护治安秩序即是维护社会秩序",
       "D": "政府是治安管理的实施主体"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "维护社会秩序中与公共安全、社会治安有关的秩序，是治安管理的重要职能；社会秩序范围大于治安秩序。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。 A若理解为国家治理组成部分也有一定合理性，但B最精确；D未指明具体法定主体。",
+      "sources": []
+    }
   },
   {
     "id": "ps-intro-15",
     "type": "single",
     "homework": "第一章 导论（待公布答案）",
     "question": "以下关于“治安管理学”的说法不正确的是:(     )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "B",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 15,
     "platformSet": "intro",
     "tags": [],
@@ -9211,18 +9711,23 @@
       "C": "所有与治安管理有关的问题和现象都是治安管理学的研究内容",
       "D": "治安管理学与法学、政治学、社会学、管理学以及公安学等学科都有紧密的联系"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "实验研究可作为学术研究方法，但不能概括治安管理工作的基本方法；其余描述基本符合课程范围。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": []
+    }
   },
   {
     "id": "ps-intro-16",
     "type": "single",
     "homework": "第一章 导论（待公布答案）",
     "question": "治安管理职能的设定和来源是:(    )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "C",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 16,
     "platformSet": "intro",
     "tags": [],
@@ -9232,18 +9737,28 @@
       "C": "国家宪法和法律、法规的规定",
       "D": "治安管理的目标"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "治安管理职能与权限由宪法和法律法规设定，不由工作目标或个人指示直接授予。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html"
+        }
+      ]
+    }
   },
   {
     "id": "ps-intro-17",
     "type": "single",
     "homework": "第一章 导论（待公布答案）",
     "question": "“尊重和保障人权”第一次写入(      )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "D",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 17,
     "platformSet": "intro",
     "tags": [],
@@ -9253,18 +9768,28 @@
       "C": "党的十六大报告",
       "D": "党的十五大报告"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "1997年党的十五大报告已经提出尊重和保障人权；十六大重申并发展，2004年写入宪法是另一节点。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://www.moj.gov.cn/pub/sfbgw/zwgkztzl/2021nzt/20210420fdbnl_2329/jj/202106/t20210625_428881.html"
+        }
+      ]
+    }
   },
   {
     "id": "ps-intro-18",
     "type": "single",
     "homework": "第一章 导论（待公布答案）",
     "question": "(     )国务院根据宪法和有关法律,制定并颁布了《全面推进依法行政实施纲要》,全面推进依法行政已成为我国政府及其职能部门最重要的系统工程。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "C",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 18,
     "platformSet": "intro",
     "tags": [],
@@ -9274,18 +9799,28 @@
       "C": "2004年3月",
       "D": "2006年3月"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "国务院以国发〔2004〕10号文件于2004年3月22日印发《全面推进依法行政实施纲要》。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://zwgk.mct.gov.cn/zfxxgkml/zcfg/gfxwj/202012/t20201204_906058.html"
+        }
+      ]
+    }
   },
   {
     "id": "ps-intro-19",
     "type": "single",
     "homework": "第一章 导论（待公布答案）",
     "question": "贯彻预防为主、保障安全原则的基本要求哪一点叙述不正确?(    )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "D",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 19,
     "platformSet": "intro",
     "tags": [],
@@ -9295,18 +9830,23 @@
       "C": "制定和采取有针对性地预防措施",
       "D": "以打促防,从严、从快打击各种违法犯罪"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "预防为主强调提前识别风险、预测和有针对性的防范；D偏重事后打击且表述绝对。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": []
+    }
   },
   {
     "id": "ps-intro-20",
     "type": "single",
     "homework": "第一章 导论（待公布答案）",
     "question": "2004年3月14日,(    )写入宪法修正案。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "A",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 20,
     "platformSet": "intro",
     "tags": [],
@@ -9316,18 +9856,28 @@
       "C": "“严格执法”",
       "D": "“预防为主”"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "2004年3月14日通过的宪法修正案在宪法第33条增写国家尊重和保障人权。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://www.cac.gov.cn/2018-03/22/c_1122572643.htm"
+        }
+      ]
+    }
   },
   {
     "id": "ps-intro-21",
     "type": "single",
     "homework": "第一章 导论（待公布答案）",
     "question": "在我国古代文献资料中，对“治安”有许多论述。据考证，我国历史上最早把“治”和“安”连起来作为一个词使用，并加以系统阐述的是韩非子显学篇，下列选项表述正确的是（  ）。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "A",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 21,
     "platformSet": "intro",
     "tags": [],
@@ -9337,18 +9887,23 @@
       "C": "“古者殷周有国，治安皆千余岁”",
       "D": "“治安，言治理而且安宁也。”"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "A是《韩非子·显学》中把耕作、刑罚、赋税、兵役等与治安联系起来的论述；其余不属于题干指定原文。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": []
+    }
   },
   {
     "id": "ps-intro-22",
     "type": "single",
     "homework": "第一章 导论（待公布答案）",
     "question": "公安机关在夏季治安整治行动中重点打击“黄赌毒”违法犯罪，下列选项体现了治安管理核心职能的是（ ）",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "B",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 22,
     "platformSet": "intro",
     "tags": [],
@@ -9358,18 +9913,28 @@
       "C": "通过行政管理手段强化市场经营许可",
       "D": "行使国家行政管理职能"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "打击扰乱社会治安的违法犯罪直接对应维护治安秩序这一核心职能，比泛指行使行政职能更准确。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_8a1c722747214869b28c0ad7a0f8bb7a.html"
+        }
+      ]
+    }
   },
   {
     "id": "ps-intro-23",
     "type": "single",
     "homework": "第一章 导论（待公布答案）",
     "question": "2023年公安部印发《关于进一步规范公正文明执法的意见》，要求民警执法时“全程录音录像”，下列选项直接体现了治安管理原则的是（ ）。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "A",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 23,
     "platformSet": "intro",
     "tags": [],
@@ -9379,18 +9944,28 @@
       "C": "总体国家安全观要求优先保障社会秩序",
       "D": "国家治理中安全治理的基础性地位"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "依法行政要求法定权限、程序和监督；执法记录可以使过程可追溯，直接体现程序规范。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html"
+        }
+      ]
+    }
   },
   {
     "id": "ps-intro-24",
     "type": "single",
     "homework": "第一章 导论（待公布答案）",
     "question": "2024年公安部部署“净网2024”专项行动，重点打击网络水军、恶意营销等扰乱网络秩序行为。这属于治安管理中“行为”的管理范畴，针对的是( )。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "B",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 24,
     "platformSet": "intro",
     "tags": [],
@@ -9400,18 +9975,23 @@
       "C": "特种行业数据安全",
       "D": "危险物品网络销售"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "题干按行为来分类，网络水军、恶意营销所扰乱的是网络公共秩序，不是特种行业许可、活动安保或危险物品。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": []
+    }
   },
   {
     "id": "ps-intro-25",
     "type": "single",
     "homework": "第一章 导论（待公布答案）",
     "question": "某地公安机关联合社区网格员开展反恐隐患排查，这属于治安管理中哪类主体协同治理的实践？（ ）",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "A",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 25,
     "platformSet": "intro",
     "tags": [],
@@ -9421,18 +10001,23 @@
       "C": "总体国家安全观替代基层治安管理",
       "D": "公安机关独立行使国家行政管理权"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "公安机关联合基层网格员，属于法定机关与社区社会力量协同治理，并不是转让公安执法决定权。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": []
+    }
   },
   {
     "id": "ps-intro-26",
     "type": "single",
     "homework": "第一章 导论（待公布答案）",
     "question": "2024年公安部“反诈人民战争”专项行动中，某地公安机关对涉诈APP推广团伙开展“普法+处罚”行动，既追究法律责任又开展反诈宣传。下列选项体现了哪一项治安管理原则（ ）。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "B",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 26,
     "platformSet": "intro",
     "tags": [],
@@ -9442,18 +10027,28 @@
       "C": "管理与服务相统一",
       "D": "预防为主保障安全"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "追究违法责任同时开展普法，体现教育和处罚相结合；《行政处罚法》第6条规定相关原则。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html"
+        }
+      ]
+    }
   },
   {
     "id": "ps-intro-27",
     "type": "single",
     "homework": "第一章 导论（待公布答案）",
     "question": "某市公安局在夏季治安整治中，对小旅馆进行安全检查时，发现无证经营后责令整改并协助办理手续。这体现了哪项原则?",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "B",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 27,
     "platformSet": "intro",
     "tags": [],
@@ -9463,18 +10058,28 @@
       "C": "尊重和保障人权",
       "D": "公开管理与秘密工作结合"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "依法检查和整改属于管理，协助办理手续属于服务，体现管理与服务相统一。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html"
+        }
+      ]
+    }
   },
   {
     "id": "ps-intro-28",
     "type": "single",
     "homework": "第一章 导论（待公布答案）",
     "question": "2023年杭州亚运会期间，公安机关通过“智慧安防”系统实时监测场馆人流，提前预警并疏散拥堵人群。这体现了哪项原则?（ ）",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "A",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 28,
     "platformSet": "intro",
     "tags": [],
@@ -9484,18 +10089,23 @@
       "C": "依法行政",
       "D": "公开管理与秘密工作结合"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "在风险演变成事故前预警和疏导，体现事前识别、预防为主、保障安全。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": []
+    }
   },
   {
     "id": "ps-intro-29",
     "type": "single",
     "homework": "第一章 导论（待公布答案）",
     "question": "某地派出所联合社区网格员开展独居老人入户排查，既登记信息又送慰问物资。这体现了哪项原则?（ ）",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "B",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 29,
     "platformSet": "intro",
     "tags": [],
@@ -9505,18 +10115,23 @@
       "C": "教育与处罚结合",
       "D": "专门机关管理与依靠群众结合"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "既依法开展登记管理，又提供实际服务，主要体现管理与服务相统一。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。 联合网格员也体现专群结合，题干以“既……又……”突出B。",
+      "sources": []
+    }
   },
   {
     "id": "ps-intro-30",
     "type": "single",
     "homework": "第一章 导论（待公布答案）",
     "question": "2025年“五一”假期期间，全国各地公安机关日均投入巡逻警力50万余人次、群防群治力量230万余人次，全面强化繁华街区、交通枢纽、旅游景区等重点部位和人员密集场所巡逻防控，确保社会大局稳定和治安秩序良好。此举措体现治安管理核心职能的是（ ）。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "D",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 30,
     "platformSet": "intro",
     "tags": [],
@@ -9526,18 +10141,23 @@
       "C": "严厉打击违法犯罪",
       "D": "维护社会治安秩序与维护稳定"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "题干明确目标是社会大局稳定和治安秩序良好，因此D最直接。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": []
+    }
   },
   {
     "id": "ps-intro-31",
     "type": "multiple",
     "homework": "第一章 导论（待公布答案）",
     "question": "早期曾将“治”与“安”连在一起使用的有:(    )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "CD",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 31,
     "platformSet": "intro",
     "tags": [],
@@ -9547,18 +10167,23 @@
       "C": "韩非",
       "D": "贾谊"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "韩非、贾谊均有将治和安连用的古代文本例证；本题问早期用了这一表述的作者。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": []
+    }
   },
   {
     "id": "ps-intro-32",
     "type": "multiple",
     "homework": "第一章 导论（待公布答案）",
     "question": "现代“治安”的含义具有以下特点(    )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "ACD",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 32,
     "platformSet": "intro",
     "tags": [],
@@ -9568,18 +10193,23 @@
       "C": "社会治安有特定的内容与范围",
       "D": "社会治安一定的时空变异性"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "治安秩序受规范调整，具有特定范围和随时间、空间而变化的特点；按法律秩序概念选A、C、D。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。 未见课件该特征的逐字表述，政治属性与“政治概念”的划分以教材为准。",
+      "sources": []
+    }
   },
   {
     "id": "ps-intro-33",
     "type": "multiple",
     "homework": "第一章 导论（待公布答案）",
     "question": "《韩非子·显学篇》将影响“治安”的因素归纳为(      )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "ABCD",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 33,
     "platformSet": "intro",
     "tags": [],
@@ -9589,18 +10219,23 @@
       "C": "赋税",
       "D": "兵役、徭役"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "《显学》该段分别论及耕作、刑罚、征赋和兵役征发等四方面，是古代治理思想，不是现代法条。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": []
+    }
   },
   {
     "id": "ps-intro-34",
     "type": "multiple",
     "homework": "第一章 导论（待公布答案）",
     "question": "治安管理的概念,可以从以下哪几个方面理解(     )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "ABD",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 34,
     "platformSet": "intro",
     "tags": [],
@@ -9610,18 +10245,23 @@
       "C": "公安机关治安管理部门单独实施的行政行为",
       "D": "依法公开实施的行政行为"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "治安管理属于行政管理，目的在维护社会秩序，由公安机关依法实施，以公开管理为主；C把主体不当地限于治安管理部门。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。 D的“公开”应理解为原则上的公开，不代表所有工作内容均须公开。",
+      "sources": []
+    }
   },
   {
     "id": "ps-intro-35",
     "type": "multiple",
     "homework": "第一章 导论（待公布答案）",
     "question": "‎治安管理的范围包括(     )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "ABC",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 35,
     "platformSet": "intro",
     "tags": [],
@@ -9631,18 +10271,23 @@
       "C": "消防监督管理",
       "D": "市容管理"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "公共秩序、户政和传统公安业务分类中的消防监督属于教材广义治安工作；市容管理不属于。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。 消防机构改革后应按现行法定分工理解，不能把旧分类直接当作现行职权。",
+      "sources": []
+    }
   },
   {
     "id": "ps-intro-36",
     "type": "multiple",
     "homework": "第一章 导论（待公布答案）",
     "question": "‎公共秩序管理中对地域的管理包括(         )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "ACD",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 36,
     "platformSet": "intro",
     "tags": [],
@@ -9652,18 +10297,23 @@
       "C": "重点地区管理",
       "D": "社区治安管理"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "地域管理强调场所、重点地区和社区等空间单位；特种行业管理通常依行业而非地域区分。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。 教材具体分类尚未逐字核实，B可能在部分旧分类中并入公共秩序。",
+      "sources": []
+    }
   },
   {
     "id": "ps-intro-37",
     "type": "multiple",
     "homework": "第一章 导论（待公布答案）",
     "question": "符合户政管理的内容的有:(    )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "ABC",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 37,
     "platformSet": "intro",
     "tags": [],
@@ -9673,18 +10323,23 @@
       "C": "暂住人口登记",
       "D": "特殊人群管控"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "户政直接包括户籍、身份证和暂住人口登记等人口基础信息；特殊人群管控是更宽的治安人口治理。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。 旧教材可能有广义人口管理分类，本题按户政的狭义业务选择。",
+      "sources": []
+    }
   },
   {
     "id": "ps-intro-38",
     "type": "multiple",
     "homework": "第一章 导论（待公布答案）",
     "question": "治安管理原则具有以下特性(     )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "ABCD",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 38,
     "platformSet": "intro",
     "tags": [],
@@ -9694,18 +10349,23 @@
       "C": "规范性",
       "D": "指导性"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "治安管理原则反映国家治理目的和性质，对具体活动具有规范与指导作用，四项在传统教材体系中均有对应含义。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。 课件未核实该四项原词。",
+      "sources": []
+    }
   },
   {
     "id": "ps-intro-39",
     "type": "multiple",
     "homework": "第一章 导论（待公布答案）",
     "question": "下列选项哪些不是治安管理原则(     )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "ABD",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 39,
     "platformSet": "intro",
     "tags": [],
@@ -9715,18 +10375,23 @@
       "C": "预防为主,保障安全原则",
       "D": "内松外紧,适度控制原则"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "公开管理与秘密工作相结合才是完整原则，法治原则不同于选项“法制原则”，内松外紧是具体工作表述而非一般原则；预防为主保障安全确为原则。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。 “法制”与“法治”在旧教材可能有混用；若课程把B作同义表述，参考答案可为AD。",
+      "sources": []
+    }
   },
   {
     "id": "ps-intro-40",
     "type": "multiple",
     "homework": "第一章 导论（待公布答案）",
     "question": "下列关于治安管理原则的认识和运用的理解正确的有:(      )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "ABCD",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 40,
     "platformSet": "intro",
     "tags": [],
@@ -9736,18 +10401,23 @@
       "C": "治安管理政策一般在为上升为法律规范时,常常是治安管理部门内部掌握工作界限或标准",
       "D": "治安管理原则是完成治安管理任务的基本准绳"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "原则是相互联系的指导体系，与法律法规衔接并发挥补充指导作用；尚未上升为法律规范的政策可能成为内部工作界限，但不得取代法定依据。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。 C原文“在为”疑为“尚未”字误，按通顺的原意判定。",
+      "sources": []
+    }
   },
   {
     "id": "ps-intro-41",
     "type": "multiple",
     "homework": "第一章 导论（待公布答案）",
     "question": "关于“治安管理是国家行政管理的重要组成部分”，下列说法正确的是( )。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "AB",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 41,
     "platformSet": "intro",
     "tags": [],
@@ -9757,18 +10427,28 @@
       "C": "治安管理可替代立法、司法等其他国家职能",
       "D": "治安管理目标与“国家治理中的安全治理”完全等同"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "公安治安职权必须有法律授权，并可包括法定行政许可；不能代替立法司法，也不等同于全部国家安全治理。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html"
+        }
+      ]
+    }
   },
   {
     "id": "ps-intro-42",
     "type": "multiple",
     "homework": "第一章 导论（待公布答案）",
     "question": "下列新闻事件与题干中“治安管理”概念理解的对应关系正确的是( )。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "ABC",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 42,
     "platformSet": "intro",
     "tags": [],
@@ -9778,18 +10458,23 @@
       "C": "公安机关向旅馆业依法核发特种行业经营许可证——治安管理是国家行政管理的组成部分",
       "D": "派出所协助社区调解邻里纠纷——替代司法部门的民事审判职能"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "A体现治理领域，B体现社会治安职能，C体现行政管理属性；治安调解不能替代法院审判。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": []
+    }
   },
   {
     "id": "ps-intro-43",
     "type": "multiple",
     "homework": "第一章 导论（待公布答案）",
     "question": "2024年公安部推进“执法规范化建设”，要求民警执法时“主动公开执法依据和结果”，这直接回应了题干中哪些观点?( )",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "ABC",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 43,
     "platformSet": "intro",
     "tags": [],
@@ -9799,18 +10484,28 @@
       "C": "国家行政管理需遵循程序正义",
       "D": "总体国家安全观要求强化执法威慑力"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "公开依据、结果体现透明度、依法行权和程序公正；不能直接推出强化执法威慑力。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/tzsbs/art/2023/art_3712fbfaaed942b3b6b66f14d5288723.html"
+        }
+      ]
+    }
   },
   {
     "id": "ps-intro-44",
     "type": "multiple",
     "homework": "第一章 导论（待公布答案）",
     "question": "下列新闻事件与治安管理行业的管理范畴对应正确的有( )。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "ABC",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 44,
     "platformSet": "intro",
     "tags": [],
@@ -9820,18 +10515,23 @@
       "C": "派出所对社区消防通道堆放杂物进行清理——公共场所安全管理",
       "D": "海关查获走私烟花爆竹并移交公安处理——危险物品跨境管控"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "A是危险物品管理，B是特种行业管理，C是公共安全隐患管理；D所述跨境查缉首先涉及海关职责。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。 若教材把移交后危险物品处理也归广义跨境管控，D有争议。",
+      "sources": []
+    }
   },
   {
     "id": "ps-intro-45",
     "type": "multiple",
     "homework": "第一章 导论（待公布答案）",
     "question": "某市公安分局在马拉松赛事安保中，对赛道沿线商铺、临时摊点进行安全检查。这属于治安管理措施，涉及( )。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "AB",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 45,
     "platformSet": "intro",
     "tags": [],
@@ -9841,160 +10541,235 @@
       "C": "危险物品运输路线规划",
       "D": "重点地区交通管制"
     },
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "对沿线商铺、临时摊点安全检查与大型活动安全评估和公共场所秩序有关；题干未涉及危险品路线或交通管制。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": []
+    }
   },
   {
     "id": "ps-intro-46",
     "type": "judge",
     "homework": "第一章 导论（待公布答案）",
     "question": "历史上最早把“治”和“安”连起来作为一个词使用的,是公元前173年汉文帝时期的贾谊。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "错",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 46,
     "platformSet": "intro",
     "tags": [],
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "本套第21题采用韩非《显学》早于贾谊的考证口径，不能以公元前173年贾谊作为最早例证。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": []
+    }
   },
   {
     "id": "ps-intro-47",
     "type": "judge",
     "homework": "第一章 导论（待公布答案）",
     "question": "治安管理,就是作为国家行政机关的公安机关,运用国家赋予的职权,依法对国家事务即社会治安秩序所进行的管理活动,是一种国家的行政管理。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "对",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 47,
     "platformSet": "intro",
     "tags": [],
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "治安管理是公安机关依法行使行政职权维护治安秩序的活动，具有国家行政管理属性。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html"
+        }
+      ]
+    }
   },
   {
     "id": "ps-intro-48",
     "type": "judge",
     "homework": "第一章 导论（待公布答案）",
     "question": "古代的“治安”和现代意义的“治安”,虽然针对的对象不同,但其管理的内涵是一样的。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "错",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 48,
     "platformSet": "intro",
     "tags": [],
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "古代治安偏重治国安邦，现代治安管理则具有特定法定职权和对象；二者范围、内涵并不完全一致。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": []
+    }
   },
   {
     "id": "ps-intro-49",
     "type": "judge",
     "homework": "第一章 导论（待公布答案）",
     "question": "为人民服务是我国人民警察的宗旨,保护公民的合法权益是人民警察宗旨的重要体现,是公安机关治安管理的首要任务。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "对",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 49,
     "platformSet": "intro",
     "tags": [],
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "保护公民合法权益体现人民警察为人民服务的宗旨，是治安管理的基本任务，课程传统表述常将其列为首要任务。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。 讲义汇总列维护治安秩序为第一项，但顺序不 necessarily 等于价值优先级，按教材传统口径作答。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html"
+        }
+      ]
+    }
   },
   {
     "id": "ps-intro-50",
     "type": "judge",
     "homework": "第一章 导论（待公布答案）",
     "question": "治安管理原则是用于指导公安工作实践的,为基层公安工作服务。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "对",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 50,
     "platformSet": "intro",
     "tags": [],
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "管理原则源于规律认识，用于指导实际履职；具体行为仍应遵循法律法规。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": []
+    }
   },
   {
     "id": "ps-intro-51",
     "type": "judge",
     "homework": "第一章 导论（待公布答案）",
     "question": "公秘结合原则,是公安工作专门机关与广大群众相结合方针在治安管理中的体现和具体化。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "错",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 51,
     "platformSet": "intro",
     "tags": [],
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "公秘结合是管理方式的组合，专群结合才是专门机关与广大群众相结合方针的体现。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": []
+    }
   },
   {
     "id": "ps-intro-52",
     "type": "judge",
     "homework": "第一章 导论（待公布答案）",
     "question": "协助国家其他行政管理也是治安管理的任务之一。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "对",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 52,
     "platformSet": "intro",
     "tags": [],
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "依法协助其他行政管理属于治安管理任务之一；协助不等于替代其他机关权限。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html"
+        }
+      ]
+    }
   },
   {
     "id": "ps-intro-53",
     "type": "judge",
     "homework": "第一章 导论（待公布答案）",
     "question": "根据国家政治、经济的发展和治安形势的变化,治安管理的任务有着不同的侧重和特点,但具体任务是稳定和不变的。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "错",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 53,
     "platformSet": "intro",
     "tags": [],
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "任务随社会发展及治安形势变化而有不同侧重，具体任务并非始终不变。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": []
+    }
   },
   {
     "id": "ps-intro-54",
     "type": "judge",
     "homework": "第一章 导论（待公布答案）",
     "question": "治安管理是由国家司法机关实施的行政行为。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "错",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 54,
     "platformSet": "intro",
     "tags": [],
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "题目所指治安管理是公安机关行使行政职权的活动，不能由司法机关属性来定义。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://www.hengqin.gov.cn/lab/flfg/fl/content/post_3509220.html"
+        }
+      ]
+    }
   },
   {
     "id": "ps-intro-55",
     "type": "judge",
     "homework": "第一章 导论（待公布答案）",
     "question": "我国古代的“治安”有两层含义:一是稳定国家的政治局势,缓和统治阶级内部的矛盾,防止内讧;二是安定民众,缓和阶级之间的冲突,维持正常的社会民生,防止社会动乱,保持久远的社会安定。",
-    "answer": "",
-    "answerSource": "platform-pending",
+    "answer": "对",
+    "answerSource": "platform-reference",
     "platformQuestionNumber": 55,
     "platformSet": "intro",
     "tags": [],
-    "pendingPlatform": true,
     "platformAnswer": null,
-    "explanation": "学习通尚未公布判分答案及解析。可先练习、记录自己的选择，待老师批阅后再补充正式答案。",
-    "analysisSource": "pending"
+    "explanation": "古代治安既涉及政治局势和国家治理，也涉及民众安宁和社会生活稳定；这与课程概括相符。",
+    "analysisSource": "reference-unpublished",
+    "unpublishedPlatform": true,
+    "dispute": {
+      "headline": "学习通官方答案未公布",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
+      "sources": []
+    }
   },
   {
     "id": "ps-intro-56",

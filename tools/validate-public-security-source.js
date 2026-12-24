@@ -27,17 +27,20 @@ assert.equal(platform.length,444);
 const platformSnapshot=platform.map(q=>[q.id,q.platformSet,q.platformQuestionNumber,q.type,q.question,q.options??{},q.platformAnswer]);
 assert.equal(crypto.createHash('sha256').update(JSON.stringify(platformSnapshot)).digest('hex'),'6d07a451dce9607c8b5dd18c6899b8e6dc9a3329df1061a94f8a12550042066d','LearningPass capture order / text / option / official key changed');
 assert.equal(platform.filter(q=>q.answerSource==='platform').length,336);
-assert.equal(platform.filter(q=>q.pendingPlatform).length,108);
+assert.equal(platform.filter(q=>q.pendingPlatform).length,2);
+assert.equal(platform.filter(q=>q.unpublishedPlatform).length,106);
 for(const [set,count] of Object.entries({cases:90,emergency:46,danger:45,place:65,hukou:45,patrol:45,organization:51,intro:57})){
  const rows=platform.filter(q=>q.platformSet===set);
  assert.equal(rows.length,count,set);
  assert.deepEqual(rows.map(q=>q.platformQuestionNumber),Array.from({length:count},(_,i)=>i+1));
  for(const q of rows){
   if(q.pendingPlatform){assert.equal(q.platformAnswer,null);assert(q.type==='short'||q.answer==='');continue;}
-  assert.equal(q.answer,q.platformAnswer);assert(q.explanation&&q.analysisSource);
+  if(q.unpublishedPlatform){assert.equal(q.platformAnswer,null);assert.equal(q.answerSource,'platform-reference');assert.equal(q.dispute.headline,'学习通官方答案未公布');}else assert.equal(q.answer,q.platformAnswer);assert(q.explanation&&q.analysisSource);
   if(q.type==='judge')assert(['对','错'].includes(q.answer));
   else for(const key of q.answer)assert(Object.hasOwn(q.options,key),q.id);
  }
 }
 assert.equal(platform.filter(q=>q.analysisSource==='platform').length,22);
-console.log('治安管理学: 444 platform questions (336 official keys, 108 awaiting publication) + 534 exact original rows, 531 source keys and 3 clearly labelled referenced keys; order, answer and option fingerprint passed');
+assert.equal(platform.filter(q=>q.analysisSource==='reference-unpublished').length,106);
+assert(platform.filter(q=>q.analysisSource==='learningpass-ai').length>=46);
+console.log('治安管理学: 444 platform questions (336 official keys, 108 without official publication (reference answers distinguished)) + 534 exact original rows, 531 source keys and 3 clearly labelled referenced keys; order, answer and option fingerprint passed');

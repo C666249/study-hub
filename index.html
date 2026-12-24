@@ -1075,6 +1075,26 @@ function seedWrongAttempts(){
     for(const q of ALL_QUESTIONS)if(!reviewOnly(q)&&saved[q.id]&&!isAnswerCorrect(saved[q.id],q.answer,q.type))counts[q.id]=1;
     localStorage.setItem(key,JSON.stringify(counts));
 }
+// Once a previously unscored saved choice becomes gradeable, reconcile that
+// actual choice exactly once without clearing or reconstructing prior history.
+function reconcileUnpublishedPlatformAttempts(){
+    const candidates=ALL_QUESTIONS.filter(q=>q.unpublishedPlatform&&q.type!=='short'&&q.answer);
+    if(!candidates.length)return;
+    const key='studyhub_reference_grade_v1_'+currentSubject;
+    const done=readStudyMap(key),saved=readStudyMap(STORAGE_KEY),wrongIds=getWrongQuestions();
+    let changed=false,bookChanged=false;
+    for(const q of candidates){
+        const previous=saved[q.id];
+        if(done[q.id]||typeof previous!=='string'||!previous)continue;
+        if(!isAnswerCorrect(previous,q.answer,q.type)){
+            if(wrongAttemptCount(q.id)===0)recordWrongAttempt(q.id,previous);
+            if(!wrongIds.includes(q.id)){wrongIds.push(q.id);bookChanged=true;}
+        }
+        done[q.id]=true;changed=true;
+    }
+    if(bookChanged)saveWrongQuestions(wrongIds);
+    if(changed)localStorage.setItem(key,JSON.stringify(done));
+}
 function wrongAttemptCount(qid){const n=readStudyMap(wrongAttemptKey())[qid];return Number.isSafeInteger(n)&&n>0?n:0;}
 // FMV-NUM-COUNTER-001: preserve each decimal place in a clipped reel.
 // Only a newly recorded mistake rolls; restored questions show the stored total immediately.
@@ -2139,6 +2159,7 @@ function showSubject(subject, questions, waitedForBank=false) {
     ALL_QUESTIONS.push(...questions);
     reconcileManagementPdfKeys();
     seedWrongAttempts();
+    reconcileUnpublishedPlatformAttempts();
     localStorage.setItem('studyhub_last_subject', subject);
     requestedSubject = null;
     if(subjectCacheNotice.get(subject)?.startsWith('新题库已下载')&&(questions===SUBJECT_DATA[subject]||subject==='行测'))subjectCacheNotice.delete(subject);
@@ -2911,6 +2932,7 @@ function submitAnswer(qid, answer) {
     else if(!currentIndependentDrill){
         const saved=readStudyMap(STORAGE_KEY);saved[qid]=answer;
         localStorage.setItem(STORAGE_KEY,JSON.stringify(saved));
+        if(q.unpublishedPlatform){const key='studyhub_reference_grade_v1_'+currentSubject,done=readStudyMap(key);done[qid]=true;localStorage.setItem(key,JSON.stringify(done));}
     }
     if(reviewOnly(q)){render();return;}
 
@@ -3600,7 +3622,7 @@ function showQuizDisputeToast(q){
        !document.querySelector('#quiz-answer-feedback .study-dispute'))return;
     const button=document.createElement('button');
     button.type='button';button.className='quiz-dispute-toast';
-    const label=q.incomplete?(q.dispute?'不完整 · 有争议':'不完整'):'有争议';
+    const label=q.unpublishedPlatform?'学习通官方答案未公布':q.incomplete?(q.dispute?'不完整 · 有争议':'不完整'):'有争议';
     button.setAttribute('aria-label',label+'，查看解析中的说明');
     button.innerHTML='<span class="quiz-dispute-icon" aria-hidden="true">⚠️</span><span>'+escapeContentHtml(label)+'</span>';
     button.style.setProperty('--dispute-top',Math.round(document.getElementById('quiz-sticky-header')?.getBoundingClientRect().bottom||72)+8+'px');
@@ -3681,7 +3703,7 @@ function renderStudyAnalysis(q,hasExplanation,explanationBody){
         ? renderStudyDetail(detail.map(b=>b.text).join('\n'))
         : detail.length?renderContentBlocks(detail,'',{analysis:true}):'';
     return '<section class="study-c-analysis" aria-label="题目解析">'+
-      (q.analysisSource==='platform'?'<p class="study-archive-note">学习通参考解析</p>':q.analysisSource==='supplement'?'<p class="study-archive-note">学习通判分答案 · 补充解析（平台未提供详细解析）</p>':'')+
+      (q.analysisSource==='platform'?'<p class="study-archive-note">学习通参考解析</p>':q.analysisSource==='learningpass-ai'?'<p class="study-archive-note">学习通AI讲解 · 提炼解析（非教师原文）</p>':q.analysisSource==='reference-unpublished'?'<p class="study-archive-note">参考答案 · 非学习通正式判分答案</p>':q.analysisSource==='supplement'?'<p class="study-archive-note">学习通判分答案 · 补充解析（平台未提供详细解析）</p>':'')+
       (first?'<div><h3>'+(separate?'逐项解析':'解析')+'</h3>'+first+'</div>':'')+
       (second?'<div class="study-c-detail"><h3>详细解析</h3>'+second+'</div>':'')+
       renderStudyDispute(q.incomplete,'incomplete')+renderStudyDispute(q.dispute)+
@@ -4151,7 +4173,7 @@ function renderQuiz() {
                     ${q.pendingPlatform?'<p class="study-archive-note">已记录本次选择；学习通尚未公布答案，暂不判分。</p>':''}
                     <dl class="quiz-answer-comparison" aria-label="${q.pendingPlatform?'已记录选择，待公布答案':(isArchive(q)?'原卷判分：':'答题结果：')+(feedback?.matches?'正确':'错误')}">
                         <dt>我的答案：</dt><dd class="${compareClass}">${escHtml(quizAnswerLetters(ua,q))}</dd>
-                        ${q.pendingPlatform?'<dt>平台答案：</dt><dd>待公布</dd>':`<dt title="${isArchive(q)?'历史试卷参考答案':q.answerSource==='platform'?'学习通判分答案':q.answerSource==='book'?'题册参考答案（未逐题复核）':'正确答案'}">${isArchive(q)?'原卷答案':'正确答案'}：</dt><dd class="${feedback?'is-correct':''}">${escHtml(quizAnswerLetters(q.answer,q))}</dd>`}
+                        ${q.pendingPlatform?'<dt>平台答案：</dt><dd>待公布</dd>':`<dt title="${isArchive(q)?'历史试卷参考答案':q.answerSource==='platform'?'学习通判分答案':q.answerSource==='book'?'题册参考答案（未逐题复核）':'正确答案'}">${isArchive(q)?'原卷答案':q.unpublishedPlatform?'参考答案':'正确答案'}：</dt><dd class="${feedback?'is-correct':''}">${escHtml(quizAnswerLetters(q.answer,q))}</dd>`}
                     </dl>
                     ${renderStudyAnalysis(q,hasExplanation,explanationBody)}
                     <div class="quiz-answer-actions">
@@ -4235,7 +4257,7 @@ function renderResult() {
                 <div class="text-xs text-gray-400 mt-1">正确率 ${scored>0?Math.round(correct/scored*100):0}%</div>
             </div>` : ''}
 
-            <div class="text-center text-gray-400 text-sm mb-4">${archived||selfReviewed?'已判分 '+scored+' 题 · ':''}正确率：${scored>0?Math.round(correct/scored*100)+'%':archived?'暂无':'0%'}</div>
+            <div class="text-center text-gray-400 text-sm mb-4">${archived||selfReviewed?'已判分 '+scored+' 题 · ':''}正确率：${scored>0?Math.round(correct/scored*100)+'%':archived||selfReviewed?'暂无':'0%'}</div>
             ${archived?'<p class="study-archive-note">历年卷客观题按原卷答案计分并进入错题统计；简答、论述仅记录复习进度。</p>':''}
 
             ${wrongInList>0
