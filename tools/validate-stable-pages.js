@@ -106,6 +106,16 @@ const criminalLinks=criminal.map(q=>{
 });
 assert.equal(criminalLinks.length,bySubject.get('刑事诉讼法学').size);
 console.log(criminalLinks.length+' / '+criminal.length+' criminal questions link to exact non-root knowledge nodes');
+// Management chapters 1–13 are backed by course slides or explicitly labelled quiz supplement.
+const management=readBank(banks['管理学']);
+const coveredManagement=management.filter(q=>/^mgmt2026-ch(?:[1-9]|1[0-3])-/.test(q.id));
+for(const q of coveredManagement){
+ const l=links[q.id];assert.equal(l?.subject,'management','Missing management map link '+q.id);
+ assert.match(l.node,/^root(?:-\d+)+$/,'Do not send management question to chapter root '+q.id);
+ assert.equal(metaByChapter.get(l.subject+'/'+l.chapter)?.get(l.node),l.pages,'Broken management focus citation '+q.id);
+}
+assert.equal(coveredManagement.length,395);
+console.log(coveredManagement.length+' / '+coveredManagement.length+' management questions (chapters 1–13) link to verified nodes; chapter 14 pending source');
 // The textbook topic list is a curated, complete, stable ID partition, not a tag cloud.
 const topics=load('src/criminal-procedure-topics.js','StudyHubCriminalTopics');
 assert.equal(topics.schema,1);assert.equal(topics.bankSubject,'刑事诉讼法学');

@@ -55,6 +55,97 @@ window.KnowledgeCatalog={
           "nodes": 296,
           "href": "chapters/management/chapter-05/v1/index.html",
           "sourceVersion": "V1"
+        },
+        {
+          "id": "chapter-06",
+          "number": 6,
+          "label": "第六章",
+          "title": "组织设计",
+          "pages": 86,
+          "nodes": 92,
+          "href": "chapters/management/chapter-06/v1/index.html",
+          "sourceVersion": "V1"
+        },
+        {
+          "id": "chapter-07",
+          "number": 7,
+          "label": "第七章",
+          "title": "人员配备",
+          "pages": 44,
+          "nodes": 100,
+          "href": "chapters/management/chapter-07/v1/index.html",
+          "sourceVersion": "V1"
+        },
+        {
+          "id": "chapter-08",
+          "number": 8,
+          "label": "第八章",
+          "title": "组织文化",
+          "pages": 33,
+          "nodes": 78,
+          "href": "chapters/management/chapter-08/v1/index.html",
+          "sourceVersion": "V1"
+        },
+        {
+          "id": "chapter-09",
+          "number": 9,
+          "label": "第九章",
+          "title": "领导的一般理论",
+          "pages": 89,
+          "nodes": 89,
+          "href": "chapters/management/chapter-09/v1/index.html",
+          "sourceVersion": "V1"
+        },
+        {
+          "id": "chapter-10",
+          "number": 10,
+          "label": "第十章",
+          "title": "激励",
+          "pages": 60,
+          "nodes": 75,
+          "href": "chapters/management/chapter-10/v1/index.html",
+          "sourceVersion": "V1"
+        },
+        {
+          "id": "chapter-11",
+          "number": 11,
+          "label": "第十一章",
+          "title": "沟通",
+          "pages": 50,
+          "nodes": 79,
+          "href": "chapters/management/chapter-11/v1/index.html",
+          "sourceVersion": "V1"
+        },
+        {
+          "id": "chapter-12",
+          "number": 12,
+          "label": "第十二章",
+          "title": "控制的类型与过程",
+          "pages": 39,
+          "nodes": 54,
+          "href": "chapters/management/chapter-12/v1/index.html",
+          "sourceVersion": "V1"
+        },
+        {
+          "id": "chapter-13",
+          "number": 13,
+          "label": "第十三章",
+          "title": "控制的方法与技术",
+          "pages": 48,
+          "nodes": 82,
+          "href": "chapters/management/chapter-13/v1/index.html",
+          "sourceVersion": "V1"
+        },
+        {
+          "id": "quiz-concept-review",
+          "number": 99,
+          "label": "专题补充 · 刷题精读",
+          "title": "管理学刷题 · 精准考点补充",
+          "pages": 0,
+          "nodes": 11,
+          "href": "chapters/management/quiz-concept-review/v1/index.html",
+          "sourceVersion": "V1",
+          "sourceType": "quiz-review"
         }
       ]
     },
