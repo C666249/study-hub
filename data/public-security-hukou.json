@@ -5807,7 +5807,7 @@
     "question": "根据《中华人民共和国居民身份证法》的规定,伪造、变造居民身份证的,应当(   )",
     "answer": "C",
     "answerSource": "platform",
-    "explanation": "补充解析：《居民身份证法》第十八条明确：伪造、变造居民身份证，依法追究刑事责任，对应C。",
+    "explanation": "伪造、变造居民身份证依法追究刑事责任，与非法扣押、冒用等行政违法行为区分。",
     "detail": "不要把“伪造、变造证件本身”与第十七条所列“购买、出售、使用假证”的行政处罚情形混在一起。后者情节符合犯罪构成时同样可能承担刑责。",
     "options": {
       "A": "给予治安管理处罚",
@@ -5824,7 +5824,7 @@
     "platformQuestionNumber": 1,
     "platformSet": "hukou",
     "platformAnswer": "C",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-02",
@@ -5836,7 +5836,7 @@
     "question": "王某的出生日期是2010年12月12日,居民身份证的签发日期是2020年4月27日,该居民身份证的有效期限是(    )",
     "answer": "B",
     "answerSource": "platform",
-    "explanation": "补充解析：签发时王某未满16周岁，普通居民身份证有效期为5年；按本题给定签发日及题库计算口径，选B。",
+    "explanation": "签发时未满16周岁，身份证有效期为5年，自签发日起算；平台采用2020年4月27日至2025年4月27日的标注口径。",
     "detail": "先按签发时年龄确定有效年限，再找签发日及五年后的对应日。第5条规定的是年限；实际办理应以证件标注的有效期为准。",
     "options": {
       "A": "2020年4月28日~2025年4月29日",
@@ -5853,7 +5853,7 @@
     "platformQuestionNumber": 2,
     "platformSet": "hukou",
     "platformAnswer": "B",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-03",
@@ -5865,7 +5865,7 @@
     "question": "通过(   )登记,可以验证公民法律责任年龄是否成立。\n‎",
     "answer": "D",
     "answerSource": "platform",
-    "explanation": "补充解析：出生登记记载出生日期，是推算是否达到某项法定责任年龄的基础，因此选D。",
+    "explanation": "出生登记载明出生日期，用于年龄核实；法律责任年龄还需按相应法律的年龄规则判断。",
     "detail": "死亡登记记载死亡，迁入登记反映户口变动，婚姻登记反映婚姻关系。对出生日期有争议时仍需依法核对原始材料。",
     "options": {
       "A": "死亡",
@@ -5882,7 +5882,7 @@
     "platformQuestionNumber": 3,
     "platformSet": "hukou",
     "platformAnswer": "D",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-04",
@@ -5894,7 +5894,7 @@
     "question": "2025年9月15日起正式实施的《住房租赁条例》是我国首部专门规范住房租赁活动的行政法规，有利于深化公安机关租赁房屋治安管理职责。下列关于公安机关租赁房屋治安管理方面的表述正确的是（   ）。",
     "answer": "B",
     "answerSource": "platform",
-    "explanation": "补充解析：B。房产管理部门与公安等建立信息共享机制，出租人主动登记报送相关信息，治理不只靠事后查处。",
+    "explanation": "住房租赁治理强调事前管理与部门依法协同，住房备案主管并非公安机关治安部门。",
     "detail": "A把职责窄化成打击违法犯罪；C混淆主管部门，住房租赁合同备案的管理主体是房产管理部门；D的“只能”与《住房租赁条例》第30条的信息共享机制不符。结合第37条理解。",
     "options": {
       "A": "《条例》有利于公安机关租赁房屋治安管理集中在打击违法犯罪行为",
@@ -5911,7 +5911,7 @@
     "platformQuestionNumber": 4,
     "platformSet": "hukou",
     "platformAnswer": "B",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-05",
@@ -5923,7 +5923,7 @@
     "question": "居民身份证具有证明公民身份的法律效力,居住在中华人民共和国境内年满(    )周岁的中国公民,应当向常住户口所在地的公安派出所申领居民身份证。",
     "answer": "A",
     "answerSource": "platform",
-    "explanation": "补充解析：《居民身份证法》第2条：境内年满16周岁的中国公民应当申领，选A。",
+    "explanation": "年满16周岁依法申领居民身份证，未满16周岁可以自愿申领。",
     "detail": "未满16周岁也可以自愿申领，由监护人代为申请。区分“应当”与“可以”。跨省受理另见便民措施。",
     "options": {
       "A": "16",
@@ -5940,7 +5940,7 @@
     "platformQuestionNumber": 5,
     "platformSet": "hukou",
     "platformAnswer": "A",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-06",
@@ -5952,7 +5952,7 @@
     "question": "临时居民身份证的有效期限是:(   )",
     "answer": "A",
     "answerSource": "platform",
-    "explanation": "补充解析：《临时居民身份证管理办法》第7条：有效期为三个月，选A，自签发之日起计算。",
+    "explanation": "临时居民身份证有效期限为3个月，与正式身份证有效期不同。",
     "detail": "“三个月”是有效期，不是制发期限，不要把两者混淆。",
     "options": {
       "A": "三个月",
@@ -5969,7 +5969,7 @@
     "platformQuestionNumber": 6,
     "platformSet": "hukou",
     "platformAnswer": "A",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-07",
@@ -5981,7 +5981,7 @@
     "question": "以下关于常住人口信息表中的“何时何因迁往何地”一项的表述,正确的是(    )",
     "answer": "B",
     "answerSource": "platform",
-    "explanation": "补充解析：先核对表格字段对应的业务。本题按学习通 B 判分；按公安登记表说明，D 更合适。",
+    "explanation": "平台将迁入迁出均填列此项作为课堂表格口径；具体户籍表格填项应按当地现行登记规范。",
     "detail": "学习通标B；公安部常住人口登记表填写说明对应D。“何时何因迁往何地”记录迁出时间、原因及迁入地地址，是迁出栏。迁入另用“何时何因由何地迁来本市（县）／本址”等栏。跨区迁移两地都办理登记，不意味着两地都填同一个栏。",
     "originalQuestionNumber": 7,
     "options": {
@@ -6009,7 +6009,7 @@
     "platformQuestionNumber": 7,
     "platformSet": "hukou",
     "platformAnswer": "B",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-08",
@@ -6021,7 +6021,7 @@
     "question": "公安机关应自公民提交《居民身份证申领登记表》之日起(  )日内发放居民身份证。",
     "answer": "D",
     "answerSource": "platform",
-    "explanation": "补充解析：《居民身份证法》第12条规定自提交申领登记表起60日内发放，选D。",
+    "explanation": "法定发证期限通常为提交申领登记表之日起60日；交通不便地区可按法定条件延长。",
     "detail": "交通不便地区可适当延长，但延长不得超过30日。地方办事承诺可以更快，不能替换本题问的法定期限。",
     "options": {
       "A": "30日",
@@ -6038,7 +6038,7 @@
     "platformQuestionNumber": 8,
     "platformSet": "hukou",
     "platformAnswer": "D",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-09",
@@ -6050,7 +6050,7 @@
     "question": "以下不属于肇事肇祸精神病障碍患者的治安管控措施是:(    )\n‎",
     "answer": "A",
     "answerSource": "platform",
-    "explanation": "补充解析：本题按课程管理环节分类，A“教育感化”不在所列环节内。",
+    "explanation": "本题考查教材所列专项风险评估和分类管理措施，不应将精神障碍本身等同于危险，应依法尊重患者权利。",
     "detail": "B为按风险程度开展分类工作，C为风险变化时重新评估，D为核查和依法纳入相应管理。课程分类不等于对所有精神障碍患者一概管控，诊治与应急送诊分别遵循《精神卫生法》。",
     "options": {
       "A": "教育感化",
@@ -6067,7 +6067,7 @@
     "platformQuestionNumber": 9,
     "platformSet": "hukou",
     "platformAnswer": "A",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-10",
@@ -6079,7 +6079,7 @@
     "question": "流动人口申领居住证,应如实填写(   ),并出示有效身份证件及相关证明材料。",
     "answer": "B",
     "answerSource": "platform",
-    "explanation": "补充解析：B。《居住证申领表》是办证申请材料，不是居住登记表，也不是申请通过后才取得的居住证。",
+    "explanation": "申领居住证按规定填写申请表，并提供身份证明、居住等相应证明材料。",
     "detail": "《居住证暂行条例》第9条规定提交本人身份证、相片及住址、就业或就读证明等；表单具体名称以当地办事指南为准。",
     "options": {
       "A": "《执行通知书》",
@@ -6096,7 +6096,7 @@
     "platformQuestionNumber": 10,
     "platformSet": "hukou",
     "platformAnswer": "B",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-11",
@@ -6108,7 +6108,7 @@
     "question": "根据《中华人民共和国户口登记条例》第十五条的规定,(    )是指离开常住户口所在地的市区或乡镇到其他地区居住3日以上的人员。",
     "answer": "D",
     "answerSource": "platform",
-    "explanation": "补充解析：按课程概念选D“暂住人口”，题干说的是离开户口所在地后的临时居住。",
+    "explanation": "旧户口登记条例关于暂住的规定是离开常住户口所在地的市、县暂住三日以上；具体居住登记现按现行地方规范。",
     "detail": "《户口登记条例》第15条原文是在特定暂住情形下规定三日以内申报暂住登记，并非将“已居住3日以上”写成统一身份定义。实际登记按现行当地规定办理。",
     "options": {
       "A": "重点人口",
@@ -6135,7 +6135,7 @@
     "platformQuestionNumber": 11,
     "platformSet": "hukou",
     "platformAnswer": "D",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-12",
@@ -6147,7 +6147,7 @@
     "question": "根据《户口登记条例》,(    )是户口登记的基本单位。",
     "answer": "A",
     "answerSource": "platform",
-    "explanation": "补充解析：《户口登记条例》第5条规定户口登记以户为单位，选A。",
+    "explanation": "户是户口登记的基本单位，户口和户籍并非与“户”同一概念。",
     "detail": "家庭是常见组织形式，但不能代替法定“户”的概念：集体户和符合条件的独立户也在其中。",
     "options": {
       "A": "户",
@@ -6164,7 +6164,7 @@
     "platformQuestionNumber": 12,
     "platformSet": "hukou",
     "platformAnswer": "A",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-13",
@@ -6176,7 +6176,7 @@
     "question": "公民身份证号码是特征组合码,其中第(    )是顺序码。",
     "answer": "A",
     "answerSource": "platform",
-    "explanation": "补充解析：选A。18位号码中第15—17位是顺序码。",
+    "explanation": "公民身份证号码的第15—17位为顺序码，第18位为校验码。",
     "detail": "按GB 11643记为6＋8＋3＋1：地址码、出生日期码、顺序码、校验码。B、C、D分别对应出生日期、校验和地址。",
     "options": {
       "A": "15-17位",
@@ -6193,7 +6193,7 @@
     "platformQuestionNumber": 13,
     "platformSet": "hukou",
     "platformAnswer": "A",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-14",
@@ -6205,7 +6205,7 @@
     "question": "被判处拘役、有期徒刑以上刑罚的人和被羁押的人,已领取居民身份证的,由执行机关按规定(     )其居民身份证。",
     "answer": "B",
     "answerSource": "platform",
-    "explanation": "补充解析：学习通 B 对应旧条文中的“收缴”；本题适合用来辨认新旧措辞。",
+    "explanation": "按课程规定，被羁押人员已领居民身份证由执行机关依法收缴保管，区别于作为处罚的没收。",
     "detail": "学习通标B，来自旧《居民身份证条例》第10条的“收缴”。旧条例已被现行《居民身份证法》第23条废止。现行法第15条原则上不得扣押，依法执行刑事诉讼监视居住强制措施为明文例外；不得把旧条例的普遍表述当成现行依据，设施依法保管随身物品另论。",
     "originalQuestionNumber": 14,
     "options": {
@@ -6237,7 +6237,7 @@
     "platformQuestionNumber": 14,
     "platformSet": "hukou",
     "platformAnswer": "B",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-15",
@@ -6249,7 +6249,7 @@
     "question": "公民身份证号码是特征组合码,其中第(    )是校验码。",
     "answer": "C",
     "answerSource": "platform",
-    "explanation": "补充解析：选C。第18位是校验码。",
+    "explanation": "第18位为校验码，其他位分别承担地址、出生日期和顺序标识功能。",
     "detail": "前17位是地址码、出生日期码、顺序码；最后一位用于检验编码，可能是数字或X。",
     "options": {
       "A": "1-6位",
@@ -6266,7 +6266,7 @@
     "platformQuestionNumber": 15,
     "platformSet": "hukou",
     "platformAnswer": "C",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-16",
@@ -6278,7 +6278,7 @@
     "question": "居民身份证符合申请换领新证的的情形有:(     )",
     "answer": "ABD",
     "answerSource": "platform",
-    "explanation": "补充解析：选ABD。《居民身份证法》第11条列有期满、姓名变更和严重损坏不能辨认。",
+    "explanation": "有效期满、证件严重损坏不能辨认、姓名变更应换领；常住地址变动由公安机关在身份证机读项目中依法记载。",
     "detail": "C不是当然换领情形。常住户口迁移时，公安机关在居民身份证机读项目中记录住址变动并告知本人。丢证是补领，不是这里问的换领。",
     "options": {
       "A": "有效期满",
@@ -6295,7 +6295,7 @@
     "platformQuestionNumber": 16,
     "platformSet": "hukou",
     "platformAnswer": "ABD",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-17",
@@ -6307,7 +6307,7 @@
     "question": "居民身份证的有效期限分为(     )",
     "answer": "BCD",
     "answerSource": "platform",
-    "explanation": "补充解析：选BCD。题给选项中的5年、10年、20年均有法律依据，15年没有。",
+    "explanation": "身份证有效期分为5年、10年、20年及长期；题目备选项未列长期，不能理解为只有三种。",
     "detail": "《居民身份证法》第5条：未满16周岁自愿领证5年；16—25岁10年；26—45岁20年；46岁以上长期。选项没列长期，但它也是法定类别。",
     "options": {
       "A": "15年",
@@ -6324,7 +6324,7 @@
     "platformQuestionNumber": 17,
     "platformSet": "hukou",
     "platformAnswer": "BCD",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-18",
@@ -6337,7 +6337,7 @@
     "question": "张某,男,2007年3月16日出生,常住户口所在地为湖北省宜昌市伍家岗区胜利三路73号,现长期居住在南京市栖霞区学则路128号。因工作需要申办居民身份证。根据《中华人民共和国居民身份证法》,下列选项符合申领要求的有:(    )",
     "answer": "AB",
     "answerSource": "platform",
-    "explanation": "补充解析：学习通选 AB，按符合异地受理条件且申领时已满 16 不满 26 岁理解。",
+    "explanation": "课程按16—25周岁签发10年有效期判分，符合条件可跨地申办；现实中年龄以申办时点、当地受理范围为准。",
     "detail": "学习通标AB；它采用“符合异地受理条件”和“申领时为16—25岁”两个前提。A是跨省通办实务，不是《居民身份证法》第7条原文本身；B按题目出题时点推算，但原题未写申领日期，单凭出生日期无法对任意申领时间断定10年或20年。D不是符合跨省通办条件者的唯一途径。",
     "originalQuestionNumber": 18,
     "options": {
@@ -6363,7 +6363,7 @@
     "platformQuestionNumber": 18,
     "platformSet": "hukou",
     "platformAnswer": "AB",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-19",
@@ -6375,7 +6375,7 @@
     "question": "根据《中华人民居民身份证法》的相关规定,下列选项符合查验居民身份证情形的有:(    )",
     "answer": "ABCD",
     "answerSource": "platform",
-    "explanation": "补充解析：选ABCD，均对应《居民身份证法》第15条所列法定查验情形。",
+    "explanation": "查验身份证须符合法定情形并依法出示执法证件；公共场所并不意味着无条件查验。",
     "detail": "A还须确有查明身份的需要；B、C、D也以需要查明有关人员身份为条件。共同前提是人民警察依法执行职务并出示执法证件。",
     "options": {
       "A": "具有违法犯罪嫌疑的人员",
@@ -6402,7 +6402,7 @@
     "platformQuestionNumber": 19,
     "platformSet": "hukou",
     "platformAnswer": "ABCD",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-20",
@@ -6414,7 +6414,7 @@
     "question": "公民离开常住户口所在地,到其他城市居住半年以上,符合有(   )条件之一的,可以依照规定申领居住证。\n‏",
     "answer": "ABD",
     "answerSource": "platform",
-    "explanation": "补充解析：选ABD。居住半年以上后，连续就读、合法稳定就业、合法稳定住所满足一项即可。",
+    "explanation": "离开户籍所在地在其他城市居住半年以上，稳定就业、稳定住所、连续就读符合其一即可依法申领，不要求同时具备。",
     "detail": "《居住证暂行条例》第2条没有把缴满24个月社保设成全国统一申领条件。不要把地方落户、材料证明要求与居住证全国性门槛混在一起。",
     "options": {
       "A": "连续就读",
@@ -6431,7 +6431,7 @@
     "platformQuestionNumber": 20,
     "platformSet": "hukou",
     "platformAnswer": "ABD",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-21",
@@ -6443,7 +6443,7 @@
     "question": "《中华人民共和国户口登记条例》规定,(   )是户口登记机关。\n‎",
     "answer": "CD",
     "answerSource": "platform",
-    "explanation": "补充解析：选CD，按《户口登记条例》第3条的机关设置作答。",
+    "explanation": "旧户口登记条例规定派出所及未设派出所的乡镇政府为户口登记机关；实际办理按当前户籍服务规定。",
     "detail": "条例采用当时机构称谓：设公安派出所的相关区域由派出所登记，未设派出所的乡镇对应乡镇人民委员会。A、B不是题目所问的登记窗口；实际办事以当地公布的机构和权限为准。",
     "options": {
       "A": "县级公安机关户政科",
@@ -6470,7 +6470,7 @@
     "platformQuestionNumber": 21,
     "platformSet": "hukou",
     "platformAnswer": "CD",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-22",
@@ -6482,7 +6482,7 @@
     "question": "关于常住人口登记中“按户登记”的原则,下列表述正确的有:(     )\n‎",
     "answer": "ABD",
     "answerSource": "platform",
-    "explanation": "补充解析：学习通按 ABD 判分。家庭户和集体户应当结合共同居住、家庭关系及实际立户规定判断。",
+    "explanation": "按户登记区分家庭户与集体户，单身独居在符合立户条件时可单立一户，故C排除。",
     "detail": "学习通标ABD；A和D是课程归纳，B把家庭户与亲缘关系捆得过紧。《户口登记条例》第5条明确单身独居可自立一户，C错。现行公安部户籍工作规范以家庭关系为主、共同居住一处立为家庭户，户主可依产权、使用权或指定等规则确定；单位人数少也不自动成立家庭户，不宜把B、D记成无条件规则。",
     "originalQuestionNumber": 22,
     "options": {
@@ -6514,7 +6514,7 @@
     "platformQuestionNumber": 22,
     "platformSet": "hukou",
     "platformAnswer": "ABD",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-23",
@@ -6527,7 +6527,7 @@
     "question": "从《暂住证》到《居住证》的历史变革,以下哪些说法是正确的有:(   )",
     "answer": "ABCD",
     "answerSource": "platform",
-    "explanation": "补充解析：选ABCD。居住证连接基本公共服务和办事便利，公安机关承担申领、发放、签注等工作。",
+    "explanation": "居住证制度强调公共服务、合法权益和管理服务结合，公安机关承担相应职责。",
     "detail": "A、B、D是课程对政策目的及服务导向的概括；D不表示政府不再承担居住登记管理。参考《居住证暂行条例》第1、8、12、13条。",
     "options": {
       "A": "彰显了党和政府对公民权利的尊重和维护",
@@ -6544,7 +6544,7 @@
     "platformQuestionNumber": 23,
     "platformSet": "hukou",
     "platformAnswer": "ABCD",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-24",
@@ -6559,7 +6559,7 @@
     "question": "特殊人群治安管控是重要的治安基础工作, 要求做到的有:(  )",
     "answer": "ABCD",
     "answerSource": "platform",
-    "explanation": "补充解析：选ABCD：底数清、情况明是不遗漏、能准确掌握情况的基础；不漏管、不失控是课程所述工作目标。",
+    "explanation": "本题为教材所述专项管理工作要求；相关管理须以法定职责、必要性与权益保障为界。",
     "detail": "这里考工作要求，不是扩大对象范围或新增强制权限的法律条文。",
     "options": {
       "A": "不失控",
@@ -6576,7 +6576,7 @@
     "platformQuestionNumber": 24,
     "platformSet": "hukou",
     "platformAnswer": "ABCD",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-25",
@@ -6590,7 +6590,7 @@
     "question": "关于长三角区域跨省户口网上迁移 “一站式”服务,下列哪些说法是正确的有:( )",
     "answer": "ABCD",
     "answerSource": "platform",
-    "explanation": "补充解析：选ABCD。符合条件时，在迁入地申请，由公安机关在两地之间流转和核验信息，省去群众往返。",
+    "explanation": "长三角一站式户口迁移通过信息流转减少往返和纸质材料，具体办理以迁入地当前服务条件为准。",
     "detail": "司法部公开案例说明使用全国跨地域户口迁移信息联网查询系统和长三角警务协作平台；符合条件时经告知承诺免提交纸质准迁证和迁移证，不等于所有落户条件和材料都免除。",
     "options": {
       "A": "该项服务有助于推动长三角区域一体化发展,促进实现公安工作现代化",
@@ -6607,7 +6607,7 @@
     "platformQuestionNumber": 25,
     "platformSet": "hukou",
     "platformAnswer": "ABCD",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-26",
@@ -6619,12 +6619,17 @@
     "question": "未满18周岁的人,将乳名改为学名(大名)时,由本人及家长提出申请,核实情况后,给予变更。",
     "answer": "对",
     "answerSource": "platform",
-    "explanation": "补充解析：学习通判对，未成年人改名可申请变更登记，不是口头改用新名就自动生效。",
+    "explanation": "未满18周岁依法由本人或父母、收养人等向户口登记机关申请姓名变更，须按要求核验。",
     "detail": "《户口登记条例》第18条允许由本人或者父母、收养人向登记机关申请，题中的“本人及家长”是课程场景表述，不等于法律对所有未成年人一律要求共同申请。监护、材料及审核以办事地规范为准。",
     "platformQuestionNumber": 26,
     "platformSet": "hukou",
     "platformAnswer": "对",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai",
+    "dispute": {
+      "headline": "学习通AI讲解与判分存在疑点",
+      "body": "未满18周岁依法由本人或父母、收养人等向户口登记机关申请姓名变更，须按要求核验。",
+      "sources": []
+    }
   },
   {
     "id": "hh-27",
@@ -6636,12 +6641,17 @@
     "question": "‎被依法剥夺政治权利和正在接受刑事处罚的人,经申请许可后可以变更姓名。",
     "answer": "错",
     "answerSource": "platform",
-    "explanation": "补充解析：判错。正在接受刑事处罚不是“只要提出申请获许可就可以改名”的情形。",
+    "explanation": "本题考查教材中的姓名变更限制；正在服刑等具体限制需按当地现行户籍登记规范核实。",
     "detail": "可对照现行地方户口登记规范对刑罚尚未执行完毕的限制。不要把此题延伸成刑罚结束后仍永久不得改名。",
     "platformQuestionNumber": 27,
     "platformSet": "hukou",
     "platformAnswer": "错",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai",
+    "dispute": {
+      "headline": "学习通AI讲解与判分存在疑点",
+      "body": "本题考查教材中的姓名变更限制；正在服刑等具体限制需按当地现行户籍登记规范核实。",
+      "sources": []
+    }
   },
   {
     "id": "hh-28",
@@ -6653,12 +6663,12 @@
     "question": "未满16周岁的中国公民,不能申请居民身份证。",
     "answer": "错",
     "answerSource": "platform",
-    "explanation": "补充解析：判错。未满16周岁不是不能办，可以自愿申领，由监护人代为申请。",
+    "explanation": "未满16周岁也可以依法自愿申领，由监护人代为申请。",
     "detail": "见《居民身份证法》第2、5、7条，未满16周岁自愿申领的身份证有效期是5年。",
     "platformQuestionNumber": 28,
     "platformSet": "hukou",
     "platformAnswer": "错",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-29",
@@ -6670,12 +6680,12 @@
     "question": "非法扣押他人居民身份证的,由公安机关给予警告,并处200元以下罚款,有违法所得的,没收违法所得。",
     "answer": "对",
     "answerSource": "platform",
-    "explanation": "补充解析：判对，符合《居民身份证法》第16条第3项的罚则。",
+    "explanation": "非法扣押他人身份证的行政处罚与违法所得处理应按《居民身份证法》相应条款掌握。",
     "detail": "记住是警告并处200元以下罚款；有违法所得则没收。关键词是“非法扣押”，不涵盖法定例外。",
     "platformQuestionNumber": 29,
     "platformSet": "hukou",
     "platformAnswer": "对",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-30",
@@ -6687,12 +6697,12 @@
     "question": "购买、出售、使用伪造、变造的居民身份证的,由公安机关处200元以上1000元以下罚款,或者处10日以下拘留,有违法所得的,没收违法所得。",
     "answer": "对",
     "answerSource": "platform",
-    "explanation": "补充解析：判对。题干复述《居民身份证法》第17条的行政处罚：罚款200—1000元或拘留10日以下，并依法没收违法所得。",
+    "explanation": "购买、出售、使用伪造变造身份证属于法定违法情形；构成犯罪的另依法追究刑事责任。",
     "detail": "同条还规定收缴假证。触犯刑法时不能只套用本条行政罚则；买卖、使用分别按刑法规定审查。",
     "platformQuestionNumber": 30,
     "platformSet": "hukou",
     "platformAnswer": "对",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-31",
@@ -6704,7 +6714,7 @@
     "question": "伪造、变造居民身份证的,处3年以下有期徒刑、拘役、管制或者剥夺政治权利;情节严重的,处3年以上7年以下有期徒刑。",
     "answer": "对",
     "answerSource": "platform",
-    "explanation": "补充解析：学习通判对；记忆现行法时需补上两个量刑档次均并处罚金。",
+    "explanation": "平台沿用伪造、变造居民身份证罪的刑期表述；现行刑法版本还涉及罚金及其他身份证件等规定，不应以旧题作为完整法条。",
     "detail": "学习通判对；如果题目把列出的内容当成完整的现行法定刑，表述不完整。《刑法》第280条第3款规定的两个量刑档次均还要并处罚金。题干漏列罚金，不要记成现行法不罚金。",
     "originalQuestionNumber": 31,
     "dispute": {
@@ -6720,7 +6730,7 @@
     "platformQuestionNumber": 31,
     "platformSet": "hukou",
     "platformAnswer": "对",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-32",
@@ -6732,12 +6742,12 @@
     "question": "‏公民离开常住户口所在地,到其他城市居住半年以上,符合有合法稳定就业、合法稳定住所、连续就读条件等所有条件的,可以依照条例的规定申领居住证。",
     "answer": "错",
     "answerSource": "platform",
-    "explanation": "补充解析：判错。错误在“所有条件”。居住半年以上后，合法稳定就业、合法稳定住所、连续就读三项满足其一。",
+    "explanation": "居住半年以上后，合法稳定就业、合法稳定住所、连续就读任一条件满足即可，并非所有条件。",
     "detail": "《居住证暂行条例》第2条。时间前提和三项任选其一是两层判断。",
     "platformQuestionNumber": 32,
     "platformSet": "hukou",
     "platformAnswer": "错",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-33",
@@ -6749,12 +6759,12 @@
     "question": "对符合居住证办理条件的,公安机关应当自受理之日起30日内制作发放居住证。",
     "answer": "错",
     "answerSource": "platform",
-    "explanation": "补充解析：判错。一般是受理之日起15日内制发，不是通常30日。",
+    "explanation": "居住证依法通常自受理之日起15日内制作发放；特殊情况下可按规定延长，不应一律按30日。",
     "detail": "《居住证暂行条例》第9条：偏远、交通不便或有特殊情况而依法延长的，制发时限最长不得超过30日。",
     "platformQuestionNumber": 33,
     "platformSet": "hukou",
     "platformAnswer": "错",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-34",
@@ -6766,12 +6776,12 @@
     "question": "‏居住证由地市级人民政府公安机关签发,每年签注1次。",
     "answer": "错",
     "answerSource": "platform",
-    "explanation": "补充解析：判错。每年签注一次是对的，错在签发机关层级。",
+    "explanation": "居住证由县级人民政府公安机关签发，每年签注一次；题干错在签发层级。",
     "detail": "《居住证暂行条例》第10条规定由县级人民政府公安机关签发；不要混同居住地受理窗口和签发机关。",
     "platformQuestionNumber": 34,
     "platformSet": "hukou",
     "platformAnswer": "错",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-35",
@@ -6783,12 +6793,12 @@
     "question": "‎房屋出租人不准将房屋出租给无合法有效证件的承租人。",
     "answer": "对",
     "answerSource": "platform",
-    "explanation": "补充解析：判对。出租前应核验承租人身份，不能向无合法有效证件的承租人出租。",
+    "explanation": "出租房屋应依法核实承租人身份信息，不能将房屋出租给无合法有效身份证明者。",
     "detail": "依据公安部《租赁房屋治安管理规定》第7条第1项；另见《住房租赁条例》第37条的承租人及实际居住人信息登记报送要求。",
     "platformQuestionNumber": 35,
     "platformSet": "hukou",
     "platformAnswer": "对",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-36",
@@ -6800,12 +6810,12 @@
     "question": "房屋租赁人信息变更, 公安机关依法可以获取。",
     "answer": "对",
     "answerSource": "platform",
-    "explanation": "补充解析：判对。公安机关可以在法定职责范围内经登记报送、部门间信息共享等方式依法获取。",
+    "explanation": "公安机关可在法定职责范围内依法获取相关租赁变更信息，应遵守个人信息保护要求。",
     "detail": "《住房租赁条例》第30、37条为相关机制提供依据。依法可获取不等于能任意扩大采集或公开个人信息。",
     "platformQuestionNumber": 36,
     "platformSet": "hukou",
     "platformAnswer": "对",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-37",
@@ -6817,12 +6827,12 @@
     "question": "‏对被判处管制、宣告缓刑、假释和暂予监外执行的罪犯, 依法实行社区矫正。",
     "answer": "对",
     "answerSource": "platform",
-    "explanation": "补充解析：判对。《社区矫正法》第2条列四类：管制、缓刑、假释、暂予监外执行。",
+    "explanation": "社区矫正对象包括被判处管制、宣告缓刑、假释和暂予监外执行的罪犯。",
     "detail": "被普通刑满释放，不因过去服刑就自动成为社区矫正对象。判断时看当前适用的刑罚执行状态。",
     "platformQuestionNumber": 37,
     "platformSet": "hukou",
     "platformAnswer": "对",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-38",
@@ -6834,7 +6844,7 @@
     "question": "对于不能辨认或者不能控制自己行为,且有伤害自身、危害公共安全或者他人人身安全、扰乱公共秩序危险的肇事肇祸精神障碍患者,公安机关应对其实施非自愿住院医疗。",
     "answer": "对",
     "answerSource": "platform",
-    "explanation": "补充解析：学习通判对；题干需要区分紧急止险和送诊、严重精神障碍诊断、住院治疗三个环节。",
+    "explanation": "平台将该项判对；精神障碍患者非自愿住院须由医疗机构依法诊断并符合相应条件，公安机关不能代替医疗判断或当然决定住院。",
     "detail": "学习通判对；按《精神卫生法》第28—32条，题干把公安送诊写成公安直接实施住院治疗，不能这样判断。法定情形下公安可协助制止、送医疗机构诊断。住院以自愿为原则，例外须满足严重精神障碍诊断等法定条件；自伤一类涉及监护人同意，危害他人一类还有复诊、鉴定等程序。诊断和治疗由医疗机构依法实施，不是公安自行决定。",
     "originalQuestionNumber": 38,
     "dispute": {
@@ -6850,7 +6860,7 @@
     "platformQuestionNumber": 38,
     "platformSet": "hukou",
     "platformAnswer": "对",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-39",
@@ -6862,12 +6872,12 @@
     "question": "公安部主管全国的社区矫正工作。",
     "answer": "错",
     "answerSource": "platform",
-    "explanation": "补充解析：判错。全国社区矫正工作由国务院司法行政部门主管，不是公安部。",
+    "explanation": "全国社区矫正工作由国务院司法行政部门主管，不是公安部。",
     "detail": "《社区矫正法》第8条。公安等部门按职责参与或配合，不等于全国主管。",
     "platformQuestionNumber": 39,
     "platformSet": "hukou",
     "platformAnswer": "错",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-40",
@@ -6880,12 +6890,12 @@
     "question": "任何单位和个人不得聘用未取得工作许可和工作类居留证件的外国人。",
     "answer": "对",
     "answerSource": "platform",
-    "explanation": "补充解析：判对。《出境入境管理法》第41条要求依法取得工作许可和工作类居留证件，禁止聘用未取得相应许可和证件的外国人。",
+    "explanation": "聘用外国人须依法核验相应工作许可及居留资格；法律另有规定或豁免的从其规定。",
     "detail": "题目考一般用工规则；特殊人员、依法豁免及证件类型依相应专门规定，不从本题作扩大推论。",
     "platformQuestionNumber": 40,
     "platformSet": "hukou",
     "platformAnswer": "对",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-41",
@@ -6897,12 +6907,12 @@
     "question": "外国人在旅馆以外的其他住所居住或者住宿的,应当在入住后48小时内由本人或者留宿人,向居住地的公安机关办理登记。",
     "answer": "错",
     "answerSource": "platform",
-    "explanation": "补充解析：判错，错误数字是48小时；在旅馆以外入住后应在24小时内登记。",
+    "explanation": "外国人在旅馆以外住所住宿，应在入住后24小时内依法办理住宿登记，而非48小时。",
     "detail": "《出境入境管理法》第39条：非旅馆住所，由本人或者留宿人向居住地公安机关登记；旅馆则由旅馆按规定登记和报送。",
     "platformQuestionNumber": 41,
     "platformSet": "hukou",
     "platformAnswer": "错",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-42",
@@ -6914,12 +6924,17 @@
     "question": "集体承租或者单位承租房屋的应当建立安全管理制度。",
     "answer": "对",
     "answerSource": "platform",
-    "explanation": "补充解析：判对。公安部《租赁房屋治安管理规定》第8条将建立安全管理制度列为集体承租或单位承租方的责任。",
+    "explanation": "集体或单位承租房屋应按适用的租赁治安管理规定建立安全管理制度。",
     "detail": "辨别义务主体是集体或单位承租人，不要把本项与出租人核验身份、报送承租人信息的义务混记。",
     "platformQuestionNumber": 42,
     "platformSet": "hukou",
     "platformAnswer": "对",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai",
+    "dispute": {
+      "headline": "学习通AI讲解与判分存在疑点",
+      "body": "集体或单位承租房屋应按适用的租赁治安管理规定建立安全管理制度。",
+      "sources": []
+    }
   },
   {
     "id": "hh-43",
@@ -6931,12 +6946,17 @@
     "question": "房屋承租人将承租房屋转租或者转借他人的,应当向当地公安派出所申报备案。",
     "answer": "对",
     "answerSource": "platform",
-    "explanation": "补充解析：判对，对应公安部《租赁房屋治安管理规定》第8条的申报备案要求。",
+    "explanation": "平台按出租房屋治安管理的课堂口径判对，实际转租及登记应依据现行法规和当地办理要求。",
     "detail": "这里考治安登记；另应区分民法典上的出租人同意，以及《住房租赁条例》中的住房租赁合同备案。三者不是同一手续。",
     "platformQuestionNumber": 43,
     "platformSet": "hukou",
     "platformAnswer": "对",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai",
+    "dispute": {
+      "headline": "学习通AI讲解与判分存在疑点",
+      "body": "平台按出租房屋治安管理的课堂口径判对，实际转租及登记应依据现行法规和当地办理要求。",
+      "sources": []
+    }
   },
   {
     "id": "hh-44",
@@ -6948,12 +6968,12 @@
     "question": "居住证持有人按照国家有关规定不可以办理出入境证件。",
     "answer": "错",
     "answerSource": "platform",
-    "explanation": "补充解析：判错。按照国家有关规定办理出入境证件是居住证持有人享有的便利。",
+    "explanation": "持居住证可按国家有关规定办理出入境证件，题干“不可以”错误。",
     "detail": "《居住证暂行条例》第13条第1项。可依规定办证，不等于免除相应资格及材料要求。",
     "platformQuestionNumber": 44,
     "platformSet": "hukou",
     "platformAnswer": "错",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-45",
@@ -6965,12 +6985,12 @@
     "question": "居住证持有人按照国家有关规定可以申请换领、补领居民身份证。",
     "answer": "对",
     "answerSource": "platform",
-    "explanation": "补充解析：判对。《居住证暂行条例》第13条第2项列有依照国家规定换领、补领居民身份证。",
+    "explanation": "居住证持有人可按相关规定办理居民身份证换领、补领业务。",
     "detail": "“换领”通常对应期满等，“补领”对应遗失等。居住证与居民身份证是不同证件。",
     "platformQuestionNumber": 45,
     "platformSet": "hukou",
     "platformAnswer": "对",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-01",
@@ -8291,7 +8311,12 @@
     "dispute": {
       "headline": "学习通官方答案未公布",
       "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
-      "sources": []
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_60fb3863b7364b759123a42d1df568ca.html"
+        }
+      ]
     }
   },
   {
@@ -8343,7 +8368,12 @@
     "dispute": {
       "headline": "学习通官方答案未公布",
       "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
-      "sources": []
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=430"
+        }
+      ]
     }
   },
   {
@@ -9080,7 +9110,12 @@
     "dispute": {
       "headline": "学习通官方答案未公布",
       "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
-      "sources": []
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=122"
+        }
+      ]
     }
   },
   {
@@ -9125,7 +9160,12 @@
     "dispute": {
       "headline": "学习通官方答案未公布",
       "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
-      "sources": []
+      "sources": [
+        {
+          "label": "参考依据",
+          "url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=430"
+        }
+      ]
     }
   },
   {
@@ -10632,7 +10672,7 @@
     "unpublishedPlatform": true,
     "dispute": {
       "headline": "学习通官方答案未公布",
-      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。 讲义汇总列维护治安秩序为第一项，但顺序不 necessarily 等于价值优先级，按教材传统口径作答。",
+      "body": "本题按参考答案练习判分，教师正式答案公布后将更新。 讲义汇总列维护治安秩序为第一项，但顺序不一定等于价值优先级，按教材传统口径作答。",
       "sources": [
         {
           "label": "参考依据",
