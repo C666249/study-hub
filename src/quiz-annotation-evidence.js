@@ -1,6 +1,7 @@
 // Reviewed source-specific annotations; do not infer a phrase from answer letters.
 (function(root){
  const data={
+  "ps-duty-02":{"answer":"B","options":{"B":[["小李","女性身体搜查须由女工作人员进行。"]]}},
   "cpl-finals-p1-single-01":{"answer":"A","options":{"B":[["人民检察院的起诉活动","公诉是广义诉讼中的控诉活动。"]],"C":[["公安机关的侦查活动","侦查属于广义诉讼审前程序。"]],"D":[["侦查、起诉、审判活动的总称","广义刑事诉讼，而非狭义。"]]}},
   "wen2026-012": {"answer": "B","options": {"A": [["均承担控诉职能","公诉案被害人辅助控诉；自诉人未必就是被害人。"]],"C": [["辩护职能","证人客观陈述事实，不承担辩护职能。"]],"D": [["控诉职能","法律监督职能。"]]}},
   "wen2026-076": {"answer": "B","options": {"A": [["如有必要可通知","应当通知通晓聋哑手势的人参加。"]]}},

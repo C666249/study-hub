@@ -46,6 +46,14 @@ with sync_playwright() as pw:
   assert '学习通官方答案未公布' not in page.locator('#quiz-answer-feedback').inner_text()
   assert page.evaluate("localStorage.getItem('studyhub_progress_管理学')")== '{"keep":"A"}'
   assert page.evaluate("wrongAttemptCount('ps-cases-01')") == 3
+  page.get_by_role('button',name='← 返回',exact=True).click();page.wait_for_function("currentView==='home'")
+  page.evaluate("startPractice({searchIds:'ps-duty-02'})");page.wait_for_selector('#quiz-screen')
+  page.locator('.option-btn').nth(1).click()
+  assert page.locator('#quiz-answer-feedback .study-option').count()==4
+  assert '女性身体' in page.locator('#quiz-answer-feedback').inner_text()
+  assert page.evaluate("Object.keys(StudyHubQuizAnnotations.get(ALL_QUESTIONS.find(q=>q.id==='ps-duty-02'))).join('') === 'B'")
+  page.wait_for_selector('#quiz-question-card .quiz-annotation-target',state='attached')
+  assert page.locator('#quiz-annotation-eye').is_visible()
   print(f'{width}px: reference answer warning, migrated previous wrong once, new correctly scored click, real AI source distinction and unrelated records preserved')
   context.close()
  browser.close()
