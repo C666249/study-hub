@@ -1944,8 +1944,8 @@ function warmAdjacentSubject(){
     },450);
 }
 const isArchive=q=>q?.answerSource==='archived-paper';
-// Only subjective answers are self-review; historical notes never override the answer key.
-const reviewOnly=q=>q.type==='short';
+// Subjective answers and unpublished platform keys are recorded without grading; disputes never override the key.
+const reviewOnly=q=>q.type==='short'||q.pendingPlatform===true;
 const regularQuestions=()=>ALL_QUESTIONS.filter(q=>!isArchive(q));
 // The canonical criminal-procedure subject gets one curated textbook category per ID.
 // Keep all existing tag/search, grading and persistence behavior for other entry points.
@@ -2360,7 +2360,7 @@ function startExam() {
     sessionWrongIds = [];
     currentQuestionIndex = 0;
     currentMultipleSelections = {};
-    questionList = shuffleArray(regularQuestions());
+    questionList = shuffleArray(regularQuestions().filter(q=>!q.pendingPlatform));
     userAnswers = {};
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
     questionList.forEach(q => { userAnswers[q.id] = saved[q.id] || null; });
@@ -3681,6 +3681,7 @@ function renderStudyAnalysis(q,hasExplanation,explanationBody){
         ? renderStudyDetail(detail.map(b=>b.text).join('\n'))
         : detail.length?renderContentBlocks(detail,'',{analysis:true}):'';
     return '<section class="study-c-analysis" aria-label="题目解析">'+
+      (q.analysisSource==='platform'?'<p class="study-archive-note">学习通参考解析</p>':q.analysisSource==='supplement'?'<p class="study-archive-note">学习通判分答案 · 补充解析（平台未提供详细解析）</p>':'')+
       (first?'<div><h3>'+(separate?'逐项解析':'解析')+'</h3>'+first+'</div>':'')+
       (second?'<div class="study-c-detail"><h3>详细解析</h3>'+second+'</div>':'')+
       renderStudyDispute(q.incomplete,'incomplete')+renderStudyDispute(q.dispute)+
@@ -3689,7 +3690,7 @@ function renderStudyAnalysis(q,hasExplanation,explanationBody){
 
 // Presentation-only: a historical key can be compared without grading the question.
 function quizOptionFeedback(q, userAnswer) {
-    if (!userAnswer || q.type === 'short') return null;
+    if (!userAnswer || reviewOnly(q)) return null;
     const original = isArchive(q);
     const answerKey = q.answer;
     return {
@@ -4022,7 +4023,7 @@ function renderQuiz() {
     const ua = userAnswers[q.id];
     const isAns = !!ua;
     const feedback=quizOptionFeedback(q,ua);
-    const annotationNotes=quizAnnotationLab&&isAns?window.StudyHubQuizAnnotations?.get(q)||{}:{};
+    const annotationNotes=quizAnnotationLab&&isAns&&!q.pendingPlatform?window.StudyHubQuizAnnotations?.get(q)||{}:{};
     const annotationAvailable=Object.keys(annotationNotes).length>0;
     const compareClass=feedback ? (feedback.matches?'is-correct':'is-wrong') : '';
     const isFav = getFavorites().includes(q.id);
@@ -4041,7 +4042,7 @@ function renderQuiz() {
     const typeColors = {judge:{bg:'bg-purple-50',text:'text-purple-600'},single:{bg:'bg-blue-50',text:'text-blue-600'},multiple:{bg:'bg-green-50',text:'text-green-600'},short:{bg:'bg-orange-50',text:'text-orange-600'}};
     const tc = typeColors[q.type] || typeColors.single;
     const questionBody = renderContentBlocks(q.questionContent, q.question || '', {eager:true,priority:true,annotation:annotationNotes.stem});
-    const sourceNumberNote=q.sourcePaper?'<p class="study-archive-note" data-original-question-number>'+escapeContentHtml(q.sourceQuestionNumber?'原题号 '+q.sourceQuestionNumber:'原卷未印题号')+'</p>':'';
+    const sourceNumberNote=q.sourcePaper?'<p class="study-archive-note" data-original-question-number>'+escapeContentHtml(q.sourceQuestionNumber?'原题号 '+q.sourceQuestionNumber:'原卷未印题号')+'</p>':q.platformQuestionNumber?'<p class="study-archive-note" data-original-question-number>学习通原题号 '+escapeContentHtml(String(q.platformQuestionNumber))+(q.pendingPlatform?' · 待公布答案':'')+'</p>':'';
     const hasExplanation = !!q.explanation || (Array.isArray(q.explanationContent) && q.explanationContent.length > 0);
     const hasDetail = !!q.detail || (Array.isArray(q.detailContent) && q.detailContent.length > 0);
     const explanationBody = Array.isArray(q.explanationContent) && q.explanationContent.length > 0
@@ -4147,9 +4148,10 @@ function renderQuiz() {
 
                 ${isAns && q.type !== 'short' ? `
                 <div id="quiz-answer-feedback" class="mt-5">
-                    <dl class="quiz-answer-comparison" aria-label="${(isArchive(q)?'原卷判分：':'答题结果：')+(feedback?.matches?'正确':'错误')}">
+                    ${q.pendingPlatform?'<p class="study-archive-note">已记录本次选择；学习通尚未公布答案，暂不判分。</p>':''}
+                    <dl class="quiz-answer-comparison" aria-label="${q.pendingPlatform?'已记录选择，待公布答案':(isArchive(q)?'原卷判分：':'答题结果：')+(feedback?.matches?'正确':'错误')}">
                         <dt>我的答案：</dt><dd class="${compareClass}">${escHtml(quizAnswerLetters(ua,q))}</dd>
-                        <dt title="${isArchive(q)?'历史试卷参考答案':q.answerSource==='platform'?'学习通判分答案':q.answerSource==='book'?'题册参考答案（未逐题复核）':'正确答案'}">${isArchive(q)?'原卷答案':'正确答案'}：</dt><dd class="${feedback?'is-correct':''}">${escHtml(quizAnswerLetters(q.answer,q))}</dd>
+                        ${q.pendingPlatform?'<dt>平台答案：</dt><dd>待公布</dd>':`<dt title="${isArchive(q)?'历史试卷参考答案':q.answerSource==='platform'?'学习通判分答案':q.answerSource==='book'?'题册参考答案（未逐题复核）':'正确答案'}">${isArchive(q)?'原卷答案':'正确答案'}：</dt><dd class="${feedback?'is-correct':''}">${escHtml(quizAnswerLetters(q.answer,q))}</dd>`}
                     </dl>
                     ${renderStudyAnalysis(q,hasExplanation,explanationBody)}
                     <div class="quiz-answer-actions">
