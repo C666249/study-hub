@@ -4162,7 +4162,7 @@
     "tags": [
       "大型活动的定义"
     ],
-    "explanation": "补充解析：学习通公布答案。《大型群众性活动安全管理条例》第2条：面向社会公众、每场次达到1000人以上且属于规定活动类型。演唱会符合；集会游行另按专门法律处理。",
+    "explanation": "条例适用面向社会公众、达到法定预计人数且属于规定活动类型的群众性活动；单位内部活动、集会游行有不同规则。",
     "detail": "先看活动性质，再看每场预计人数。《大型群众性活动安全管理条例》第2条不是给任何千人聚集划同一条线。",
     "options": {
       "A": "预计参加人数为800人的体育比赛",
@@ -4179,7 +4179,7 @@
     "platformQuestionNumber": 1,
     "platformSet": "place",
     "platformAnswer": "C",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-venues-02",
@@ -4192,7 +4192,7 @@
     "tags": [
       "流动枢纽与印章安全"
     ],
-    "explanation": "补充解析：学习通公布答案。旅馆业的特种行业许可由公安机关实施；招牌上的“营业执照”不是同一种许可，娱乐场所经营许可也不是公安的治安许可。",
+    "explanation": "旅馆业特种行业许可属于公安机关相关许可事项，娱乐场所经营许可和营业执照应与公安许可区分。",
     "detail": "辨认发证主体时先看证件名。市场主体登记、行业经营许可、公安特种行业许可可以并存，不能互相替代。",
     "options": {
       "A": "旅馆业特种行业许可",
@@ -4209,7 +4209,7 @@
     "platformQuestionNumber": 2,
     "platformSet": "place",
     "platformAnswer": "A",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-venues-03",
@@ -4222,7 +4222,7 @@
     "tags": [
       "娱乐场所治安管理的法律依据"
     ],
-    "explanation": "补充解析：学习通公布答案。《娱乐场所管理条例》第5条列有强奸等前科、曾被剥夺政治权利以及因吸毒曾被强制戒毒。单纯盗窃前科不是该条的独立列举项，仍需排除其他禁止情形。",
+    "explanation": "教材考查娱乐场所从业的法定禁止情形，盗窃罪并非该列举当然禁止情形，具体仍需核对其他资格条件。",
     "detail": "题目问可以从业，属反向选择。B是这一项事实本身不触发本题所考禁入条款，不等于所有有盗窃前科的人必然满足全部准入条件。",
     "options": {
       "A": "因故意杀人曾被剥夺政治权利的",
@@ -4239,7 +4239,7 @@
     "platformQuestionNumber": 3,
     "platformSet": "place",
     "platformAnswer": "B",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-venues-04",
@@ -4253,7 +4253,7 @@
       "大型群众性活动安全许可的基本概念",
       "大型群众性活动安全许可的适用范围"
     ],
-    "explanation": "补充解析：学习通公布答案。《大型群众性活动安全管理条例》第12条规定一般由区分人数的县级、市级公安机关实施；5000人以上对应设区的市级公安机关或者直辖市人民政府公安机关，跨省另有规则。",
+    "explanation": "大型群众性活动安全许可按预计参加人数分级，本题5000人及以上按设区市级公安机关的许可口径判分。",
     "detail": "《大型群众性活动安全管理条例》第12条按人数分档。五千人本身已属于上一档；跨省举办另行判断，不能先套人数再忽略地域。",
     "options": {
       "A": "1000人以上5000人以下",
@@ -4270,7 +4270,7 @@
     "platformQuestionNumber": 4,
     "platformSet": "place",
     "platformAnswer": "B",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-venues-05",
@@ -4281,7 +4281,7 @@
     "originalQuestionNumber": 5,
     "type": "single",
     "tags": [],
-    "explanation": "补充解析：按学习通给分，本题考“不是只发生在异性之间”，并非用其余三项替代具体认定所需的事实和证据。",
+    "explanation": "课程强调有偿性行为不以异性之间为限；具体违法认定须依据事实及法律。",
     "detail": "题干问“不是”。D只否定“必须异性”，并不意味着能按性别推断行为成立。实际认定仍应审查具体事实与证据。",
     "options": {
       "A": "以营利为目的",
@@ -4298,7 +4298,7 @@
     "platformQuestionNumber": 5,
     "platformSet": "place",
     "platformAnswer": "D",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-venues-06",
@@ -4311,7 +4311,7 @@
     "tags": [
       "消防与系统应用"
     ],
-    "explanation": "补充解析：学习通公布答案。《娱乐场所治安管理办法》第30条，以200平方米以下至少2人为基准，面积每增加200平方米增配1名；题目800平方米按2＋3＝5。",
+    "explanation": "平台按营业面积800平方米对应5名保安的教材配备口径判分，实际适用要核对现行和地方标准。",
     "detail": "《娱乐场所治安管理办法》第30条考的是阶梯递增。用题设800平方米计算，先扣基数对应面积，再按剩余面积计算增配；别把营业面积规则与按核定人数的专门规则混用。",
     "options": {
       "A": "2",
@@ -4328,7 +4328,12 @@
     "platformQuestionNumber": 6,
     "platformSet": "place",
     "platformAnswer": "D",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai",
+    "dispute": {
+      "headline": "学习通AI讲解与判分存在疑点",
+      "body": "平台按营业面积800平方米对应5名保安的教材配备口径判分，实际适用要核对现行和地方标准。",
+      "sources": []
+    }
   },
   {
     "id": "ps-venues-07",
@@ -4340,7 +4345,7 @@
     "question": "根据2016年施行的《娱乐场所管理条例》，以下不属于娱乐场所的是(      )。",
     "answer": "C",
     "answerSource": "platform",
-    "explanation": "补充解析：学习通选 C。单位内部舞会不向公众开放，不符合条例的经营性娱乐场所定义。",
+    "explanation": "单位内部舞会不属于面向公众以营利为目的的娱乐场所经营活动；其他选项是否属于法定范围也需结合经营性质。",
     "detail": "条例第2条看实际经营、有无营利和对公众开放等要素。B、D 仅凭名称不能一概认定；C 是题面最明确的排除项。",
     "originalQuestionNumber": 7,
     "options": {
@@ -4368,7 +4373,7 @@
     "platformQuestionNumber": 7,
     "platformSet": "place",
     "platformAnswer": "C",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-venues-08",
@@ -4381,7 +4386,7 @@
     "tags": [
       "流动枢纽与印章安全"
     ],
-    "explanation": "补充解析：学习通公布答案。题目考查现行公安行政许可事项中旅馆业特种行业许可，不要把治安监管或备案与行政许可混为一谈。",
+    "explanation": "本题考查旅馆业特种行业许可与其他行业监管手续的区别，实际办理须核对最新行政许可清单。",
     "detail": "这道题在考行政许可，不是在问哪些行业需要治安监管。监管对象、备案对象与需要申请特种行业许可证的经营者不是同一集合。",
     "options": {
       "A": "旅馆业",
@@ -4398,7 +4403,7 @@
     "platformQuestionNumber": 8,
     "platformSet": "place",
     "platformAnswer": "A",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-venues-09",
@@ -4411,7 +4416,7 @@
     "tags": [
       "流动枢纽与印章安全"
     ],
-    "explanation": "补充解析：学习通公布答案。个人名章与公章不同，前几项不能按普通个人刻字业务办理。公章刻制须遵守具体管理规定。",
+    "explanation": "个人印章与机关企事业单位公章的制作管理要求不同，刻制公章须依法经合规主体和流程办理。",
     "detail": "关键不是名称中有无“专用”二字，而是印章是否代表单位行使业务或身份。机构印章的刻制有专门管理要求。",
     "options": {
       "A": "党政机关印章",
@@ -4428,7 +4433,7 @@
     "platformQuestionNumber": 9,
     "platformSet": "place",
     "platformAnswer": "D",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-venues-10",
@@ -4441,7 +4446,7 @@
     "tags": [
       "大型活动安全管理的制度框架与理论内涵"
     ],
-    "explanation": "补充解析：学习通公布答案。《大型群众性活动安全管理条例》第2、25条：题干中的企业演唱会符合许可口径；县级以上政府直接举办的活动另由其负责安全保卫，不实行该项许可。“牵头”在实务中要核实是否直接举办。",
+    "explanation": "企业举办的符合规定规模的演唱会适用大型群众性活动许可；政府直接举办的特殊活动另有责任规则。",
     "detail": "《大型群众性活动安全管理条例》第25条属于举办主体的特殊规则。分清政府实际直接举办和仅指导、协办、牵头，不能见到政府名称就断定免许可。",
     "options": {
       "A": "企业举办的预计参加人数为2000人的演唱会",
@@ -4452,7 +4457,7 @@
     "platformQuestionNumber": 10,
     "platformSet": "place",
     "platformAnswer": "A",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-venues-11",
@@ -4469,7 +4474,7 @@
       "人员与日志管理",
       "消防与系统应用"
     ],
-    "explanation": "补充解析：学习通公布答案。核定容量不是可以临时超越的建议值，安全检查应防止超员。",
+    "explanation": "娱乐场所不得超过核定容纳人数，确保护生命安全；监督检查须依法进行并留存记录。",
     "detail": "读清“不符合”。核定人数是约束，不能用“适当”弱化；也不能通过记录完备来弥补超员。",
     "options": {
       "A": "娱乐场所在营业时，可以适当超过额定人数",
@@ -4486,7 +4491,7 @@
     "platformQuestionNumber": 11,
     "platformSet": "place",
     "platformAnswer": "A",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-venues-12",
@@ -4496,7 +4501,7 @@
     "question": "在娱乐场所检查过程中，下列哪一阶段发生，即可认定卖淫嫖娼行为成立。(      )",
     "answer": "C",
     "answerSource": "platform",
-    "explanation": "补充解析：学习通选 C，把达成一致与此前的揽客、询价、议价区分开；实际个案不能只据这一节点认定。",
+    "explanation": "平台按教材将达成一致作为判定节点；具体违法事实成立必须结合证据、行为及适用法律，不能只凭询价或交流推断。",
     "detail": "公开行政复议决定援引公安部批复：若尚未实际发生性行为，需结合已达成交易合意并已着手等事实判断。题干只列合意，少了认定要件。",
     "originalQuestionNumber": 12,
     "options": {
@@ -4528,7 +4533,7 @@
     "platformQuestionNumber": 12,
     "platformSet": "place",
     "platformAnswer": "C",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-venues-13",
@@ -4541,7 +4546,7 @@
     "tags": [
       "典当业防销赃三项制度"
     ],
-    "explanation": "补充解析：学习通公布答案。《典当管理办法》将国家机关公文、印章及其管理的财物等列入禁止收当范围；警服有专门管理限制。",
+    "explanation": "警服等专用警用标志不属于可自由典当的普通财产；其他物品也须具备合法权属、符合典当条件。",
     "detail": "判断先看是否禁当，再看权属、来源和行业手续。题目只给一个因物品性质即受限制的选项。",
     "options": {
       "A": "裘皮大衣",
@@ -4558,7 +4563,7 @@
     "platformQuestionNumber": 13,
     "platformSet": "place",
     "platformAnswer": "B",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-venues-14",
@@ -4570,7 +4575,7 @@
     "question": "娱乐场所因更名、扩建或变更场地等事项，需要变更备案信息的，应当在何时向原备案的公安机关办理变更手续？(  )",
     "answer": "C",
     "answerSource": "platform",
-    "explanation": "补充解析：学习通选 C。实务应区分主动及时申报与规章明确的最后期限。",
+    "explanation": "平台采用变更后及时办理备案的课堂口径，具体期限应核对适用规定，不能将经营许可变更和公安备案混同。",
     "detail": "《娱乐场所治安管理办法》第7条写的是自备案项目变更之日起15日内向原备案公安机关备案。按条文选 A；刷题仍保留平台 C。",
     "originalQuestionNumber": 14,
     "options": {
@@ -4598,7 +4603,7 @@
     "platformQuestionNumber": 14,
     "platformSet": "place",
     "platformAnswer": "C",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-venues-15",
@@ -4609,7 +4614,7 @@
     "originalQuestionNumber": 15,
     "type": "single",
     "tags": [],
-    "explanation": "补充解析：学习通公布答案。题引公安部规章按核定人数的5%配备迪斯科舞厅保安，勿与普通场所按面积配置混淆。",
+    "explanation": "平台按核定人数5%的历史教学口径判分。实际保安配备应按现行规范及场所类别核定。",
     "detail": "基数是场所核定人数，不是当天到场人数。与普通娱乐场所按营业面积计算的考点分别记。",
     "options": {
       "A": "5%",
@@ -4626,7 +4631,12 @@
     "platformQuestionNumber": 15,
     "platformSet": "place",
     "platformAnswer": "A",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai",
+    "dispute": {
+      "headline": "学习通AI讲解与判分存在疑点",
+      "body": "平台按核定人数5%的历史教学口径判分。实际保安配备应按现行规范及场所类别核定。",
+      "sources": []
+    }
   },
   {
     "id": "ps-venues-16",
@@ -4639,7 +4649,7 @@
     "tags": [
       "地方性法律依据"
     ],
-    "explanation": "补充解析：学习通公布答案。《大型群众性活动安全管理条例》第14条规定自受理起7日内审查并作出决定，不同于承办者提出申请的提前期限。",
+    "explanation": "课程依据大型群众性活动安全管理条例，许可机关受理后7日内依法作出决定。",
     "detail": "《大型群众性活动安全管理条例》第14条区分“承办者提前申请”与“机关受理后决定”。见到“受理之日起”就定位后者。",
     "options": {
       "A": "7日",
@@ -4656,7 +4666,7 @@
     "platformQuestionNumber": 16,
     "platformSet": "place",
     "platformAnswer": "A",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-venues-17",
@@ -4669,7 +4679,7 @@
     "tags": [
       "空间与设备规范"
     ],
-    "explanation": "补充解析：按学习通公布答案和公安部规章核对。题目考的是经营者依法配备设备的义务，不是对任何特定场所实际安检设备的判断。",
+    "explanation": "本题识记安全检查设备的合规要求，设备设置应按现行标准和专业人员规定执行。",
     "detail": "题目只考规章设定的经营者最低合规义务。实际设备和安保安排可能更严格，不能从纸面最低要求推断某一场所的现场情况。",
     "options": {
       "A": "手持式金属探测器",
@@ -4686,7 +4696,7 @@
     "platformQuestionNumber": 17,
     "platformSet": "place",
     "platformAnswer": "A",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-venues-18",
@@ -4700,7 +4710,7 @@
       "大型群众性活动安全许可的基本概念",
       "大型群众性活动安全许可的适用范围"
     ],
-    "explanation": "补充解析：学习通公布答案。第12条下，通常是设区市公安机关或者直辖市人民政府公安机关；跨省举办的许可不套用本题一般口径。",
+    "explanation": "对达到5000人以上规模的活动，课程按所在地设区的市级公安机关的分级许可规则判分。",
     "detail": "记忆顺序是先判断是否跨省，再按规模确定一般管辖。在直辖市适用直辖市政府公安机关口径，而不是另设一个地级市层级。",
     "options": {
       "A": "活动所在地的县级人民政府公安机关",
@@ -4711,7 +4721,7 @@
     "platformQuestionNumber": 18,
     "platformSet": "place",
     "platformAnswer": "B",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-venues-19",
@@ -4724,7 +4734,7 @@
     "tags": [
       "准入关口"
     ],
-    "explanation": "补充解析：学习通公布答案。这道题按课程将准入审批安排在开业后登记、保管等经营管理环节之前。",
+    "explanation": "旅馆业管理先把好市场准入和开业许可关，再落实日常登记、值班等安全制度。",
     "detail": "四项都有管理意义，错在时序。先有合法开业资格，再谈接待旅客后的身份登记、值班和财物保管。",
     "options": {
       "A": "旅客财物保管制度",
@@ -4741,7 +4751,7 @@
     "platformQuestionNumber": 19,
     "platformSet": "place",
     "platformAnswer": "C",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-venues-20",
@@ -4754,7 +4764,7 @@
     "tags": [
       "人员与日志管理"
     ],
-    "explanation": "补充解析：学习通公布答案。《娱乐场所管理条例》要求营业日志留存60日；不要与监控资料的留存期限混记。",
+    "explanation": "按课堂规定，营业日志留存60日备查；与监控资料留存时限区分。",
     "detail": "题眼是“营业日志”，并非所有场所记录。营业日志与闭路电视监控资料是两套对象，不可看见“留存”便套用相同天数。",
     "options": {
       "A": "15日",
@@ -4771,7 +4781,7 @@
     "platformQuestionNumber": 20,
     "platformSet": "place",
     "platformAnswer": "D",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-venues-21",
@@ -5016,7 +5026,7 @@
     "question": "小李因扰乱体育比赛秩序被处以拘留处罚，下列说法正确的是( )。",
     "answer": "B",
     "answerSource": "platform",
-    "explanation": "补充解析：学习通选 B；如果公安机关依法同时责令禁入，六个月至一年是现行法规定的期限。",
+    "explanation": "扰乱体育比赛秩序除了依法给予治安处罚，也可能依法责令一定期限不得进入场馆观看同类比赛。",
     "detail": "题干只说已拘留，未说公安机关已经作出禁入决定。要把“可以同时责令”与“自动禁入”区分开。",
     "originalQuestionNumber": 31,
     "options": {
@@ -5038,7 +5048,7 @@
     "platformQuestionNumber": 31,
     "platformSet": "place",
     "platformAnswer": "B",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-venues-32",
@@ -5114,7 +5124,7 @@
     "originalQuestionNumber": 35,
     "type": "multiple",
     "tags": [],
-    "explanation": "补充解析：学习通公布答案。《娱乐场所管理条例》第2条，关键词是营利、对公众开放、消费者自娱自乐；纯观赏不是相同概念。",
+    "explanation": "娱乐场所基本特征是营利、面向公众、供消费者参与娱乐，并非以纯观赏为主。",
     "detail": "《娱乐场所管理条例》第2条同时强调经营目的、开放对象和消费方式。不要拿“有娱乐内容”代替法律上的娱乐场所定义。",
     "options": {
       "A": "以营利为目的",
@@ -5131,7 +5141,7 @@
     "platformQuestionNumber": 35,
     "platformSet": "place",
     "platformAnswer": "ABC",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-venues-36",
@@ -5144,7 +5154,7 @@
     "tags": [
       "黄赌毒暗流"
     ],
-    "explanation": "补充解析：学习通公布答案。按《刑法》第303条，考聚众赌博、以赌博为业和开设赌场；前两项还须注意营利目的。普通娱乐不当然属于犯罪。此处补清原题隐含前提。",
+    "explanation": "以营利为目的聚众赌博、以赌博为业或开设赌场可能构成犯罪；正常娱乐不能一概等同违法犯罪。",
     "detail": "《刑法》第303条把聚众赌博、以赌博为业与开设赌场分别规定。区分一般娱乐、行政违法与刑事犯罪，不能从场所或游戏名称直接推出刑责。",
     "options": {
       "A": "打麻将",
@@ -5155,7 +5165,7 @@
     "platformQuestionNumber": 36,
     "platformSet": "place",
     "platformAnswer": "BCD",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-venues-37",
@@ -5170,7 +5180,7 @@
       "四实登记",
       "立法保障"
     ],
-    "explanation": "补充解析：学习通公布答案。按课程，准入、入住登记、财物保管和值班防范均属旅馆业治安管理环节。",
+    "explanation": "旅馆业治安管理包含准入、身份登记、财物保管和门卫值班等制度。",
     "detail": "四项分别覆盖准入、入住及持续运营。选全不是因为所有服务都算治安，而是这四项在课程的旅馆治安制度中各有独立功能。",
     "options": {
       "A": "开业审批制度",
@@ -5187,7 +5197,7 @@
     "platformQuestionNumber": 37,
     "platformSet": "place",
     "platformAnswer": "ABCD",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-venues-38",
@@ -5199,7 +5209,7 @@
     "question": "旧货业禁止收购 (        )。",
     "answer": "ABCD",
     "answerSource": "platform",
-    "explanation": "补充解析：学习通选 ABCD，记忆重点是禁止收购受专门监管的物品和来源不明物品。",
+    "explanation": "旧货收购须查明合法来源，不得收购法律禁止流通或来源不明的物品。",
     "detail": "不能把题目的“财物”二字读成所有财物均不得收购，也不要把旧货行业规则外推到所有合法流通的行业设备。",
     "originalQuestionNumber": 38,
     "options": {
@@ -5227,7 +5237,7 @@
     "platformQuestionNumber": 38,
     "platformSet": "place",
     "platformAnswer": "ABCD",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-venues-39",
@@ -5240,7 +5250,7 @@
     "tags": [
       "防范与处置重大安全风险事件"
     ],
-    "explanation": "补充解析：按学习通给分。实际活动的禁限带清单以具体公告和适用规则为准，不以本题替代。",
+    "explanation": "活动场所应依照安全规则核验禁止携带物品；具体限制以主办方依法公布并适用的规定为准。",
     "detail": "这是某练习所列清单，不是任意场地的全国统一禁限带表。实际以活动当次公告和依法要求为准。",
     "options": {
       "A": "酒类",
@@ -5257,7 +5267,12 @@
     "platformQuestionNumber": 39,
     "platformSet": "place",
     "platformAnswer": "ABC",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai",
+    "dispute": {
+      "headline": "学习通AI讲解与判分存在疑点",
+      "body": "活动场所应依照安全规则核验禁止携带物品；具体限制以主办方依法公布并适用的规定为准。",
+      "sources": []
+    }
   },
   {
     "id": "ps-venues-40",
@@ -5270,7 +5285,7 @@
     "tags": [
       "黄赌毒暗流"
     ],
-    "explanation": "补充解析：学习通公布答案。娱乐不能仅凭有少量财物输赢认定为赌博；C、D则涉及法律所列的赌博或提供条件情形。实际处理须结合营利目的、赌资和地方标准。",
+    "explanation": "正常亲属娱乐及少量财物输赢的娱乐不能一概认定赌博，与营利性提供条件或大额赌资区分。",
     "detail": "本题问“不能认定”，应判断行为实质，不只看是否亲属。实际区分娱乐与赌博还需结合营利性、赌资和地方执行标准。",
     "options": {
       "A": "不以营利为目的，亲属之间进行带有财物输赢的打麻将、玩扑克等娱乐活动",
@@ -5281,7 +5296,7 @@
     "platformQuestionNumber": 40,
     "platformSet": "place",
     "platformAnswer": "AB",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-venues-41",
@@ -5295,7 +5310,7 @@
       "空间与设备规范",
       "人员与日志管理"
     ],
-    "explanation": "补充解析：学习通公布答案。分别对应办法第9、11、19条；B混淆了营业日志与监控资料的留存要求。",
+    "explanation": "课程要求场所设施合规、从业人员实名登记；视频监控和营业日志的保存时限分别适用规范。",
     "detail": "四项横跨场所设施和人员登记。复习时把“日志”“影像资料”记为不同资料，不给它们统一套一个保存期。",
     "options": {
       "A": "歌舞娱乐场所营业时间内，场所包厢、包间门窗透明玻璃",
@@ -5306,7 +5321,12 @@
     "platformQuestionNumber": 41,
     "platformSet": "place",
     "platformAnswer": "ACD",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai",
+    "dispute": {
+      "headline": "学习通AI讲解与判分存在疑点",
+      "body": "课程要求场所设施合规、从业人员实名登记；视频监控和营业日志的保存时限分别适用规范。",
+      "sources": []
+    }
   },
   {
     "id": "ps-venues-42",
@@ -5317,7 +5337,7 @@
     "originalQuestionNumber": 42,
     "type": "multiple",
     "tags": [],
-    "explanation": "补充解析：学习通公布答案。前三项是这一章的公共秩序管理范围；户政是并列的管理领域。",
+    "explanation": "公共秩序管理包括公共场所、特种行业及大型活动安全管理；户政管理单列。",
     "detail": "这里问的是教材的模块边界，不能因为户政也由公安管理，就把它并入公共秩序管理这一章。",
     "options": {
       "A": "公共场所管理",
@@ -5334,7 +5354,7 @@
     "platformQuestionNumber": 42,
     "platformSet": "place",
     "platformAnswer": "ABC",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-venues-43",
@@ -5350,7 +5370,7 @@
       "环境复杂隐患交织",
       "特种行业的风险特征"
     ],
-    "explanation": "补充解析：学习通公布答案。本题考宣传教育的目标，既防侵财风险，也防火灾、爆炸及其他治安灾害事故。",
+    "explanation": "公共场所防范教育涵盖防盗、防火及各类治安安全事故预防。",
     "detail": "教材把防侵财风险和防灾害风险并列。不是只围绕盗窃开展宣传，也不是以宣传代替制度、检查和应急准备。",
     "options": {
       "A": "防盗",
@@ -5367,7 +5387,7 @@
     "platformQuestionNumber": 43,
     "platformSet": "place",
     "platformAnswer": "ABCD",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-venues-44",
@@ -5544,12 +5564,12 @@
     "tags": [
       "娱乐场所治安管理的法律依据"
     ],
-    "explanation": "补充解析：同部门人员有关的经营限制可及于配偶，按题设判断为对。",
+    "explanation": "娱乐场所管理条例对公安机关工作人员及其法定亲属参与相关经营规定了禁止范围。",
     "detail": "参照《娱乐场所管理条例》第4条。它针对在职相关人员及列明关系，既防止本人直接经营，也防止借近亲属变相参与。",
     "platformQuestionNumber": 51,
     "platformSet": "place",
     "platformAnswer": "对",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-venues-52",
@@ -5562,12 +5582,17 @@
     "tags": [
       "许可的动态管理与执法衔接"
     ],
-    "explanation": "补充解析：把申请变更和重新申请混成一件事。",
+    "explanation": "仅变更活动时间通常应事先向原作出许可决定的公安机关申请变更；变更地点、内容或扩大规模与重新申请许可区分。AI回复与判分矛盾。",
     "detail": "原许可的时间变更，应事先向原许可公安机关申请变更；地点、内容改变或扩大规模才需重新申请。《大型群众性活动安全管理条例》第15条是本题依据。",
     "platformQuestionNumber": 52,
     "platformSet": "place",
     "platformAnswer": "错",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai",
+    "dispute": {
+      "headline": "学习通AI讲解与判分存在疑点",
+      "body": "仅变更活动时间通常应事先向原作出许可决定的公安机关申请变更；变更地点、内容或扩大规模与重新申请许可区分。AI回复与判分矛盾。",
+      "sources": []
+    }
   },
   {
     "id": "ps-venues-53",
@@ -5578,12 +5603,12 @@
     "originalQuestionNumber": 53,
     "type": "judge",
     "tags": [],
-    "explanation": "补充解析：按规定报告是经营者风险管理职责。",
+    "explanation": "寄递中发现可疑危险物品，应停止非专业操作、远离危险、保护人员安全并报告公安等专业力量。",
     "detail": "“妥善处置”不是授予经营者自行拆查、搬弄或销毁的权力。发现风险应遵守应急规范，避免接触，并及时报有权部门。",
     "platformQuestionNumber": 53,
     "platformSet": "place",
     "platformAnswer": "对",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-venues-54",
@@ -5596,12 +5621,17 @@
     "tags": [
       "典当业防销赃三项制度"
     ],
-    "explanation": "补充解析：把公安监管混成了公安特种行业许可。",
+    "explanation": "课程按典当业相关许可改革口径判错；不同历史阶段许可制度有变化，AI回复又称必须申领，需核对政策版本，不当作现行规定。",
     "detail": "典当经营准入与治安监管可以分属不同机关。不能用旧版教材里出现的许可名称替代现行行业管理程序。",
     "platformQuestionNumber": 54,
     "platformSet": "place",
     "platformAnswer": "错",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai",
+    "dispute": {
+      "headline": "学习通AI讲解与判分存在疑点",
+      "body": "课程按典当业相关许可改革口径判错；不同历史阶段许可制度有变化，AI回复又称必须申领，需核对政策版本，不当作现行规定。",
+      "sources": []
+    }
   },
   {
     "id": "ps-venues-55",
@@ -5614,12 +5644,12 @@
     "tags": [
       "典当业防销赃三项制度"
     ],
-    "explanation": "补充解析：学习通认可核实出当人身份。",
+    "explanation": "典当业务依法核实出当人身份以及当物合法来源，注意个人信息保护。",
     "detail": "题意是查验证件而不是只凭口述确认。居民身份证是常见证件；不要把题目理解为现行规则排除其他有效身份证件。",
     "platformQuestionNumber": 55,
     "platformSet": "place",
     "platformAnswer": "对",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-venues-56",
@@ -5632,12 +5662,12 @@
     "tags": [
       "流动枢纽与印章安全"
     ],
-    "explanation": "补充解析：经营者仍依法接受治安监督。",
+    "explanation": "公章刻制属于依法纳入治安管理的行业，应接受法定监督。",
     "detail": "公章的公信力要求有相应监管。即使许可、备案等具体程序调整，也不能由此推出公安治安监督一并取消。",
     "platformQuestionNumber": 56,
     "platformSet": "place",
     "platformAnswer": "对",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-venues-57",
@@ -5648,12 +5678,12 @@
     "originalQuestionNumber": 57,
     "type": "judge",
     "tags": [],
-    "explanation": "补充解析：存在危险不等于负责人可立即被拘留。",
+    "explanation": "活动存在安全事故危险，应依法责令整改、停止等；对人员采取拘留须另有法定条件和程序，不能直接拘留。",
     "detail": "先区分停止活动等风险处置与对人的治安处罚。对直接主管人员等作出拘留，仍要满足法律规定的事实、情节和程序。",
     "platformQuestionNumber": 57,
     "platformSet": "place",
     "platformAnswer": "错",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-venues-58",
@@ -5664,12 +5694,17 @@
     "originalQuestionNumber": 58,
     "type": "judge",
     "tags": [],
-    "explanation": "补充解析：题干省略了构成和处罚条件。",
+    "explanation": "场所违规应依法责令改正，处罚还须满足法定条件；题干未列明完整前提，不能直接套用拘留。",
     "detail": "场所违反安全规定并不是拘留的充分条件。区分安全整改措施与行政处罚决定，不能把处罚当作可以立即自动套用的结果。",
     "platformQuestionNumber": 58,
     "platformSet": "place",
     "platformAnswer": "错",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai",
+    "dispute": {
+      "headline": "学习通AI讲解与判分存在疑点",
+      "body": "场所违规应依法责令改正，处罚还须满足法定条件；题干未列明完整前提，不能直接套用拘留。",
+      "sources": []
+    }
   },
   {
     "id": "ps-venues-59",
@@ -5680,12 +5715,12 @@
     "originalQuestionNumber": 59,
     "type": "judge",
     "tags": [],
-    "explanation": "补充解析：按题引第19条确有实施技术管理措施的义务。",
+    "explanation": "互联网上网服务营业场所应依法实施有关经营、安全管理措施。",
     "detail": "不要把技术措施理解为已经完成全部治安义务。该条还要求建立场内巡查制度；技术管理与日常管理是并列要求。",
     "platformQuestionNumber": 59,
     "platformSet": "place",
     "platformAnswer": "对",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-venues-60",
@@ -5696,12 +5731,12 @@
     "originalQuestionNumber": 60,
     "type": "judge",
     "tags": [],
-    "explanation": "补充解析：按课程，事前宣传属于基础性防范。",
+    "explanation": "治安宣传帮助交通场所公众了解秩序和安全规范，是防范工作的重要基础。",
     "detail": "宣传帮助旅客了解秩序规则、求助渠道和风险，不等于宣传到位就可免除现场管理，也不能将其理解为行政处罚的法律前提。",
     "platformQuestionNumber": 60,
     "platformSet": "place",
     "platformAnswer": "对",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-venues-61",
@@ -5714,12 +5749,17 @@
     "tags": [
       "准入关口"
     ],
-    "explanation": "补充解析：题目把经营登记和公安行业许可顺序写反。",
+    "explanation": "平台按先办营业执照、后办理旅馆业特种行业许可的课程口径判错，具体依现行事项清单。",
     "detail": "依本题先照后证口径，先依法登记领取营业执照，再办理相应行业许可。先有营业执照也不表示可未取得必要许可就营业。",
     "platformQuestionNumber": 61,
     "platformSet": "place",
     "platformAnswer": "错",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai",
+    "dispute": {
+      "headline": "学习通AI讲解与判分存在疑点",
+      "body": "平台按先办营业执照、后办理旅馆业特种行业许可的课程口径判错，具体依现行事项清单。",
+      "sources": []
+    }
   },
   {
     "id": "ps-venues-62",
@@ -5731,7 +5771,7 @@
     "question": "王某向公安机关申请旅馆业特种行业许可证，公安机关在接收材料时发现王某提供的均是虚假材料，公安机关直接决定不予受理并给予王某警告，且一年内不得再次申请该行政许可。",
     "answer": "错",
     "answerSource": "platform",
-    "explanation": "补充解析：学习通判错。行政许可申请造假时，不予受理或不予许可、给予警告，与一年内不得再次申请，是不同层次的条件。",
+    "explanation": "提供虚假材料申请许可的处理与限制再次申请的期限有法定适用条件；题干未区分许可事项是否直接关系公共安全等，不能一概而论。",
     "detail": "《行政许可法》第78条对直接关系公共安全、人身健康、生命财产安全的事项，才设置一年限制。题面不能省略这一法律要件；具体许可定性还需结合事项依据，并非绝对不适用。",
     "originalQuestionNumber": 62,
     "dispute": {
@@ -5747,7 +5787,7 @@
     "platformQuestionNumber": 62,
     "platformSet": "place",
     "platformAnswer": "错",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-venues-63",
@@ -5758,12 +5798,12 @@
     "originalQuestionNumber": 63,
     "type": "judge",
     "tags": [],
-    "explanation": "补充解析：按教材属于医院治安协作机制。",
+    "explanation": "相关意见强调医院警务与治安保卫力量协作，维护正常医疗秩序。",
     "detail": "警务室与院内保卫部门联合办公是协作，不是职责相互取代。现场各主体依自身权限履行治安、保卫和医疗职责。",
     "platformQuestionNumber": 63,
     "platformSet": "place",
     "platformAnswer": "对",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-venues-64",
@@ -5774,12 +5814,12 @@
     "originalQuestionNumber": 64,
     "type": "judge",
     "tags": [],
-    "explanation": "补充解析：“根据需要和可能”是判断成立的限定。",
+    "explanation": "商品交易场所可依法依需求配置基层治安服务力量，保障公共安全。",
     "detail": "是否设点应结合市场规模和管理需要。课程说明可配置，不等于每个交易场所都必设派出所或岗亭。",
     "platformQuestionNumber": 64,
     "platformSet": "place",
     "platformAnswer": "对",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-venues-65",
@@ -5790,12 +5830,12 @@
     "originalQuestionNumber": 65,
     "type": "judge",
     "tags": [],
-    "explanation": "补充解析：题干列出的是课程概括的综合治理原则。",
+    "explanation": "水上治安管理强调防治结合、依法治理、属地及部门协调。",
     "detail": "“打防并举”讲治理方法，“属地管理、条块结合”讲责任协调；不能只记执法打击，漏掉隐患治理和部门协作。",
     "platformQuestionNumber": 65,
     "platformSet": "place",
     "platformAnswer": "对",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "hh-01",
