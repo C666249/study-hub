@@ -160,3 +160,7 @@ Android 壳 1.2.13 新增原生可视区所有权握手：IME 回调可传第四
 - 同日第三批：案件查处1–45题逐题补充四项理由，27题新增旁注；保留学习通原判及已有争议，听证金额差异另注明新旧法。核对依据：既有网页AI摘要、公安部《公安机关办理行政案件程序规定》（2020修正，https://www.nia.gov.cn/n741440/n741587/n1316094/n1459238/c1460750/content.html）、行政处罚法（2021修订，https://www.miit.gov.cn/zwgk/zcwj/flfg/art/2022/art_76d37c09bd594d67b80ec2aa6fababcc.html）、治安管理处罚法（2025修订，https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_8a1c722747214869b28c0ad7a0f8bb7a.html）。独立补充标为参考复核，不冒充教师原文；涉及版本或证据不足之处注明限度。
 
 - 同日第四批：案件查处46–90题中42道提供逐项理由，23题新增法律区别旁注；52、56、69题涉及具体强制手段或危险物品情形，只保留原题原判分及既有法治安全概念，不补具体操作解释。核对依据延续第三批法规，禁毒相关仅解释既有法定分类和权利保障（https://jyj.beijing.gov.cn/flfg/flfg/201912/t20191211_1055270.html）。
+
+- 2026-12-25：场所管理及户政补充23道逐项理由（独立依据标记），10题精确旁注。保留题干、原判分及争议；现场安检设备、具体操作4题暂不扩展。法规核对：[大型群众性活动安全管理条例](https://xzfg.moj.gov.cn/front/law/detail?LawID=204)、[娱乐场所管理条例](https://xzfg.moj.gov.cn/mobile/law/detail?LawID=1536)、[娱乐场所治安管理办法](https://www.moj.gov.cn/pub/sfbgw/flfggz/flfggzbmgz/200808/t20080825_144605.html)、[2025年修订治安管理处罚法](https://www.spp.gov.cn/spp/tt/202506/t20250627_699858.shtml)。
+
+- 2026-12-25：应急管理与危险物品管理安全法治概念24题逐项理由，9题精确旁注。按[2024年修订突发事件应对法](https://www.yixing.gov.cn/doc/2024/10/09/1260998.shtml)、[2025年国家突发事件总体应急预案](https://app.www.gov.cn/govdata/gov/202502/25/524896/article.html)及[2025年治安管理处罚法](https://www.spp.gov.cn/spp/tt/202506/t20250627_699858.shtml)区分法律版本、分类、信息公开、应急责任及权利保障。无可靠细分解释及具体危害操作题保留原判分、已有解析，不编造逐项理由。

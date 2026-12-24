@@ -2839,7 +2839,14 @@
     },
     "platformAnswer": "B",
     "explanation": "交通事故属于事故灾难；经济安全、恐怖袭击及涉外社会安全突发事件属于社会安全事件范畴。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "课程将危及经济安全的突发事件归入社会安全类。",
+      "B": "交通事故通常为事故灾难，不属本题所问社会安全类型。",
+      "C": "课程按社会安全事件分类。",
+      "D": "涉外事件如具有社会安全性质可归入本类，并非所有涉外事件均属此类。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-emergency-02",
@@ -2861,7 +2868,14 @@
     },
     "platformAnswer": "D",
     "explanation": "突发事件信息发布应及时、准确，避免刺激性表述并及时纠正偏差；不宜以择时为由延迟发布。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "已有不实、不完整消息应及时澄清，有助于公众获得准确信息。",
+      "B": "准确客观的表达有助于避免无谓恐慌，应避免耸动传播。",
+      "C": "有权机关应协调发布口径，但统一口径不等于隐瞒。",
+      "D": "任意拖延发布与法定及时公开原则相违背，故选D。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-emergency-03",
@@ -2881,7 +2895,14 @@
     },
     "platformAnswer": "B",
     "explanation": "扩张性是信息传递引发模仿、扩散至其他区域；其余选项主要表现为事件性质或严重程度变化。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "主要表现为原有事件性质发生改变，不是题问跨区域扩散特点。",
+      "B": "例子体现由信息传播影响其他地区的扩张现象。",
+      "C": "主要是原事件性质及危害变化。",
+      "D": "主要体现事态严重程度和性质的变化，不是该题所定义的信息扩张。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-emergency-04",
@@ -2903,7 +2924,14 @@
     },
     "platformAnswer": "B",
     "explanation": "化学品洗消属于专业力量的职责，先期处置重在保护人员、报告情况及协调专业救援。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "保护人员安全并避免围观者进入危险区域属于公共安全职责。",
+      "B": "危险物质处置须交由有资质的专业救援人员，不应由无专业保障者进行。",
+      "C": "报告有关情况有助于专业救援及时获得支持。",
+      "D": "保护公众和协调救援属于先期应对的概括性职责。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-emergency-05",
@@ -2930,7 +2958,14 @@
       "headline": "平台答案与公众安全原则存在冲突",
       "body": "平台选B照常判分，但不应当把它当作人员拥挤现场的实际处置指引；应优先保障生命、疏导和依法协调暂停演出。",
       "sources": []
-    }
+    },
+    "optionAnalysis": {
+      "A": "人员拥挤本身就可能危及生命安全，不需要存在相向人流这一条件。",
+      "B": "平台判B，但在拥挤环境引发恐慌可能危及群众；不得把该选项当作正确的安全指导。",
+      "C": "减少拥挤、及时停止造成风险的活动是本情境更符合安全原则的方向。",
+      "D": "承办者承担责任不排除政府及公安机关依法监督保护公众。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-emergency-06",
@@ -2952,7 +2987,14 @@
     },
     "platformAnswer": "C",
     "explanation": "专业抢险由具备资质的救援力量实施；民警先期处置应避免进入无安全保障的危险区域。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "及时报告事故信息是协调有资质救援力量的基础。",
+      "B": "保障群众远离危险、保护生命属于公共安全目标。",
+      "C": "专业事故处置须交由有资质、具备安全保障的专业人员，非普通民警职责。",
+      "D": "保障公共秩序和专业救援进入属于公共安全协助职责。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-emergency-07",
@@ -2979,7 +3021,14 @@
       "headline": "选项语义存在争议",
       "body": "平台选B；是否错误需要结合采访区域设置、现场秩序和信息发布权限，题干信息不足。",
       "sources": []
-    }
+    },
+    "optionAnalysis": {
+      "A": "优先保障应急职责可以合理，但不应妨碍依法开展的新闻采访。",
+      "B": "平台选B；合理引导到采访区域本身并不当然错误，题干没有足够条件。",
+      "C": "依法维护安全秩序与尊重采访权应兼顾，不能以记者身份无故限制。",
+      "D": "对媒体发布进展应由有权主体按规则负责，个人未经授权不能任意发布。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-emergency-08",
@@ -3030,7 +3079,14 @@
     },
     "platformAnswer": "A",
     "explanation": "人力与装备均是应急处置能力的重要因素，不能简单把装备置于次要地位。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "人力与装备、资源保障均重要，不能一概把装备置为次要。",
+      "B": "课程认为科学技术与装备对现代应急能力具有重要支撑作用。",
+      "C": "本项强调技术创新对处置能力的促进，课程按此判定。",
+      "D": "科技能够推动组织协调与管理机制改进，符合课件观点。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-emergency-10",
@@ -3057,7 +3113,14 @@
       "headline": "新旧突发事件应对法",
       "body": "平台按2007年首次颁布实施，2024年已修订。现行版本与首次颁布时间应区分。",
       "sources": []
-    }
+    },
+    "optionAnalysis": {
+      "A": "1997不是本法首次通过、施行的年份。",
+      "B": "2003不是本法首次通过、施行年份。",
+      "C": "本法2007年首次制定施行，2024年修订，题目所称现行需区分。",
+      "D": "2009不是本法首次通过、施行年份。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-emergency-11",
@@ -3079,7 +3142,14 @@
     },
     "platformAnswer": "A",
     "explanation": "森林草原火灾在课程的突发事件分类中列入自然灾害。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "课程总体分类将森林草原火灾归入自然灾害。",
+      "B": "事故灾难通常指生产安全、交通运输等事故，题库按自然灾害分类。",
+      "C": "公共卫生事件涉及群体健康威胁，与本题分类不同。",
+      "D": "社会安全事件为另一类突发事件，不能仅因存在公共危害就归入该类。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-emergency-12",
@@ -3101,7 +3171,14 @@
     },
     "platformAnswer": "D",
     "explanation": "欠薪纠纷应依法保护各方权利，由有关部门协调处理并维护公共秩序，不能仅凭聚集行为直接套用强制措施。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "欠薪诉求本身不自动构成违法行为，对个人限制权利须有独立法定依据。",
+      "B": "交通受影响并不能直接证明所有表达诉求者违法，仍应依法认定个案事实。",
+      "C": "不能只根据人员聚集情况推定满足强制措施的法定条件。",
+      "D": "按题意由有关部门依法协调解决欠薪纠纷，同时保护合法权益、维护秩序。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-emergency-13",
@@ -3123,10 +3200,22 @@
     "explanation": "平台判分C，但AI引用的条款指向旧法第25条（选项B）；需按教材和法律版本核实，不强行解释。",
     "analysisSource": "learningpass-ai",
     "dispute": {
-      "headline": "学习通AI讲解与判分存在疑点",
-      "body": "平台判分C，但AI引用的条款指向旧法第25条（选项B）；需按教材和法律版本核实，不强行解释。",
-      "sources": []
-    }
+      "headline": "新旧法条号不同",
+      "body": "平台C符合2025年修订、2026年施行的治安管理处罚法第29条；旧法第25条对应平台AI讲解。保留平台C，区分适用日期。",
+      "sources": [
+        {
+          "label": "2025年修订治安管理处罚法",
+          "url": "https://www.spp.gov.cn/spp/tt/202506/t20250627_699858.shtml"
+        }
+      ]
+    },
+    "optionAnalysis": {
+      "A": "第24条不对应题问的故意散布谣言条款。",
+      "B": "旧法第25条涉及该违法行为，课程AI讲解所使用的是旧版本。",
+      "C": "2025年修订法第29条调整了条号，平台C与现行法相符；旧解析引25条系版本差异。",
+      "D": "第30条不是题问现行条文。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-emergency-14",
@@ -3148,7 +3237,14 @@
     },
     "platformAnswer": "A",
     "explanation": "现场秩序维护是公安机关的职责之一，应急部门并非唯一负责主体。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "应急管理部门负责统筹相关职责，公安机关依法承担公共秩序维护，不能混淆。",
+      "B": "维护公众安全秩序是重大事件应对的重要目标。",
+      "C": "稳定安全秩序有助于专业救援及保护公众。",
+      "D": "保障交通秩序也属于应急公共安全协调内容。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-emergency-15",
@@ -3212,7 +3308,24 @@
     },
     "platformAnswer": "C",
     "explanation": "按社会危害程度、影响范围等分为特别重大、重大、较大、一般四级，特别规定从其规定。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "“巨大”不是法定等级名称。",
+      "B": "“特大”并非法定第一级的完整名称，应为特别重大。",
+      "C": "2024年修订法第3条规定上述四级，适用范围为自然灾害、事故灾难及公共卫生事件。",
+      "D": "法定等级的名称及顺序不符合该条规定。"
+    },
+    "optionAnalysisSource": "reference-review",
+    "dispute": {
+      "headline": "四级规定适用范围",
+      "body": "2024年修订法第3条的四级规定明确针对自然灾害、事故灾难和公共卫生事件，不能直接套用所有社会安全事件。本题仍选C。",
+      "sources": [
+        {
+          "label": "2024年修订突发事件应对法",
+          "url": "https://www.yixing.gov.cn/doc/2024/10/09/1260998.shtml"
+        }
+      ]
+    }
   },
   {
     "id": "ps-emergency-18",
@@ -3232,7 +3345,14 @@
     },
     "platformAnswer": "B",
     "explanation": "应急处置结束、危险因素消除后，现场应急指挥机构依法撤销。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "威胁消除、应急结束后，现场临时指挥机构不应继续无依据保留。",
+      "B": "国家总体应急预案规定应急结束后，已设立的现场指挥机构及时撤销。",
+      "C": "出现新危险因素才须依法判断是否启动或调整响应，不因结束而自动升级。",
+      "D": "预案采用的规范用词是撤销现场应急指挥机构。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-emergency-19",
@@ -3298,7 +3418,14 @@
     },
     "platformAnswer": "ABD",
     "explanation": "信息发布用于辟谣、体现责任和提供公众安全教育，不应以转移视线为目的。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "及时准确公开信息可减少不实消息的传播，也便于澄清。",
+      "B": "依法回应公众知情需要是政府责任的体现。",
+      "C": "信息公开不应被用来掩盖事实或转移公众视线。",
+      "D": "风险警示与公共安全教育有助于公众采取适当保护措施。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-emergency-22",
@@ -3349,7 +3476,14 @@
     },
     "platformAnswer": "ABC",
     "explanation": "科技装备、保障工作及体制机制都是处置能力的重要基础，不能将装备简单归为次要。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "课程强调技术与装备对现代应急工作的支撑作用。",
+      "B": "人员、物资和协同保障影响整体应急能力。",
+      "C": "技术创新有助于信息共享及组织管理机制改进。",
+      "D": "不能把装备与保障简单置于次要地位，人员能力与资源保障相互依赖。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-emergency-24",
@@ -3371,7 +3505,14 @@
     },
     "platformAnswer": "ACD",
     "explanation": "应急管理体系需要不同职责力量协作，公安机关应急职责并未因部门改革消失；不是所有单位都须组建专业队伍。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "组织专业救援队伍须根据法定职责、风险与资质决定，并非所有单位普遍适用。",
+      "B": "依法有序的志愿服务可发挥辅助力量，须遵守职责和培训要求。",
+      "C": "应急管理部门改革不是公安机关法定应急职责消失的依据。",
+      "D": "公安机关依法承担相关公共安全职责，不能一概排除在专业应急力量之外。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-emergency-25",
@@ -3395,7 +3536,14 @@
     },
     "platformAnswer": "ACD",
     "explanation": "依法维持秩序、保护生命、提供必要救助并制止违法行为；未经授权不自行对外发布信息。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "生命救助是重要职责，具备相应能力时依法提供必要急救并联系医疗力量。",
+      "B": "信息发布由有权机关负责，不能由现场个人任意对外发布进展。",
+      "C": "维护公共安全及秩序属于公安机关法定职责。",
+      "D": "依法预防、制止违法行为属于法定职责。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-emergency-26",
@@ -3420,7 +3568,14 @@
       "headline": "预警不等于自动限制权利",
       "body": "平台ABCD；C项涉及限制人身或经营的措施，必须具备独立法定依据，不能由预警自动推出。",
       "sources": []
-    }
+    },
+    "optionAnalysis": {
+      "A": "组织信息收集、报告和按预案开展应对属于法定预警措施。",
+      "B": "公开预警信息和公众反馈渠道是依法保障知情及防范风险的措施。",
+      "C": "平台也选C，但限制人身自由、经营活动需有独立法律依据和法定程序，并非警报自动授权。",
+      "D": "为专业救援做好人员、物资准备属于依法开展的应急保障。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-emergency-27",
@@ -3494,7 +3649,14 @@
     },
     "platformAnswer": "ABCD",
     "explanation": "突发事件具有突发性、危险性、不确定性、紧迫性四个核心特征。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "事件可能突然发生，应做好预防与应急准备。",
+      "B": "可能造成严重危害是必须应对的重要原因。",
+      "C": "事件演进、影响范围及风险会变化，具有不确定性。",
+      "D": "为保护生命安全需及时作出应对，具有紧迫性。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-emergency-30",
@@ -3516,7 +3678,14 @@
     },
     "platformAnswer": "ABCD",
     "explanation": "应急处置目标涵盖防止危害扩大、保护现场、救助被害人和创造恢复条件。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "防止危害继续扩大是应急处置的一项总体目标。",
+      "B": "依法保护现场及证据，为后续查明原因提供基础。",
+      "C": "保护生命、救助受到损害的人员是首要安全目标。",
+      "D": "降低损害并为后续恢复、重建创造条件属于整体应急目标。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-emergency-31",
@@ -4068,7 +4237,14 @@
     },
     "platformAnswer": "D",
     "explanation": "武力使用应符合必要性和法定条件，条件消失必须停止。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "武力是否合法须依法判断实际威胁与必要性，不能只根据行为称谓自动认定。",
+      "B": "必须根据法定条件判断，不能仅凭推测认定使用武力的合法性。",
+      "C": "法律要求武力使用与实际危险相称，不能把某种行为名称当作自动许可。",
+      "D": "威胁已消失时应停止武力使用，并依法保障伤者得到救助。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-danger-12",
@@ -4319,7 +4495,14 @@
     "platformQuestionNumber": 20,
     "platformSet": "danger",
     "platformAnswer": "C",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "国务院公安部门具有全国性监管职责，但题目不是问唯一主管主体。",
+      "B": "监督职责并非限于市级以上机关。",
+      "C": "题据考查依法开展安全监管的法定主体范围，选C。",
+      "D": "省级机关并非唯一拥有该法定监督职权的主体。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-danger-21",
@@ -5161,7 +5344,14 @@
     "platformQuestionNumber": 10,
     "platformSet": "place",
     "platformAnswer": "A",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "企业作为承办主体，面向公众且达到条例第2条规定规模，原则上须申请许可。",
+      "B": "本题按政府直接举办的特殊规则判分；仅有政府牵头并不当然等于直接举办。",
+      "C": "课程将国家庆典按政府直接举办的特别规则处理，不适用普通企业申请模式。",
+      "D": "课程将该展销会按政府直接举办处理；实际要核实举办主体。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-venues-11",
@@ -5425,7 +5615,14 @@
     "platformQuestionNumber": 18,
     "platformSet": "place",
     "platformAnswer": "B",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "县级公安机关负责一般较小规模的许可，不能套用于本题规模。",
+      "B": "条例第12条按设区的市级、直辖市公安机关确定该规模许可主体。",
+      "C": "省级机关不是条例第12条普通规模分级所列主体。",
+      "D": "跨省举办才适用国务院公安部门的特别管辖，题干未给该情形。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-venues-19",
@@ -5537,7 +5734,14 @@
     "platformQuestionNumber": 22,
     "platformSet": "place",
     "platformAnswer": "A",
-    "analysisSource": "platform"
+    "analysisSource": "platform",
+    "optionAnalysis": {
+      "A": "2025年修订法第38条第一档对应此项，题干后半句却沿用旧法数字。",
+      "B": "新法第一档罚款上限不是800元。",
+      "C": "新法该档并非十日以下拘留，罚款额度也不同。",
+      "D": "拘留幅度与题目所问的第一档不符。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-venues-23",
@@ -5628,7 +5832,14 @@
     "platformQuestionNumber": 26,
     "platformSet": "place",
     "platformAnswer": "C",
-    "analysisSource": "platform"
+    "analysisSource": "platform",
+    "optionAnalysis": {
+      "A": "800人未达到条例第2条规定的规模。",
+      "B": "单位内部比赛并非题设面向社会公众的活动。",
+      "C": "面向公众的演唱会且达到相应规模，属于条例列举类型。",
+      "D": "集会游行适用专门法律，不能直接归入该条例的许可类型。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-venues-27",
@@ -5652,7 +5863,14 @@
     "platformQuestionNumber": 27,
     "platformSet": "place",
     "platformAnswer": "B",
-    "analysisSource": "platform"
+    "analysisSource": "platform",
+    "optionAnalysis": {
+      "A": "属于县级机关的普通分级范围，5000人边界按平台及条例第12条口径判B。",
+      "B": "符合设区的市级或直辖市公安机关的规模规则。",
+      "C": "3000不是本条例所设分级界线。",
+      "D": "条例规定的这一分级界线不是3000人。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-venues-28",
@@ -5676,7 +5894,14 @@
     "platformQuestionNumber": 28,
     "platformSet": "place",
     "platformAnswer": "A",
-    "analysisSource": "platform"
+    "analysisSource": "platform",
+    "optionAnalysis": {
+      "A": "企业举办公众演唱会达到法定规模，适用普通许可规则。",
+      "B": "课程按政府直接举办特例处理，现实中需核实是否直接举办。",
+      "C": "按国家庆典这一政府直接举办情形，不适用普通许可。",
+      "D": "题据假定政府直接举办；政府仅牵头或指导不能当然免许可。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-venues-29",
@@ -5699,7 +5924,14 @@
     "platformQuestionNumber": 29,
     "platformSet": "place",
     "platformAnswer": "A",
-    "analysisSource": "platform"
+    "analysisSource": "platform",
+    "optionAnalysis": {
+      "A": "条例第14条规定受理后七日内审查；是受理日而非活动举办日。",
+      "B": "10日不是该程序的审查期限。",
+      "C": "15日不是该许可审查期限，须与提前申请期限区分。",
+      "D": "30日不符合条例第14条的特别规定。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-venues-30",
@@ -5720,7 +5952,14 @@
     "platformQuestionNumber": 30,
     "platformSet": "place",
     "platformAnswer": "D",
-    "analysisSource": "platform"
+    "analysisSource": "platform",
+    "optionAnalysis": {
+      "A": "第30条基数为小面积场所，不能直接套到800平方米。",
+      "B": "应按面积依法增加配置，3名不符合课程计算口径。",
+      "C": "4名少计了按题设面积所需的增配。",
+      "D": "按该条以200平方米为基数，题设800平方米计算结果为5。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-venues-31",
@@ -5752,7 +5991,14 @@
     "platformQuestionNumber": 31,
     "platformSet": "place",
     "platformAnswer": "B",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "题据第28条所列禁入期并非三至六个月。",
+      "B": "六个月至一年是可以另行责令的期限，并非拘留后自动发生。",
+      "C": "违反已经作出的禁入决定应另依法处理，选项拘留期限不符。",
+      "D": "此项罚款额度与题目采用的2025年修订法不一致。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-venues-32",
@@ -5773,7 +6019,14 @@
     "platformQuestionNumber": 32,
     "platformSet": "place",
     "platformAnswer": "C",
-    "analysisSource": "platform"
+    "analysisSource": "platform",
+    "optionAnalysis": {
+      "A": "教材所引第8条关于室内物品高度的规定不是1米。",
+      "B": "该项门窗表述与教材所据条款不符。",
+      "C": "符合课程所据场所设施规范的高度要求。",
+      "D": "此项不是该条款所列门窗透明材质要求。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-venues-33",
@@ -5794,7 +6047,14 @@
     "platformQuestionNumber": 33,
     "platformSet": "place",
     "platformAnswer": "C",
-    "analysisSource": "platform"
+    "analysisSource": "platform",
+    "optionAnalysis": {
+      "A": "及时发现并化解民间矛盾属于预防性管理，符合题意中的正确做法。",
+      "B": "业务和法律培训有助于合法、妥善调解，属于预防职责。",
+      "C": "惩治违法犯罪与提前排查化解矛盾并非同一概念，且景区机构不能替代法定执法机关，故选C。",
+      "D": "课程将信息沟通与风险早发现列为预防性工作。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-venues-34",
@@ -5817,7 +6077,14 @@
     "platformQuestionNumber": 34,
     "platformSet": "place",
     "platformAnswer": "C",
-    "analysisSource": "platform"
+    "analysisSource": "platform",
+    "optionAnalysis": {
+      "A": "应依法配备专业保安，不能以任意兼职人员代替。",
+      "B": "营业日志与监控资料属于不同资料，选项把日志留存期限写错。",
+      "C": "符合课程关于场所设施合规的要求。",
+      "D": "该项把监控资料和营业日志的法定期限混淆。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-venues-35",
@@ -5869,7 +6136,14 @@
     "platformQuestionNumber": 36,
     "platformSet": "place",
     "platformAnswer": "BCD",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "正常棋牌娱乐本身不构成赌博犯罪。",
+      "B": "以营利为目的且达到刑法规定条件的聚众赌博可能构成赌博罪。",
+      "C": "以赌博为业且符合刑法第303条要件，依法追究刑事责任。",
+      "D": "开设赌场由刑法第303条单独规定，须依法认定构成要件。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-venues-37",
@@ -6000,7 +6274,14 @@
     "platformQuestionNumber": 40,
     "platformSet": "place",
     "platformAnswer": "AB",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "题据为非营利的亲属娱乐，不能仅凭财物输赢定为赌博。",
+      "B": "少量财物输赢的合法娱乐需按实质判断，不当然属赌博。",
+      "C": "营利性提供赌博条件属于依法查处的行为，非本题正常娱乐。",
+      "D": "赌资较大的赌博参与行为须依法认定，与普通少量娱乐不同。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-venues-41",
@@ -6030,7 +6311,14 @@
       "headline": "学习通AI讲解与判分存在疑点",
       "body": "课程要求场所设施合规、从业人员实名登记；视频监控和营业日志的保存时限分别适用规范。",
       "sources": []
-    }
+    },
+    "optionAnalysis": {
+      "A": "按课程场所设施规则，门窗透明材质是该项规范要求。",
+      "B": "影像资料和营业日志依法适用不同留存规则，本项混淆。",
+      "C": "按课程所引办法，包厢、包间的照明设施须符合规定。",
+      "D": "人员实名登记有助于依法明确从业主体，属于法定管理义务。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-venues-42",
@@ -6119,7 +6407,14 @@
     "platformQuestionNumber": 44,
     "platformSet": "place",
     "platformAnswer": "ACD",
-    "analysisSource": "platform"
+    "analysisSource": "platform",
+    "optionAnalysis": {
+      "A": "场所及设施合规是场所管理者的法定责任。",
+      "B": "应急准备和组织演练在条例第7条属于承办者职责，不是第8条的场所管理者列项。",
+      "C": "场所管理者依法承担既有安全设施设备合规维护责任。",
+      "D": "条例第8条把必要停车场地及相关秩序纳入场所管理者职责。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-venues-45",
@@ -6142,7 +6437,14 @@
     "platformQuestionNumber": 45,
     "platformSet": "place",
     "platformAnswer": "ABC",
-    "analysisSource": "platform"
+    "analysisSource": "platform",
+    "optionAnalysis": {
+      "A": "国家机关工作人员依法受到经营参与限制。",
+      "B": "公安部门工作人员的配偶属于条例第4条列明的亲属。",
+      "C": "文化主管部门工作人员的兄弟属于条例所规定的近亲属范围。",
+      "D": "题设属于退休人员的姻亲，不能仅凭该事实断定适用在职工作人员亲属限制。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-venues-46",
@@ -6167,7 +6469,14 @@
     "platformQuestionNumber": 46,
     "platformSet": "place",
     "platformAnswer": "ABC",
-    "analysisSource": "platform"
+    "analysisSource": "platform",
+    "optionAnalysis": {
+      "A": "环境与安全条件符合规定是公共场所治安管理的内容。",
+      "B": "依法落实安全制度属于治安职责。",
+      "C": "人员合法从业以及相关安全义务属于治安管理内容。",
+      "D": "普通经营业务内容主要由对应业务主管部门监督，不等同治安部门职责。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-venues-47",
@@ -6190,7 +6499,14 @@
     "platformQuestionNumber": 47,
     "platformSet": "place",
     "platformAnswer": "ABC",
-    "analysisSource": "platform"
+    "analysisSource": "platform",
+    "optionAnalysis": {
+      "A": "依法维护公共场所秩序属于公安机关职责。",
+      "B": "依法说明相关规则有助于保障公共秩序及旅客合法权益。",
+      "C": "课程按依法传唤判分，限制人身自由仍须有法定依据、条件及程序。",
+      "D": "旅客住宿与餐饮服务主要由承运人等按相关规定承担，非公安机关一般职责。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-venues-48",
@@ -6213,7 +6529,14 @@
     "platformQuestionNumber": 48,
     "platformSet": "place",
     "platformAnswer": "ABD",
-    "analysisSource": "platform"
+    "analysisSource": "platform",
+    "optionAnalysis": {
+      "A": "基本活动信息属于条例第6条所列安全工作方案内容。",
+      "B": "安全工作岗位与责任安排属于法定方案要件。",
+      "C": "一般经营预算不是该条列举的安全工作方案独立要件。",
+      "D": "应急预案是保障参与人员安全的法定方案组成。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-venues-49",
@@ -6234,7 +6557,14 @@
     "platformQuestionNumber": 49,
     "platformSet": "place",
     "platformAnswer": "ABCD",
-    "analysisSource": "platform"
+    "analysisSource": "platform",
+    "optionAnalysis": {
+      "A": "强行进入场内属于第28条列举的违法类型，须符合扰乱秩序的法定条件。",
+      "B": "违反场所安全规定并扰乱活动秩序属于该条规范范围。",
+      "C": "该项涉及公共场所侮辱性行为，符合该条列举类型。",
+      "D": "妨害活动工作人员正常工作且符合条文要件的，属于该条列举。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-venues-50",
@@ -6255,7 +6585,14 @@
     "platformQuestionNumber": 50,
     "platformSet": "place",
     "platformAnswer": "ABCD",
-    "analysisSource": "platform"
+    "analysisSource": "platform",
+    "optionAnalysis": {
+      "A": "强行进入场内属于第28条列举的违法类型，须符合扰乱秩序的法定条件。",
+      "B": "违反场所安全规定并扰乱活动秩序属于该条规范范围。",
+      "C": "该项涉及公共场所侮辱性行为，符合该条列举类型。",
+      "D": "妨害活动工作人员正常工作且符合条文要件的，属于该条列举。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-venues-51",
@@ -7107,7 +7444,14 @@
     "platformQuestionNumber": 18,
     "platformSet": "hukou",
     "platformAnswer": "AB",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "符合跨省通办受理条件时可异地申领，须依据实际受理规则。",
+      "B": "申领时处于16至25周岁年龄段的证件法定有效期为10年；题干未写申领日，按平台出题时点判定。",
+      "C": "26至45周岁适用20年有效期，但不是平台假定的年龄段。",
+      "D": "符合异地受理要求时，户籍地并不是唯一受理地点。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "hh-19",
