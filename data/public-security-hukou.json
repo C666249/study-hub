@@ -3189,8 +3189,8 @@
       "D": "游艺用气步枪"
     },
     "platformAnswer": "D",
-    "explanation": "补充解析：本题考查枪支配置的法定许可类别；配置须取得授权，不构成个人自行配置的许可。",
-    "analysisSource": "supplement"
+    "explanation": "游艺设备经营需符合相应法定资质、安全规范，防范公共场所伤害。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-02",
@@ -3211,8 +3211,8 @@
       "D": "南昌市公安局"
     },
     "platformAnswer": "A",
-    "explanation": "补充解析：枪支运输实行法定许可制度，题库以运达地主管机关为判断依据。",
-    "analysisSource": "supplement"
+    "explanation": "枪支运输属于依法审批事项，须由有法定管辖权的机关办理。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-03",
@@ -3228,7 +3228,7 @@
       "爆炸物品运输的审批",
       "爆炸物品使用的审批"
     ],
-    "explanation": "补充解析：学习通给A。题目只考第4条区分的行业主管部门与公安机关的法定职权，不涉及申请或操作流程。",
+    "explanation": "民用爆炸物品不同业务许可由不同法定主管部门分工负责，不能一概归公安机关。",
     "detail": "只辨认行业主管和公共安全监管的法定职责边界，不把机构分工当作申领或作业指南。",
     "options": {
       "A": "《民用爆炸物品生产许可证》",
@@ -3239,7 +3239,7 @@
     "platformQuestionNumber": 3,
     "platformSet": "danger",
     "platformAnswer": "A",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-04",
@@ -3252,7 +3252,7 @@
     "tags": [
       "管制刀具的认定"
     ],
-    "explanation": "补充解析：学习通公布答案。普通菜刀不是题目所考的管制刀具类型；具体实物仍按规定标准与结构认定。",
+    "explanation": "管制器具的认定以法定规范为准，不凭日常名称或主观印象判断。",
     "detail": "问的是“通常不属于”。具体物品不能仅凭商品名称认定，教材例子也不是自行认定或规避管制的依据。",
     "options": {
       "A": "菜刀",
@@ -3263,7 +3263,7 @@
     "platformQuestionNumber": 4,
     "platformSet": "danger",
     "platformAnswer": "A",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-05",
@@ -3284,8 +3284,8 @@
       "D": "发货地县级人民政府公安机关"
     },
     "platformAnswer": "B",
-    "explanation": "补充解析：民用爆炸物品运输许可由规定的主管机关依法受理，不允许自行运输。",
-    "analysisSource": "supplement"
+    "explanation": "民用爆炸物品运输须依法取得行政许可，相关主体负合规义务。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-06",
@@ -3306,8 +3306,8 @@
       "D": "藏民乙佩带藏刀在藏区生活"
     },
     "platformAnswer": "D",
-    "explanation": "补充解析：题库考查民族刀具管理中的特殊规定，实际适用需核对当地及现行规则。",
-    "analysisSource": "supplement"
+    "explanation": "非法携带管制器具应按法定行为要件判断，不是所有持有行为均等同非法携带。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-07",
@@ -3320,7 +3320,7 @@
     "tags": [
       "爆炸物品的销售审批"
     ],
-    "explanation": "补充解析：学习通公布答案。《民用爆炸物品安全管理条例》对相关购销记录规定两年备查，考的是记录保存期限。",
+    "explanation": "民爆销售单位依法留存交易及许可资料，保障流向可追溯；具体期限按教材及有效规范核实。",
     "detail": "这是资料留存和监督题，考法定购销记录可供主管机关事后核查，不涉及购销或危险品处置操作。",
     "options": {
       "A": "6个月",
@@ -3337,7 +3337,7 @@
     "platformQuestionNumber": 7,
     "platformSet": "danger",
     "platformAnswer": "C",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-08",
@@ -3351,7 +3351,7 @@
       "枪支的概念",
       "枪支、弹药管理范围"
     ],
-    "explanation": "补充解析：学习通公布答案。《枪支管理法》是这个管理领域的专门法律；不能把规范性文件与法律层级混同。",
+    "explanation": "枪支管理以《枪支管理法》等法定规范为依据，涵盖全流程管理。",
     "detail": "题眼是“专门”和“法律”两个限定。应同时排除虽相关但层级较低的文件，以及层级相符却不专门调整此事项的法律。",
     "options": {
       "A": "《公安机关人民警察佩带使用枪支规范》",
@@ -3368,7 +3368,7 @@
     "platformQuestionNumber": 8,
     "platformSet": "danger",
     "platformAnswer": "B",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-09",
@@ -3386,7 +3386,7 @@
       "教学科学用枪",
       "非制式枪支"
     ],
-    "explanation": "补充解析：该法法律适用范围区分军队等单位装备枪支与一般社会及公务用枪管理；这里只考主管责任。",
+    "explanation": "枪支按法定类别确定监管管辖，不能把全部事项归为同一机关。",
     "detail": "区分军事装备管理和社会、公务领域的管理。题目只考法律管理范围，不考取得、携行或使用手段。",
     "options": {
       "A": "军用枪支",
@@ -3403,7 +3403,7 @@
     "platformQuestionNumber": 9,
     "platformSet": "danger",
     "platformAnswer": "A",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-10",
@@ -3416,7 +3416,7 @@
     "tags": [
       "枪支携带的法律规定"
     ],
-    "explanation": "补充解析：按学习通给分做职责类改写。公务用枪受严格用途与安全管理限制，非警务活动不能作为一般携带理由。",
+    "explanation": "公务用枪应按法定资格、管理责任和安全规范管理，避免滥用。",
     "detail": "抓“随意”这一绝对错误用语。法定资格不意味着可以自主决定用途，管理还包括记录、报告和接受监督。",
     "options": {
       "A": "携枪必须同时携带《公务用枪持枪证》和《枪证》",
@@ -3427,7 +3427,7 @@
     "platformQuestionNumber": 10,
     "platformSet": "danger",
     "platformAnswer": "B",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-11",
@@ -3448,8 +3448,8 @@
       "D": "犯罪嫌疑人受伤倒地昏迷"
     },
     "platformAnswer": "D",
-    "explanation": "补充解析：强制措施须在法定必要性消失时停止，及时开展救助。",
-    "analysisSource": "supplement"
+    "explanation": "武力使用应符合必要性和法定条件，条件消失必须停止。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-12",
@@ -3471,8 +3471,8 @@
       "D": "导爆索"
     },
     "platformAnswer": "A",
-    "explanation": "补充解析：本题仅保留平台判分；危险物品的储运必须由具备资质的主体依据现行安全规范执行。",
-    "analysisSource": "supplement"
+    "explanation": "危险物品保管应遵守专业安全规范，以防止事故；不得自行尝试混存或处置。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-13",
@@ -3484,7 +3484,7 @@
     "question": "以下对《爆破作业单位许可证》的有效期表述正确的是：(     )",
     "answer": "D",
     "answerSource": "platform",
-    "explanation": "补充解析：学习通选 D，沿用旧版期限。",
+    "explanation": "专门作业应核验有效资质，逾期不能凭原许可继续作业。",
     "detail": "所引用的湖北新实施规范依 GA 990-2025 记载一般期限为5年；部分非营业性单位适用前置证件期限限制。实务按现行规则和证件核对，不按本题旧选项办。",
     "originalQuestionNumber": 13,
     "options": {
@@ -3512,7 +3512,7 @@
     "platformQuestionNumber": 13,
     "platformSet": "danger",
     "platformAnswer": "D",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-14",
@@ -3525,7 +3525,7 @@
     "question": "以下对易燃液体的特性描述不正确的是(    )",
     "answer": "B",
     "answerSource": "platform",
-    "explanation": "补充解析：学习通选 B。本题所列几个说法并不互斥，不能将平台选项理解为科学结论。",
+    "explanation": "易燃物品应按专业安全规范管理，重点是预防火灾和公共安全事故。",
     "detail": "易燃分类不是简单按挥发快慢，但挥发性确实可能存在。各选项没有交代适用条件，无法从通用物性稳妥推出题库的唯一答案。",
     "originalQuestionNumber": 14,
     "options": {
@@ -3553,7 +3553,7 @@
     "platformQuestionNumber": 14,
     "platformSet": "danger",
     "platformAnswer": "B",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-15",
@@ -3567,7 +3567,7 @@
       "爆炸物品使用的审批",
       "公安机关在爆炸物品使用管理中的职责"
     ],
-    "explanation": "补充解析：学习通给A。仅考第35条规定的行政机关层级，不涉及现场、设计或者作业方法。",
+    "explanation": "特定区域危险作业须由有权机关依法实施行政审批。",
     "detail": "题目只考法律规定的行政机关层级，而非办理路径、场地条件或项目实施方式。",
     "options": {
       "A": "设区的市级人民政府公安机关",
@@ -3578,7 +3578,7 @@
     "platformQuestionNumber": 15,
     "platformSet": "danger",
     "platformAnswer": "A",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-16",
@@ -3601,8 +3601,8 @@
       "D": "装载烟花爆竹的车厢不得载人"
     },
     "platformAnswer": "B",
-    "explanation": "补充解析：烟花爆竹运输应遵守许可限定事项，不能擅自改变。",
-    "analysisSource": "supplement"
+    "explanation": "烟花爆竹道路运输应符合专门法律规定及安全监管要求。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-17",
@@ -3615,7 +3615,7 @@
     "tags": [
       "枪支运输许可制度"
     ],
-    "explanation": "补充解析：按学习通A项保留一般禁令，非正确选项作安全化改写。不涉及涉枪通关流程或审批路径。",
+    "explanation": "枪支出入境依法接受有权部门审查，防范非法跨境流散。",
     "detail": "用同一个判断框架：不能从身份或活动类型推出当然豁免。这里不讨论审批、通关或操作流程。",
     "options": {
       "A": "任何单位或者个人未经许可，不得私自携带枪支入境、出境",
@@ -3626,7 +3626,7 @@
     "platformQuestionNumber": 17,
     "platformSet": "danger",
     "platformAnswer": "A",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-18",
@@ -3639,7 +3639,7 @@
     "tags": [
       "公务用枪的配备范围"
     ],
-    "explanation": "补充解析：《枪支管理法》第5条列的是有法定职责和条件的人员，普通社区保安不在此列。仅考主体资格分类。",
+    "explanation": "公务用枪配备限定于符合法定资格的单位和人员。",
     "detail": "区分法定类别与普通安保工作。属于相关类别也不等于任何个人、任何岗位自动满足资格条件。",
     "options": {
       "A": "专职守护、押运人员",
@@ -3650,7 +3650,7 @@
     "platformQuestionNumber": 18,
     "platformSet": "danger",
     "platformAnswer": "B",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-19",
@@ -3665,7 +3665,7 @@
       "枪支集中保管规定",
       "枪支个人保管规定"
     ],
-    "explanation": "补充解析：学习通公布答案。《枪支管理法》规定严格的保管义务，个人领用不意味着可自行处分或长期占有。",
+    "explanation": "涉枪单位负法定安全管理责任，应防范流失及滥用。",
     "detail": "单位保管责任不会因为暂交相关人员而消失。题目只辨认法定义务，不以此推导保管、领用或运送方法。",
     "options": {
       "A": "配备、配置给个人使用的枪支，可以随意出租、出借、出售",
@@ -3676,7 +3676,7 @@
     "platformQuestionNumber": 19,
     "platformSet": "danger",
     "platformAnswer": "D",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-20",
@@ -3689,7 +3689,7 @@
     "tags": [
       "枪支、弹药管理范围"
     ],
-    "explanation": "补充解析：学习通公布答案。考安全检查职权的层级，不是个人配枪的审批事项。",
+    "explanation": "涉枪安全检查由法定主体依法履行监管职责。",
     "detail": "把日常安全监管职权与具体审批权限区分开。问能否依法安全检查，不能用某项许可的层级来代替。",
     "options": {
       "A": "公安部",
@@ -3700,7 +3700,7 @@
     "platformQuestionNumber": 20,
     "platformSet": "danger",
     "platformAnswer": "C",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-21",
@@ -3713,7 +3713,7 @@
     "tags": [
       "公务用枪的配备范围"
     ],
-    "explanation": "补充解析：按学习通给分。这个选择题问机关类型，并不意味着相应机关的每个岗位均具备资格。",
+    "explanation": "公务用枪配备主体须符合法定资格，不能任意扩大范围。",
     "detail": "先辨认机关类型，再区分人员个别资格。选中机关不意味着该机关每一位工作人员都可配备。",
     "options": {
       "A": "人民法院",
@@ -3724,7 +3724,7 @@
     "platformQuestionNumber": 21,
     "platformSet": "danger",
     "platformAnswer": "ACD",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-22",
@@ -3738,7 +3738,7 @@
       "爆炸物品使用的审批",
       "公安机关在爆炸物品使用管理中的职责"
     ],
-    "explanation": "补充解析：按学习通给分。题目只考制度名称与防止单人擅自处置的监督原理，不涉及实际领用、储放或运输方法。",
+    "explanation": "危险物品重点管理环节强调监督、权责明确和安全责任落实。",
     "detail": "题目着眼于需要相互核验和记录留痕，防止单方擅自决定。仅复习监督原则，不据此安排实际领用、储放或运输。",
     "options": {
       "A": "双人保管",
@@ -3755,7 +3755,7 @@
     "platformQuestionNumber": 22,
     "platformSet": "danger",
     "platformAnswer": "ABCD",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-23",
@@ -3777,8 +3777,8 @@
       "D": "销售三棱刮刀的单位必须查验单位介绍信"
     },
     "platformAnswer": "BCD",
-    "explanation": "补充解析：管制器具销售须遵守法定许可及登记限制；年代较早的规定需核实现行效力。",
-    "analysisSource": "supplement"
+    "explanation": "管制器具销售主体须遵守法定资质及禁止性销售规定。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-24",
@@ -3799,8 +3799,8 @@
       "D": "行驶路线"
     },
     "platformAnswer": "ABCD",
-    "explanation": "补充解析：危险物品运输申请涉及依法提交的许可信息，实际由资质主体办理。",
-    "analysisSource": "supplement"
+    "explanation": "烟花爆竹运输许可申请材料必须真实、合规，依法接受审查。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-25",
@@ -3822,8 +3822,8 @@
       "D": "结伙抢劫或者持械抢劫公私财物的"
     },
     "platformAnswer": "BCD",
-    "explanation": "补充解析：武器使用受严格法定条件、必要性及比例原则制约，不能把选项直接当作实际操作指引。",
-    "analysisSource": "supplement"
+    "explanation": "使用武力须严格符合授权、必要性和比例要求，避免不必要损害。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-26",
@@ -3846,8 +3846,8 @@
       "D": "运输民用爆炸物品的车辆应当保持安全车速"
     },
     "platformAnswer": "ABD",
-    "explanation": "补充解析：危险物品道路运输须依法取得许可并遵守安全标准，不能自行变更要求。",
-    "analysisSource": "supplement"
+    "explanation": "民用爆炸物品道路运输遵守法定专业安全规范。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-27",
@@ -3869,8 +3869,8 @@
       "D": "少数民族人员只能在民族自治地区佩带和使用民族刀具"
     },
     "platformAnswer": "ABCD",
-    "explanation": "补充解析：管制器具管理以法定许可、登记及使用限制为核心，注意核对现行规范。",
-    "analysisSource": "supplement"
+    "explanation": "管制器具生产、销售及持有主体均应履行相应法定责任。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-28",
@@ -3880,7 +3880,7 @@
     "question": "人民警察违反枪支管理规定，视情节会受到以下处罚(    )。",
     "answer": "ABC",
     "answerSource": "platform",
-    "explanation": "补充解析：学习通选 ABC。应先区分依法追究刑责和非刑事的组织、纪律或人事处理。",
+    "explanation": "违反公务用枪管理规定应依法承担相应法律责任。",
     "detail": "官方规章也明确提及违纪时给予相应纪律处分。题目把性质不同且可能重合的几类处理并列，不宜记成纪律处分绝对不适用。",
     "originalQuestionNumber": 28,
     "options": {
@@ -3908,7 +3908,7 @@
     "platformQuestionNumber": 28,
     "platformSet": "danger",
     "platformAnswer": "ABC",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-29",
@@ -3922,7 +3922,7 @@
       "爆炸物品使用的审批",
       "公安机关在爆炸物品使用管理中的职责"
     ],
-    "explanation": "补充解析：按学习通公布选项，区分监管机关的职责与从业单位依法承担的具体责任。",
+    "explanation": "公安机关按法定职责履行民爆安全监管，并非承担所有部门职权。",
     "detail": "区别行政机关对公共安全的监督义务和单位的实际生产、安全责任。监管存在不意味着从业单位的法定义务转移给公安机关。",
     "options": {
       "A": "《爆破作业单位许可证》核发",
@@ -3933,7 +3933,7 @@
     "platformQuestionNumber": 29,
     "platformSet": "danger",
     "platformAnswer": "ACD",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-30",
@@ -3956,8 +3956,8 @@
       "D": "实行特别许可制度"
     },
     "platformAnswer": "ABCD",
-    "explanation": "补充解析：枪支制造配售属于严格许可及监督管理事项，不得未经许可制造。",
-    "analysisSource": "supplement"
+    "explanation": "枪支制造依法实行许可管理，违法行为承担相应法律责任。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-31",
@@ -3970,12 +3970,12 @@
     "tags": [
       "危险物品治安管理的概念"
     ],
-    "explanation": "补充解析：按课程列举，相关物品可涉及公安管理职责。",
+    "explanation": "危险物品管理是对法定范围内物品实施的安全监管制度。",
     "detail": "这是课堂总分类，不是各类物品都由公安单独主管的宣告。实际职责依不同法律规定分工，也可能涉及其他行业监管部门。",
     "platformQuestionNumber": 31,
     "platformSet": "danger",
     "platformAnswer": "对",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-32",
@@ -3986,12 +3986,12 @@
     "originalQuestionNumber": 32,
     "type": "judge",
     "tags": [],
-    "explanation": "补充解析：题干同时保留了用途和法定名录限定。",
+    "explanation": "民爆物品品名表是界定法定分类和监管范围的重要依据。",
     "detail": "《民用爆炸物品安全管理条例》第2条采用法定定义，判断不能只听物品俗称或看外观。此题不考成分、性能或用途操作。",
     "platformQuestionNumber": 32,
     "platformSet": "danger",
     "platformAnswer": "对",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-33",
@@ -4004,7 +4004,7 @@
     "question": "危险物品的生产、储存、购销、运输、使用和销毁等活动，除了必须由从业单位的上级主管部门严格审查、批准外，还必须报经公安机关或政府有关部门审批许可后方准开展，否则就是非法的，应当予以查禁和取缔。",
     "answer": "对",
     "answerSource": "platform",
-    "explanation": "补充解析：学习通判对，按课程中“危险物品应当依法分类进行审批和管理”的理念理解。",
+    "explanation": "危险物品各管理环节需按适用法律依法取得相应许可，不应无证从事受管制业务。",
     "detail": "不同物品和经营环节的主管部门、许可范围及既有许可的效力由具体法规规定。不能把“所有活动均需上级和公安双重审批”当成一条普遍适用的法律规则。",
     "originalQuestionNumber": 33,
     "dispute": {
@@ -4020,7 +4020,7 @@
     "platformQuestionNumber": 33,
     "platformSet": "danger",
     "platformAnswer": "对",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-34",
@@ -4035,8 +4035,8 @@
       "民用枪支的配置原则"
     ],
     "platformAnswer": "对",
-    "explanation": "补充解析：法定配置主体仍须依法取得相关批准，并非一般性自行配置权。",
-    "analysisSource": "supplement"
+    "explanation": "特殊业务相关配备也须符合法定资格及审批程序。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-35",
@@ -4049,12 +4049,12 @@
     "tags": [
       "枪支、弹药管理范围"
     ],
-    "explanation": "补充解析：依法接受主管机关查验是持有方的监督义务。",
+    "explanation": "涉枪主体负依法接受法定机关查验的义务。",
     "detail": "持有并不免除接受依法监督的责任。用“受监督”记本题，不把监督义务等同于个人自行决定如何携带或使用。",
     "platformQuestionNumber": 35,
     "platformSet": "danger",
     "platformAnswer": "对",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-36",
@@ -4067,12 +4067,12 @@
     "tags": [
       "枪支携带的法律规定"
     ],
-    "explanation": "补充解析：教材考公务用途和场所限制。",
+    "explanation": "公务用枪佩带人员和场景均受法定规范限制。",
     "detail": "这是对公务用途的严格约束而不是一般携带许可。不能将个人活动解释为履职，也不能据此推导现场携行方式。",
     "platformQuestionNumber": 36,
     "platformSet": "danger",
     "platformAnswer": "对",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-37",
@@ -4088,8 +4088,8 @@
       "枪支使用的法律规定"
     ],
     "platformAnswer": "对",
-    "explanation": "补充解析：平台判分为对；现实执法必须严格遵守法定必要性与安全要求，不由本题提供操作指导。",
-    "analysisSource": "supplement"
+    "explanation": "潜在暴力风险处置应遵守法律、以公共安全为重，避免不必要损害。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-38",
@@ -4103,12 +4103,12 @@
       "枪支使用原则",
       "枪支使用的法律规定"
     ],
-    "explanation": "补充解析：题干排除了独立危险，所列行为本身不能成为使用依据。",
+    "explanation": "单纯非暴力违法犯罪行为不当然满足武力使用法定条件。",
     "detail": "复习重点是武力受到严格法定限制，与处置对象不配合不是一回事。原题判断不能作为现场是否使用武器的指引。",
     "platformQuestionNumber": 38,
     "platformSet": "danger",
     "platformAnswer": "对",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-39",
@@ -4121,12 +4121,12 @@
     "tags": [
       "公务用枪的配备原则"
     ],
-    "explanation": "补充解析：这些词描述的是公务用枪管理总原则。",
+    "explanation": "公务用枪管理应遵守工作需要、依法规范与保障安全等原则。",
     "detail": "“保障使用”和“确保安全”须与严格依法管理同时理解。总原则并非任一具体行为的独立授权。",
     "platformQuestionNumber": 39,
     "platformSet": "danger",
     "platformAnswer": "对",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-40",
@@ -4139,12 +4139,12 @@
     "tags": [
       "严格制造、配售管理"
     ],
-    "explanation": "补充解析：督察监督、按职责调查或移交，均属事后监督机制。",
+    "explanation": "督察部门依法监督公务用枪管理，发现违法违纪按规定处理。",
     "detail": "区分监督调查与最终责任认定。发现问题后按职责处理，并不意味着督察部门取代所有有权机关。",
     "platformQuestionNumber": 40,
     "platformSet": "danger",
     "platformAnswer": "对",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-41",
@@ -4157,12 +4157,12 @@
     "tags": [
       "枪支携带的法律规定"
     ],
-    "explanation": "补充解析：依法处罚自己的违法行为，不当然产生补偿义务。",
+    "explanation": "违规出借后的法定处理与合法权益损害补偿性质不同，不能当然要求补偿。",
     "detail": "区分因自身违法受到处罚，与合法权益因公共利益的合法调整受影响。看到“就一定”，要检查补偿的独立法定条件。",
     "platformQuestionNumber": 41,
     "platformSet": "danger",
     "platformAnswer": "错",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-42",
@@ -4176,12 +4176,12 @@
       "爆炸物品使用的审批",
       "公安机关在爆炸物品使用管理中的职责"
     ],
-    "explanation": "补充解析：行政许可作出违法或有瑕疵，应审查撤销，而不是把所有处理称为注销。",
+    "explanation": "撤销对应违法许可的纠错；注销是许可终止后的法定处理，二者不能混用。",
     "detail": "《行政许可法》第69、70条分别提供撤销和注销的框架。撤销针对原决定的合法性，注销多是许可终止后的手续；题目也不等于所有审查错误都必须机械撤销。",
     "platformQuestionNumber": 42,
     "platformSet": "danger",
     "platformAnswer": "错",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-43",
@@ -4195,12 +4195,12 @@
       "枪支使用原则",
       "枪支使用的法律规定"
     ],
-    "explanation": "补充解析：依法使用致无辜者受损时，按题意属于补偿。",
+    "explanation": "合法履职导致无辜人员受损，应依法处理补偿责任，区别于违法致损的赔偿。",
     "detail": "《人民警察使用警械和武器条例》第15条规定相应补偿。关键在依法使用和无辜者受损，不与违法侵权的赔偿责任混同。",
     "platformQuestionNumber": 43,
     "platformSet": "danger",
     "platformAnswer": "对",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-44",
@@ -4216,8 +4216,8 @@
       "枪支使用的法律规定"
     ],
     "platformAnswer": "对",
-    "explanation": "补充解析：平台判分为对；真实个案合法性需依完整事实及适用法律审查，不能仅据题述作一般授权。",
-    "analysisSource": "supplement"
+    "explanation": "武力使用必须符合严格的法定条件，以保护生命、控制损害为原则。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-danger-45",
@@ -4233,8 +4233,8 @@
       "枪支使用的法律规定"
     ],
     "platformAnswer": "错",
-    "explanation": "补充解析：并非遭遇所有攻击都满足使用武器条件，必须依法判断必要性及危险程度。",
-    "analysisSource": "supplement"
+    "explanation": "一般冲突并不当然满足使用武器的法定条件，仍需严格判断必要性和比例性。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-venues-01",
@@ -7128,7 +7128,7 @@
     "tags": [
       "巡逻勤务的勤务特点与实战价值"
     ],
-    "explanation": "补充解析：按学习通给分。题目考的是巡逻着装方式的分类，并不规定实际场所的部署。",
+    "explanation": "巡逻勤务核心是服务公众安全、依法开展风险评估与维护公共秩序。",
     "detail": "本题属于教材分类：看选项的比较维度，时间、着装、交通方式和组织安排不是同一层级。这一题不用于推导实际勤务部署。",
     "options": {
       "A": "白天与夜间巡逻相结合",
@@ -7139,7 +7139,7 @@
     "platformQuestionNumber": 1,
     "platformSet": "patrol",
     "platformAnswer": "B",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-02",
@@ -7152,7 +7152,7 @@
     "tags": [
       "当场盘问、检查的禁止性规定与风险规避"
     ],
-    "explanation": "补充解析：学习通公布答案。本题考女性人员人身检查与搜查的程序限制，通常应依法由女性工作人员实施，不能把出警紧急性当成一般例外。",
+    "explanation": "发现违法应依法处理，同时尊重当事人的人格权及合法权益。",
     "detail": "这是反向单选，问的是哪项不当。**先区分搜查与检查**：《刑事诉讼法》第139条要求搜查女性身体由女工作人员进行；治安案件中的身体检查适用《治安管理处罚法》第103条，依该条可由女性工作人员或者医师进行。不能仅凭发现扒窃、已控制嫌疑人，就省略人员要求。",
     "options": {
       "A": "出示证件，表明警察身份",
@@ -7163,7 +7163,7 @@
     "platformQuestionNumber": 2,
     "platformSet": "patrol",
     "platformAnswer": "B",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-03",
@@ -7176,7 +7176,7 @@
     "tags": [
       "当场盘问、检查的禁止性规定与风险规避"
     ],
-    "explanation": "补充解析：学习通公布答案。家属到场辨认不是此时固定身份与证据的标准程序。注意别与依法通知家属制度混淆。",
+    "explanation": "发现疑似危险物品应及时请求专业力量支援，不擅自触碰或处置。",
     "detail": "区分核验身份、通知家属与通知家属参与事实核查。即使另有需要履行的家属通知义务，也不等于应把家属叫到现场确认身份。",
     "options": {
       "A": "对嫌疑人进行人身搜查",
@@ -7187,7 +7187,7 @@
     "platformQuestionNumber": 3,
     "platformSet": "patrol",
     "platformAnswer": "B",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-04",
@@ -7200,7 +7200,7 @@
     "tags": [
       "救治伤员"
     ],
-    "explanation": "补充解析：学习通公布答案。现场优先保护生命、联系急救。《人民警察法》第21条要求对危难情形立即救助。",
+    "explanation": "意外伤害先保护生命、联系专业救助，而非忽视伤者。",
     "detail": "《人民警察法》第21条的履职要求强调及时救助危难中的公民。昏迷提示紧迫生命风险，调查、记录和沟通不能挤占救助时机。",
     "options": {
       "A": "清理现场玻璃渣",
@@ -7211,7 +7211,7 @@
     "platformQuestionNumber": 4,
     "platformSet": "patrol",
     "platformAnswer": "B",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-05",
@@ -7224,7 +7224,7 @@
     "tags": [
       "治安纠纷处置"
     ],
-    "explanation": "补充解析：按学习通给分。家庭矛盾与谎报警情应分别处理；是否传唤要满足法定条件并履行告知程序。",
+    "explanation": "核实事实后区分民事纠纷与虚假报警，不因自称违法便直接认定。",
     "detail": "把家庭矛盾与可能扰乱公共秩序的不实报警分开。若需采取传唤，应以具体事实和法律依据为前提，并按适用程序保障当事人权利。",
     "options": {
       "A": "口头传唤蔡某到派出所接受询问",
@@ -7235,7 +7235,7 @@
     "platformQuestionNumber": 5,
     "platformSet": "patrol",
     "platformAnswer": "A",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-06",
@@ -7248,7 +7248,7 @@
     "tags": [
       "继续盘问的的操作流程详解"
     ],
-    "explanation": "补充解析：《公安机关适用继续盘问规定》第11条规定一般为12小时，延长需另符合法定条件；不等同于行政传唤后的询问查证时限。",
+    "explanation": "继续盘问需符合严格法定条件、审批程序和时限，不能任意限制人身自由。",
     "detail": "《公安机关适用继续盘问规定》第11条的一般时限是十二小时；不能套行政传唤询问查证的期限。延长不是默认处理，须满足额外条件及审批。",
     "options": {
       "A": "立即通知该男子的家属",
@@ -7259,7 +7259,7 @@
     "platformQuestionNumber": 6,
     "platformSet": "patrol",
     "platformAnswer": "C",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-07",
@@ -7272,7 +7272,7 @@
     "tags": [
       "巡逻勤务的巡逻方式与场景适配"
     ],
-    "explanation": "补充解析：学习通公布答案。原题考人员密集商业街的日常勤务，徒步较适合接触群众和维护现场秩序，不代表其他场景不能使用车辆。",
+    "explanation": "节假日勤务以公共安全服务和依法配置资源为重点。",
     "detail": "抓题设的“节日”和“人流密集”，理解为什么教材强调与行人接触和便民服务。不要把这个课堂场景直接套用于其他地点或任务。",
     "options": {
       "A": "徒步",
@@ -7289,7 +7289,7 @@
     "platformQuestionNumber": 7,
     "platformSet": "patrol",
     "platformAnswer": "A",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-08",
@@ -7302,7 +7302,7 @@
     "tags": [
       "巡逻勤务的核心任务与职责"
     ],
-    "explanation": "补充解析：按学习通给分。不能报复或与当事人对骂；采取限制人身自由的措施必须有相应事实和法律依据。",
+    "explanation": "即使面对辱骂等不当行为，仍须文明、依法和适度执法。",
     "detail": "当事人言行不当，并不免除民警依法、文明履职的要求。任何限制人身自由的处理都必须有独立事实和合法依据。",
     "options": {
       "A": "忍受挨骂，以理服人，劝导刘某",
@@ -7313,7 +7313,7 @@
     "platformQuestionNumber": 8,
     "platformSet": "patrol",
     "platformAnswer": "B",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-09",
@@ -7334,8 +7334,8 @@
       "D": "请求警力增援"
     },
     "platformAnswer": "C",
-    "explanation": "补充解析：依法履行职责、保障在场所有人员安全，不能将题目用作具体强制措施操作指引。",
-    "analysisSource": "supplement"
+    "explanation": "共同履职强调各自法定责任及现场公众安全，避免造成不必要危险。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-10",
@@ -7347,7 +7347,7 @@
     "question": "在某县火车站广场附近巡逻时，两名民警发现一名身背双肩包、怀抱一名 2 岁左右幼儿的女子，该女子见到民警后眼神躲闪，有意逃离。于是民警上前对该女子进行询问，核实其身份情况。 该女子自称身份证已丢失，只能说出自己的姓名，民警下列做法正确的是:(   )",
     "answer": "C",
     "answerSource": "platform",
-    "explanation": "补充解析：学习通选 C，按题目预设仍存在作案嫌疑且身份不明来理解。",
+    "explanation": "身份查验依法核实，同时优先保护同行儿童合法权益。",
     "detail": "不能仅依据眼神躲闪或未携带身份证件，跳过对违法犯罪嫌疑、必要性和批准程序的判断。",
     "originalQuestionNumber": 10,
     "options": {
@@ -7375,7 +7375,7 @@
     "platformQuestionNumber": 10,
     "platformSet": "patrol",
     "platformAnswer": "C",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-11",
@@ -7386,7 +7386,7 @@
     "originalQuestionNumber": 11,
     "type": "single",
     "tags": [],
-    "explanation": "补充解析：按学习通给分做安全化改写。考疑似重大警情的报告程序，不涉及搜索、拦截或武器使用。",
+    "explanation": "涉枪警情应及时报告、由专业力量依法处理，以保障生命安全。",
     "detail": "本题只记重大风险的报告义务。初步信息尚未证实时，报告应如实区分已见事实与未经确认的判断，不把它当作现场行动指令。",
     "options": {
       "A": "根据男子体貌特征马上开展追查",
@@ -7397,7 +7397,7 @@
     "platformQuestionNumber": 11,
     "platformSet": "patrol",
     "platformAnswer": "B",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-12",
@@ -7417,7 +7417,7 @@
       "刑事案件处置",
       "救助服务处置"
     ],
-    "explanation": "补充解析：D是学习通的场景流程题答案。实际遇紧急伤情应优先救助或同步呼救，不能机械等待流程。",
+    "explanation": "伤害事件处理应优先生命救助，并依法记录、保护权益。",
     "detail": "这题是课堂排序，不是紧急事件处置手册。真实情形应以保护生命和联系急救为优先，法定记录不能成为延误救助的理由。",
     "options": {
       "A": "①③②⑥④⑤⑦",
@@ -7434,7 +7434,7 @@
     "platformQuestionNumber": 12,
     "platformSet": "patrol",
     "platformAnswer": "D",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-13",
@@ -7455,8 +7455,8 @@
       "D": "出示执法资格等级考试初级证书"
     },
     "platformAnswer": "B",
-    "explanation": "补充解析：人民警察履行盘查职责时应依法表明身份，人民警察证是法定身份证明。",
-    "analysisSource": "supplement"
+    "explanation": "执法须履行身份告知及法定证明义务，不能忽略当事人监督权。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-14",
@@ -7477,8 +7477,8 @@
       "D": "驱赶狐狸返回山林"
     },
     "platformAnswer": "A",
-    "explanation": "补充解析：不明动物伤人应保护公众安全并请求专业人员处置，不擅自接触。",
-    "analysisSource": "supplement"
+    "explanation": "动物伤害及潜在危险应由专业人员安全处置，避免公众冒险。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-15",
@@ -7491,7 +7491,7 @@
     "tags": [
       "当场盘问、检查的适用情形"
     ],
-    "explanation": "补充解析：学习通公布答案。题目强调必要性与比例性，也要保护周围人员及婴儿，优先低风险的语言降级和安全防护。实操选项做安全化改写。",
+    "explanation": "涉及婴儿等无辜第三人时，应依法克制并优先保护其安全。",
     "detail": "题设第三人是婴儿，决定措施时也要考虑其安全。考点是能以影响更小的方式达到目的时，不应无依据采取侵害更大的措施。",
     "options": {
       "A": "采用切别摔徒手动作制服许某",
@@ -7502,7 +7502,7 @@
     "platformQuestionNumber": 15,
     "platformSet": "patrol",
     "platformAnswer": "C",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-16",
@@ -7524,8 +7524,8 @@
       "D": "直接将甲按倒在地"
     },
     "platformAnswer": "C",
-    "explanation": "补充解析：仅相貌相似并不当然证明身份或满足强制措施条件；现实须依法核查并审查必要性。",
-    "analysisSource": "supplement",
+    "explanation": "身份核实必须依法进行，不能仅凭相似外貌任意认定违法和扩大权限。",
+    "analysisSource": "learningpass-ai",
     "dispute": {
       "headline": "强制措施条件",
       "body": "仅相貌相似不意味着已经满足强制措施全部法定条件，平台答案仅用于本题核对。",
@@ -7547,7 +7547,7 @@
       "调查取证",
       "现场处结"
     ],
-    "explanation": "补充解析：本题参考答案为B（②③①④⑤）。按题设情境理解：先做好防护与记录准备，再制止冲突、稳定现场，最后根据具体事实及法定条件决定是否传唤。",
+    "explanation": "公共场所冲突处置应遵循规范执法、保障公共安全与合法权益的原则。",
     "detail": "这是学习通公布的案例参考顺序，并非适用于所有现场的固定操作流程。防护、记录与制止冲突在实际工作中可能同步进行；遇紧急危险或伤病应优先采取必要保护、救助措施，不能机械等待前置步骤。传唤须有独立的法定依据与条件。",
     "options": {
       "A": "3/2/1/4/5",
@@ -7558,7 +7558,7 @@
     "platformQuestionNumber": 17,
     "platformSet": "patrol",
     "platformAnswer": "B",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-18",
@@ -7577,8 +7577,8 @@
       "D": "通知其监护人，并协助送医治疗"
     },
     "platformAnswer": "AB",
-    "explanation": "补充解析：优先隔绝公众危险与缓和危机，避免无必要升级强制措施。",
-    "analysisSource": "supplement"
+    "explanation": "精神健康危机以保护生命为重，必要时寻求专业医疗支持。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-19",
@@ -7600,8 +7600,8 @@
       "D": "开启箱包时，应当监控被检查人，让其缓慢打开"
     },
     "platformAnswer": "AC",
-    "explanation": "补充解析：检查须依法保护财物；发现疑似危险物品不应擅自拿取，应隔离风险并请求专业处置。",
-    "analysisSource": "supplement",
+    "explanation": "物品检查须具备法定依据，保护当事人隐私及财物。",
+    "analysisSource": "learningpass-ai",
     "dispute": {
       "headline": "疑似危险品的安全原则",
       "body": "平台AC；现实遇到疑似危险物品应保持距离、报告并请求专业人员，不应擅自拿取。",
@@ -7629,8 +7629,8 @@
       "D": "若张某拒不出示身份证，应将其带至公安机关继续盘问"
     },
     "platformAnswer": "ABCD",
-    "explanation": "补充解析：身份核查需依法进行，拒绝出示证件并不当然满足继续盘问的全部法定条件。",
-    "analysisSource": "supplement",
+    "explanation": "公共安全检查中的身份核验必须依法进行，兼顾当事人合法权益。",
+    "analysisSource": "learningpass-ai",
     "dispute": {
       "headline": "继续盘问的法定条件",
       "body": "拒绝出示身份证不是无限制继续盘问的授权，需要满足法定条件。",
@@ -7657,8 +7657,8 @@
       "D": "正面堵截接近"
     },
     "platformAnswer": "ABC",
-    "explanation": "补充解析：盘查必须遵守法定权限、职责分工与安全要求。",
-    "analysisSource": "supplement"
+    "explanation": "车辆检查须有法定依据、程序合法并符合比例原则。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-22",
@@ -7680,8 +7680,8 @@
       "D": "对可疑物品进行检查"
     },
     "platformAnswer": "CD",
-    "explanation": "补充解析：依法核实身份及检查涉案可疑物品，保障当事人合法权益。",
-    "analysisSource": "supplement"
+    "explanation": "检查车辆过程中应尊重合法权益，避免超权限侵害。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-23",
@@ -7694,7 +7694,7 @@
     "tags": [
       "当场盘问、检查的适用情形"
     ],
-    "explanation": "补充解析：按学习通给分。选项说的是核验方式，不是授权只凭神色慌张就可以无条件查验身份证。",
+    "explanation": "身份查验权限必须依法行使，不得随意扩大范围。",
     "detail": "区分“是否有权查验”与“已经依法查验时如何确认”。题干只问后者。核验方式再多，也不能替代先具备法定的查验事由。",
     "options": {
       "A": "让该男子自报信息，边问边观察",
@@ -7705,7 +7705,7 @@
     "platformQuestionNumber": 23,
     "platformSet": "patrol",
     "platformAnswer": "ABCD",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-24",
@@ -7726,8 +7726,8 @@
       "D": "由一名民警负责检查麻布袋，其他民警负责监控该男子"
     },
     "platformAnswer": "ABCD",
-    "explanation": "补充解析：平台按课程答案记忆；检查须有独立合法依据并遵守必要性，不据此提供实战操作指引。",
-    "analysisSource": "supplement"
+    "explanation": "现场盘查应在法定范围内进行，符合程序正当性要求。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-25",
@@ -7742,7 +7742,7 @@
       "继续盘问的适用情形剖析",
       "继续盘问的的操作流程详解"
     ],
-    "explanation": "补充解析：对照《公安机关适用继续盘问规定》，把现场带至公安机关、继续盘问审批和延长审批区分开。",
+    "explanation": "违法嫌疑相关证据应依法处理，同时保障当事人权利。",
     "detail": "依《公安机关适用继续盘问规定》，是否带回、能否继续盘问、能否延长是三个不同判断。不能用一次同意覆盖整个程序。",
     "options": {
       "A": "可以决定将该男子带回公安机关",
@@ -7753,7 +7753,7 @@
     "platformQuestionNumber": 25,
     "platformSet": "patrol",
     "platformAnswer": "AC",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-26",
@@ -7774,8 +7774,8 @@
       "D": "小王让被盘查对象转过身去，小李打开双肩包检查"
     },
     "platformAnswer": "ACD",
-    "explanation": "补充解析：依法检查须保护人身和财产安全，具体风险处置由受训人员按规范开展。",
-    "analysisSource": "supplement"
+    "explanation": "个人物品检查必须遵守法定程序并充分保护隐私权。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-27",
@@ -7788,7 +7788,7 @@
     "tags": [
       "接警环节"
     ],
-    "explanation": "补充解析：学习通公布答案。按《110接处警工作规则》区分报警和求助；走失、紧急求助也可受理，只是分类不同。",
+    "explanation": "110报警、求助和投诉属于性质不同的事项，需区分受理类别。",
     "detail": "题目在区分110受理项目分类，而不是筛选哪些人值得救助。属于紧急求助同样可以获得受理与处置。",
     "options": {
       "A": "某精神病患者走失，家属要求公安机关帮忙查找",
@@ -7799,7 +7799,7 @@
     "platformQuestionNumber": 27,
     "platformSet": "patrol",
     "platformAnswer": "BC",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-28",
@@ -7814,7 +7814,7 @@
       "处警调度",
       "现场处警"
     ],
-    "explanation": "补充解析：学习通公布答案。不能控制与违法无关者；治安调解有法定范围，不因双方同意就成立。优先救助伤者。",
+    "explanation": "执法应严格规范、公正文明，不得采取不当强制手段。",
     "detail": "做反向多选，分别检查强制措施和调解的法定条件。是否在场不等于违法，双方愿意也不当然令案件具备调解条件。",
     "options": {
       "A": "向指挥中心报告情况并请求支援",
@@ -7825,7 +7825,7 @@
     "platformQuestionNumber": 28,
     "platformSet": "patrol",
     "platformAnswer": "BC",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-29",
@@ -7840,7 +7840,7 @@
       "处警调度",
       "现场处警"
     ],
-    "explanation": "补充解析：学习通公布答案。不能控制与违法无关者；治安调解有法定范围，不因双方同意就成立。优先救助伤者。",
+    "explanation": "原卷重复题保留；重点仍为文明规范执法及依法保障当事人的合法权益。",
     "detail": "做反向多选，分别检查强制措施和调解的法定条件。是否在场不等于违法，双方愿意也不当然令案件具备调解条件。",
     "options": {
       "A": "向指挥中心报告情况并请求支援",
@@ -7851,7 +7851,7 @@
     "platformQuestionNumber": 29,
     "platformSet": "patrol",
     "platformAnswer": "BC",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-30",
@@ -7864,12 +7864,12 @@
     "tags": [
       "巡逻勤务的核心任务与职责"
     ],
-    "explanation": "补充解析：课程把巡逻视作常态基础勤务之一。",
+    "explanation": "巡逻是维护公共秩序、服务群众的基础警务工作。",
     "detail": "“之一”不是“唯一”。巡逻与观察公共环境、联系群众和受理风险信息有关，其他接处警和社区工作也各有作用。",
     "platformQuestionNumber": 30,
     "platformSet": "patrol",
     "platformAnswer": "对",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-31",
@@ -7883,12 +7883,12 @@
       "当场盘问、检查的法律基础",
       "当场盘问、检查的适用情形"
     ],
-    "explanation": "补充解析：属于公安机关人民警察的法定执法事项。",
+    "explanation": "盘查实施主体须符合法定资格，不能由无权人员任意实施。",
     "detail": "区分有法定权限的执法人员与保安、志愿者等协助人员。协助维护秩序不等于可以独立实施警务盘查。",
     "platformQuestionNumber": 31,
     "platformSet": "patrol",
     "platformAnswer": "对",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-32",
@@ -7901,12 +7901,12 @@
     "tags": [
       "当场盘问、检查的适用情形"
     ],
-    "explanation": "补充解析：题设考规范对执法人员数量的要求。",
+    "explanation": "盘查参加人员应符合法定程序对主体和人数的要求。",
     "detail": "多人要求具有监督和程序保障作用。人数达到规范要求也不自动说明查验事由、权限、记录等其他条件已具备。",
     "platformQuestionNumber": 32,
     "platformSet": "patrol",
     "platformAnswer": "对",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-33",
@@ -7919,12 +7919,12 @@
     "tags": [
       "当场盘问、检查的适用情形"
     ],
-    "explanation": "补充解析：按课程作一般安全原则理解。",
+    "explanation": "检查物品须遵循安全、必要与合法原则，防止不必要的权利侵害。",
     "detail": "这不是处置危险物品的操作指引。遇疑似危险物品，不自行触碰、检查或处理，交由具备权限和资质的人员处置。",
     "platformQuestionNumber": 33,
     "platformSet": "patrol",
     "platformAnswer": "对",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-34",
@@ -7935,12 +7935,12 @@
     "originalQuestionNumber": 34,
     "type": "judge",
     "tags": [],
-    "explanation": "补充解析：课程把口头制止归为较低强度措施。",
+    "explanation": "制止违法行为须在法定权限内并符合比例原则。",
     "detail": "分级体现必要性与比例性，同类事件也不能不顾风险与条件一律采取同一措施。分级规则不扩张法定权限。",
     "platformQuestionNumber": 34,
     "platformSet": "patrol",
     "platformAnswer": "对",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-35",
@@ -7951,12 +7951,12 @@
     "originalQuestionNumber": 35,
     "type": "judge",
     "tags": [],
-    "explanation": "补充解析：课程强调依法履职也要考虑当事人和公众安全。",
+    "explanation": "盘查还须兼顾公共安全与当事人的合法权利。",
     "detail": "本题是人员保护和环境风险原则，不是具体行动位置或战术指导；合法性和对各方安全的考虑不能被略去。",
     "platformQuestionNumber": 35,
     "platformSet": "patrol",
     "platformAnswer": "对",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-36",
@@ -7967,12 +7967,12 @@
     "originalQuestionNumber": 36,
     "type": "judge",
     "tags": [],
-    "explanation": "补充解析：题干排除了口头制止，故不成立。",
+    "explanation": "制止违法并非仅有强制手段，也包括非强制的沟通方式。",
     "detail": "复习时不要把现场制止等同于使用物理力量。语言方式也是规范所列手段，任何方式都受必要性和程序要求约束。",
     "platformQuestionNumber": 36,
     "platformSet": "patrol",
     "platformAnswer": "错",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-37",
@@ -7985,12 +7985,12 @@
     "tags": [
       "后续办理"
     ],
-    "explanation": "补充解析：无人员伤亡也不免除法定报告。",
+    "explanation": "使用武器须依法如实报告，并不以是否造成伤亡为前提。",
     "detail": "《人民警察使用警械和武器条例》第13条要求使用情况向所属机关如实书面报告。考点是事后监督，不是何时可以使用。",
     "platformQuestionNumber": 37,
     "platformSet": "patrol",
     "platformAnswer": "错",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-38",
@@ -8003,8 +8003,8 @@
     "platformSet": "patrol",
     "tags": [],
     "platformAnswer": "对",
-    "explanation": "补充解析：使用武器有严格法定限制，不能脱离必要性、紧迫性及比例原则理解。",
-    "analysisSource": "supplement"
+    "explanation": "武力使用必须符合严格法定条件和必要性要求。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-39",
@@ -8018,12 +8018,12 @@
       "巡逻勤务的核心任务与职责",
       "巡逻勤务的规范实施要点"
     ],
-    "explanation": "补充解析：不能因出现互殴就跳过必要性审查。",
+    "explanation": "一般冲突不能当然成为采取强制手段的依据。",
     "detail": "审查的是个别行为的危险性、当事人权利与措施合法性。不能以场面混乱为由概括授权，也不能忽略保护和救助义务。",
     "platformQuestionNumber": 39,
     "platformSet": "patrol",
     "platformAnswer": "错",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-40",
@@ -8034,12 +8034,12 @@
     "originalQuestionNumber": 40,
     "type": "judge",
     "tags": [],
-    "explanation": "补充解析：题目把不同法定类别并作一类。",
+    "explanation": "不同警械的法定分类及权限不能混同，必须依法判断。",
     "detail": "《人民警察使用警械和武器条例》第3条区分类别，考试认清概念边界即可，不从分类推导使用方式。",
     "platformQuestionNumber": 40,
     "platformSet": "patrol",
     "platformAnswer": "错",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-41",
@@ -8050,12 +8050,12 @@
     "originalQuestionNumber": 41,
     "type": "judge",
     "tags": [],
-    "explanation": "补充解析：题目用“在任何情形下一律”取代了条文本身。",
+    "explanation": "警告原则依法适用，存在法定例外，不能一概表述为无例外。",
     "detail": "学习通按绝对化表述判错。警告属于程序保障；本题只记必须依据适用法律审查程序，不以这道判断题推导实际使用条件。",
     "platformQuestionNumber": 41,
     "platformSet": "patrol",
     "platformAnswer": "错",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-42",
@@ -8066,12 +8066,12 @@
     "originalQuestionNumber": 42,
     "type": "judge",
     "tags": [],
-    "explanation": "补充解析：平台判错的焦点是“没有任何例外”这一绝对表述。",
+    "explanation": "孕妇和儿童受严格的法定保护，相关限制不能简单概括为无例外。",
     "detail": "复习重点是特别保护对象的法定保护与严格限制。此题不宜反推有一般使用许可，具体危险处置不能靠单道判断题决定。",
     "platformQuestionNumber": 42,
     "platformSet": "patrol",
     "platformAnswer": "错",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-43",
@@ -8082,12 +8082,12 @@
     "originalQuestionNumber": 43,
     "type": "judge",
     "tags": [],
-    "explanation": "补充解析：把依法使用造成的补偿叫成了赔偿。",
+    "explanation": "合法履职致损补偿与违法履职致损赔偿的性质和依据不同。",
     "detail": "依有关条例，应分辨违法侵权对应的赔偿责任，与依法履职使无辜者受损时依法给予的补偿；两词对应的法律前提不同。",
     "platformQuestionNumber": 43,
     "platformSet": "patrol",
     "platformAnswer": "错",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-44",
@@ -8100,12 +8100,12 @@
     "tags": [
       "后续办理"
     ],
-    "explanation": "补充解析：应当如实向所属机关作书面报告。",
+    "explanation": "使用武器后依法履行书面报告义务。",
     "detail": "《人民警察使用警械和武器条例》第13条是事后监督规定。口头沟通或无损害结果都不能替代应履行的书面报告义务。",
     "platformQuestionNumber": 44,
     "platformSet": "patrol",
     "platformAnswer": "对",
-    "analysisSource": "supplement"
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-duty-45",
@@ -8120,8 +8120,8 @@
       "控制现场"
     ],
     "platformAnswer": "对",
-    "explanation": "补充解析：现实个案须依法审查完整事实和必要性；题目判定不等于对实际武器使用的普遍授权。",
-    "analysisSource": "supplement"
+    "explanation": "警务处置以保护生命为核心，使用武力须严格符合法定必要性与比例要求。",
+    "analysisSource": "learningpass-ai"
   },
   {
     "id": "ps-org-01",
