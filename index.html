@@ -3600,8 +3600,9 @@ function showQuizDisputeToast(q){
        !document.querySelector('#quiz-answer-feedback .study-dispute'))return;
     const button=document.createElement('button');
     button.type='button';button.className='quiz-dispute-toast';
-    button.setAttribute('aria-label','有争议，查看解析中的争议说明');
-    button.innerHTML='<span class="quiz-dispute-icon" aria-hidden="true">⚠️</span><span>有争议</span>';
+    const label=q.incomplete?(q.dispute?'不完整 · 有争议':'不完整'):'有争议';
+    button.setAttribute('aria-label',label+'，查看解析中的说明');
+    button.innerHTML='<span class="quiz-dispute-icon" aria-hidden="true">⚠️</span><span>'+escapeContentHtml(label)+'</span>';
     button.style.setProperty('--dispute-top',Math.round(document.getElementById('quiz-sticky-header')?.getBoundingClientRect().bottom||72)+8+'px');
     const item={node:button,hold:0,remove:0};quizDisputeToast=item;
     const fade=()=>{
@@ -3623,7 +3624,7 @@ function showQuizDisputeToast(q){
     document.body.append(button);
     item.hold=setTimeout(fade,1500);
 }
-function renderStudyDispute(note){
+function renderStudyDispute(note,kind='dispute'){
     if(!note || typeof note.headline !== 'string' || !note.headline.trim() || typeof note.body !== 'string' || !note.body.trim())return '';
     const links=(Array.isArray(note.sources)?note.sources:[]).slice(0,4).map(source=>{
         if(!source || typeof source.label!=='string' || typeof source.url!=='string')return '';
@@ -3633,7 +3634,7 @@ function renderStudyDispute(note){
             return '<a href="'+escapeContentHtml(u.href)+'" target="_blank" rel="noopener noreferrer">'+escapeContentHtml(source.label)+'</a>';
         }catch{return '';}
     }).filter(Boolean).join('');
-    return '<aside class="study-dispute" aria-label="争议提示"><h3 class="study-dispute-title"><span aria-hidden="true">⚠️</span><strong>'+escapeContentHtml(note.headline)+'</strong></h3><p>'+escapeContentHtml(note.body)+'</p>'+(links?'<div class="study-dispute-sources">'+links+'</div>':'')+'</aside>';
+    return '<aside class="study-dispute" aria-label="'+(kind==='incomplete'?'不完整提示':'争议提示')+'"><h3 class="study-dispute-title"><span aria-hidden="true">⚠️</span><strong>'+escapeContentHtml(note.headline)+'</strong></h3><p>'+escapeContentHtml(note.body)+'</p>'+(links?'<div class="study-dispute-sources">'+links+'</div>':'')+'</aside>';
 }
 // The bank may include a second copy of A–D in the long explanation.
 function normalizedStudyReason(text){
@@ -3682,7 +3683,7 @@ function renderStudyAnalysis(q,hasExplanation,explanationBody){
     return '<section class="study-c-analysis" aria-label="题目解析">'+
       (first?'<div><h3>'+(separate?'逐项解析':'解析')+'</h3>'+first+'</div>':'')+
       (second?'<div class="study-c-detail"><h3>详细解析</h3>'+second+'</div>':'')+
-      renderStudyDispute(q.dispute)+
+      renderStudyDispute(q.incomplete,'incomplete')+renderStudyDispute(q.dispute)+
       renderQuizLawSource(q)+'</section>';
 }
 
@@ -4040,6 +4041,7 @@ function renderQuiz() {
     const typeColors = {judge:{bg:'bg-purple-50',text:'text-purple-600'},single:{bg:'bg-blue-50',text:'text-blue-600'},multiple:{bg:'bg-green-50',text:'text-green-600'},short:{bg:'bg-orange-50',text:'text-orange-600'}};
     const tc = typeColors[q.type] || typeColors.single;
     const questionBody = renderContentBlocks(q.questionContent, q.question || '', {eager:true,priority:true,annotation:annotationNotes.stem});
+    const sourceNumberNote=q.sourcePaper?'<p class="study-archive-note" data-original-question-number>'+escapeContentHtml(q.sourceQuestionNumber?'原题号 '+q.sourceQuestionNumber:'原卷未印题号')+'</p>':'';
     const hasExplanation = !!q.explanation || (Array.isArray(q.explanationContent) && q.explanationContent.length > 0);
     const hasDetail = !!q.detail || (Array.isArray(q.detailContent) && q.detailContent.length > 0);
     const explanationBody = Array.isArray(q.explanationContent) && q.explanationContent.length > 0
@@ -4140,7 +4142,7 @@ function renderQuiz() {
                     <button type="button" id="quiz-favorite-button" aria-pressed="${isFav}" aria-label="${isFav?'取消收藏':'收藏'}" onclick="toggleFavorite('${escapeContentHtml(q.id)}')" class="${isFav?'text-amber-500':'text-gray-400'}"><span aria-hidden="true">⭐</span>收藏</button>
                 </div></div>
 
-                ${archiveNote}<div data-quiz-turn="stem" class="text-base text-gray-800 leading-relaxed mb-5">${questionBody}</div>
+                ${archiveNote}${sourceNumberNote}<div data-quiz-turn="stem" class="text-base text-gray-800 leading-relaxed mb-5">${questionBody}</div>
                 ${answerSection}
 
                 ${isAns && q.type !== 'short' ? `

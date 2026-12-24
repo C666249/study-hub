@@ -82,7 +82,7 @@ async function validateSubjectSwitch(){
    if(reverse){
     const criminal='刑事诉讼法学';
     if((await state()).current!==security)await click(security);
-    await until(async()=>{const x=await state();return x?.current===security&&x.ready===449},'security starting content missing');
+    await until(async()=>{const x=await state();return x?.current===security&&x.ready===703},'security starting content missing');
     await click(criminal);
     const pending=await state();
     assert(pending.pressed===criminal&&pending.loading===criminal&&!pending.oldExercises,'criminal pending must replace the security suites immediately');
