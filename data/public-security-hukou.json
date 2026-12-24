@@ -19,7 +19,14 @@
     },
     "platformAnswer": "D",
     "explanation": "治安处罚种类与涉案财物处理措施不同；吊销公安机关发放的许可证件是本题所列法定处罚。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "没收是行政处罚法的一般处罚形式，但不是本题所列治安管理处罚的独立种类。",
+      "B": "收缴属于对涉案财物的法定处理方式，不是本题所问处罚种类。",
+      "C": "责令停产停业与治安管理处罚的法定种类不同，注意区分专门法律规定。",
+      "D": "吊销公安机关发放的许可证件属于治安管理处罚种类。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-02",
@@ -49,7 +56,14 @@
       "headline": "学习通AI讲解与判分存在疑点",
       "body": "本题考查猥亵特殊被害人的加重处罚情形，按教材法条版本判分，实际适用应核对现行法。",
       "sources": []
-    }
+    },
+    "optionAnalysis": {
+      "A": "残疾人范围过宽，不能与本题所指特殊被害人类型直接等同。",
+      "B": "将残疾人整体列入该历史条款的加重情形，范围不准确。",
+      "C": "仅凭老年身份不能对应题设条款的特定列举。",
+      "D": "本题按旧法列举特定被害人类型的参考口径判分；实际适用注意现行法变化。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-03",
@@ -84,7 +98,14 @@
       "headline": "学习通AI讲解与判分存在疑点",
       "body": "本题针对房屋出租人特定法定报告、登记及身份核查义务；噪声扰民另有相应规则，不能一概说不受处罚。",
       "sources": []
-    }
+    },
+    "optionAnalysis": {
+      "A": "出租人应依法履行承租人身份核验义务。",
+      "B": "出租人的承租信息登记义务是题目针对的法定责任。",
+      "C": "知悉犯罪活动依法报告是出租人的法定义务。",
+      "D": "题目针对上述身份登记、报告条款；噪声扰民仍可能依其他规则承担责任。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-04",
@@ -111,7 +132,14 @@
     },
     "platformAnswer": "D",
     "explanation": "不通晓当地通用语言文字的当事人，应依法提供翻译；保障合法程序与未成年人权益。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "教育与处罚应相结合，处罚不是唯一治理目的。",
+      "B": "未成年人依法享有特别程序保护。",
+      "C": "应保障使用当地通用语言开展询问。",
+      "D": "当事人不通晓当地语言文字时须依法提供翻译；本项错误。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-05",
@@ -138,7 +166,14 @@
       "headline": "学习通AI讲解与判分存在疑点",
       "body": "简易程序可依法口头告知事实、理由、依据及权利，但仍须听取陈述申辩、制作和送达处罚决定书。AI开头与该答案不一致。",
       "sources": []
-    }
+    },
+    "optionAnalysis": {
+      "A": "依法告知是必要程序，但当场处罚并非一律要求书面告知。",
+      "B": "申辩权受法律保障，不能以处罚简单为由忽略。",
+      "C": "当场处罚仍须依法制作并交付决定书。",
+      "D": "简易程序可依法口头履行告知义务，仍须保障陈述、申辩及其他权利。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-06",
@@ -160,7 +195,14 @@
     },
     "platformAnswer": "B",
     "explanation": "调解协议已依法达成并履行的案件通常不再据原违法事实处罚；民事争议可依法寻求诉讼救济。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "协议已经履行，单方后悔并不当然产生重新调解的义务。",
+      "B": "赔偿数额等民事争议仍可依法向法院主张，本项符合本题。",
+      "C": "已经依法达成并履行的治安调解协议，不因单方反悔当然重新处罚。",
+      "D": "题干没有新的行政处罚决定；其争议主要是民事赔偿，不能把行政救济与民事诉讼混同。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-07",
@@ -192,7 +234,14 @@
           "url": "https://www.hunan.gov.cn/zqt/zcsd/201812/t20181212_13592148.html"
         }
       ]
-    }
+    },
+    "optionAnalysis": {
+      "A": "依法核实有关事实属于调查职权。",
+      "B": "向相关居民了解案情有助于查证，应遵守法定程序及个人信息保护。",
+      "C": "私人视频的依法调取主体和手续不得由居委会代替或省略。",
+      "D": "依法了解双方关系可核实争议背景，但不能替代合法证据。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-08",
@@ -214,7 +263,14 @@
     },
     "platformAnswer": "A",
     "explanation": "一般询问查证不超过8小时；情况复杂且依法可能适用行政拘留的，不超过24小时（按题设版本）。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "一般不超过8小时，符合法定复杂及可能拘留条件时不超过24小时。",
+      "B": "24、48小时不是本题所问的一般询问查证期限组合。",
+      "C": "特殊情形的24小时上限不能任意扩大为48小时。",
+      "D": "72小时不符合本题条款的特殊期限。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-09",
@@ -234,7 +290,14 @@
     },
     "platformAnswer": "B",
     "explanation": "证人亲耳所闻是原始证据；哭声不能独立直接证明全部案件事实，故属间接证据。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "认罪陈述可直接涉及主要案件事实，不符合同时是间接证据的要求。",
+      "B": "亲耳听见的内容来自原始感知，但哭声不能独立证明主要案件事实，属于间接证据。",
+      "C": "复制品是传来证据，不是原始证据。",
+      "D": "手抄件不属于原始证据。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-10",
@@ -262,7 +325,14 @@
       "headline": "学习通AI讲解与判分存在疑点",
       "body": "派出所并无行政拘留独立决定权限；罚款限额应区分题设版本和现行规定。",
       "sources": []
-    }
+    },
+    "optionAnalysis": {
+      "A": "警告在法定授权范围内可由公安派出所决定。",
+      "B": "本题按新版法定罚款授权口径理解；旧法限额不同。",
+      "C": "行政拘留决定权限属于依法有权的县级以上公安机关，不由派出所独立决定。",
+      "D": "吊销许可证件须由法定有权公安机关决定，不能扩大派出所权限。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-11",
@@ -284,7 +354,14 @@
     },
     "platformAnswer": "A",
     "explanation": "询问多个被害人应个别进行，避免相互影响并保障证据真实性。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "个别询问有助于避免陈述相互影响，并保障证据真实性。",
+      "B": "一并询问不符合个别询问要求。",
+      "C": "座谈式共同询问不能替代独立陈述。",
+      "D": "不能以任选方式替代法定个别询问原则。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-12",
@@ -316,7 +393,14 @@
           "url": "https://www.hunan.gov.cn/zqt/zcsd/201812/t20181212_13592148.html"
         }
       ]
-    }
+    },
+    "optionAnalysis": {
+      "A": "年龄小本身并非唯一标准，应具体判断能否辨别、表达。",
+      "B": "按学习通选B，但疾病诊断不能一律排除资格；法定判断以认知、表达能力为准。",
+      "C": "民警身份本身不妨碍作证资格，仍须核对证人与案件关系。",
+      "D": "学生身份不构成法定排除理由。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-13",
@@ -339,7 +423,14 @@
     },
     "platformAnswer": "B",
     "explanation": "当场处罚应依法出示能够证明人民警察身份的执法证件、告知权利并制作交付决定书，不以执法资格证替代。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "人民警察证用以依法证明执法身份。",
+      "B": "考试资格证不能替代法定的人民警察身份证件，本项错误。",
+      "C": "当场处罚也要依法告知拟处罚的事实、理由和依据等。",
+      "D": "应制作并依法交付当场处罚决定书。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-14",
@@ -361,7 +452,14 @@
     },
     "platformAnswer": "D",
     "explanation": "办理行政案件应保护与案件有关的国家秘密、商业秘密及个人隐私。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "认定行政案件须依据客观事实和法律规范。",
+      "B": "合法、公正、公开、及时是程序规定所列原则。",
+      "C": "未成年人依法享有符合身心特点的特别保护。",
+      "D": "个人隐私须依法保密，不能因办案身份任意披露。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-15",
@@ -384,7 +482,14 @@
     },
     "platformAnswer": "D",
     "explanation": "简易程序需事实清楚、证据确凿且符合处罚种类和限额；卖淫嫖娼、赌博、毒品等题设特别排除情形区别处理。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "本题所据程序规则对涉毒类案件有特别排除，不能单凭罚款低就适用。",
+      "B": "赌博类案件属于题设特别排除情形。",
+      "C": "卖淫嫖娼类案件不依本题通常简易程序处理。",
+      "D": "依法查明的谎报警情在符合适用条件、处罚种类和限额时，本题可适用。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-16",
@@ -406,7 +511,14 @@
     },
     "platformAnswer": "C",
     "explanation": "未履行治安调解协议的案件办理期限，从明确不履行之日起计算，本题为12月14日。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "违法发生日不等于调解未履行后的办理期限起点。",
+      "B": "达成协议日并不表明一方已拒绝履行。",
+      "C": "明确拒绝履行在12月14日，按本题程序规则从该日计算。",
+      "D": "约定最后日期不能替代已经明确的拒绝履行日期。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-17",
@@ -428,7 +540,14 @@
     },
     "platformAnswer": "C",
     "explanation": "鉴定人、翻译人员、办案民警的回避决定机关与公安机关负责人回避决定主体有区别，不由其一般所在机构自行决定。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "提出回避申请须说明法定理由。",
+      "B": "公安机关负责人回避由上一级公安机关决定。",
+      "C": "鉴定人、翻译人员回避适用案件回避规则，不由其普通所在机构自行决定。",
+      "D": "决定作出前依法履行调查职责，决定后不得继续参与相关办理。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-18",
@@ -451,7 +570,14 @@
     },
     "platformAnswer": "A",
     "explanation": "依法适用当场处罚须有确定违法事实、适用相应处罚种类及限额；行政拘留不能当场决定。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "在本题所指交通行政处罚的法定额度和条件下，可当场作出决定。",
+      "B": "行政拘留不属于现场简易处罚种类。",
+      "C": "涉嫌开设赌场不能因涉嫌事实直接适用通常简易程序。",
+      "D": "涉嫌嫖娼属于本题程序规则特别排除的情形。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-19",
@@ -473,7 +599,14 @@
     },
     "platformAnswer": "B",
     "explanation": "经济确有困难的，可由被处罚人申请、经作出决定的机关批准延期或分期缴纳；加处罚款有法定上限。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "即使当场收缴也必须依法出具财政专用票据；无票据可依法拒缴。",
+      "B": "经济确有困难，申请并经作出处罚决定机关批准，可以分期或延期。",
+      "C": "加处罚款累计有法定上限，不能无限累加。",
+      "D": "法律允许符合条件的当事人申请延期或分期，不能一律拒绝。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-20",
@@ -500,7 +633,14 @@
       "headline": "学习通AI讲解与判分存在疑点",
       "body": "不宜随卷保存的物证可依法拍照固定入卷，实物妥善保管，结案后按规定处理。",
       "sources": []
-    }
+    },
+    "optionAnalysis": {
+      "A": "涉案实物应依法保全与处理，办案单位无权自行消费。",
+      "B": "危险物品只应按专业安全规范处置，不能任意存放。",
+      "C": "是否返还取决于权属、关联性及法定条件；仅登记拍照并不总能证明可以返还。",
+      "D": "不宜随卷留存的实物可依法固定证据，实物依法保管并于结案后处理。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-21",
@@ -523,7 +663,24 @@
     },
     "platformAnswer": "C",
     "explanation": "听证权应在作出处罚前依法告知，不能等处罚决定已经作出后才告知。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "不得因当事人依法提出听证要求而加重处罚。",
+      "B": "依法需听证的，告知应发生在作出处罚决定之前。",
+      "C": "处罚后才告知听证权损害事前程序保障，故选C。",
+      "D": "题库使用旧规则的较大额罚款门槛；现行2025修订法第117条为四千元以上。"
+    },
+    "optionAnalysisSource": "reference-review",
+    "dispute": {
+      "headline": "新旧法听证金额标准",
+      "body": "平台原判C仍保留；D采用旧教材的2000元标准，2025年修订、2026年1月施行的新法第117条规定四千元以上罚款等情形应在处罚前告知听证权。按明确的法条版本复习。",
+      "sources": [
+        {
+          "label": "2025修订治安管理处罚法",
+          "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_8a1c722747214869b28c0ad7a0f8bb7a.html"
+        }
+      ]
+    }
   },
   {
     "id": "ps-cases-22",
@@ -553,7 +710,14 @@
       "headline": "学习通AI讲解与判分存在疑点",
       "body": "公安办理行政案件遵循合法、公正、公开、及时等规定的原则；题目应区分行政法一般原则与程序规定的具体列举。",
       "sources": []
-    }
+    },
+    "optionAnalysis": {
+      "A": "严格依据法律办案体现合法原则。",
+      "B": "合理性是行政法一般要求，但不是题干程序规定该组原则的同名列举项。",
+      "C": "依法公正、公开办理属于明确列举的原则。",
+      "D": "及时办理属于程序规定列举的原则。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-23",
@@ -585,7 +749,14 @@
           "url": "https://www.hunan.gov.cn/zqt/zcsd/201812/t20181212_13592148.html"
         }
       ]
-    }
+    },
+    "optionAnalysis": {
+      "A": "依法由两名以上人员主持是题据辨认程序要求。",
+      "B": "个别辨认有助于保持陈述独立，属于规定要求。",
+      "C": "题据第104条规定相应人数要求，七人与照片数量应区分。",
+      "D": "按该规定，照片数最低为十人，非二十人。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-24",
@@ -607,7 +778,14 @@
     },
     "platformAnswer": "A",
     "explanation": "地域管辖通常以违法行为地为原则，居住地管辖是法定补充。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "一般地域管辖原则是违法行为地。",
+      "B": "居住地是符合法定条件时的补充，并非一般原则。",
+      "C": "最初受理机关规则适用于多个有权机关的管辖竞合。",
+      "D": "户籍所在地与居住地不必然一样，不是一般地域管辖原则。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-25",
@@ -631,7 +809,14 @@
     },
     "platformAnswer": "C",
     "explanation": "当由违法行为人居住地公安机关管辖更适宜且非特殊排除案件时，可由居住地管辖。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "最初受理规则用于多个有管辖权机关竞合，不是本题的适宜补充规则。",
+      "B": "户籍地与实际居住地概念不同。",
+      "C": "居住地在更适宜并符合规定时可依法补充管辖。",
+      "D": "上一级指定适用于管辖争议等法定情况，并非本题通常补充条件。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-26",
@@ -655,7 +840,14 @@
     },
     "platformAnswer": "B",
     "explanation": "卖淫、嫖娼、吸毒、赌博等案件有特别管辖限制，不能简单适用普通居住地补充规则。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "题设程序规定对此类案件排除一般居住地补充规则。",
+      "B": "本题所列这一行政案件不在该组特定排除情形内，可依法考虑居住地管辖。",
+      "C": "题设特别管辖规则不能简单套用一般居住地补充。",
+      "D": "题设程序规则对赌博案件排除一般居住地补充管辖。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-27",
@@ -679,7 +871,14 @@
     },
     "platformAnswer": "B",
     "explanation": "本题赌博地点为B县，按违法行为地管辖原则判分。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "A县身份或工作关系不直接取得本题管辖。",
+      "B": "题干给定违法行为地在B县，按照属地管辖原则判分。",
+      "C": "C县工作关系并不构成本案地域管辖依据。",
+      "D": "不能仅凭题干所述其他联系否定违法行为地的法定管辖。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-28",
@@ -701,7 +900,14 @@
     },
     "platformAnswer": "C",
     "explanation": "吸食毒品案件有查获地管辖的特别处理口径，本题在C区查获。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "居住地不是本题特别管辖规则的当然依据。",
+      "B": "“只能”忽略本题教材所引特别处理口径。",
+      "C": "按学习通判分，本题使用吸食毒品案件的查获地特别管辖口径。",
+      "D": "多个地点有联系不表示均自动具备法定管辖权。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-29",
@@ -723,7 +929,14 @@
     },
     "platformAnswer": "C",
     "explanation": "本题违法行为在C区被当场查获，应按该行为地管辖，不按双方住址。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "当事人的住处不直接决定该类案件管辖。",
+      "B": "另一方住处也不当然取得管辖。",
+      "C": "本题给定C区为违法行为地，依据属地原则判分。",
+      "D": "共同管辖不是因为住所、行为地分属不同辖区便自动成立。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-30",
@@ -746,7 +959,14 @@
     },
     "platformAnswer": "C",
     "explanation": "多个有管辖权机关通常由最初受理者管辖，必要时由有关机关依法协商或指定。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "题设行为发生在多个行政区域，不能单方面断定A区专属。",
+      "B": "也不能无条件断定B区专属。",
+      "C": "多个有权机关一般由最初受理者管辖，符合本题。",
+      "D": "仅在法定管辖争议或需要指定时适用指定管辖，非一律。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-31",
@@ -769,7 +989,14 @@
     },
     "platformAnswer": "D",
     "explanation": "跨市不同辖区公安机关协商无法一致，应报共同上一级公安机关（省级）指定管辖。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "最初受理原则不能替代已出现且协商不成的管辖争议处理规则。",
+      "B": "N市并非全部争议辖区的共同上级。",
+      "C": "X市也不具有对N市辖区的共同上级权限。",
+      "D": "本案各争议辖区分属不同城市，应按程序由共同上一级机关解决。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-32",
@@ -791,7 +1018,14 @@
     },
     "platformAnswer": "B",
     "explanation": "盗窃行为发生在西城区，通常由违法行为地管辖；抓获地与居住地不当然取得管辖。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "题干抓获地点并不当然取代违法行为地。",
+      "B": "题干明确违法行为在西城区发生，按一般属地规则。",
+      "C": "居住地补充须满足法定条件，不能直接选。",
+      "D": "未说明补充管辖的成立条件，不能按两地任意选择。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-33",
@@ -815,7 +1049,14 @@
     },
     "platformAnswer": "D",
     "explanation": "本题卖淫嫖娼、吸毒及赌博适用特别管辖限制，贩卖淫秽物品可依法考虑居住地补充管辖。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "题设特别类型排除一般居住地补充。",
+      "B": "题设特别类型排除一般居住地补充。",
+      "C": "按本题教材口径，该项所给事实不能只以甲县联系推定管辖；另有特别规定应分别判断。",
+      "D": "本题选D，属于可依法考虑居住地补充管辖的普通类别。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-34",
@@ -837,7 +1078,14 @@
     },
     "platformAnswer": "B",
     "explanation": "机场范围内的有关行政案件按民航公安机关专门职责和管辖规定处理。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "属地机关的一般管辖不能忽视专门公安机关职责划分。",
+      "B": "题据民航公安机关专门管辖规则，机场有关行政案件适用相应职责。",
+      "C": "没有题示管辖争议等条件，不必直接适用指定管辖。",
+      "D": "没有依据认定必须由两机关共同管辖。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-35",
@@ -859,7 +1107,14 @@
     },
     "platformAnswer": "D",
     "explanation": "公安机关负责人回避由其上一级公安机关决定；普通办案民警由所属公安机关决定。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "普通办案民警回避由其所属公安机关决定。",
+      "B": "当事人系民警近亲属，属于法定应当回避情形。",
+      "C": "被侵害人系民警近亲属，依法应回避。",
+      "D": "负责人回避由上一级公安机关决定，不是同级人民政府。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-36",
@@ -881,7 +1136,14 @@
     },
     "platformAnswer": "A",
     "explanation": "办案人民警察回避由其所属公安机关决定，而非上一级公安机关或同级政府。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "普通办案民警的回避由其所属公安机关决定。",
+      "B": "上一级公安机关决定的是负责人回避。",
+      "C": "同级人民政府不是该回避决定主体。",
+      "D": "内设办案部门不是本题规定的回避决定机关。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-37",
@@ -903,7 +1165,14 @@
     },
     "platformAnswer": "B",
     "explanation": "公安机关负责人回避的决定主体是上一级公安机关。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "所属公安机关决定普通民警回避，不是负责人回避。",
+      "B": "负责人回避由上一级公安机关决定。",
+      "C": "同级人民政府不属于本题法定决定主体。",
+      "D": "人民检察院检察委员会处理相应检察机关内部事务，非治安行政案件此项权限。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-38",
@@ -925,7 +1194,14 @@
     },
     "platformAnswer": "D",
     "explanation": "回避决定前已经实施的有关活动并非一律有效或无效，由作出回避决定的机关根据案情决定。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "不能一概有效，须判断是否影响依法公正处理。",
+      "B": "也不能一概无效。",
+      "C": "决定活动效力的主体为作出回避决定的机关，不当然是承办机关。",
+      "D": "回避决定机关根据案情、公正处理等因素确定效力。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-39",
@@ -947,7 +1223,14 @@
     },
     "platformAnswer": "B",
     "explanation": "一般认识关系不必然回避，关键是法定身份、利害关系或可能影响公正处理的其他关系。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "当事人或当事人近亲属身份属于法定回避情形。",
+      "B": "一般认识不必然影响公正，须结合其他法定事由判断。",
+      "C": "本人或近亲属存在案件利害关系，应回避。",
+      "D": "其他关系可能影响案件公正处理，也构成回避事由。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-40",
@@ -969,7 +1252,14 @@
     },
     "platformAnswer": "B",
     "explanation": "当事人可依法提出回避，无须限定律师或书面形式；民警回避由其所属公安机关决定，先前证据效力另行依法判断。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "当事人可依法口头提出并说明理由，不能仅以形式排除。",
+      "B": "普通民警回避由其所属公安机关决定。",
+      "C": "回避前收集材料不当然全部无效。",
+      "D": "也不能当然全部有效，应由回避决定机关依法判断。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-41",
@@ -989,7 +1279,14 @@
     },
     "platformAnswer": "C",
     "explanation": "日记通过文字内容证明以前盗窃的情况，按证明方式属于书证，而非直接按物的外观认定物证。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "物证靠物质属性等证明事实，本题主要使用日记内容。",
+      "B": "日记不是证人向办案机关陈述的证言。",
+      "C": "文字记载内容用于证明事实，属于书证。",
+      "D": "日记的书面载体并非询问形成的嫌疑人陈述和申辩。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-42",
@@ -1009,7 +1306,14 @@
     },
     "platformAnswer": "A",
     "explanation": "现行证据分类使用鉴定意见而非旧术语鉴定结论，检查笔录、电子数据和被侵害人陈述均属证据类型。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "现行法定证据术语为鉴定意见，不使用旧称鉴定结论。",
+      "B": "检查笔录属于法定证据种类。",
+      "C": "电子数据属于法定证据种类。",
+      "D": "被侵害人陈述属于法定证据种类。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-43",
@@ -1029,7 +1333,14 @@
     },
     "platformAnswer": "B",
     "explanation": "借款条若用签字笔迹的外部特征证明事实，是物证；若以记载的借款内容证明，则是书证。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "书证以记载内容证明事实，本题用的是签名字迹本身。",
+      "B": "字迹作为物质形态特征证明事实，按本题属物证。",
+      "C": "不是人在程序中的口头或书面陈述。",
+      "D": "借款条本身不是由鉴定人作出的专业意见。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-44",
@@ -1061,7 +1372,14 @@
           "url": "https://gdb.beijing.gov.cn/rf_zwgk/2024zcwj/2024_qtwj/202603/t20260319_4561746.html"
         }
       ]
-    }
+    },
+    "optionAnalysis": {
+      "A": "300元不是题库所采用的修订治安管理处罚法限额。",
+      "B": "1000元不符合本题新版当场处罚额度。",
+      "C": "200元对应旧法口径，注意版本区别。",
+      "D": "2025修订、2026年施行的专门法规定500元以下罚款；仍须符合事实证据及法定程序。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-45",
@@ -1094,7 +1412,14 @@
           "url": "https://gdb.beijing.gov.cn/rf_zwgk/2024zcwj/2024_qtwj/202603/t20260319_4561746.html"
         }
       ]
-    }
+    },
+    "optionAnalysis": {
+      "A": "按现行法被处罚人对事实、理由、依据及拟处罚均无异议且全程同步录音录像时，可由一人依法作出。",
+      "B": "即使简易程序也须制作法定决定书。",
+      "C": "依法当场决定应当交付当事人，不能以邮寄作为本题通常做法。",
+      "D": "本题列3日与所据程序规定的备案要求不符；应核对适用规范。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-46",
