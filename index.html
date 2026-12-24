@@ -3711,7 +3711,7 @@ function uniqueStudyDetail(q){
     // Keep every meaningful note and all media. Never alter question-bank data.
     const source=Array.isArray(q.detailContent)&&q.detailContent.length?q.detailContent:
         [{type:'text',text:q.detail||(q.optionAnalysis&&!q.explanationContent?.length?q.explanation:'')}];
-    const supplemental=q.optionAnalysis&&Array.isArray(q.explanationContent)?q.explanationContent:[];
+    const supplemental=q.optionAnalysis&&Array.isArray(q.explanationContent)?q.explanationContent:q.optionAnalysisSource==='reference-review'&&q.detail&&q.explanation?[{type:'text',text:q.explanation}]:[];
     const blocks=[];
     for(const block of [...source,...supplemental]){
         if(!block)continue;
@@ -3732,7 +3732,7 @@ function renderStudyAnalysis(q,hasExplanation,explanationBody){
         : detail.length?renderContentBlocks(detail,'',{analysis:true}):'';
     return '<section class="study-c-analysis" aria-label="题目解析">'+
       (q.analysisSource==='platform'?'<p class="study-archive-note">学习通参考解析</p>':q.analysisSource==='learningpass-ai'?'<p class="study-archive-note">学习通AI讲解 · 提炼解析（非教师原文）</p>':q.analysisSource==='reference-unpublished'?'<p class="study-archive-note">参考答案 · 非学习通正式判分答案</p>':q.analysisSource==='supplement'?'<p class="study-archive-note">学习通判分答案 · 补充解析（平台未提供详细解析）</p>':'')+
-      (first?'<div><h3>'+(separate?'逐项解析':'解析')+'</h3>'+first+'</div>':'')+
+      (first?'<div><h3>'+(separate?'逐项解析':'解析')+'</h3>'+(separate&&q.optionAnalysisSource==='reference-review'?'<p class="study-archive-note">逐项理由 · 依据题意及可核实资料补充</p>':'')+first+'</div>':'')+
       (second?'<div class="study-c-detail"><h3>详细解析</h3>'+second+'</div>':'')+
       renderStudyDispute(q.incomplete,'incomplete')+renderStudyDispute(q.dispute)+
       renderQuizLawSource(q)+'</section>';

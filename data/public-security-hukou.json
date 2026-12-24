@@ -7169,7 +7169,8 @@
       "B": "搜查女性身体有法定人员要求；题设由男性人员搜身，不符合该项权利保护要求，因此选B。",
       "C": "按本题公布的答案，此项并非所问的违法搜身情形。",
       "D": "如实报告属于履职中的程序义务，题目并未将其列为不当做法。"
-    }
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-duty-03",
@@ -7193,7 +7194,14 @@
     "platformQuestionNumber": 3,
     "platformSet": "patrol",
     "platformAnswer": "B",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "人身检查、搜查各有法定事由；本题不把它列为应排除项，不能据此认定可以任意搜查。",
+      "B": "通知家属与核实身份不是同一义务，家属到场并非法定身份核实的必要前提，故选B。",
+      "C": "证据应依法固定并保障公共安全；疑似危险物品须交专业人员处置。",
+      "D": "依法记录履职事实属于程序性要求，并非本题所问的不宜之举。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-duty-04",
@@ -7217,7 +7225,14 @@
     "platformQuestionNumber": 4,
     "platformSet": "patrol",
     "platformAnswer": "B",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "现场清理不能取代优先救助生命。",
+      "B": "伤者昏迷，应当及时进行专业救助；人民警察法第21条明确危难救助义务。",
+      "C": "媒体采访不是紧急生命救助的优先事项。",
+      "D": "搜查须有独立法定条件，不能因发生伤害就当然实施，更不能延误救助。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-duty-05",
@@ -7241,7 +7256,14 @@
     "platformQuestionNumber": 5,
     "platformSet": "patrol",
     "platformAnswer": "A",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "若核实存在谎报警情的违法嫌疑，依法调查可适用传唤，但必须满足法定条件。",
+      "B": "家庭矛盾可依法协助解决，但不能替代对涉嫌谎报警情行为的依法调查。",
+      "C": "题干未显示机动车本身具备依法扣押的必要条件，不应仅因家庭纠纷扣押。",
+      "D": "核实财产事实可用于调查，但不能替代对不实报警行为的处理。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-duty-06",
@@ -7265,7 +7287,14 @@
     "platformQuestionNumber": 6,
     "platformSet": "patrol",
     "platformAnswer": "C",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "依法继续盘问后应履行通知家属等法定义务。",
+      "B": "应当尊重被盘问人的陈述、申辩等程序性权利。",
+      "C": "依据公安机关适用继续盘问规定第11条，一般为十二小时，而非八小时。",
+      "D": "四十八小时是符合特定法定条件并经严格审批的上限，不是普遍时限。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-duty-07",
@@ -7319,7 +7348,14 @@
     "platformQuestionNumber": 8,
     "platformSet": "patrol",
     "platformAnswer": "B",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "劝导是文明执法方式之一，但不能以此一概替代对具体违法行为的依法处理。",
+      "B": "本题平台选B；任何限制人身自由的行为仍须有法定事由、必要性和依据。",
+      "C": "人民警察不得以私人身份斗殴或以报复代替执法。",
+      "D": "辱骂、对骂不符合文明履职要求，也不能作为执法依据。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-duty-09",
@@ -7462,7 +7498,14 @@
     },
     "platformAnswer": "B",
     "explanation": "执法须履行身份告知及法定证明义务，不能忽略当事人监督权。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "人民警察依法开展盘查，应按规定证明执法身份，而非以没有执法证拒绝证明。",
+      "B": "人民警察证是法定身份凭证，依法出示符合本题程序要求。",
+      "C": "未携带的口头说明不等同于依法证明身份。",
+      "D": "执法资格考试证书与证明警察身份的法定证件不是一回事。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-duty-14",
@@ -7508,7 +7551,14 @@
     "platformQuestionNumber": 15,
     "platformSet": "patrol",
     "platformAnswer": "C",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "应考虑婴儿的人身安全，不能未经法定必要性判断采取可能伤害第三人的措施。",
+      "B": "完全不履行法定职责并不能解决已经发生的纠纷。",
+      "C": "本题选择与比例原则、避免危及无辜第三人和文明履职相符的表述。",
+      "D": "涉及婴儿时更须严格评估必要性和第三人风险，不宜将强制手段作为当然选择。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-duty-16",
@@ -7641,7 +7691,14 @@
       "headline": "继续盘问的法定条件",
       "body": "拒绝出示身份证不是无限制继续盘问的授权，需要满足法定条件。",
       "sources": []
-    }
+    },
+    "optionAnalysis": {
+      "A": "身份查验应以法定事由为前提，不能任意要求公民证明身份。",
+      "B": "身份信息核验必须尊重当事人的合法权益。",
+      "C": "身份核验需依法处理个人信息，不能以核验工具取代法定权限。",
+      "D": "按学习通选项判分；拒绝出示证件并不当然符合继续盘问条件，须另行核对法定依据。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-duty-21",
@@ -7711,7 +7768,14 @@
     "platformQuestionNumber": 23,
     "platformSet": "patrol",
     "platformAnswer": "ABCD",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "本题讨论已经依法启动的身份核验，仍须尊重人格尊严和合法权益。",
+      "B": "身份核验的目的在于确认身份，并不自行增加执法权限。",
+      "C": "核验的真实性要求不能替代法定查验事由；不展开证件查验技法。",
+      "D": "依法利用信息进行身份确认时应遵守用途限制及个人信息保护。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-duty-24",
@@ -7759,7 +7823,14 @@
     "platformQuestionNumber": 25,
     "platformSet": "patrol",
     "platformAnswer": "AC",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "带至公安机关与批准继续盘问的法律判断是不同阶段，都须满足前提。",
+      "B": "不能将对继续盘问的审批误读为对所有前阶段行为的一律审批。",
+      "C": "一般继续盘问须遵守法定时限和批准程序，本题时限与原规范相符。",
+      "D": "延长至特别上限须符合法定特殊条件并经相应层级审批，不能由所长一次批准即决定。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-duty-26",
@@ -7805,7 +7876,14 @@
     "platformQuestionNumber": 27,
     "platformSet": "patrol",
     "platformAnswer": "BC",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "人员走失需要帮助，按110接处警分类属于求助，不是不受理。",
+      "B": "妨碍公共场所秩序的事件属于报警类别。",
+      "C": "严重自然灾害危及公共安全，可纳入报警类别。",
+      "D": "涉及生命危险应立即获得专业紧急救助，属于求助类别，不以债务纠纷排除受理。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-duty-28",
@@ -7831,7 +7909,14 @@
     "platformQuestionNumber": 28,
     "platformSet": "patrol",
     "platformAnswer": "BC",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "如实报告和依法请求必要支持体现履职责任，不是本题所问不妥行为。",
+      "B": "仅因经营者、服务人员在场，不足以认定其违法或任意限制自由。",
+      "C": "双方愿意不等于具有治安调解法定条件；须先查明事实并确认案件性质。",
+      "D": "对伤者及时救助属于法定公共服务职责。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-duty-29",
@@ -7857,7 +7942,14 @@
     "platformQuestionNumber": 29,
     "platformSet": "patrol",
     "platformAnswer": "BC",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "如实报告和依法请求必要支持体现履职责任，不是本题所问不妥行为。",
+      "B": "仅因经营者、服务人员在场，不足以认定其违法或任意限制自由。",
+      "C": "双方愿意不等于具有治安调解法定条件；须先查明事实并确认案件性质。",
+      "D": "对伤者及时救助属于法定公共服务职责。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-duty-30",
@@ -8153,7 +8245,14 @@
       "headline": "学习通官方答案未公布",
       "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
       "sources": []
-    }
+    },
+    "optionAnalysis": {
+      "A": "公共安全理论研究安全目标，并非这三类供给主体划分的理论依据。",
+      "B": "公共物品的排他性、竞争性和供给方式解释政府、市场、社会三类主体。",
+      "C": "社会治理理论强调多主体治理，但不是本题所问的公共服务供给分类依据。",
+      "D": "社会控制理论解释规范约束与秩序维持，不是该供给分类的直接依据。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-org-02",
@@ -8184,7 +8283,14 @@
           "url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=1554"
         }
       ]
-    }
+    },
+    "optionAnalysis": {
+      "A": "县级机构承担相应具体治安业务，不能笼统说不实施。",
+      "B": "地市级机构负有指导职责，不能排除。",
+      "C": "省级机构一般偏重宏观指导，将基层户口登记概括为其日常职能不当。",
+      "D": "直辖市相应公安机构可依法承担部分具体交通管理业务。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-org-03",
@@ -8215,7 +8321,14 @@
           "url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=1554"
         }
       ]
-    }
+    },
+    "optionAnalysis": {
+      "A": "派出所属于直接派出机构，不只是内设职能部门。",
+      "B": "乡镇或街道不是其设置和直接领导机关。",
+      "C": "地市级公安机关的下级职能部门不是派出所法定性质的概括。",
+      "D": "市、县公安机关直接派出，承担基层综合警务工作。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-org-04",
@@ -8241,7 +8354,14 @@
       "headline": "学习通官方答案未公布",
       "body": "本题按参考答案练习判分，教师正式答案公布后将更新。 C的“警察法定的范围内”用词不严谨，群众不得因此行使人民警察专属职权，四项中C较接近。",
       "sources": []
-    }
+    },
+    "optionAnalysis": {
+      "A": "应依靠群众参与，但不能因此把群众等同于法定执法主体。",
+      "B": "群众自治组织并不是一概接受行政命令的机关。",
+      "C": "群众组织只能在自身依法获授的权限范围内参与，不取得额外警察职权。",
+      "D": "群众参与主要依合法指导与协作，非普遍上下级领导关系。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-org-05",
@@ -8272,7 +8392,14 @@
           "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_d6183810037a43c88fca676b346ca190.html"
         }
       ]
-    }
+    },
+    "optionAnalysis": {
+      "A": "保安无权任意限制他人人身自由或实施强制查问。",
+      "B": "强制检查属于需要独立法定权限的行为，不能由门卫任意实施。",
+      "C": "保安不得随意扣留人员或车辆。",
+      "D": "依法核验证件、登记服务区域出入车辆属于保安服务范围。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-org-06",
@@ -8298,7 +8425,14 @@
       "headline": "学习通官方答案未公布",
       "body": "本题按参考答案练习判分，教师正式答案公布后将更新。 选项将适用对象概括为所有违法犯罪嫌疑人不严谨，具体适用须满足法律条件。",
       "sources": []
-    }
+    },
+    "optionAnalysis": {
+      "A": "搜查属于法定国家职权，治保会无此专属权力。",
+      "B": "没收财物须由具有法定权限的机关依法决定。",
+      "C": "决定执行期限属于法定机关权限，群众组织不能擅自改变。",
+      "D": "群众组织可依法协助治安工作；仅在法律规定条件下适用本项，不能扩大为一般强制权。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-org-07",
@@ -8324,7 +8458,14 @@
       "headline": "学习通官方答案未公布",
       "body": "本题按参考答案练习判分，教师正式答案公布后将更新。 仅按题干指定历史文件，原发文官方全文链接暂未检得，未将旧配置标准推广为现行通用标准。",
       "sources": []
-    }
+    },
+    "optionAnalysis": {
+      "A": "本题以指定历史规范为依据，A不符原参考答案，具体称谓以规范原文为准。",
+      "B": "与该历史规范的参考答案一致；不宜将历史标准直接作为当代实际配置要求。",
+      "C": "题干所指历史规范对不同类型派出所的标准有区分，不宜混同。",
+      "D": "历史规范对提出申请的主体与审批主体有不同规定，本项混淆二者。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-org-08",
@@ -8355,7 +8496,14 @@
           "url": "https://www.beijing.gov.cn/zhengce/zcjd/201905/t20190523_77828.html"
         }
       ]
-    }
+    },
+    "optionAnalysis": {
+      "A": "辅警不具备独立执法主体资格。",
+      "B": "辅警属于非人民警察身份的辅助人员。",
+      "C": "辅助参与与独立行使执法权不同，不能据此直接取得执法主体资格。",
+      "D": "在人民警察指挥、监督下开展辅助工作，是其制度定位。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-org-09",
@@ -8386,7 +8534,14 @@
           "url": "https://gat.fj.gov.cn/jwdt/gayw/202209/t20220919_5995422.htm"
         }
       ]
-    }
+    },
+    "optionAnalysis": {
+      "A": "百万警进千万家是相关群众工作实践活动，不是原文所问的经验名称。",
+      "B": "枫桥经验是历史来源，本题强调新时代的完整表述。",
+      "C": "原文使用新时代枫桥经验。",
+      "D": "平安建设是更广泛的治理目标，不是原文所问的具体经验。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-org-10",
@@ -8417,7 +8572,14 @@
           "url": "https://gat.fj.gov.cn/jwdt/gayw/202209/t20220919_5995422.htm"
         }
       ]
-    }
+    },
+    "optionAnalysis": {
+      "A": "与2022年署名文章表述的组织机制名称相符。",
+      "B": "名称多出一队，与文章用语不符。",
+      "C": "名称多出一室，与文章用语不符。",
+      "D": "队、室数量均与文章原用语不符。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-org-11",
@@ -8448,7 +8610,14 @@
           "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_60fb3863b7364b759123a42d1df568ca.html"
         }
       ]
-    }
+    },
+    "optionAnalysis": {
+      "A": "业委会代表业主开展自治事务，不等于最终承担全部服务费用。",
+      "B": "物业公司是提供或组织服务的主体，并非最终购买服务的业主。",
+      "C": "居委会组织基层自治服务，不是物业合同付费主体。",
+      "D": "按物业服务合同，相关费用由业主承担。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-org-12",
@@ -8474,7 +8643,14 @@
       "headline": "学习通官方答案未公布",
       "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
       "sources": []
-    }
+    },
+    "optionAnalysis": {
+      "A": "旅馆业管理属于涉及行政管理协助的类别，并非单纯防范服务。",
+      "B": "消防管理包含管理职责，不能直接当作单纯防范承包。",
+      "C": "交易市场治安管理涉及管理协助，不同于单一安全服务。",
+      "D": "按教材分类，本项属防范服务；不意味着承包方取得执法权。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-org-13",
@@ -8505,7 +8681,14 @@
           "url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=430"
         }
       ]
-    }
+    },
+    "optionAnalysis": {
+      "A": "积极参与公共治安服务符合公益志愿属性。",
+      "B": "自愿投入个人时间、精力符合志愿服务特点。",
+      "C": "实现个人社会价值不等于追求经济报酬。",
+      "D": "把谋取利益回报作为目的，与志愿服务的无偿、公益属性不符。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-org-14",
@@ -8531,7 +8714,14 @@
       "headline": "学习通官方答案未公布",
       "body": "本题按参考答案练习判分，教师正式答案公布后将更新。 C只说负责宏观指导而未说“仅负责”，严格字面也可能成立；题意将其视为对地市级职能的不完整描述。",
       "sources": []
-    }
+    },
+    "optionAnalysis": {
+      "A": "县、市级机构通常承担辖区具体业务。",
+      "B": "省级机构以对全省业务的宏观指导为主。",
+      "C": "按教学分类，地市级不只是宏观指导，还可能承担具体组织实施职责，因此选此项。",
+      "D": "中央机构以全国层面的宏观指导为主。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-org-15",
@@ -8562,7 +8752,14 @@
           "url": "https://www.beijing.gov.cn/zhengce/zcjd/201905/t20190523_77828.html"
         }
       ]
-    }
+    },
+    "optionAnalysis": {
+      "A": "正式处置中的执法判断须由法定主体作出，辅助力量不能独立替代。",
+      "B": "本项涉及专属警务职责，不能交由无独立执法资格的组织。",
+      "C": "执法办案涉及法定公权力，辅助机构不能独立行使。",
+      "D": "基础信息登记可在依法授权、指导监督和数据保护条件下由辅助人员协助。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-org-16",
@@ -8588,7 +8785,14 @@
       "headline": "学习通官方答案未公布",
       "body": "本题按参考答案练习判分，教师正式答案公布后将更新。",
       "sources": []
-    }
+    },
+    "optionAnalysis": {
+      "A": "社会主义核心价值观属于面向群众的宣传教育内容。",
+      "B": "正在侦办的案件可能涉及未公开信息，不应作为一般宣传内容。",
+      "C": "党的路线、方针、政策属于群众宣传教育内容。",
+      "D": "法律法规宣传有助于公众了解权利义务和法治规范。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-org-17",
@@ -8614,7 +8818,14 @@
       "headline": "学习通官方答案未公布",
       "body": "本题按参考答案练习判分，教师正式答案公布后将更新。 原题的C须依法授权且尊重个人合法权益，具体分类仍以课程为准。",
       "sources": []
-    }
+    },
+    "optionAnalysis": {
+      "A": "走访中的人口信息了解须依法开展并保护个人信息。",
+      "B": "发现和排查公共安全隐患属于服务与预防职责。",
+      "C": "风险治理必须依法开展，不能因标签随意限制公民权益。",
+      "D": "发现住宅安全隐患并依法协调整改属于预防与服务职责。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-org-18",
@@ -8645,7 +8856,14 @@
           "url": "https://www.beijing.gov.cn/zhengce/zcjd/201905/t20190523_77828.html"
         }
       ]
-    }
+    },
+    "optionAnalysis": {
+      "A": "属于依法协助公共防范的辅助力量，不等同于人民警察。",
+      "B": "交通协管属于辅助工作，不能独立行使执法权。",
+      "C": "流动人口协管属于基础服务、登记等辅助工作。",
+      "D": "特警队属于正式公安警务力量，并非专职辅助组织。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-org-19",
@@ -8676,7 +8894,14 @@
           "url": "https://gat.hubei.gov.cn/zfxxgk/fdzdgknr/qtzdgknr/hygq/202410/t20241009_5363098.shtml"
         }
       ]
-    }
+    },
+    "optionAnalysis": {
+      "A": "教材采用的名称并非该组部门名称。",
+      "B": "部门名称与教材规定的组织机制不一致。",
+      "C": "按题目参考口径，相对固定组织有利于职责明确。",
+      "D": "与两队一室的教材组织名称一致。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-org-20",
@@ -8707,7 +8932,14 @@
           "url": "https://mpa.cug.edu.cn/info/1037/1812.htm"
         }
       ]
-    }
+    },
+    "optionAnalysis": {
+      "A": "平安不出事是该经验的固定概括之一。",
+      "B": "程序不遗漏虽可理解为程序要求，却不是本题固定概括。",
+      "C": "服务不缺位强调基层公共服务。",
+      "D": "矛盾不上交强调基层解决纠纷的服务理念。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-org-21",
@@ -8738,7 +8970,14 @@
           "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_d6183810037a43c88fca676b346ca190.html"
         }
       ]
-    }
+    },
+    "optionAnalysis": {
+      "A": "条例所列保安服务类型之一，须在合同及法律范围内履行。",
+      "B": "门卫是条例列举的保安服务类型。",
+      "C": "安全风险评估属于条例列举的服务。",
+      "D": "安全检查属于条例列举的服务，但不取得行政强制权。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-org-22",
@@ -8764,7 +9003,14 @@
       "headline": "学习通官方答案未公布",
       "body": "本题按参考答案练习判分，教师正式答案公布后将更新。 旧课程治安管理承包具体例举尚未核实，尤其B纯登记是否列为该类需确认。",
       "sources": []
-    }
+    },
+    "optionAnalysis": {
+      "A": "旅馆管理可涉及风险防范及依法协助管理。",
+      "B": "人口登记可涉及管理协助；个人数据处理应依法依规。",
+      "C": "交易市场可同时涉及安全服务和依法协助管理。",
+      "D": "出租房屋可兼涉安全防范及管理协助；不意味着承包方取得行政权。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-org-23",
@@ -8795,7 +9041,14 @@
           "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_d6183810037a43c88fca676b346ca190.html"
         }
       ]
-    }
+    },
+    "optionAnalysis": {
+      "A": "主要管理人员资格属于法定设立许可审查范围。",
+      "B": "健全的管理制度属于保安服务公司设立要求。",
+      "C": "具备符合规定的必要服务设施和装备属于许可条件。",
+      "D": "注册及设立资格属于依法审查范围。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-org-24",
@@ -8826,7 +9079,14 @@
           "url": "https://gat.fj.gov.cn/jwdt/gayw/202209/t20220919_5995422.htm"
         }
       ]
-    }
+    },
+    "optionAnalysis": {
+      "A": "原文列举了厦门百姓。",
+      "B": "原文列举了杭州义警。",
+      "C": "原文列举了朝阳群众。",
+      "D": "原文所举代表品牌不含南京守望，不能以相似名称替代。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-org-25",
@@ -8852,7 +9112,14 @@
       "headline": "学习通官方答案未公布",
       "body": "本题按参考答案练习判分，教师正式答案公布后将更新。 治保会可依法协助有关社区矫正工作，但单写“社区矫正”容易混淆责任主体，故不选B。",
       "sources": []
-    }
+    },
+    "optionAnalysis": {
+      "A": "社区防范协作属于基层治安保卫工作的范围。",
+      "B": "法定社区矫正工作由社区矫正机构等依法承担，治保会并非其法定实施主体。",
+      "C": "治安宣传是群众组织参与基层治理的重要方式。",
+      "D": "邻里守望属于群众自助互助和安全防范工作。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-org-26",
@@ -9348,7 +9615,14 @@
           "url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=1554"
         }
       ]
-    }
+    },
+    "optionAnalysis": {
+      "A": "派出所属于直接派出机构，不只是内设职能部门。",
+      "B": "乡镇或街道不是其设置和直接领导机关。",
+      "C": "地市级公安机关的下级职能部门不是派出所法定性质的概括。",
+      "D": "市、县公安机关直接派出，承担基层综合警务工作。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-org-47",
@@ -9374,7 +9648,14 @@
       "headline": "学习通官方答案未公布",
       "body": "本题按参考答案练习判分，教师正式答案公布后将更新。 与本卷第22题相同，旧课件具体列举仍需核实。",
       "sources": []
-    }
+    },
+    "optionAnalysis": {
+      "A": "旅馆管理可涉及风险防范及依法协助管理。",
+      "B": "人口登记可涉及管理协助；个人数据处理应依法依规。",
+      "C": "交易市场可同时涉及安全服务和依法协助管理。",
+      "D": "出租房屋可兼涉安全防范及管理协助；不意味着承包方取得行政权。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-org-48",
@@ -9405,7 +9686,14 @@
           "url": "https://gat.fj.gov.cn/jwdt/gayw/202209/t20220919_5995422.htm"
         }
       ]
-    }
+    },
+    "optionAnalysis": {
+      "A": "原文列举了厦门百姓。",
+      "B": "原文列举了杭州义警。",
+      "C": "原文列举了朝阳群众。",
+      "D": "原文所举代表品牌不含南京守望，不能以相似名称替代。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-org-49",

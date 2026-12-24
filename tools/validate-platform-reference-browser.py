@@ -54,6 +54,17 @@ with sync_playwright() as pw:
   assert page.evaluate("Object.keys(StudyHubQuizAnnotations.get(ALL_QUESTIONS.find(q=>q.id==='ps-duty-02'))).join('') === 'B'")
   page.wait_for_selector('#quiz-question-card .quiz-annotation-target',state='attached')
   assert page.locator('#quiz-annotation-eye').is_visible()
+  for qid,key_index in [('ps-duty-06',2),('ps-org-08',3)]:
+   page.get_by_role('button',name='← 返回',exact=True).click();page.wait_for_function("currentView==='home'")
+   page.evaluate("(id)=>startPractice({searchIds:id})",qid);page.wait_for_selector('#quiz-screen')
+   page.locator('.option-btn').nth(key_index).click()
+   fb=page.locator('#quiz-answer-feedback')
+   assert fb.locator('.study-option').count()==4
+   assert '逐项理由' in fb.inner_text()
+   assert page.locator('#quiz-annotation-eye').is_visible()
+   assert page.locator('#quiz-question-card .quiz-annotation-target').count()>0
+   if qid=='ps-org-08': assert '学习通官方答案未公布' in fb.inner_text()
+   if qid=='ps-duty-06': assert '一般时限' in fb.inner_text()
   print(f'{width}px: reference answer warning, migrated previous wrong once, new correctly scored click, real AI source distinction and unrelated records preserved')
   context.close()
  browser.close()
