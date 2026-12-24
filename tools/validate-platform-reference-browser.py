@@ -54,7 +54,7 @@ with sync_playwright() as pw:
   assert page.evaluate("Object.keys(StudyHubQuizAnnotations.get(ALL_QUESTIONS.find(q=>q.id==='ps-duty-02'))).join('') === 'B'")
   page.wait_for_selector('#quiz-question-card .quiz-annotation-target',state='attached')
   assert page.locator('#quiz-annotation-eye').is_visible()
-  for qid,key_index in [('ps-duty-06',2),('ps-org-08',3),('ps-intro-04',2),('ps-cases-04',3)]:
+  for qid,key_index in [('ps-duty-06',2),('ps-org-08',3),('ps-intro-04',2),('ps-cases-04',3),('ps-cases-51',1)]:
    page.get_by_role('button',name='← 返回',exact=True).click();page.wait_for_function("currentView==='home'")
    page.evaluate("(id)=>startPractice({searchIds:id})",qid);page.wait_for_selector('#quiz-screen')
    page.locator('.option-btn').nth(key_index).click()

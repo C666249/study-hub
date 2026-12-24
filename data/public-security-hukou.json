@@ -1442,7 +1442,14 @@
     },
     "platformAnswer": "D",
     "explanation": "题目考查哪些行政案件适用当场处罚，须符合事实、证据、处罚种类和限额等法定条件。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "损毁财物情节和处罚种类尚未确定，不能仅凭行为认定可以当场处罚。",
+      "B": "涉毒案件须按相关法定程序办理，本题不适用普通简易程序。",
+      "C": "赌博案件属于题据特别排除情形。",
+      "D": "按本题参考口径属可适用简易程序的情形，仍须有明确事实、法定依据及适用限额。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-47",
@@ -1470,7 +1477,14 @@
       "headline": "学习通AI讲解与判分存在疑点",
       "body": "1000元罚款超出通常适用的简易程序额度；按题干所属处罚类型和法条版本判断。",
       "sources": []
-    }
+    },
+    "optionAnalysis": {
+      "A": "警告属于可依法适用简易程序的处罚种类。",
+      "B": "警告在满足法定条件时可当场决定，并不免除被害人保护义务。",
+      "C": "1000元罚款超过本题治安案件的通常简易程序额度，故选C。",
+      "D": "交通违法有专门处罚规则，题目所列200元按其相应适用条件判断。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-48",
@@ -1498,7 +1512,14 @@
       "headline": "学习通AI讲解与判分存在疑点",
       "body": "交通技术监控记录违法适用专门交通行政处罚程序，不应将各类行政案件罚款限额混用。",
       "sources": []
-    }
+    },
+    "optionAnalysis": {
+      "A": "平台沿用题设的较早治安规则，此额度在2025年修订的新法中已发生变化。",
+      "B": "交通技术监控记录违法的处理适用专门交通程序，按学习通原判选B。",
+      "C": "居民身份证违法须与治安法及行政处罚法的适用口径分开，原题按旧规则判分，非无条件排除。",
+      "D": "赌博案件有特别程序限制，不能仅凭罚款额度判断。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-49",
@@ -1524,7 +1545,14 @@
     },
     "platformAnswer": "D",
     "explanation": "调查与违法认定、主体、情节和责任有关的事实；无关联的单位现实表现不是必需调查事项。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "当事人身份、年龄等基本情况与责任认定相关。",
+      "B": "是否发生违法行为是调查的核心事实。",
+      "C": "行为是否由该当事人实施关系责任主体。",
+      "D": "与案件无关的单位表现不属于本题法定必查事实。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-50",
@@ -1547,7 +1575,14 @@
     },
     "platformAnswer": "B",
     "explanation": "检查笔录已依法记载现场情况时，不再重复制作现场笔录；其他证据保全、签认手续仍应规范。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "当事人拒签、不在场可依法记录，不能把签名绝对化。",
+      "B": "已经依法制作并包含现场情况的检查笔录，无须重复制作现场笔录。",
+      "C": "依法区分涉案物品收缴、违法所得追缴等措施，不可混为一谈。",
+      "D": "紧急情形可依法采取相应证据保全措施，但仍须履行法定审批与记载义务。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-51",
@@ -1570,7 +1605,14 @@
     },
     "platformAnswer": "B",
     "explanation": "依法紧急采取扣押措施后，应在规定时限内向负责人报告并补办批准手续；本题按24小时判分。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "12小时不是本题所据紧急行政强制措施报告批准期限。",
+      "B": "程序规定第56条要求二十四小时内报告并补办批准。",
+      "C": "48小时超过题据法定期限。",
+      "D": "不能仅以回单位时间替代有具体上限的法定程序。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-52",
@@ -1614,7 +1656,14 @@
     },
     "platformAnswer": "C",
     "explanation": "符合法定现场发现情形的口头传唤无需另补书面传唤证，须在询问笔录中注明并依法告知。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "书面传唤应依法经过办案部门负责人审批。",
+      "B": "符合法定条件的口头传唤并不需要事先制作传唤证。",
+      "C": "符合法定口头传唤条件时，无须补办书面传唤证，因此选C。",
+      "D": "口头传唤情况须依法在询问笔录中注明。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-54",
@@ -1636,7 +1685,14 @@
     },
     "platformAnswer": "C",
     "explanation": "口头传唤适用于现场发现的违法嫌疑人，本题接报得知其在家不等同现场发现。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "题干属于现场发现行为的情形，仍须依法履行告知、记录等程序。",
+      "B": "平台按现场发现口径判分，不能任意扩大为无条件限制人身自由。",
+      "C": "仅有他人举报的信息并不等于已经具备本题所问的现场发现要件。",
+      "D": "题据按现场发现的法定条件判断，不以人员曾有违法嫌疑就当然适用。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-55",
@@ -1666,7 +1722,14 @@
       "headline": "学习通AI讲解与判分存在疑点",
       "body": "人身检查应依法履行出示证件、审批及相应文书程序；紧急例外须有法定条件。",
       "sources": []
-    }
+    },
+    "optionAnalysis": {
+      "A": "按旧规则题干口径，本项强调检查应具有法定文书及证件；2026年现行法另有具体审批规定。",
+      "B": "不能泛称派出所负责人审批即足够，应区分人身、场所和住所的法定程序。",
+      "C": "题干人名不一致，且不能以一概而论的审批层级替代适用规则。",
+      "D": "住所检查关涉住宅权，应严格遵守法定审批和文书要求。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-56",
@@ -1715,7 +1778,14 @@
     },
     "platformAnswer": "C",
     "explanation": "未成年人监护人不能到场时，应依法通知合适成年人等相应人员到场，不能仅作笔录注明即代替保障程序。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "已满18岁原则上不适用未成年人强制通知要求；通知本身不必然构成违法。",
+      "B": "在场人员妨碍程序时，应按法定规则处理并继续保障未成年人权益。",
+      "C": "监护人不能到场时应依法通知合适成年人等相应人员，并记载情况，不能仅作书面注明。",
+      "D": "已满18岁不适用此项未成年人到场保障规则。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-58",
@@ -1742,7 +1812,14 @@
       "headline": "学习通AI讲解与判分存在疑点",
       "body": "依题设法条版本，通常询问查证不超过8小时；复杂且可能行政拘留情形不超过24小时。",
       "sources": []
-    }
+    },
+    "optionAnalysis": {
+      "A": "按题引版本，一般8小时；复杂且可能适用行政拘留的，24小时。",
+      "B": "复杂情形的题设上限不是12小时。",
+      "C": "通常时限不是12小时，应区分继续盘问与传唤询问查证。",
+      "D": "6小时、12小时不符合题目所引用的这组时限。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-59",
@@ -1771,7 +1848,14 @@
       "headline": "学习通AI讲解与判分存在疑点",
       "body": "紧急危险情形的住所检查须严格符合法定例外、依法表明身份出示证件并保障人身安全。",
       "sources": []
-    }
+    },
+    "optionAnalysis": {
+      "A": "仅口头声称身份不能代替法定证件及程序。",
+      "B": "本题以紧急危及生命的法定例外为考点，须核对严格法定条件及保障住宅权。",
+      "C": "通常住宅检查须依法取得相应文书，但法定紧急例外不能一概排除。",
+      "D": "不能仅凭事后补证推定任何住宅检查都合法，应适用具体法定程序。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-60",
@@ -1793,7 +1877,14 @@
     },
     "platformAnswer": "D",
     "explanation": "公安机关为查明专门性问题决定进行的鉴定，其费用依法由公安机关承担。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "公安机关依职权决定鉴定的费用不应仅因嫌疑人身份而转嫁。",
+      "B": "被侵害人也不当然承担公安机关依法决定的鉴定费用。",
+      "C": "鉴定人提供专业意见，并非行政案件法定费用承担主体。",
+      "D": "依程序规定第100条，公安依法决定的鉴定费用由公安机关承担；当事人自行鉴定另论。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-61",
@@ -1815,7 +1906,14 @@
     },
     "platformAnswer": "D",
     "explanation": "辨认可依法由违法嫌疑人、被侵害人及证人等相应主体参加，须遵守法定辨认程序。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "违法嫌疑人是依法可参与的主体之一，不是唯一主体。",
+      "B": "被侵害人也是法定可能参与主体。",
+      "C": "其他证人同样是法定可能参与主体。",
+      "D": "题据第101条列举上述三类人员，故选D。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-62",
@@ -1837,7 +1935,14 @@
     },
     "platformAnswer": "A",
     "explanation": "涉案物品处理应区分与案件的关联性、权属及法定处理方式，依法保全证据并保护当事人权利。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "按题意，应区分涉案人所有的作案物与他人合法财产，依法保全并保障第三人。",
+      "B": "他人合法占有的财产不应因与案件有关就当然全部扣押。",
+      "C": "倒置了题目所问的权属及法定保全处理区别。",
+      "D": "先行登记保存并不能替代对不同权属物品适用法定处理条件的判断。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-63",
@@ -1859,7 +1964,14 @@
     },
     "platformAnswer": "C",
     "explanation": "治安调解适用于符合法定条件的民间纠纷引发情节较轻的违法行为；结伙斗殴等法定排除情形不能调解。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "民间生活矛盾引发且情节较轻时，可能符合调解条件。",
+      "B": "按本题所据课程规则，该类情形仍需依据案件性质、民间纠纷及情节判断。",
+      "C": "结伙斗殴属于法定排除调解的情形。",
+      "D": "民间纠纷中的轻微诽谤可能符合调解条件。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-64",
@@ -1886,7 +1998,14 @@
       "headline": "学习通AI讲解与判分存在疑点",
       "body": "治安管理处罚与民事赔偿是不同责任；调解不成时民事争议可通过民事诉讼解决。",
       "sources": []
-    }
+    },
+    "optionAnalysis": {
+      "A": "公安机关不能以行政处罚权直接裁决民事赔偿代替法院。",
+      "B": "治安处罚不能以拒不赔偿为当然前提；各责任性质不同。",
+      "C": "人民调解也是可依法选择的途径，但本题问公安机关如何处理相应治安调解。",
+      "D": "依法调解不成，民事赔偿争议可由当事人向法院提起诉讼。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-65",
@@ -1908,7 +2027,14 @@
     },
     "platformAnswer": "A",
     "explanation": "民间纠纷引发且情节较轻、依法可调解的案件，可在双方自愿基础上调解；应排除法定不适用情形。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "民间纠纷导致且情节较轻、双方自愿的，本项可能依法调解。",
+      "B": "结伙斗殴、寻衅滋事属于题据调解排除情形。",
+      "C": "调解必须自愿，当事人明确拒绝不能强制调解。",
+      "D": "多次实施违反治安管理行为属于题据排除情形。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-66",
@@ -1930,7 +2056,14 @@
     },
     "platformAnswer": "A",
     "explanation": "诽谤等民间纠纷可能符合治安调解条件；雇凶、结伙斗殴、多次实施违法等属于课程列举的排除情形。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "民间纠纷引发的轻微诽谤可以在符合法定条件时调解。",
+      "B": "此类情形属于题据调解排除范围。",
+      "C": "雇凶伤害属于题据明确不适用调解类型。",
+      "D": "多次违法属于法定排除类型。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-67",
@@ -1952,7 +2085,14 @@
     },
     "platformAnswer": "D",
     "explanation": "轻微财物损毁可能在法定条件下适用调解；雇凶伤人、结伙斗殴或多次实施违法有特别限制。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "有偿雇人伤害他人属于该规则明确排除的情形。",
+      "B": "结伙斗殴不适用本题治安调解。",
+      "C": "多次实施违法行为属于题据排除范围。",
+      "D": "邻里纠纷引发的情节较轻财物损毁，可依法在自愿基础上调解。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-68",
@@ -1974,7 +2114,14 @@
     },
     "platformAnswer": "B",
     "explanation": "行政扣押须依法制作文书，履行见证、签认、保管及期限等程序，保障权利。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "已制作含法定现场要素的检查笔录时，不一概要求另作相同现场笔录。",
+      "B": "依法制作证据保全文书时应遵守在场见证人签认的程序要求。",
+      "C": "易腐财物处理及审批有严格法定条件，所长决定和自行保管款项不当然合法。",
+      "D": "延长扣押须经过法定批准并依法书面告知理由，电话告知不能任意替代。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-69",
@@ -2020,7 +2167,14 @@
     },
     "platformAnswer": "CD",
     "explanation": "涉案物品应依法区分证据保全、收缴和其他处理方式，遵守权利保障及法定程序。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "法定家属通知包括地点、原因等依据规则确定的要素；仅告知部分内容不完整。",
+      "B": "询问场所须符合法定要求，非由办案人员随意选择。",
+      "C": "个别询问有助于避免陈述相互影响，是证据独立性保障。",
+      "D": "被询问人依法有权拒绝回答与案件无关的问题。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-71",
@@ -2052,7 +2206,14 @@
           "url": "https://gdb.beijing.gov.cn/rf_zwgk/2024zcwj/2024_qtwj/202603/t20260319_4561746.html"
         }
       ]
-    }
+    },
+    "optionAnalysis": {
+      "A": "依题库旧规则，一般行政拘留本身并非该题列举的听证事项；现行法对特定未成年人有新规定。",
+      "B": "原题按旧较大数额罚款门槛判分；现行第117条为四千元以上罚款等情形。",
+      "C": "吊销有关许可证件属于依法应事前告知听证权的类型。",
+      "D": "按本题旧法门槛该金额不具备此项条件；现行法应核查新金额及其他条件。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-72",
@@ -2075,7 +2236,14 @@
     },
     "platformAnswer": "ABC",
     "explanation": "违法行为地管辖为原则，居住地是补充；卖淫、嫖娼、赌博等题设特殊行政案件排除居住地补充。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "题据将卖淫案件作为一般居住地补充管辖的排除情形。",
+      "B": "题据将嫖娼案件列入特别规定。",
+      "C": "题据也对赌博案件规定特别管辖限制。",
+      "D": "一般打架斗殴不当然属于该组明确列举的排除情形。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-73",
@@ -2102,7 +2270,14 @@
       "headline": "学习通AI讲解与判分存在疑点",
       "body": "与当事人存在法定亲属关系或其他可能影响公正的关系应回避；曾依法处罚或同辖区不当然构成回避。",
       "sources": []
-    }
+    },
+    "optionAnalysis": {
+      "A": "当事人与办案民警为配偶，属于近亲属回避事由。",
+      "B": "曾依法办理该人其他案件，不当然构成此次案件的法定回避理由。",
+      "C": "其他关系如可能影响公正处理即应回避，本题按原判C。",
+      "D": "同属辖区居住本身不足以证明存在需要回避的利害关系。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-74",
@@ -2124,7 +2299,14 @@
     },
     "platformAnswer": "ABCD",
     "explanation": "调查应查清违法行为人的主体身份、行为事实、金额和从轻从重等责任情节及特殊身份。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "年龄涉及责任能力、未成年人特别保护等法定判断。",
+      "B": "金额可能与责任认定、情节和处罚幅度相关。",
+      "C": "从宽、从重及不予处罚情节必须依法调查。",
+      "D": "特殊身份可能影响法定报告、程序等事项，依法核实。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-75",
@@ -2148,7 +2330,14 @@
     },
     "platformAnswer": "ABD",
     "explanation": "主动投案且如实陈述违法行为属于法定从宽情形，符合条件可依法减轻或不予处罚。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "主动投案如实陈述属于法定从宽情形，不能一概要求必须处罚。",
+      "B": "减轻不是唯一法定处理方式；符合条件也可不予处罚。",
+      "C": "本题按主动投案并如实陈述的法定从宽情形判分。",
+      "D": "依法从宽并不当然违反教育、处罚相结合原则。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-76",
@@ -2182,7 +2371,14 @@
           "url": "https://www.hunan.gov.cn/zqt/zcsd/201812/t20181212_13592148.html"
         }
       ]
-    }
+    },
+    "optionAnalysis": {
+      "A": "普通行政案件在居住地更适宜且符合法定条件时，可依法补充管辖。",
+      "B": "乙地是违法行为地，原则上有管辖权，而不是仅在必要时才有权；保留原判及争议。",
+      "C": "发生管辖争议时由共同上级依法指定。",
+      "D": "多个有权机关通常由最初受理者管辖，法定例外另论。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-77",
@@ -2204,7 +2400,14 @@
     },
     "platformAnswer": "ABC",
     "explanation": "工具、血衣、被盗财物依其外部物质特征证明案件事实，视频属于其他证据类型。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "该选项作为实物以其物质特征证明案件事实，属于物证。",
+      "B": "衣物的物质特征可证明有关案件事实，属于物证。",
+      "C": "被盗实物通过自身物质属性证明事实，属于物证。",
+      "D": "录制的视频通常属于视听资料或相关电子数据，不是本题实物证据类别。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-78",
@@ -2227,7 +2430,14 @@
     },
     "platformAnswer": "ABCD",
     "explanation": "快速办理有法定排除范围，特别保护对象、重大处罚和复杂严重案件不得一概简化办理。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "未成年人有法定程序特别保护，不适用题据快速办理。",
+      "B": "聋哑当事人有沟通和程序保障要求，属于题据排除范围。",
+      "C": "重大行政处罚涉及更严格的程序保障，题据不适用。",
+      "D": "情节严重且涉及复杂权益、健康事项，不应简化为本题快速办理。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-79",
@@ -2256,7 +2466,14 @@
       "headline": "学习通AI讲解与判分存在疑点",
       "body": "快速办理允许依法简化取证和记录，但须保障权利，合法收集的证据可作为定案依据；办理时限按适用条款掌握。",
       "sources": []
-    }
+    },
+    "optionAnalysis": {
+      "A": "符合快速办理条件时，可依法简化格式及记录内容，但不能删减法定实质要素。",
+      "B": "按程序规定可依法以相应完整记录替代书面笔录，并保障当事人权利。",
+      "C": "第47条规定违法嫌疑人到案后48小时内处理，非24小时。",
+      "D": "快速办理依法取得的证据可用于定案；非法证据仍须排除。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-80",
@@ -2281,7 +2498,14 @@
     },
     "platformAnswer": "ABCD",
     "explanation": "调查应涵盖嫌疑人基本情况、违法行为是否存在及是否由其实施、行为时间地点后果等责任事实。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "基本身份及责任能力事实属于调查范围。",
+      "B": "须查明违法行为客观上是否存在。",
+      "C": "须查明行为是否由该嫌疑人实施。",
+      "D": "违法行为经过、后果与责任情节亦属调查范围。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-81",
@@ -2303,7 +2527,14 @@
     },
     "platformAnswer": "ABCD",
     "explanation": "鉴定程序或专业条件违法、资质不足、依据明显不足、故意虚假鉴定等法定情形，应依法重新鉴定。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "程序或专业要求违法且可能影响鉴定可靠性，构成重新鉴定条件。",
+      "B": "鉴定机构或人员缺少法定资质，应依法重新鉴定。",
+      "C": "明显缺少依据不能满足鉴定可靠性要求。",
+      "D": "故意虚假鉴定损害事实认定，应依法重新鉴定并处理责任。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-82",
@@ -2325,7 +2556,14 @@
     },
     "platformAnswer": "ABD",
     "explanation": "当事人及其所抚养未成年人生活必需品、被侵害人合法占有财产，适用不得扣押扣留的法定保护规则。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "基本生活必需品属于法定保护范围。",
+      "B": "当事人所扶养的未成年人生活必需品也受保护。",
+      "C": "第三人占有的财产不当然全部免于扣押，应核对权属、关联性及法定条件。",
+      "D": "被侵害人合法占有的财产依法受该条特别保护。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-83",
@@ -2347,7 +2585,14 @@
     },
     "platformAnswer": "ABCD",
     "explanation": "无违法、证据与违法无关、已无需保全或期限届满，应依法解除证据保全并及时退还有关财物。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "未查明违法行为时继续保全失去相应依据，应依法解除。",
+      "B": "与违法行为无关的物品、场所等不得继续保全。",
+      "C": "处理决定后无需继续保全，应依法解除并退还。",
+      "D": "保全期限届满且无合法延长依据，应依法解除。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-84",
@@ -2369,7 +2614,14 @@
     },
     "platformAnswer": "ABCD",
     "explanation": "涉案物品收缴须依法认定并履行法定程序，保障证据完整及当事人权利；区分证据保全与最终处理。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "依法认定的法定违禁品适用收缴规则，不得任意处置。",
+      "B": "依法认定属于法定收缴范围的赌博用具应按相应程序处理。",
+      "C": "依法认定的伪造票据属于题据收缴范围。",
+      "D": "依法认定的变造身份证件属于题据法定收缴范围。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-85",
@@ -2399,7 +2651,14 @@
       "headline": "学习通AI讲解与判分存在疑点",
       "body": "未成年人是否执行行政拘留须按年龄、初次违法等法定条件判断；依法可复议或诉讼，延期缴纳罚款须满足条件。",
       "sources": []
-    }
+    },
+    "optionAnalysis": {
+      "A": "题干时点王某未满十八岁，按当时适用的初次违法规则判断是否实际执行拘留。",
+      "B": "对行政拘留决定不服可依法申请复议或提起行政诉讼，不能一概排除直接诉讼。",
+      "C": "应依法履行通知家属的程序义务。",
+      "D": "延期或分期缴纳罚款要求确有经济困难、本人申请并经批准；题设家境较好并无相应事实。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-86",
@@ -2421,7 +2680,14 @@
     },
     "platformAnswer": "CD",
     "explanation": "听证应由法定机构组织，调查人员不能担任听证员，当事人可申请回避，不得因申请听证加重处罚。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "应由法定听证机构依法组织，并非一律由治安部门负责。",
+      "B": "不能因为当事人行使听证权而加重处罚。",
+      "C": "案件调查人员不得担任同案听证员，保障程序独立。",
+      "D": "当事人享有依法申请回避的权利。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-87",
@@ -2445,7 +2711,14 @@
     },
     "platformAnswer": "ABCD",
     "explanation": "非法证据排除、陈述申辩、未成年人合适成年人到场及残障当事人沟通协助，均属于程序权利保障。",
-    "analysisSource": "learningpass-ai"
+    "analysisSource": "learningpass-ai",
+    "optionAnalysis": {
+      "A": "以非法方法取得的证据依法不能作为处罚依据。",
+      "B": "当事人可依法就询问内容自行提交书面材料。",
+      "C": "不满18岁当事人应依法通知监护人或合适成年人到场。",
+      "D": "聋哑当事人享有手语帮助等沟通保障，并应按规定记载。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-88",
@@ -2473,7 +2746,14 @@
       "headline": "学习通AI讲解与判分存在疑点",
       "body": "行政处罚与戒治措施须按各自法定条件分别认定，不能仅凭初次或正在接受戒治状态就当然判断，保障合法权益。",
       "sources": []
-    }
+    },
+    "optionAnalysis": {
+      "A": "初次吸毒不能当然认定满足强制隔离戒毒的全部法定条件。",
+      "B": "社区戒毒是法定戒治措施，不能自行改称“社区强制戒毒”并任意设定期限。",
+      "C": "社区戒毒期间相关违法行为须依法按戒治规则认定，不能将通常期限直接误写为六个月。",
+      "D": "强制隔离戒毒属于戒治相关行政强制措施，不等同于行政处罚。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-89",
@@ -2505,7 +2785,14 @@
           "url": "https://gdb.beijing.gov.cn/rf_zwgk/2024zcwj/2024_qtwj/202603/t20260319_4561746.html"
         }
       ]
-    }
+    },
+    "optionAnalysis": {
+      "A": "教师解析所引旧程序规定将该小额且无异议的情形列入当场收缴。现行适用应核查法条版本。",
+      "B": "法定不便缴款情形须经当事人提出，方依法考虑当场收缴。",
+      "C": "按教师原解析，须满足事后难以执行等法定条件，而非仅凭居住情况。",
+      "D": "经济困难可依法申请延期或分期缴纳，不是此项法定当场收缴事由。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-cases-90",
@@ -2525,7 +2812,14 @@
     },
     "platformAnswer": "ABCD",
     "explanation": "学习通参考解析：【参考解析】此题考查的是扰乱大型群众性活动秩序的行为认定。根据《中华人民共和国治安管理处罚法》规定，有下列行为之一，扰乱体育、文化等大型群众性活动秩序的，处警告或者五百元以下罚款;情节严重的，处五日以上十日以下拘留，可以并处一千元以下罚款:(一)强行进入场内的;(二)违反规定，在场内燃放烟花爆竹或者其他物品的;(三)展示侮辱性标语、条幅等物品的;(四)围攻裁判员、运动员或者其他工作人员的;(五)向场内投掷杂物，不听制止的;(六)扰乱大型群众性活动秩序的其他行为。故正确答案是ABCD。",
-    "analysisSource": "platform"
+    "analysisSource": "platform",
+    "optionAnalysis": {
+      "A": "教师原解析将违反活动秩序的该类行为列入条文认定范围。",
+      "B": "原解析中属违法扰乱大型活动秩序的法定类别；不展开危险品行为细节。",
+      "C": "大型活动中违反公共秩序并符合条文要件的侮辱性行为属于题据范围。",
+      "D": "妨害相关工作人员正常活动、符合条文要件的行为属于本题列举。"
+    },
+    "optionAnalysisSource": "reference-review"
   },
   {
     "id": "ps-emergency-01",
