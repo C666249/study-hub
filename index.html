@@ -1800,6 +1800,7 @@ function finishThemeChoiceDrawer(){
 // 科目题库映射（Trae 的 JSON 加载后会填充这里）
 // ★ 科目注册表 — 加新科目只改这一行
 const SUBJECT_BANKS = {
+  "统计学": "/study-hub/data/statistics-review.json",
   "马原": "/study-hub/v1.2/data/马原.json",
   "行政法": "/study-hub/v1.2/data/行政法.json",
   "行测": "/study-hub/data/stable-xingce-image.json",
@@ -1807,7 +1808,7 @@ const SUBJECT_BANKS = {
   "治安管理学": "/study-hub/data/public-security-hukou.json",
   "刑事诉讼法学": ["/study-hub/v1.2/data/刑事诉讼法学.json", "/study-hub/data/criminal-procedure-finals.json"]
 };
-const SUBJECT_LIST = [...new Set(['刑事诉讼法学','治安管理学','管理学','马原','行政法','行测'].filter(s=>Object.hasOwn(SUBJECT_BANKS,s)).concat(Object.keys(SUBJECT_BANKS)))];
+const SUBJECT_LIST = [...new Set(['刑事诉讼法学','治安管理学','管理学','统计学','行政法','行测','马原'].filter(s=>Object.hasOwn(SUBJECT_BANKS,s)).concat(Object.keys(SUBJECT_BANKS)))];
 
 // 所有科目通过 fetch JSON 动态加载
 const SUBJECT_DATA = Object.fromEntries(SUBJECT_LIST.map(s => [s, null]));

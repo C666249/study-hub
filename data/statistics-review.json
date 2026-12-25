@@ -1,0 +1,1821 @@
+[
+  {
+    "id": "stat-review-2026-01",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "总体比例置信区间"
+    ],
+    "question": "随机抽取400名警务人员估计某项比例，构建95%置信区间，最大误差幅度是多少？",
+    "options": {
+      "A": "0.0033",
+      "B": "0.05",
+      "C": "0.113",
+      "D": "0.00949"
+    },
+    "answer": "B",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 1,
+    "originalAnswer": "B",
+    "sourceNote": "用户提供的统计习题集原题第1题；原标答案：B；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "过小",
+      "B": "最大约0.049，取近似0.05",
+      "C": "超过最大误差",
+      "D": "过小"
+    },
+    "explanation": "误差上限 E=1.96√[p(1−p)/400]；p=0.5 时最大，E=0.049≈0.05。",
+    "detail": "**考点**：总体比例置信区间\n**推导**：误差上限 E=1.96√[p(1−p)/400]；p=0.5 时最大，E=0.049≈0.05。",
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-02",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "置信水平"
+    ],
+    "question": "同一随机样本估计收入对教育年数的回归斜率。95%与99%置信区间的长度关系是？",
+    "options": {
+      "A": "95%比99%宽",
+      "B": "95%比99%窄",
+      "C": "相同",
+      "D": "仅取决于样本标准差，与置信水平无关"
+    },
+    "answer": "B",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 2,
+    "originalAnswer": "B",
+    "sourceNote": "用户提供的统计习题集原题第2题；原标答案：B；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "方向相反",
+      "B": "95%临界值较小",
+      "C": "置信水平不同导致宽度变化",
+      "D": "两者都影响宽度"
+    },
+    "explanation": "区间半宽=临界值×标准误。置信水平越高，临界值越大，区间越宽。",
+    "detail": "**考点**：置信水平\n**推导**：区间半宽=临界值×标准误。置信水平越高，临界值越大，区间越宽。",
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-03",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "样本量与标准误"
+    ],
+    "question": "一般情况下，样本量增至原来的3倍，置信区间宽度如何改变？",
+    "options": {
+      "A": "乘2",
+      "B": "乘3",
+      "C": "乘1.732",
+      "D": "除以1.732"
+    },
+    "answer": "D",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 3,
+    "originalAnswer": "D",
+    "sourceNote": "用户提供的统计习题集原题第3题；原标答案：D；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "不是加倍",
+      "B": "不是三倍",
+      "C": "方向相反",
+      "D": "除以√3"
+    },
+    "explanation": "在置信水平和方差等条件不变时，宽度与1/√n成正比，变为1/√3≈0.577倍。",
+    "detail": "**考点**：样本量与标准误\n**推导**：在置信水平和方差等条件不变时，宽度与1/√n成正比，变为1/√3≈0.577倍。",
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-04",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "样本量"
+    ],
+    "question": "总体比例p=0.7，95%置信区间误差不超过0.05，z=1.96，最小样本量？",
+    "options": {
+      "A": "389",
+      "B": "323",
+      "C": "274",
+      "D": "322"
+    },
+    "answer": "B",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 4,
+    "originalAnswer": "B",
+    "sourceNote": "用户提供的统计习题集原题第4题；原标答案：B；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "足够但不是最小",
+      "B": "最小整数323",
+      "C": "不足",
+      "D": "不足，不能向下取整"
+    },
+    "explanation": "n≥1.96²×0.7×0.3/0.05²=322.6944，向上取整323。",
+    "detail": "**考点**：样本量\n**推导**：n≥1.96²×0.7×0.3/0.05²=322.6944，向上取整323。",
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-06",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "方差与中心位置"
+    ],
+    "question": "从总体随机抽取10个观测值，样本方差为0，以下哪项必然成立？\nⅠ. 总体方差为0；Ⅱ. 样本均值等于中位数；Ⅲ. 十个观测值全部相等。",
+    "options": {
+      "A": "仅Ⅰ",
+      "B": "仅Ⅱ",
+      "C": "仅Ⅲ",
+      "D": "Ⅰ、Ⅱ、Ⅲ",
+      "E": "Ⅱ、Ⅲ（校订补回原稿缺失项）"
+    },
+    "answer": "E",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 6,
+    "originalAnswer": "E",
+    "sourceNote": "用户提供的统计习题集原题第6题；原标答案：E；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "总体不一定",
+      "B": "Ⅱ成立但Ⅲ也成立",
+      "C": "Ⅲ成立但Ⅱ也成立",
+      "D": "Ⅰ不一定",
+      "E": "Ⅱ和Ⅲ均成立"
+    },
+    "explanation": "方差为0说明所有样本值相同，故均值和中位数相同。但不能由此确定总体方差。",
+    "detail": "**考点**：方差与中心位置\n**推导**：方差为0说明所有样本值相同，故均值和中位数相同。但不能由此确定总体方差。",
+    "dispute": {
+      "headline": "原卷校订提示",
+      "body": "原稿标E但E选项缺失，按数学结论补回Ⅱ、Ⅲ。",
+      "sources": []
+    },
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-07",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "正态分布"
+    ],
+    "question": "总体正态分布，均值100，标准差5，随机抽取一个观测值大于110的概率最接近？",
+    "options": {
+      "A": "0.0015",
+      "B": "0.0250",
+      "C": "0.0500",
+      "D": "0.9985"
+    },
+    "answer": "B",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 7,
+    "originalAnswer": "B",
+    "sourceNote": "用户提供的统计习题集原题第7题；原标答案：B；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "对应更极端尾部",
+      "B": "最接近0.02275",
+      "C": "过大",
+      "D": "近于1，是另一尾方向"
+    },
+    "explanation": "Z=(110−100)/5=2；P(Z>2)=0.02275，最接近0.025。",
+    "detail": "**考点**：正态分布\n**推导**：Z=(110−100)/5=2；P(Z>2)=0.02275，最接近0.025。",
+    "dispute": {
+      "headline": "原卷校订提示",
+      "body": "原文“概率样本”翻译含糊；按单个观测值理解。如问样本均值则需要n。",
+      "sources": []
+    },
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-10",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "分布偏态"
+    ],
+    "question": "以下哪个分布的均值大于中位数？",
+    "options": {
+      "A": "图A",
+      "B": "图B",
+      "C": "图C",
+      "D": "图D",
+      "E": "图E"
+    },
+    "answer": "A",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 10,
+    "originalAnswer": "A",
+    "sourceNote": "用户提供的统计习题集原题第10题；原标答案：A；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "右偏",
+      "B": "图形对称",
+      "C": "均匀分布对称",
+      "D": "对称钟形",
+      "E": "左偏"
+    },
+    "explanation": "右偏分布长尾向右，极端大值把平均数向右拉，通常均值大于中位数。",
+    "detail": "**考点**：分布偏态\n**推导**：右偏分布长尾向右，极端大值把平均数向右拉，通常均值大于中位数。",
+    "questionContent": [
+      {
+        "type": "text",
+        "text": "以下哪个分布的均值大于中位数？"
+      },
+      {
+        "type": "image",
+        "src": "data/media/statistics-review/image-6.png",
+        "alt": "原题第10题图表（1）"
+      }
+    ],
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-11",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "最小二乘回归"
+    ],
+    "question": "散点图回归线 ŷ=1.8+0.73x。以下哪个点最贴近回归线？",
+    "options": {
+      "A": "(1,1)",
+      "B": "(4,2)",
+      "C": "(6,4)",
+      "D": "(7,7)"
+    },
+    "answer": "D",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 11,
+    "originalAnswer": "D",
+    "sourceNote": "用户提供的统计习题集原题第11题；原标答案：D；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "残差1.53",
+      "B": "残差2.72",
+      "C": "残差2.18",
+      "D": "残差0.09"
+    },
+    "explanation": "分别计算绝对残差 |y−ŷ|：A 1.53、B 2.72、C 2.18、D 0.09，D最小。",
+    "detail": "**考点**：最小二乘回归\n**推导**：分别计算绝对残差 |y−ŷ|：A 1.53、B 2.72、C 2.18、D 0.09，D最小。",
+    "questionContent": [
+      {
+        "type": "text",
+        "text": "散点图回归线 ŷ=1.8+0.73x。以下哪个点最贴近回归线？"
+      },
+      {
+        "type": "image",
+        "src": "data/media/statistics-review/image-7.png",
+        "alt": "原题第11题图表（1）"
+      }
+    ],
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-12",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "总体比例置信区间"
+    ],
+    "question": "未知总体比例，95%置信区间误差最多0.08，以下哪个样本量是给定选项中最小的合格值？",
+    "options": {
+      "A": "25",
+      "B": "100",
+      "C": "175",
+      "D": "250",
+      "E": "625"
+    },
+    "answer": "C",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 12,
+    "originalAnswer": "C",
+    "sourceNote": "用户提供的统计习题集原题第12题；原标答案：C；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "不足",
+      "B": "不足",
+      "C": "选项中最小合格值",
+      "D": "合格但更大",
+      "E": "合格但更大"
+    },
+    "explanation": "未知比例用0.5保守计算，n≥1.96²×0.25/0.08²=150.0625，因此理论最小151；选项中175最小且合格。",
+    "detail": "**考点**：总体比例置信区间\n**推导**：未知比例用0.5保守计算，n≥1.96²×0.25/0.08²=150.0625，因此理论最小151；选项中175最小且合格。",
+    "dispute": {
+      "headline": "原卷校订提示",
+      "body": "按选项选C；精确最小样本量为151，不是175。",
+      "sources": []
+    },
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-13",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "标准化"
+    ],
+    "question": "统计成绩正态均值75、标准差12；管理成绩正态均值80、标准差8。某学生分别得81、84分，相对各班表现如何？",
+    "options": {
+      "A": "统计更好",
+      "B": "管理更好",
+      "C": "一样好",
+      "D": "须知道班级人数才能判断"
+    },
+    "answer": "C",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 13,
+    "originalAnswer": "C",
+    "sourceNote": "用户提供的统计习题集原题第13题；原标答案：C；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "Z不更高",
+      "B": "Z不更高",
+      "C": "两者Z都是0.5",
+      "D": "无需人数即可比较标准分"
+    },
+    "explanation": "标准分Z=(x−μ)/σ。统计(81−75)/12=0.5，管理(84−80)/8=0.5，相对位置一样。",
+    "detail": "**考点**：标准化\n**推导**：标准分Z=(x−μ)/σ。统计(81−75)/12=0.5，管理(84−80)/8=0.5，相对位置一样。",
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-14",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "抽样方法"
+    ],
+    "question": "欲从全校抽取60名学生调查意见，以下哪种产生简单随机样本？",
+    "options": {
+      "A": "调查早上前60名进食堂的学生",
+      "B": "每10名进入图书馆的学生调查一名直至60人",
+      "C": "每个年级随机选15人",
+      "D": "全校名册编号，用随机数表抽60人"
+    },
+    "answer": "D",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 14,
+    "originalAnswer": "D",
+    "sourceNote": "用户提供的统计习题集原题第14题；原标答案：D；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "便利抽样",
+      "B": "系统抽样且覆盖局限",
+      "C": "分层抽样",
+      "D": "全校名册随机选取"
+    },
+    "explanation": "简单随机抽样是总体中每个同样大小的样本都有相等抽取机会。",
+    "detail": "**考点**：抽样方法\n**推导**：简单随机抽样是总体中每个同样大小的样本都有相等抽取机会。",
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-15",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "总体比例置信区间"
+    ],
+    "question": "96名毕业生随机样本中40%表示愿参加CET-6。总体比例的90%置信区间？",
+    "options": {
+      "A": "35%–45%",
+      "B": "31.75%–48.25%",
+      "C": "26.25%–41.75%",
+      "D": "30.6%–37.4%",
+      "E": "31.2%–36.8%"
+    },
+    "answer": "B",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 15,
+    "originalAnswer": "B",
+    "sourceNote": "用户提供的统计习题集原题第15题；原标答案：B；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "过窄",
+      "B": "正确",
+      "C": "中心不是40%",
+      "D": "中心不是40%",
+      "E": "中心不是40%"
+    },
+    "explanation": "E=1.645√(0.4×0.6/96)=0.08225；0.4±0.08225。",
+    "detail": "**考点**：总体比例置信区间\n**推导**：E=1.645√(0.4×0.6/96)=0.08225；0.4±0.08225。",
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-16",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "实验与观察研究"
+    ],
+    "question": "精心设计的实验与观察性研究的关键区别？",
+    "options": {
+      "A": "实验受试者更多",
+      "B": "实验成本更低",
+      "C": "随机对照实验支持因果解释，而观察研究通常只能说明关联",
+      "D": "观察数据不能进行显著性检验"
+    },
+    "answer": "C",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 16,
+    "originalAnswer": "C",
+    "sourceNote": "用户提供的统计习题集原题第16题；原标答案：C；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "不必然",
+      "B": "不必然",
+      "C": "指出核心差别",
+      "D": "观察研究也可检验"
+    },
+    "explanation": "通过随机分配处理与控制混杂因素，良好实验可支持因果推断；观察研究通常不能仅凭相关性断言因果。",
+    "detail": "**考点**：实验与观察研究\n**推导**：通过随机分配处理与控制混杂因素，良好实验可支持因果推断；观察研究通常不能仅凭相关性断言因果。",
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-17",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "数据线性变换"
+    ],
+    "question": "一组数据均值47、标准差14，每个数加4，新的均值和标准差？",
+    "options": {
+      "A": "51，14",
+      "B": "51，18",
+      "C": "47，14",
+      "D": "47，16",
+      "E": "47，18"
+    },
+    "answer": "A",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 17,
+    "originalAnswer": "A",
+    "sourceNote": "用户提供的统计习题集原题第17题；原标答案：A；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "正确",
+      "B": "标准差不增加",
+      "C": "均值应增加",
+      "D": "均值与标准差都不符",
+      "E": "均值与标准差都不符"
+    },
+    "explanation": "加常数仅平移位置，均值增加4，离差不变，因此标准差不变。",
+    "detail": "**考点**：数据线性变换\n**推导**：加常数仅平移位置，均值增加4，离差不变，因此标准差不变。",
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-18",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "置信水平"
+    ],
+    "question": "同一样本构造总体均值90%与95%置信区间，哪个更宽？",
+    "options": {
+      "A": "90%比95%窄",
+      "B": "90%比95%宽",
+      "C": "取决于样本量",
+      "D": "取决于样本是否无偏"
+    },
+    "answer": "A",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 18,
+    "originalAnswer": "A",
+    "sourceNote": "用户提供的统计习题集原题第18题；原标答案：A；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "正确",
+      "B": "方向相反",
+      "C": "同一样本量固定",
+      "D": "不能决定二者大小"
+    },
+    "explanation": "相同样本的标准误固定，90%临界值小，故宽度更窄。",
+    "detail": "**考点**：置信水平\n**推导**：相同样本的标准误固定，90%临界值小，故宽度更窄。",
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-19",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "抽样方法"
+    ],
+    "question": "从大学四个年级各随机选择20人调查课后活动付费意愿，属于？",
+    "options": {
+      "A": "整群",
+      "B": "便利",
+      "C": "简单随机",
+      "D": "分层随机",
+      "E": "系统"
+    },
+    "answer": "D",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 19,
+    "originalAnswer": "D",
+    "sourceNote": "用户提供的统计习题集原题第19题；原标答案：D；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "不是抽整群",
+      "B": "不是就近选",
+      "C": "固定各层样本数",
+      "D": "正确",
+      "E": "不是等间距抽取"
+    },
+    "explanation": "将总体划分为年级层，再在每层随机抽样，为分层随机抽样。",
+    "detail": "**考点**：抽样方法\n**推导**：将总体划分为年级层，再在每层随机抽样，为分层随机抽样。",
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-20",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "互斥与独立"
+    ],
+    "question": "两个事件概率均大于0，以下哪项正确？",
+    "options": {
+      "A": "互斥必独立",
+      "B": "独立必互斥",
+      "C": "不互斥必独立",
+      "D": "不独立必互斥",
+      "E": "互斥则不能独立"
+    },
+    "answer": "E",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 20,
+    "originalAnswer": "E",
+    "sourceNote": "用户提供的统计习题集原题第20题；原标答案：E；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "二者相斥",
+      "B": "二者相斥",
+      "C": "不互斥仍可能不独立",
+      "D": "不独立可重叠",
+      "E": "正确"
+    },
+    "explanation": "互斥意味着P(A∩B)=0；独立要求P(A∩B)=P(A)P(B)>0，矛盾。",
+    "detail": "**考点**：互斥与独立\n**推导**：互斥意味着P(A∩B)=0；独立要求P(A∩B)=P(A)P(B)>0，矛盾。",
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-21",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "置信区间解释"
+    ],
+    "question": "样本均值15，总体均值的95%置信区间为15±3。以下哪项必然正确？",
+    "options": {
+      "A": "95%的总体观测在12到18之间",
+      "B": "95%的样本观测在12到18之间",
+      "C": "重复100次必有95个样本均值在12到18之间",
+      "D": "P(12≤样本均值≤18)=0.95",
+      "E": "以上均不成立（校订增补）"
+    },
+    "answer": "E",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 21,
+    "originalAnswer": "D",
+    "sourceNote": "用户提供的统计习题集原题第21题；原标答案：D；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "不是总体观测范围",
+      "B": "不是样本观测范围",
+      "C": "不是固定区间内的样本均值频率",
+      "D": "样本均值已确定为15，不能如此解释",
+      "E": "原四项均错误"
+    },
+    "explanation": "频率学派95%置信区间是重复抽样中约95%的按同一方法构造的区间覆盖固定总体均值，不是本次区间内观测值或样本均值的比例。",
+    "detail": "**考点**：置信区间解释\n**推导**：频率学派95%置信区间是重复抽样中约95%的按同一方法构造的区间覆盖固定总体均值，不是本次区间内观测值或样本均值的比例。",
+    "dispute": {
+      "headline": "原卷校订提示",
+      "body": "原卷标D，但公式使用样本均值而非总体参数，原选项无正确项。为避免记错，明确添加E。",
+      "sources": []
+    },
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-22",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "相关与标准化"
+    ],
+    "question": "X与Y的Pearson相关系数为0.8，分别转换为Z分数后，相关系数为？",
+    "options": {
+      "A": "−0.8",
+      "B": "−0.2",
+      "C": "0.2",
+      "D": "0.8"
+    },
+    "answer": "D",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 22,
+    "originalAnswer": "D",
+    "sourceNote": "用户提供的统计习题集原题第22题；原标答案：D；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "符号不变",
+      "B": "符号和大小均不变",
+      "C": "大小不变",
+      "D": "正确"
+    },
+    "explanation": "Z标准化是正比例线性变换，Pearson相关系数保持不变。",
+    "detail": "**考点**：相关与标准化\n**推导**：Z标准化是正比例线性变换，Pearson相关系数保持不变。",
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-23",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "t分布"
+    ],
+    "question": "对具有k个自由度的t分布，以下哪项正确？\nⅠ 对称；Ⅱ k自由度比k+1自由度方差更小；Ⅲ 方差大于标准正态分布（k>2）。",
+    "options": {
+      "A": "仅Ⅰ",
+      "B": "仅Ⅱ",
+      "C": "仅Ⅲ",
+      "D": "Ⅰ、Ⅱ",
+      "E": "Ⅰ、Ⅲ"
+    },
+    "answer": "E",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 23,
+    "originalAnswer": "E",
+    "sourceNote": "用户提供的统计习题集原题第23题；原标答案：E；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "还应选Ⅲ",
+      "B": "Ⅱ方向相反",
+      "C": "还应选Ⅰ",
+      "D": "Ⅱ错误",
+      "E": "Ⅰ、Ⅲ正确"
+    },
+    "explanation": "t分布关于0对称；当k>2时方差k/(k−2)>1，随自由度增加而减小。",
+    "detail": "**考点**：t分布\n**推导**：t分布关于0对称；当k>2时方差k/(k−2)>1，随自由度增加而减小。",
+    "dispute": {
+      "headline": "原卷校订提示",
+      "body": "严格而言自由度≤2时方差不存在或无穷，按有有限方差的常规教材情形判断。",
+      "sources": []
+    },
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-24",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "概率加法"
+    ],
+    "question": "样本空间见图。J={a,b,c}，P(J′)=0.45，求P(c)、P(d)。",
+    "options": {
+      "A": "0.15、0.30",
+      "B": "0.30、0.15",
+      "C": "0.20、0.30",
+      "D": "0.15、0.25"
+    },
+    "answer": "A",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 24,
+    "originalAnswer": "A",
+    "sourceNote": "用户提供的统计习题集原题第24题；原标答案：A；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "均正确",
+      "B": "颠倒",
+      "C": "c错误",
+      "D": "d错误"
+    },
+    "explanation": "P(J)=0.55，c=0.55−0.1−0.3=0.15；d=0.45−0.15=0.30。",
+    "detail": "**考点**：概率加法\n**推导**：P(J)=0.55，c=0.55−0.1−0.3=0.15；d=0.45−0.15=0.30。",
+    "questionContent": [
+      {
+        "type": "text",
+        "text": "样本空间见图。J={a,b,c}，P(J′)=0.45，求P(c)、P(d)。"
+      },
+      {
+        "type": "image",
+        "src": "data/media/statistics-review/image-8.png",
+        "alt": "原题第24题图表（1）"
+      }
+    ],
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-25",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "概率加法"
+    ],
+    "question": "P(E′)=0.6，P(F)=0.4，P(E∪F′)=0.7，求P(E∪F)。",
+    "options": {
+      "A": "0.1",
+      "B": "0.3",
+      "C": "0.5",
+      "D": "0.7",
+      "E": "0.8"
+    },
+    "answer": "D",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 25,
+    "originalAnswer": "D",
+    "sourceNote": "用户提供的统计习题集原题第25题；原标答案：D；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "交集",
+      "B": "E′∩F",
+      "C": "不是并集",
+      "D": "正确",
+      "E": "未减交集"
+    },
+    "explanation": "P(E)=0.4；P(E′∩F)=1−0.7=0.3。P(E∩F)=0.4−0.3=0.1，故并集0.4+0.4−0.1=0.7。",
+    "detail": "**考点**：概率加法\n**推导**：P(E)=0.4；P(E′∩F)=1−0.7=0.3。P(E∩F)=0.4−0.3=0.1，故并集0.4+0.4−0.1=0.7。",
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-26",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "独立与互斥"
+    ],
+    "question": "P(A)=0.4，P(B)=0.5，P(A∪B)=0.7，判断二者关系。",
+    "options": {
+      "A": "独立但不互斥",
+      "B": "互斥但不独立",
+      "C": "互斥且独立",
+      "D": "既不独立也不互斥"
+    },
+    "answer": "A",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 26,
+    "originalAnswer": "A",
+    "sourceNote": "用户提供的统计习题集原题第26题；原标答案：A；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "正确",
+      "B": "交集非零",
+      "C": "交集非零",
+      "D": "满足独立条件"
+    },
+    "explanation": "交集0.4+0.5−0.7=0.2，恰等于0.4×0.5，所以独立；交集非零，所以不互斥。",
+    "detail": "**考点**：独立与互斥\n**推导**：交集0.4+0.5−0.7=0.2，恰等于0.4×0.5，所以独立；交集非零，所以不互斥。",
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-27",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "全概率公式"
+    ],
+    "question": "潮湿天气发生事故概率3%，干燥天气概率0.6%；天气潮湿概率40%。今天发生事故概率？",
+    "options": {
+      "A": "0.0132",
+      "B": "0.0156",
+      "C": "0.0030",
+      "D": "0.0095"
+    },
+    "answer": "B",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 27,
+    "originalAnswer": "B",
+    "sourceNote": "用户提供的统计习题集原题第27题；原标答案：B；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "不等于加权和",
+      "B": "正确",
+      "C": "少计",
+      "D": "不等于加权和"
+    },
+    "explanation": "按两类天气加权：0.4×0.03+0.6×0.006=0.0156。",
+    "detail": "**考点**：全概率公式\n**推导**：按两类天气加权：0.4×0.03+0.6×0.006=0.0156。",
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-28",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "四分位数"
+    ],
+    "question": "200名儿童身高样本：均值110.84，中位数114.3，标准差7.62，Q1=109.22，Q3=121.92（cm）。约100名儿童身高位于？",
+    "options": {
+      "A": "小于109.22",
+      "B": "小于121.92",
+      "C": "109.22到121.92之间",
+      "D": "103.22到118.46之间"
+    },
+    "answer": "C",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 28,
+    "originalAnswer": "C",
+    "sourceNote": "用户提供的统计习题集原题第28题；原标答案：C；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "约25%",
+      "B": "约75%",
+      "C": "约50%",
+      "D": "非四分位范围，无法确定"
+    },
+    "explanation": "第一至第三四分位数之间约包含中间50%观测，200×50%=100。",
+    "detail": "**考点**：四分位数\n**推导**：第一至第三四分位数之间约包含中间50%观测，200×50%=100。",
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-29",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "普查与抽样"
+    ],
+    "question": "以下哪种情形最难实施普查？",
+    "options": {
+      "A": "确定湖中某种鱼所占比例",
+      "B": "确定学院女生比例",
+      "C": "小镇单户家庭拥有拖车的比例",
+      "D": "校园登记自行车装锁的比例"
+    },
+    "answer": "A",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 29,
+    "originalAnswer": "A",
+    "sourceNote": "用户提供的统计习题集原题第29题；原标答案：A；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "最难完整枚举",
+      "B": "有学籍名册",
+      "C": "可按住户调查",
+      "D": "可按登记对象调查"
+    },
+    "explanation": "普查需要完整枚举总体单位，湖中鱼数量难以全部掌握且动态变化。",
+    "detail": "**考点**：普查与抽样\n**推导**：普查需要完整枚举总体单位，湖中鱼数量难以全部掌握且动态变化。",
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-30",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "总体比例置信区间"
+    ],
+    "question": "100辆随机抽取的汽车中30辆装有灭火器，总体比例90%置信区间为？",
+    "options": {
+      "A": "0.3±1.98√(0.3×0.7/100)",
+      "B": "0.3±1.65√(0.3×0.7/100)",
+      "C": "0.7±1.65√(0.3×0.7/100)",
+      "D": "0.3±0.83√(0.3×0.7/100)"
+    },
+    "answer": "B",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 30,
+    "originalAnswer": "B",
+    "sourceNote": "用户提供的统计习题集原题第30题；原标答案：B；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "临界值不符",
+      "B": "正确",
+      "C": "中心错误",
+      "D": "临界值错误"
+    },
+    "explanation": "比例点估计0.3，标准误√(0.3×0.7/100)，90%双侧临界值1.645≈1.65。",
+    "detail": "**考点**：总体比例置信区间\n**推导**：比例点估计0.3，标准误√(0.3×0.7/100)，90%双侧临界值1.645≈1.65。",
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-31",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "独立试验"
+    ],
+    "question": "公平硬币抛5次，前4次正面，第5次正面的概率？",
+    "options": {
+      "A": "1",
+      "B": "0.5",
+      "C": "C(5,1)(1/2)⁴(1/2)",
+      "D": "(1/2)⁴(1/2)"
+    },
+    "answer": "B",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 31,
+    "originalAnswer": "B",
+    "sourceNote": "用户提供的统计习题集原题第31题；原标答案：B；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "不确定必然正面",
+      "B": "正确",
+      "C": "整组计数概率而非下一次",
+      "D": "五次全部正面的概率"
+    },
+    "explanation": "每次抛掷相互独立，第5次正面概率仍为1/2。",
+    "detail": "**考点**：独立试验\n**推导**：每次抛掷相互独立，第5次正面概率仍为1/2。",
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-32",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "正态分布对称性"
+    ],
+    "question": "X服从正态分布，均值100、标准差10。P(X>115)等于？",
+    "options": {
+      "A": "P(X<115)",
+      "B": "P(X<85)",
+      "C": "P(85<X<115)",
+      "D": "1−P(X<85)"
+    },
+    "answer": "B",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 32,
+    "originalAnswer": "B",
+    "sourceNote": "用户提供的统计习题集原题第32题；原标答案：B；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "互补",
+      "B": "正确",
+      "C": "中间面积",
+      "D": "右侧大面积"
+    },
+    "explanation": "正态分布关于100对称；115与85距中心各15，左右尾面积相等。",
+    "detail": "**考点**：正态分布对称性\n**推导**：正态分布关于100对称；115与85距中心各15，左右尾面积相等。",
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-33",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "二项分布"
+    ],
+    "question": "每次从0–9随机生成20个整数，记录数字5出现次数，共重复100组。模拟何种分布？",
+    "options": {
+      "A": "n=20,p=0.6的样本比例",
+      "B": "n=100,p=0.1的样本比例",
+      "C": "n=20,p=0.1的二项分布",
+      "D": "n=100,p=0.1的二项分布"
+    },
+    "answer": "C",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 33,
+    "originalAnswer": "C",
+    "sourceNote": "用户提供的统计习题集原题第33题；原标答案：C；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "p错误",
+      "B": "样本量和统计量错误",
+      "C": "正确",
+      "D": "把模拟次数误当n"
+    },
+    "explanation": "每组20次独立试验，出现5概率1/10；记录成功次数X服从B(20,0.1)。100是模拟重复次数。",
+    "detail": "**考点**：二项分布\n**推导**：每组20次独立试验，出现5概率1/10；记录成功次数X服从B(20,0.1)。100是模拟重复次数。",
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-34",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "合并样本中位数"
+    ],
+    "question": "图示两组样本数量、均值、中位数。合并47个观测值的中位数是多少？",
+    "options": {
+      "A": "(42.6+49.2)/2",
+      "B": "(21×42.6+26×49.2)/47",
+      "C": "(21×45+26×48.5)/47",
+      "D": "无法由给定信息确定"
+    },
+    "answer": "D",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 34,
+    "originalAnswer": "D",
+    "sourceNote": "用户提供的统计习题集原题第34题；原标答案：D；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "简单平均不可求中位数",
+      "B": "合并均值",
+      "C": "不是合并中位数",
+      "D": "正确"
+    },
+    "explanation": "合并中位数须知道全部数值的排序位置。均值可以加权合并，中位数不能按组人数加权。",
+    "detail": "**考点**：合并样本中位数\n**推导**：合并中位数须知道全部数值的排序位置。均值可以加权合并，中位数不能按组人数加权。",
+    "questionContent": [
+      {
+        "type": "text",
+        "text": "图示两组样本数量、均值、中位数。合并47个观测值的中位数是多少？"
+      },
+      {
+        "type": "image",
+        "src": "data/media/statistics-review/image-9.png",
+        "alt": "原题第34题图表（1）"
+      }
+    ],
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-35",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "标准差"
+    ],
+    "question": "五组数据各含28个1至7的整数，图形刻度相同。哪幅直方图的标准差最大？",
+    "options": {
+      "A": "图A",
+      "B": "图B",
+      "C": "图C",
+      "D": "图D",
+      "E": "图E"
+    },
+    "answer": "D",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 35,
+    "originalAnswer": "D",
+    "sourceNote": "用户提供的统计习题集原题第35题；原标答案：D；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "偏态集中一端",
+      "B": "偏态集中另一端",
+      "C": "集中于中部",
+      "D": "两端集中",
+      "E": "均匀，端点权重小于D"
+    },
+    "explanation": "标准差衡量相对均值的离散程度，D在两端高、中间低，更多观测远离中心，离散最大。",
+    "detail": "**考点**：标准差\n**推导**：标准差衡量相对均值的离散程度，D在两端高、中间低，更多观测远离中心，离散最大。",
+    "questionContent": [
+      {
+        "type": "text",
+        "text": "五组数据各含28个1至7的整数，图形刻度相同。哪幅直方图的标准差最大？"
+      },
+      {
+        "type": "image",
+        "src": "data/media/statistics-review/image-10.png",
+        "alt": "原题第35题图表（1）"
+      }
+    ],
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-36",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "分层抽样"
+    ],
+    "question": "以下哪项不是分层随机抽样的特征？",
+    "options": {
+      "A": "包含随机抽样",
+      "B": "总体按相似特征划分层",
+      "C": "每个单位恰属一个层",
+      "D": "所有达到样本量的可能子集均有相等机会"
+    },
+    "answer": "D",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 36,
+    "originalAnswer": "D",
+    "sourceNote": "用户提供的统计习题集原题第36题；原标答案：D；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "正确特征",
+      "B": "正确特征",
+      "C": "互斥穷尽",
+      "D": "是简单随机抽样的特征"
+    },
+    "explanation": "分层抽样是在各层分别随机抽取，若固定每层样本数，整个总体并非所有同样大小子集都可能被选中。",
+    "detail": "**考点**：分层抽样\n**推导**：分层抽样是在各层分别随机抽取，若固定每层样本数，整个总体并非所有同样大小子集都可能被选中。",
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-37",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "抽样分布"
+    ],
+    "question": "同一总体的样本均值抽样分布I、II见图，样本量关系？",
+    "options": {
+      "A": "I小于II",
+      "B": "I大于II",
+      "C": "I等于II",
+      "D": "样本量不影响抽样分布"
+    },
+    "answer": "B",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 37,
+    "originalAnswer": "B",
+    "sourceNote": "用户提供的统计习题集原题第37题；原标答案：B；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "方向相反",
+      "B": "正确",
+      "C": "两分布宽度不同",
+      "D": "样本量影响标准误"
+    },
+    "explanation": "SE=σ/√n，图I更窄，标准误更小，因此样本量更大。",
+    "detail": "**考点**：抽样分布\n**推导**：SE=σ/√n，图I更窄，标准误更小，因此样本量更大。",
+    "questionContent": [
+      {
+        "type": "text",
+        "text": "同一总体的样本均值抽样分布I、II见图，样本量关系？"
+      },
+      {
+        "type": "image",
+        "src": "data/media/statistics-review/image-11.png",
+        "alt": "原题第37题图表（1）"
+      }
+    ],
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-38",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "估计量性质"
+    ],
+    "question": "参数真值为0，图为五个估计量重复抽样的模拟分布。哪个估计量最好？",
+    "options": {
+      "A": "估计量A",
+      "B": "估计量B",
+      "C": "估计量C",
+      "D": "估计量D",
+      "E": "估计量E"
+    },
+    "answer": "B",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 38,
+    "originalAnswer": "B",
+    "sourceNote": "用户提供的统计习题集原题第38题；原标答案：B；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "中心近0但较分散",
+      "B": "集中且中心近0",
+      "C": "偏离0且分散",
+      "D": "中心偏正",
+      "E": "中心偏负"
+    },
+    "explanation": "选择偏差小、方差小的估计量。B分布集中在0附近。",
+    "detail": "**考点**：估计量性质\n**推导**：选择偏差小、方差小的估计量。B分布集中在0附近。",
+    "questionContent": [
+      {
+        "type": "text",
+        "text": "参数真值为0，图为五个估计量重复抽样的模拟分布。哪个估计量最好？"
+      },
+      {
+        "type": "image",
+        "src": "data/media/statistics-review/image-12.png",
+        "alt": "原题第38题图表（1）"
+      },
+      {
+        "type": "image",
+        "src": "data/media/statistics-review/image-13.png",
+        "alt": "原题第38题图表（2）"
+      }
+    ],
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-39",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "置信区间解释"
+    ],
+    "question": "随机调查100人，50%支持一项措施。总体支持比例95%置信区间，以下表述哪项正确？",
+    "options": {
+      "A": "真实比例在0.5±0.05",
+      "B": "重复抽样中95%的样本比例在固定区间(0.4,0.6)",
+      "C": "真实人数在(0.35,0.55)",
+      "D": "95%的重复抽样真实比例等于0.5%",
+      "E": "按同一方法重复抽样，约95%的区间覆盖真实比例（校订增补）"
+    },
+    "answer": "E",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 39,
+    "originalAnswer": "B",
+    "sourceNote": "用户提供的统计习题集原题第39题；原标答案：B；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "边际误差约0.098",
+      "B": "固定区间说法不成立",
+      "C": "人数与比例混淆",
+      "D": "真实比例固定",
+      "E": "正确的覆盖率解释"
+    },
+    "explanation": "估计区间0.5±1.96√(0.5×0.5/100)≈(0.402,0.598)。95%描述区间构造方法的覆盖率，不描述固定区间内样本比例的频率。",
+    "detail": "**考点**：置信区间解释\n**推导**：估计区间0.5±1.96√(0.5×0.5/100)≈(0.402,0.598)。95%描述区间构造方法的覆盖率，不描述固定区间内样本比例的频率。",
+    "dispute": {
+      "headline": "原卷校订提示",
+      "body": "原卷B是常见错误解释，原四项无严格正确选项；E为明确校订增补。",
+      "sources": []
+    },
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-40",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "互斥事件"
+    ],
+    "question": "A、B、C为互斥结果，概率0.12、0.61、0.27。Ⅰ A与C独立；Ⅱ P(A∩B)=0；Ⅲ P(B∪C)=P(B)+P(C)。哪项成立？",
+    "options": {
+      "A": "仅Ⅰ",
+      "B": "Ⅰ和Ⅱ",
+      "C": "Ⅰ和Ⅲ",
+      "D": "Ⅱ和Ⅲ"
+    },
+    "answer": "D",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 40,
+    "originalAnswer": "D",
+    "sourceNote": "用户提供的统计习题集原题第40题；原标答案：D；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "Ⅰ不成立",
+      "B": "Ⅰ不成立",
+      "C": "Ⅰ不成立",
+      "D": "Ⅱ、Ⅲ成立"
+    },
+    "explanation": "互斥事件交集为0，并集概率直接相加；非零概率的互斥事件不独立。",
+    "detail": "**考点**：互斥事件\n**推导**：互斥事件交集为0，并集概率直接相加；非零概率的互斥事件不独立。",
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-41",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "t分布与样本均值"
+    ],
+    "question": "随机抽取16个移动终端，电池寿命近似正态，样本均值1000小时，样本标准差100小时。样本均值本身服从什么分布？",
+    "options": {
+      "A": "正态分布",
+      "B": "t分布",
+      "C": "F分布",
+      "D": "二项分布"
+    },
+    "answer": "A",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 41,
+    "originalAnswer": "B",
+    "sourceNote": "用户提供的统计习题集原题第41题；原标答案：B；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "样本均值本身近似正态",
+      "B": "t是标准化统计量而非均值本身",
+      "C": "不是F",
+      "D": "不是离散二项"
+    },
+    "explanation": "正态总体的样本均值本身仍为正态；总体标准差未知时，用样本标准差标准化后的统计量 T=(x̄−μ)/(s/√n) 服从t(15)。",
+    "detail": "**考点**：t分布与样本均值\n**推导**：正态总体的样本均值本身仍为正态；总体标准差未知时，用样本标准差标准化后的统计量 T=(x̄−μ)/(s/√n) 服从t(15)。",
+    "dispute": {
+      "headline": "原卷校订提示",
+      "body": "原卷标B，可能意在询问均值推断用的统计量。严格按题面选A；第42、43题以t推断为准。",
+      "sources": []
+    },
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-42",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "t分布自由度"
+    ],
+    "question": "沿用第41题：16个终端，样本均值1000小时、标准差100小时，构造总体均值t区间的自由度是多少？",
+    "options": {
+      "A": "13",
+      "B": "14",
+      "C": "15",
+      "D": "16"
+    },
+    "answer": "C",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 42,
+    "originalAnswer": "C",
+    "sourceNote": "用户提供的统计习题集原题第42题；原标答案：C；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "计算错误",
+      "B": "计算错误",
+      "C": "正确",
+      "D": "未减1"
+    },
+    "explanation": "单样本t统计量自由度为n−1=15。",
+    "detail": "**考点**：t分布自由度\n**推导**：单样本t统计量自由度为n−1=15。",
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-43",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "总体均值置信区间"
+    ],
+    "question": "沿用第41题：n=16，x̄=1000，s=100，90%置信区间（题给临界值1.75）？",
+    "options": {
+      "A": "912.5–1087.5",
+      "B": "997.2–1002.8",
+      "C": "956.25–1043.75",
+      "D": "900–1100"
+    },
+    "answer": "C",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 43,
+    "originalAnswer": "C",
+    "sourceNote": "用户提供的统计习题集原题第43题；原标答案：C；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "半宽多一倍",
+      "B": "半宽过小",
+      "C": "正确",
+      "D": "未正确使用标准误"
+    },
+    "explanation": "标准误=100/√16=25；半宽1.75×25=43.75；区间1000±43.75。",
+    "detail": "**考点**：总体均值置信区间\n**推导**：标准误=100/√16=25；半宽1.75×25=43.75；区间1000±43.75。",
+    "dispute": {
+      "headline": "原卷校订提示",
+      "body": "题面称Zc=1.75，实为df=15双侧90% t临界值近似1.753。",
+      "sources": []
+    },
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-44",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "t分布与正态"
+    ],
+    "question": "t分布（T）与标准正态分布（N）关系，以下正确？",
+    "options": {
+      "A": "N中心0，T中心n−1",
+      "B": "N标准差大于T",
+      "C": "二者是同一分布",
+      "D": "T标准差大于N（在有限方差时）"
+    },
+    "answer": "D",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 44,
+    "originalAnswer": "D",
+    "sourceNote": "用户提供的统计习题集原题第44题；原标答案：D；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "T中心也是0",
+      "B": "方向相反",
+      "C": "有限自由度不相同",
+      "D": "正确（df>2）"
+    },
+    "explanation": "t分布中心为0，尾部较厚；df>2时标准差√[df/(df−2)]>1，随自由度增大趋近标准正态。",
+    "detail": "**考点**：t分布与正态\n**推导**：t分布中心为0，尾部较厚；df>2时标准差√[df/(df−2)]>1，随自由度增大趋近标准正态。",
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-45",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "t分布"
+    ],
+    "question": "具有k个自由度的t分布：Ⅰ 对称；Ⅱ k自由度比k+1标准差小；Ⅲ 方差大于标准正态（k>2）。",
+    "options": {
+      "A": "仅Ⅰ",
+      "B": "仅Ⅱ",
+      "C": "仅Ⅲ",
+      "D": "Ⅰ、Ⅲ"
+    },
+    "answer": "D",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 45,
+    "originalAnswer": "D",
+    "sourceNote": "用户提供的统计习题集原题第45题；原标答案：D；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "遗漏Ⅲ",
+      "B": "方向相反",
+      "C": "遗漏Ⅰ",
+      "D": "正确"
+    },
+    "explanation": "t分布对称，df>2时方差k/(k−2)>1，随自由度增加而下降。",
+    "detail": "**考点**：t分布\n**推导**：t分布对称，df>2时方差k/(k−2)>1，随自由度增加而下降。",
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-46",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "分布图形"
+    ],
+    "question": "当n<30时，为检查数据分布，以下哪种图可用于查看分布及异常值？",
+    "options": {
+      "A": "条形图",
+      "B": "直方图",
+      "C": "折线图",
+      "D": "箱线图"
+    },
+    "answer": "D",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 46,
+    "originalAnswer": "D",
+    "sourceNote": "用户提供的统计习题集原题第46题；原标答案：D；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "通常显示分类",
+      "B": "也能看分布但小样本分组易失真",
+      "C": "通常看顺序变化",
+      "D": "小样本分布、异常值常用"
+    },
+    "explanation": "箱图不依赖较多观测便能显示中位数、四分位数、范围和潜在异常值；检验正态性还可结合Q-Q图。",
+    "detail": "**考点**：分布图形\n**推导**：箱图不依赖较多观测便能显示中位数、四分位数、范围和潜在异常值；检验正态性还可结合Q-Q图。",
+    "dispute": {
+      "headline": "原卷校订提示",
+      "body": "原题措辞含糊：直方图也能检查分布，箱图是原卷倾向的选择，不能单凭n<30断定唯一图形。",
+      "sources": []
+    },
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-47",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "独立试验"
+    ],
+    "question": "公平12面骰每面不同字母，投两次同字母的概率？",
+    "options": {
+      "A": "1/12",
+      "B": "1/144",
+      "C": "1/2",
+      "D": "1/6"
+    },
+    "answer": "A",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 47,
+    "originalAnswer": "A",
+    "sourceNote": "用户提供的统计习题集原题第47题；原标答案：A；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "正确",
+      "B": "特定字母两次才是1/144",
+      "C": "过大",
+      "D": "过大"
+    },
+    "explanation": "第一次任意，第二次与第一次相同的概率为1/12；也可用12个有利结果/144种等可能结果。",
+    "detail": "**考点**：独立试验\n**推导**：第一次任意，第二次与第一次相同的概率为1/12；也可用12个有利结果/144种等可能结果。",
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-48",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "全概率公式"
+    ],
+    "question": "吸烟者患肺癌概率是非吸烟者20倍，城市30%人口吸烟，整体患病率0.0001。吸烟者患病概率？",
+    "options": {
+      "A": "0.0001/(0.3+0.7×0.1)",
+      "B": "0.0001/(0.3×0.7×0.05)",
+      "C": "0.0001/(0.3+0.7×0.05)",
+      "D": "0.0001/(0.3+0.7÷0.05)"
+    },
+    "answer": "C",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 48,
+    "originalAnswer": "C",
+    "sourceNote": "用户提供的统计习题集原题第48题；原标答案：C；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "倍率错误",
+      "B": "错误地把权重相乘",
+      "C": "正确",
+      "D": "分母方向错误"
+    },
+    "explanation": "令吸烟者患病概率p，则非吸烟者为p/20=0.05p；0.3p+0.7×0.05p=0.0001，p=0.0001/0.335≈0.0002985。",
+    "detail": "**考点**：全概率公式\n**推导**：令吸烟者患病概率p，则非吸烟者为p/20=0.05p；0.3p+0.7×0.05p=0.0001，p=0.0001/0.335≈0.0002985。",
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-49",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "条件概率"
+    ],
+    "question": "抛两枚公平硬币，已知至少一枚反面，两枚均反面的概率？",
+    "options": {
+      "A": "1/2",
+      "B": "1/3",
+      "C": "1/4",
+      "D": "1/6"
+    },
+    "answer": "B",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 49,
+    "originalAnswer": "B",
+    "sourceNote": "用户提供的统计习题集原题第49题；原标答案：B；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "分母不对",
+      "B": "正确",
+      "C": "未考虑条件",
+      "D": "分母不对"
+    },
+    "explanation": "条件事件中仅有正反、反正、反反三种等可能情况，其中一种是反反，概率1/3。",
+    "detail": "**考点**：条件概率\n**推导**：条件事件中仅有正反、反正、反反三种等可能情况，其中一种是反反，概率1/3。",
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-51",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "条件概率"
+    ],
+    "question": "56%儿童获得零花钱，41%既获得零花钱又做家务。已知获得零花钱，做家务的概率？",
+    "options": {
+      "A": "(0.56−0.41)/0.56",
+      "B": "0.41/(0.41+0.56)",
+      "C": "0.41/0.56",
+      "D": "(0.41×0.56)/(0.41+0.56)"
+    },
+    "answer": "C",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 51,
+    "originalAnswer": "",
+    "sourceNote": "用户提供的统计习题集原题第51题；原标答案：未标；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "算的是不做家务",
+      "B": "分母错误",
+      "C": "正确，原卷未标答案",
+      "D": "公式错误"
+    },
+    "explanation": "P(家务|零花钱)=P(家务∩零花钱)/P(零花钱)=0.41/0.56≈0.7321。",
+    "detail": "**考点**：条件概率\n**推导**：P(家务|零花钱)=P(家务∩零花钱)/P(零花钱)=0.41/0.56≈0.7321。",
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-52",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "独立事件并集"
+    ],
+    "question": "两个独立事件A、B的发生概率分别为0.7和0.6，至少一个事件发生的概率？",
+    "options": {
+      "A": "0.9",
+      "B": "1",
+      "C": "0.88",
+      "D": "0.42"
+    },
+    "answer": "C",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 52,
+    "originalAnswer": "C",
+    "sourceNote": "用户提供的统计习题集原题第52题；原标答案：C；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "计算错误",
+      "B": "并非必然",
+      "C": "独立假设下正确",
+      "D": "两个同时发生的概率"
+    },
+    "explanation": "假设相互独立，至少一个发生=1−(1−0.7)(1−0.6)=0.88。",
+    "detail": "**考点**：独立事件并集\n**推导**：假设相互独立，至少一个发生=1−(1−0.7)(1−0.6)=0.88。",
+    "dispute": {
+      "headline": "原卷校订提示",
+      "body": "原题未明确独立性，原答案C以独立为前提；此处明确数学前提。",
+      "sources": []
+    },
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-54",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "样本均值抽样分布"
+    ],
+    "question": "从均值μ、标准差σ的正态总体中随机抽取n个观测值，样本均值服从正态分布，标准差σ/√n。以下哪个样本量适用？",
+    "options": {
+      "A": "n=5",
+      "B": "n=15",
+      "C": "n=50",
+      "D": "以上任一项"
+    },
+    "answer": "D",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 54,
+    "originalAnswer": "C",
+    "sourceNote": "用户提供的统计习题集原题第54题；原标答案：C；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "适用但并非唯一",
+      "B": "适用但并非唯一",
+      "C": "适用但并非唯一",
+      "D": "全部适用"
+    },
+    "explanation": "独立同分布的正态样本，其均值对任何正整数n都精确服从正态。n较大只是非正态总体使用中心极限定理近似的常见条件。",
+    "detail": "**考点**：样本均值抽样分布\n**推导**：独立同分布的正态样本，其均值对任何正整数n都精确服从正态。n较大只是非正态总体使用中心极限定理近似的常见条件。",
+    "dispute": {
+      "headline": "原卷校订提示",
+      "body": "原卷标C，把正态总体的精确结论与非正态总体的大样本近似混淆，校订为D。",
+      "sources": []
+    },
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-55",
+    "type": "multiple",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "二项分布"
+    ],
+    "question": "新生儿男孩比例51.3%，随机取5人，恰好3名男孩的概率？（原卷为单选，但两项等价，校订为多选）",
+    "options": {
+      "A": "C(5,3)×0.513²×0.487³",
+      "B": "C(5,3)×0.513³×0.487²",
+      "C": "C(5,2)×0.513²×0.487³",
+      "D": "C(5,2)×0.513³×0.487²"
+    },
+    "answer": "BD",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 55,
+    "originalAnswer": "B",
+    "sourceNote": "用户提供的统计习题集原题第55题；原标答案：B；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "成功次数错",
+      "B": "与二项分布公式一致",
+      "C": "成功次数错",
+      "D": "C(5,2)=C(5,3)，与B等价，同样正确"
+    },
+    "explanation": "P(X=3)=C(5,3)p³(1−p)²。注意C(5,2)=C(5,3)=10，因此D与B数学等价。",
+    "detail": "**考点**：二项分布\n**推导**：P(X=3)=C(5,3)p³(1−p)²。注意C(5,2)=C(5,3)=10，因此D与B数学等价。",
+    "dispute": {
+      "headline": "原卷校订提示",
+      "body": "原卷标B，B与D完全等价。保留原选项，校订为多选BD，避免把数学正确的D判错。",
+      "sources": []
+    },
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-56",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "二项分布累计概率"
+    ],
+    "question": "88%的司机不系安全带，随机10人，至少2人不系安全带的概率？",
+    "options": {
+      "A": "C(10,2)×0.88²×0.12⁸",
+      "B": "1−C(10,2)×0.88²×0.12⁸",
+      "C": "1−C(10,2)×0.88²×0.12⁸−C(10,1)×0.88×0.12⁹",
+      "D": "1−C(10,1)×0.88×0.12⁹−C(10,0)×0.12¹⁰"
+    },
+    "answer": "D",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 56,
+    "originalAnswer": "D",
+    "sourceNote": "用户提供的统计习题集原题第56题；原标答案：D；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "恰好2人",
+      "B": "不是至少2人",
+      "C": "错误减去恰好2人",
+      "D": "正确"
+    },
+    "explanation": "至少2人=1−P(X=0)−P(X=1)。Excel: 1−BINOM.DIST(1,10,0.88,TRUE)。",
+    "detail": "**考点**：二项分布累计概率\n**推导**：至少2人=1−P(X=0)−P(X=1)。Excel: 1−BINOM.DIST(1,10,0.88,TRUE)。",
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-57",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "Excel二项分布"
+    ],
+    "question": "20人中每人有10%概率发生某情况，最多7人发生。Excel应使用哪个函数？",
+    "options": {
+      "A": "BINOMDIST(7,20,10%,0)",
+      "B": "BINOMDIST(20,7,10%,0)",
+      "C": "BINOMDIST(7;20;10%;0)",
+      "D": "BINOMDIST(7;20;10%;1)"
+    },
+    "answer": "D",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 57,
+    "originalAnswer": "D",
+    "sourceNote": "用户提供的统计习题集原题第57题；原标答案：D；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "恰好7人",
+      "B": "参数顺序错",
+      "C": "恰好7人",
+      "D": "累计概率正确"
+    },
+    "explanation": "最多7人即P(X≤7)，累计参数TRUE/1。现代Excel也可写BINOM.DIST(7,20,0.1,TRUE)，逗号或分号取决于区域设置。",
+    "detail": "**考点**：Excel二项分布\n**推导**：最多7人即P(X≤7)，累计参数TRUE/1。现代Excel也可写BINOM.DIST(7,20,0.1,TRUE)，逗号或分号取决于区域设置。",
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-58",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "总体与样本"
+    ],
+    "question": "在江苏开展一项校园安保计划的居民支持度调查。这里感兴趣的总体是？",
+    "options": {
+      "A": "学校全部保安",
+      "B": "所有有学龄儿童居民",
+      "C": "江苏省所有居民",
+      "D": "全省学校系统师生"
+    },
+    "answer": "C",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 58,
+    "originalAnswer": "C",
+    "sourceNote": "用户提供的统计习题集原题第58题；原标答案：C；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "范围不符",
+      "B": "仅子群",
+      "C": "正确",
+      "D": "仅子群"
+    },
+    "explanation": "调查的目标是江苏居民支持度；总体是所有欲推断的居民，而非参与执行计划的人。",
+    "detail": "**考点**：总体与样本\n**推导**：调查的目标是江苏居民支持度；总体是所有欲推断的居民，而非参与执行计划的人。",
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-59",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "普查与抽样"
+    ],
+    "question": "哪种情形最不适合进行普查？",
+    "options": {
+      "A": "确定学院少数民族比例",
+      "B": "确定校园内所有昆虫的重量",
+      "C": "确定城市某职业人员平均工资",
+      "D": "确定高校镇房屋平均售价"
+    },
+    "answer": "B",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 59,
+    "originalAnswer": "B",
+    "sourceNote": "用户提供的统计习题集原题第59题；原标答案：B；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "可基于名册",
+      "B": "最难",
+      "C": "可按已有记录",
+      "D": "可使用房屋记录"
+    },
+    "explanation": "普查需完整掌握总体，昆虫个体难以发现、枚举，而且数量与位置变化。",
+    "detail": "**考点**：普查与抽样\n**推导**：普查需完整掌握总体，昆虫个体难以发现、枚举，而且数量与位置变化。",
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-60",
+    "type": "single",
+    "homework": "统计学习题集 · 选择题",
+    "tags": [
+      "实验设计"
+    ],
+    "question": "哪些因素是实验设计的重要原则？Ⅰ控制混杂变量；Ⅱ随机分配受试者至各处理；Ⅲ使用足够受试者进行重复。",
+    "options": {
+      "A": "Ⅰ、Ⅱ",
+      "B": "Ⅰ、Ⅲ",
+      "C": "Ⅱ、Ⅲ",
+      "D": "三项均是"
+    },
+    "answer": "D",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 60,
+    "originalAnswer": "D",
+    "sourceNote": "用户提供的统计习题集原题第60题；原标答案：D；按统计原理复核。",
+    "optionAnalysis": {
+      "A": "遗漏重复",
+      "B": "遗漏随机化",
+      "C": "遗漏控制",
+      "D": "全部正确"
+    },
+    "explanation": "良好实验遵循控制、随机化、重复三项原则，以减少混杂、控制偏差和提高精度。",
+    "detail": "**考点**：实验设计\n**推导**：良好实验遵循控制、随机化、重复三项原则，以减少混杂、控制偏差和提高精度。",
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-61",
+    "type": "short",
+    "homework": "统计学习题集 · 计算题",
+    "tags": [
+      "总体均值置信区间"
+    ],
+    "question": "样本n=625，均值65，样本标准差7.5，求总体均值的95%置信区间（题给z=2）。",
+    "options": {},
+    "answer": "① 标准误=7.5/√625=0.3。\n② 误差幅度=2×0.3=0.6。\n③ 置信区间=(64.4,65.6)。",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 61,
+    "sourceNote": "用户原题第61题，原卷有参考过程，复核整理。",
+    "explanation": "按题给临界值2计算；若用标准正态精确近似1.96，则区间(64.412,65.588)。",
+    "detail": "**考点**：总体均值置信区间\n按题给临界值2计算；若用标准正态精确近似1.96，则区间(64.412,65.588)。",
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-62",
+    "type": "short",
+    "homework": "统计学习题集 · 计算题",
+    "tags": [
+      "条件概率"
+    ],
+    "question": "某设备连续无故障工作的5年概率为0.6、10年概率为0.3。已无故障工作5年，继续无故障工作5年的条件概率是多少？画出事件关系。",
+    "options": {},
+    "answer": "① 设A为连续5年无故障，B为连续10年无故障，B⊆A。\n② P(B|A)=P(B∩A)/P(A)=P(B)/P(A)=0.3/0.6=0.5。\n③ 事件图：样本空间S内包含A，A内包含B。",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 62,
+    "sourceNote": "用户原题第62题，原卷有参考过程，复核整理。",
+    "explanation": "条件概率是在已知A的范围内重新计算B所占比例；事件包含关系使交集等于B。原题场景泛化为设备，数据与条件不变。",
+    "detail": "**考点**：条件概率\n条件概率是在已知A的范围内重新计算B所占比例；事件包含关系使交集等于B。原题场景泛化为设备，数据与条件不变。",
+    "sourcePaper": "统计学习题集"
+  },
+  {
+    "id": "stat-review-2026-63",
+    "type": "short",
+    "homework": "统计学习题集 · 计算题",
+    "tags": [
+      "单样本均值检验"
+    ],
+    "question": "随机抽取100名学生，应用写作成绩均值70，样本标准差5，欲检验是否与总体均值65不同，显著性水平0.05，题给临界值±1.96。写出五步。",
+    "options": {},
+    "answer": "① 随机样本，n=100较大。\n② H₀: μ=65；H₁: μ≠65。\n③ 双侧检验，α=0.05，临界值±1.96（题给）。\n④ Z≈(70−65)/(5/√100)=10。\n⑤ |10|>1.96，拒绝H₀；均值有显著差异。",
+    "answerSource": "math-reviewed",
+    "sourceQuestionNumber": 63,
+    "sourceNote": "用户原题第63题，原卷有参考过程，复核整理。",
+    "explanation": "未知总体标准差时严格使用单样本t检验，自由度99，t=10，也拒绝H₀。大样本按题给Z近似结论相同。",
+    "detail": "**考点**：单样本均值检验\n未知总体标准差时严格使用单样本t检验，自由度99，t=10，也拒绝H₀。大样本按题给Z近似结论相同。\n**核对提示**：原稿分母排版有√(n−1)的笔误；标准误是s/√n。",
+    "dispute": {
+      "headline": "原稿核对",
+      "body": "原稿分母排版有√(n−1)的笔误；标准误是s/√n。",
+      "sources": []
+    },
+    "sourcePaper": "统计学习题集"
+  }
+]
