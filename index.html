@@ -671,6 +671,7 @@ body.hub-dark .criminal-topic-pools button:disabled{background:transparent;color
 <script src="../mindmap/catalog.js"></script>
 <script src="../mindmap/question-links.js"></script>
 <script src="/study-hub/src/criminal-procedure-topics.js"></script>
+<script src="/study-hub/src/public-security-chapters.js?v=20261225-1"></script>
 <script src="/study-hub/src/quiz-annotation-evidence.js"></script>
 <script src="/study-hub/src/quiz-annotation-expanded.js?v=bank1"></script>
 <script src="/study-hub/src/quiz-annotations.js?v=whole-blue2"></script>
@@ -1447,6 +1448,24 @@ function getHwGroups(hwList) {
     result.forEach(g => {if(!["温云云真题","向高甲真题","众合真金题"].includes(g.key))g.items.sort((a, b) => extractSortNum(a) - extractSortNum(b));});
     return result;
 }
+// Source groups are independent of knowledge chapters; original homework names and IDs stay intact.
+function publicSecurityHomeworkGroups(questions) {
+    const sourceOrder=['intro','organization','measures','patrol','hukou','place','danger','emergency','cases'];
+    const groups=new Map();
+    for(const q of questions)if(!groups.has(q.homework))groups.set(q.homework,{name:q.homework,platform:q.platformSet||'',paper:String(q.homework).startsWith('资料补充练习')});
+    const rows=[...groups.values()];
+    const platform=rows.filter(x=>x.platform).sort((a,b)=>{
+        const rank=x=>sourceOrder.includes(x.platform)?sourceOrder.indexOf(x.platform):sourceOrder.length;
+        return rank(a)-rank(b);
+    });
+    const paper=rows.filter(x=>!x.platform&&x.paper).sort((a,b)=>extractSortNum(a.name)-extractSortNum(b.name));
+    const other=rows.filter(x=>!x.platform&&!x.paper);
+    return [
+        {key:'public-security-learningpass',label:'学习通',items:platform.map(x=>x.name)},
+        {key:'public-security-paper',label:'资料补充练习',items:paper.map(x=>x.name)},
+        {key:'public-security-other',label:'其他练习',items:other.map(x=>x.name)}
+    ].filter(g=>g.items.length);
+}
 function shuffleArray(arr) { const r=[...arr]; for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];} return r; }
 
 // ============================================================
@@ -1974,6 +1993,25 @@ const criminalTopicData=window.StudyHubCriminalTopics;
 const criminalChapters=criminalTopicData?.schema===1?criminalTopicData.chapters:[];
 const criminalTopicById=new Map(criminalChapters.map(ch=>[ch.id,ch]));
 const criminalQuestionTopic=new Map(criminalChapters.flatMap(ch=>ch.questionIds.map(id=>[id,ch.id])));
+const publicSecurityChapters=window.StudyHubPublicSecurityChapters?.schema===1?window.StudyHubPublicSecurityChapters.chapters:[];
+const publicSecurityTopicById=new Map(publicSecurityChapters.map(ch=>[ch.id,ch]));
+const publicSecurityQuestionTopic=new Map(publicSecurityChapters.flatMap(ch=>ch.questionIds.map(id=>[id,ch.id])));
+const isPublicSecurityTopicBank=()=>currentSubject==='治安管理学';
+function renderPublicSecurityTopicRows(){
+    if(!publicSecurityChapters.length)return '<p class="criminal-topic-caption" role="status">章节目录未加载，请刷新网页。</p>';
+    const counts=new Map(publicSecurityChapters.map(ch=>[ch.id,{platform:0,paper:0}]));
+    let total=0;
+    for(const q of ALL_QUESTIONS){
+        const c=counts.get(publicSecurityQuestionTopic.get(q.id));if(!c)continue;
+        c[q.platformSet?'platform':'paper']++;total++;
+    }
+    const header='<p class="criminal-topic-caption"><b>11 章 · '+total+' 题</b><span>学习通与资料补充练习合并按章节练习。</span></p>';
+    const missing=total<ALL_QUESTIONS.length?'<p class="criminal-topic-caption" role="status">有新增题暂未归类，可在作业练习找到。</p>':'';
+    return header+missing+publicSecurityChapters.map((ch,i)=>{
+        const c=counts.get(ch.id),n=c.platform+c.paper;
+        return '<button type="button" class="tag-card w-full p-3.5 flex items-center gap-3 text-left" data-public-security-chapter="'+ch.id+'" '+(n?'onclick="startPractice({topic:\''+ch.id+'\'})"':'disabled')+'><span class="kp-index shrink-0 w-8 h-8 flex items-center justify-center">'+String(i+1).padStart(2,'0')+'</span><div class="flex-1 min-w-0"><div class="kp-title">'+escapeContentHtml(ch.label)+'</div><div class="text-xs text-gray-500 mt-0.5">学习通 '+c.platform+' · 资料 '+c.paper+'</div></div><span class="kp-meta shrink-0">'+n+' 题 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></span></button>';
+    }).join('');
+}
 let criminalOpenTopic='';
 function isCriminalTopicBank(){
     return currentSubject==='刑事诉讼法学';
@@ -2295,9 +2333,11 @@ function startPractice(opts = {}, replaceLevel=false) {
     }
     if(currentView==='quiz')replaceLevel=true;
     if(requestedSubject && requestedSubject!==currentSubject){document.getElementById("subject-load-status").textContent="正在加载所选科目，请稍候再开始练习";return;}
-    const spec=opts.topic==null?null:(isCriminalTopicBank()?criminalTopicById.get(opts.topic):null);
+    const psTopic=isPublicSecurityTopicBank();
+    const spec=opts.topic==null?null:(isCriminalTopicBank()?criminalTopicById.get(opts.topic):psTopic?publicSecurityTopicById.get(opts.topic):null);
+    const matchesTopic=q=>psTopic?publicSecurityQuestionTopic.get(q.id)===spec?.id:criminalQuestionTopic.get(q.id)===spec?.id&&isArchive(q)===!!opts.archive;
     if(opts.topic!=null&&!spec)return;
-    if(spec&&!ALL_QUESTIONS.some(q=>criminalQuestionTopic.get(q.id)===spec.id&&isArchive(q)===!!opts.archive))return;
+    if(spec&&!ALL_QUESTIONS.some(matchesTopic))return;
     rememberRoute();
     isExamMode = false;
     sessionWrongIds = [];
@@ -2317,7 +2357,7 @@ function startPractice(opts = {}, replaceLevel=false) {
     const explicit=(opts.hw&&opts.hw!=='all')||opts.wrongOnly||opts.favOnly||opts.searchIds||opts.archive;
     let pool = explicit ? [...ALL_QUESTIONS] : regularQuestions();
     if (opts.archive) pool=pool.filter(isArchive);
-    if (spec) pool=pool.filter(q=>criminalQuestionTopic.get(q.id)===spec.id&&isArchive(q)===!!opts.archive);
+    if (spec) pool=pool.filter(matchesTopic);
     if (opts.choiceOnly) pool=pool.filter(q=>q.type==='single'||q.type==='multiple');
     if (opts.hw && opts.hw !== 'all') pool = pool.filter(q => String(q.homework) === String(opts.hw));
     if (opts.type && opts.type !== 'all') pool = pool.filter(q => q.type === opts.type);
@@ -3346,11 +3386,12 @@ function renderHome() {
     const total = ALL_QUESTIONS.length;
     const regular = regularQuestions();
     const criminalTopics=isCriminalTopicBank();
-    const kpStats = criminalTopics?{}:getKnowledgePointStats(regular);
+    const publicSecurityTopics=isPublicSecurityTopicBank();
+    const kpStats = (criminalTopics||publicSecurityTopics)?{}:getKnowledgePointStats(regular);
     const isDark = currentTheme === 'dark';
 
     // 动态作业列表
-    const hwGroups = getHwGroups([...new Set(ALL_QUESTIONS.map(q => q.homework))]);
+    const hwGroups = publicSecurityTopics?publicSecurityHomeworkGroups(ALL_QUESTIONS):getHwGroups([...new Set(ALL_QUESTIONS.map(q => q.homework))]);
     if(currentSubject==='行测'){
         const imageGroup=hwGroups.findIndex(g=>g.items.includes('图形推理·图片专项'));
         if(imageGroup>=0){const [g]=hwGroups.splice(imageGroup,1);g.items=['图形推理·图片专项',...g.items.filter(hw=>hw!=='图形推理·图片专项')];hwGroups.unshift(g);}
@@ -3477,7 +3518,7 @@ function renderHome() {
             </div>
         </div>
 
-        ${criminalTopics||Object.keys(kpStats).length > 0 ? `
+        ${criminalTopics||publicSecurityTopics||Object.keys(kpStats).length > 0 ? `
         <!-- Knowledge Points -->
         <div>
             <button type="button" class="section-title hub-section-control flex items-center gap-1.5 cursor-pointer select-none" aria-controls="kp-section" aria-expanded="${!collapsedSections.has('kp-section')}" onclick="toggleSection('kp-section')">
@@ -3485,7 +3526,7 @@ function renderHome() {
                 <span id="kp-section_arrow" class="text-xs transition-transform duration-200" style="display:inline-block;transform:rotate(${collapsedSections.has('kp-section')?'-90deg':'0deg'})" aria-hidden="true">▼</span>
             </button>
             <div id="kp-section" class="space-y-2 ${collapsedSections.has('kp-section')?'hidden':''}">
-                ${criminalTopics?renderCriminalTopicRows():Object.entries(kpStats).sort((a,b) => extractSortNum(a[0]) - extractSortNum(b[0])).map(([name, cnt], i) => {
+                ${criminalTopics?renderCriminalTopicRows():publicSecurityTopics?renderPublicSecurityTopicRows():Object.entries(kpStats).sort((a,b) => extractSortNum(a[0]) - extractSortNum(b[0])).map(([name, cnt], i) => {
                     const c = KP_COLORS[i % KP_COLORS.length];
                     return `
                     <button onclick="startPractice({tag:${escapeContentHtml(JSON.stringify(name))}})"
