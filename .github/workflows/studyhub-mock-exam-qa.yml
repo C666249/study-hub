@@ -1,7 +1,7 @@
 name: Study Hub mock exam browser QA
 on:
   push:
-    branches: ['fix/studyhub-mock-exam']
+    branches: ['fix/studyhub-mock-exam','fix/studyhub-mock-compact']
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,6 +24,7 @@ jobs:
       - name: Real mobile Chromium controls
         run: |
           python -m pip install playwright
+          if ! fc-list :lang=zh | grep -q .; then sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk || true; fi
           curl -L --retry 3 --fail https://cdn.tailwindcss.com -o /tmp/tailwind.js
           python tools/validate-mock-exam-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/mock-shot
       - uses: actions/upload-artifact@v4

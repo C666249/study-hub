@@ -479,6 +479,54 @@ html.hub-theme-wave::view-transition-new(root) { z-index:2; animation:hub-theme-
 .hub-dark .mock-history strong{color:#83c5a7}
 @media(prefers-reduced-motion:reduce){.mock-check,.mock-check path,.mock-config-toggle svg{transition:none!important}}
 
+
+/* Compact exam configuration. The range picker grows in the document flow;
+   it is not a floating modal, and never covers the persistent navigation. */
+.mock-exam-inner{gap:12px;padding-top:12px}
+.mock-setting-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;align-items:stretch;overflow-anchor:none}
+.mock-setting-box{min-width:0;min-height:79px;padding:10px 12px;border-radius:15px;text-align:left;color:#476578;background:linear-gradient(135deg,#fbfdff,#eaf3f7);box-shadow:0 3px 12px #355b751a,0 1px 3px #355b750c;display:flex;flex-direction:column;justify-content:center;gap:4px;border:0}
+.mock-setting-box:focus-visible{outline:2px solid #80a4bd;outline-offset:2px}
+.mock-setting-label{font-size:11px;line-height:1.3;font-weight:650;color:#718999}
+.mock-setting-main{font-size:15px;font-weight:750;line-height:1.4;display:flex;align-items:center;gap:5px;overflow:hidden}
+.mock-setting-main span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mock-setting-main svg{width:13px;height:13px;flex:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none;transition:transform 360ms cubic-bezier(.22,1.35,.36,1)}
+.mock-setting-box[aria-expanded="true"] .mock-setting-main svg{transform:rotate(180deg)}
+.mock-setting-small{font-size:11px;line-height:1.4;color:#78909f}
+.mock-setting-box input{font-size:21px;height:29px;font-weight:750;color:#385a71;line-height:1.2;outline:none;background:transparent;border:0;min-width:0;width:100%;padding:0;margin:0;appearance:textfield}
+.mock-setting-box input::-webkit-inner-spin-button,.mock-setting-box input::-webkit-outer-spin-button{appearance:none;margin:0}
+.mock-setting-box:focus-within{background:linear-gradient(135deg,#fff,#edf7fb)}
+.mock-setting-box input[aria-invalid="true"]{color:#b55258}
+.mock-setting-box input:focus-visible{outline:0}
+.mock-setting-small button{font-size:11px;color:#477c9d;font-weight:700;background:transparent;border:0;padding:0}
+.mock-count-help{margin:0;font-size:11px;line-height:1.5;color:#b55258}
+.mock-count-help[hidden]{display:none}
+.mock-scope-drawer{height:0;overflow:hidden;min-width:0;overflow-anchor:none;margin-top:-12px}
+.mock-scope-panel{height:min(50dvh,var(--mock-range-height,440px));min-height:0;display:flex;flex-direction:column;gap:8px;box-sizing:border-box;padding:11px 9px 8px;border-radius:15px;background:linear-gradient(140deg,#f9fcfe,#f0f6f9);overflow:hidden}
+.mock-scope-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.mock-scope-head h3{margin:0;line-height:1.4}
+.mock-scope-head button{padding:6px 12px;color:#267b9e;font-size:12px;font-weight:700;border-radius:12px;background:#ddecf49c;min-height:34px}
+.mock-scope-head button:active{transform:scale(.97)}
+.mock-scope-caption{margin:0;font-size:10px;line-height:1.45;color:#78909f}
+.mock-scope-tabs{display:flex;gap:6px;padding:3px;border-radius:12px;background:#e5eff495;flex:none}
+.mock-scope-tabs button{border:0;flex:1;min-width:0;min-height:34px;border-radius:10px;font-size:12px;font-weight:650;color:#658399;background:transparent;transition:background 190ms ease,color 190ms ease}
+.mock-scope-tabs button[aria-selected="true"]{background:#fff;color:#316b8c;box-shadow:0 2px 7px #355b751a}
+.mock-scope-group{margin:0;display:flex;flex-direction:column;flex:1;min-height:0}
+.mock-scope-group[hidden]{display:none!important}
+.mock-scope-list{flex:1;min-height:0;max-height:none;overflow:auto;overscroll-behavior-y:contain;scrollbar-width:thin;padding:0 4px 0 0}
+.mock-scope-row{min-height:38px}
+.mock-scope-empty{padding:12px 2px;color:#78909f;font-size:12px}
+.mock-scope-panel>.mock-all-row{flex:none;min-height:36px}
+.hub-dark .mock-scope-panel{background:linear-gradient(145deg,#243544,#20303e)}
+.hub-dark .mock-setting-box{background:linear-gradient(135deg,#273646,#20303f);color:#e0ebf4;box-shadow:0 3px 12px #0003}
+.hub-dark .mock-setting-label,.hub-dark .mock-setting-small,.hub-dark .mock-scope-caption{color:#a7b7c8}
+.hub-dark .mock-setting-box input{color:#e1ecf5}
+.hub-dark .mock-setting-box input[aria-invalid="true"]{color:#ffc0c5}
+.hub-dark .mock-setting-small button,.hub-dark .mock-scope-head button{color:#b4d8f5}
+.hub-dark .mock-scope-head button,.hub-dark .mock-scope-tabs{background:#233748}
+.hub-dark .mock-scope-tabs button{color:#a7b7c8}
+.hub-dark .mock-scope-tabs button[aria-selected="true"]{color:#e4f1ff;background:#385269;box-shadow:none}
+@media(prefers-reduced-motion:reduce){.mock-setting-main svg,.mock-scope-tabs button{transition:none}}
+
 .subject-progress-footer{padding:13px 0 5px;text-align:center}
 .subject-progress-reset{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 15px;border:0;border-radius:13px;background:transparent;color:#a3404d;font-size:13px;font-weight:650;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .subject-progress-reset svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -2492,6 +2540,7 @@ function startPractice(opts = {}, replaceLevel=false) {
 // wrong-attempt ledger is updated only through submitAnswer's existing grading path.
 let currentMockSession=null;
 const mockPaneOpen=new Set(),mockDrafts=new Map(),mockPaneMotion=new WeakMap();
+const mockScopeOpen=new Set(),mockScopeTab=new Map(),mockScopeMotion=new WeakMap();
 const mockStorageKey=()=> 'studyhub_mock_exam_v1_'+currentSubject;
 function mockData(){
     const data=readStudyMap(mockStorageKey());
@@ -2555,11 +2604,37 @@ function mockScopeValid(draft,pool){
     const text=String(draft.count??'').trim(),n=Number(text);
     return /^\d+$/.test(text)&&Number.isSafeInteger(n)&&n>0&&n<=pool.length;
 }
-function renderMockScopeGroup(title,rows,keys){
-    if(!rows.length)return '';
-    return '<fieldset class="mock-scope-group"><legend>'+title+'</legend><div class="mock-scope-list">'+rows.map(row=>
+function renderMockScopeGroup(kind,title,rows,keys,active){
+    return '<fieldset id="mock-scope-'+kind+'" class="mock-scope-group" aria-label="'+title+'" '+(active?'':'hidden')+'><div class="mock-scope-list" tabindex="0" aria-label="'+title+'选项">'+(rows.length?rows.map(row=>
         '<label class="mock-scope-row"><input type="checkbox" data-mock-scope="'+escapeContentHtml(row.key)+'" '+(keys.has(row.key)?'checked':'')+' onchange="updateMockScope(this)"><span class="mock-check" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m4 10 4 4 8-8"/></svg></span><span class="mock-scope-label">'+escapeContentHtml(row.label)+'</span><small>'+row.ids.size+'题</small></label>'
-    ).join('')+'</div></fieldset>';
+    ).join(''):'<p class="mock-scope-empty">此科暂无相关分类。</p>')+'</div></fieldset>';
+}
+function mockScopeSummary(draft,pool){return draft.all?'全科题库':draft.keys.size?'自定义范围':'请选择范围';}
+function mockScopeAvailable(draft,pool){return (draft.all?'已全选 · ':'已选 ')+pool.length+' 题';}
+function mockScopeTabs(rows){
+    const tab=mockScopeTab.get(currentSubject)||'home',draft=mockDraft();
+    const chosen=list=>{const n=draft.all?0:list.filter(r=>draft.keys.has(r.key)).length;return n?'('+n+')':'';};
+    return '<div class="mock-scope-tabs" role="tablist" aria-label="范围类别">'+
+        '<button type="button" id="mock-tab-home" role="tab" aria-selected="'+(tab==='home')+'" aria-controls="mock-scope-home" onclick="switchMockScopeTab(this,\'home\')">作业练习 <small id="mock-home-selected">'+chosen(rows.home)+'</small></button>'+
+        '<button type="button" id="mock-tab-topics" role="tab" aria-selected="'+(tab==='topics')+'" aria-controls="mock-scope-topics" onclick="switchMockScopeTab(this,\'topics\')">按知识点 <small id="mock-topics-selected">'+chosen(rows.topics)+'</small></button></div>'+
+        renderMockScopeGroup('home','作业练习',rows.home,mockDraft().all?new Set():mockDraft().keys,tab==='home')+
+        renderMockScopeGroup('topics','按知识点',rows.topics,mockDraft().all?new Set():mockDraft().keys,tab==='topics');
+}
+function switchMockScopeTab(button,kind){
+    if(!['home','topics'].includes(kind)||!mockScopeOpen.has(currentSubject))return;
+    mockScopeTab.set(currentSubject,kind);
+    for(const key of ['home','topics']){
+        const tab=document.getElementById('mock-tab-'+key),section=document.getElementById('mock-scope-'+key);
+        if(tab)tab.setAttribute('aria-selected',String(key===kind));
+        if(section)section.hidden=key!==kind;
+    }
+}
+function mockScopePanelMarkup(base,rows,draft,open){
+    return '<div id="mock-scope-drawer" class="mock-scope-drawer" aria-hidden="'+(!open)+'" '+(open?'style="height:auto"':'inert')+'><div class="mock-scope-panel">'+
+        '<div class="mock-scope-head"><h3>选择范围</h3><button type="button" id="mock-scope-done" onclick="toggleMockScope(document.getElementById(\'mock-scope-toggle\'))">完成</button></div>'+
+        '<p class="mock-scope-caption">交叉多选，自动去重；历年卷独立练习，待公布题不纳入。</p>'+
+        '<label class="mock-scope-row mock-all-row"><input type="checkbox" id="mock-exam-all" '+(draft.all?'checked':'')+' onchange="updateMockScope(this)"><span class="mock-check" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m4 10 4 4 8-8"/></svg></span><span class="mock-scope-label">全科题库（常规）</span><small>'+base.length+'题</small></label>'+
+        mockScopeTabs(rows)+'</div></div>';
 }
 function mockHistoryMarkup(data=mockData()){
     return '<div class="mock-history"><h3>最近五次模拟记录</h3>'+(data.history.length?'<ol>'+data.history.map(run=>{
@@ -2572,22 +2647,30 @@ function renderMockPane(open){
     const base=mockEligible(),rows=mockScopeRows(base),draft=mockDraft(),data=mockData(),pool=mockScopePool(draft,base,rows);
     const pending=mockRoundPending(data.active),done=pending?.filter(q=>data.active.answers[q.id]).length||0;
     const invalidActive=data.active&&!data.active.finishedAt&&!pending;
-    const allowed=mockScopeValid(draft,pool);
+    const allowed=mockScopeValid(draft,pool),scopeOpen=open&&mockScopeOpen.has(currentSubject);
     return '<div id="mock-exam-drawer" class="mock-exam-drawer" aria-hidden="'+(!open)+'" '+(open?'style="height:auto;overflow:visible"':'inert')+'><div class="mock-exam-inner">'+
-        '<div class="mock-config-block"><h3>选择范围</h3><p class="mock-hint">作业与知识点可交叉多选，相同题目只算一次。历年卷独立练习，暂未公布答案的题目不纳入模考。</p><label class="mock-scope-row mock-all-row"><input type="checkbox" id="mock-exam-all" '+(draft.all?'checked':'')+' onchange="updateMockScope(this)"><span class="mock-check" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m4 10 4 4 8-8"/></svg></span><span class="mock-scope-label">全科题库（常规）</span><small>'+base.length+'题</small></label>'+
-        renderMockScopeGroup('作业练习',rows.home,draft.all?new Set():draft.keys)+renderMockScopeGroup('按知识点',rows.topics,draft.all?new Set():draft.keys)+'</div>'+
-        '<div class="mock-config-block"><h3>本次题目数量</h3><div class="mock-count-row"><label for="mock-exam-count"><input id="mock-exam-count" type="number" inputmode="numeric" min="1" max="'+pool.length+'" step="1" value="'+escapeContentHtml(draft.count)+'" oninput="updateMockCount(this)" aria-describedby="mock-exam-max"></label><button type="button" onclick="mockUseMax()">全部所选</button></div><p id="mock-exam-max" class="mock-hint" aria-live="polite">当前可选 '+pool.length+' 题'+(allowed?'':' · 请输入范围内的正整数')+'</p>'+
+        '<div class="mock-setting-row" id="mock-setting-row"><button type="button" class="mock-setting-box" id="mock-scope-toggle" aria-expanded="'+scopeOpen+'" aria-controls="mock-scope-drawer" onclick="toggleMockScope(this)"><span class="mock-setting-label">题库范围</span><span class="mock-setting-main"><span id="mock-scope-summary">'+mockScopeSummary(draft,pool)+'</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></span><small id="mock-scope-available" class="mock-setting-small">'+mockScopeAvailable(draft,pool)+'</small></button>'+
+        '<div class="mock-setting-box"><label class="mock-setting-label" for="mock-exam-count">题目数量</label><input type="number" id="mock-exam-count" inputmode="numeric" min="1" max="'+pool.length+'" step="1" value="'+escapeContentHtml(draft.count)+'" oninput="updateMockCount(this)" aria-label="题目数量" aria-describedby="mock-exam-max" aria-invalid="'+(!allowed)+'"><small class="mock-setting-small">最多 <span id="mock-exam-max">'+pool.length+'</span> 题 · <button type="button" onclick="mockUseMax()">全部</button></small></div></div>'+
+        mockScopePanelMarkup(base,rows,draft,scopeOpen)+
+        '<div class="mock-config-block"><p id="mock-count-help" class="mock-count-help" '+(allowed?'hidden':'')+' role="status">请输入当前范围内的正整数。</p>'+
         (pending?'<button type="button" class="mock-resume" onclick="resumeMockExam()">继续上次模拟 · '+done+'/'+pending.length+' 题</button><p class="mock-hint">继续原题序；完成后才能开始下一轮。</p>':invalidActive?'<p class="mock-hint" role="status">上轮题库已变更，无法继续原题序，旧成绩不受影响。</p>':'')+
         '<button type="button" id="mock-exam-start" class="mock-start" onclick="startExam()" '+(allowed&&!pending?'':'disabled')+'>开始模拟考试</button><p id="mock-exam-status" class="mock-hint" role="status"></p></div>'+mockHistoryMarkup(data)+'</div></div>';
 }
 function syncMockControls(){
     const drawer=document.getElementById('mock-exam-drawer');if(!drawer)return;
-    const draft=mockDraft(),pool=mockScopePool(draft),status=drawer.querySelector('#mock-exam-max'),input=drawer.querySelector('#mock-exam-count');
+    const draft=mockDraft(),pool=mockScopePool(draft),input=drawer.querySelector('#mock-exam-count'),rows=mockScopeRows();
     drawer.querySelector('#mock-exam-all').checked=draft.all;
     drawer.querySelectorAll('[data-mock-scope]').forEach(el=>{el.checked=!draft.all&&draft.keys.has(el.dataset.mockScope);});
+    drawer.querySelector('#mock-scope-summary').textContent=mockScopeSummary(draft,pool);
+    drawer.querySelector('#mock-scope-available').textContent=mockScopeAvailable(draft,pool);
+    drawer.querySelector('#mock-exam-max').textContent=String(pool.length);
+    for(const [kind,list] of [['home',rows.home],['topics',rows.topics]]){
+        const n=draft.all?0:list.filter(r=>draft.keys.has(r.key)).length;
+        drawer.querySelector('#mock-'+kind+'-selected').textContent=n?'('+n+')':'';
+    }
     input.max=String(pool.length);
     const valid=mockScopeValid(draft,pool);
-    status.textContent='当前可选 '+pool.length+' 题'+(valid?'':' · 请输入范围内的正整数');
+    drawer.querySelector('#mock-count-help').hidden=valid;
     input.setAttribute('aria-invalid',String(!valid));
     drawer.querySelector('#mock-exam-start').disabled=!valid||!!mockRoundPending();
 }
@@ -2605,9 +2688,82 @@ function mockUseMax(){
     const draft=mockDraft();draft.count=String(mockScopePool(draft).length);
     document.getElementById('mock-exam-count').value=draft.count;syncMockControls();
 }
+// Scope choices live in a genuine half-screen-height in-flow panel. While it
+// grows, move the containing page by the same measured fraction so the two
+// entry boxes remain above the options and the persistent bottom tab is exposed.
+function mockScopeViewport(row){
+    const view=window.visualViewport,viewportHeight=view?.height||innerHeight;
+    const top=Math.max(0,document.getElementById('subject-shell')?.getBoundingClientRect().bottom||0)+8;
+    const bottom=Math.min(viewportHeight,document.getElementById('hub-tabs')?.getBoundingClientRect().top||viewportHeight)-10;
+    const height=Math.floor(Math.max(120,Math.min(viewportHeight*.5,bottom-top-row.getBoundingClientRect().height-12)));
+    return {top,bottom,height};
+}
+function cancelMockScopeRun(shell){
+    const previous=mockScopeMotion.get(shell);
+    if(previous){previous.cancelled=true;previous.anim?.cancel();previous.slide?.cancel();cancelAnimationFrame(previous.frame);mockScopeMotion.delete(shell);}
+}
+function closeMockScopeImmediately(outer,subject){
+    mockScopeOpen.delete(subject);
+    const shell=outer.querySelector('#mock-scope-drawer'),button=outer.querySelector('#mock-scope-toggle');
+    if(!shell||!button)return;
+    cancelMockScopeRun(shell);button.setAttribute('aria-expanded','false');
+    shell.style.height='0px';shell.inert=true;shell.setAttribute('aria-hidden','true');
+}
+function toggleMockScope(button){
+    const shell=document.getElementById('mock-scope-drawer'),row=document.getElementById('mock-setting-row');
+    if(!button||!shell||!row||requestedSubject)return;
+    const open=button.getAttribute('aria-expanded')!=='true',subject=currentSubject;
+    const panel=shell.firstElementChild,height=shell.getBoundingClientRect().height;
+    const oldTransform=getComputedStyle(panel).transform;
+    cancelMockScopeRun(shell);
+    if(open)mockScopeOpen.add(subject);else mockScopeOpen.delete(subject);
+    button.setAttribute('aria-expanded',String(open));shell.inert=!open;shell.setAttribute('aria-hidden',String(!open));
+    const {top,bottom,height:panelHeight}=mockScopeViewport(row);
+    shell.style.setProperty('--mock-range-height',panelHeight+'px');
+    shell.style.height=height+'px';
+    const target=open?panel.getBoundingClientRect().height:0;
+    const beforeY=window.scrollY,box=row.getBoundingClientRect();
+    let targetY=beforeY;
+    if(open){
+        if(height<1)shell.dataset.originY=String(beforeY);
+        const need=Math.max(0,box.bottom+target-bottom+4),room=Math.max(0,box.top-top);
+        targetY=beforeY+Math.min(need,room);
+        shell.dataset.alignedY=String(targetY);
+        syncMockControls();
+    }else{
+        const origin=Number(shell.dataset.originY),aligned=Number(shell.dataset.alignedY);
+        if(Number.isFinite(origin)&&Number.isFinite(aligned)&&beforeY>=origin-6&&beforeY<=aligned+16)targetY=origin;
+    }
+    const scrollDistance=targetY-beforeY;
+    const finish=()=>{shell.style.height=open?'auto':'0px';};
+    if(hubMotionReduced.matches||!shell.animate){finish();if(scrollDistance)window.scrollTo({top:targetY,behavior:'instant'});return;}
+    const run={cancelled:false,frame:0,anim:null,slide:null},duration=360;
+    mockScopeMotion.set(shell,run);
+    run.anim=shell.animate([{height:height+'px'},{height:target+'px'}],{duration,easing:'cubic-bezier(.18,.82,.22,1)',fill:'forwards'});
+    // Movement remains relative to the original surface, not a viewport-fixed
+    // sheet. Retarget an interrupted transition from its actual sampled state.
+    const from=open&&height<1?'translateY(24px)':oldTransform;
+    run.slide=panel.animate([{transform:from==='none'?'translateY(0)':from},{transform:open?'translateY(0)':'translateY(22px)'}],{duration,easing:'cubic-bezier(.18,.82,.22,1)',fill:'forwards'});
+    let interrupted=false;const stopFollow=()=>{interrupted=true;};
+    addEventListener('wheel',stopFollow,{passive:true,once:true});addEventListener('touchstart',stopFollow,{passive:true,once:true});
+    function follow(){
+        if(run.cancelled||!shell.isConnected||interrupted)return;
+        const progress=target===height?1:Math.max(0,Math.min(1,(shell.getBoundingClientRect().height-height)/(target-height)));
+        if(scrollDistance)window.scrollTo({top:beforeY+scrollDistance*progress,behavior:'instant'});
+        if(progress<.999)run.frame=requestAnimationFrame(follow);
+    }
+    run.frame=requestAnimationFrame(follow);
+    Promise.allSettled([run.anim.finished,run.slide.finished]).then(()=>{
+        removeEventListener('wheel',stopFollow);removeEventListener('touchstart',stopFollow);
+        if(mockScopeMotion.get(shell)!==run||run.cancelled)return;
+        cancelAnimationFrame(run.frame);finish();run.anim.cancel();run.slide.cancel();
+        if(!interrupted&&scrollDistance)window.scrollTo({top:targetY,behavior:'instant'});
+        mockScopeMotion.delete(shell);
+    });
+}
 function toggleMockExam(button){
     const shell=document.getElementById('mock-exam-drawer');if(!shell||requestedSubject)return;
-    const open=button.getAttribute('aria-expanded')!=='true';
+    const open=button.getAttribute('aria-expanded')!=='true',subject=currentSubject;
     const height=shell.getBoundingClientRect().height,prev=mockPaneMotion.get(shell);
     if(prev){prev.cancelled=true;prev.anim?.cancel();cancelAnimationFrame(prev.frame);}
     if(open)mockPaneOpen.add(currentSubject);else mockPaneOpen.delete(currentSubject);
@@ -2619,7 +2775,7 @@ function toggleMockExam(button){
     const buttonTop=button.getBoundingClientRect().top+beforeY;
     const maxY=Math.max(beforeY,buttonTop-Math.max(header,74)-16);
     const scrollDistance=open?maxY-beforeY:0;
-    const finish=()=>{shell.style.height=open?'auto':'0px';shell.style.overflow=open?'visible':'hidden';};
+    const finish=()=>{shell.style.height=open?'auto':'0px';shell.style.overflow=open?'visible':'hidden';if(!open)closeMockScopeImmediately(shell,subject);};
     if(hubMotionReduced.matches||!shell.animate){finish();if(open&&scrollDistance)window.scrollTo({top:maxY,behavior:'instant'});return;}
     const run={cancelled:false,frame:0,anim:null},duration=400;
     mockPaneMotion.set(shell,run);

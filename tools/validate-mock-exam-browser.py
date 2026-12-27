@@ -48,7 +48,7 @@ with sync_playwright() as pw:
   page.wait_for_timeout(680)
   assert page.evaluate("document.querySelector('#mock-exam-drawer').closest('.glass-card')===document.querySelector('#mock-exam-toggle').closest('.glass-card')")
   frames=page.evaluate("__grow")
-  assert frames[-1][1]>base['height']+250,frames
+  assert 100<frames[-1][1]-base['height']<360,frames
   if reduced=='no-preference':
    heights=[h for _,h,_ in frames]
    assert len({round(h) for h in heights if base['height']+1<h<frames[-1][1]-1})>=4,frames
@@ -60,16 +60,59 @@ with sync_playwright() as pw:
    assert page.locator('#mock-exam-toggle').get_attribute('aria-expanded')=='true'
    assert page.evaluate("document.getElementById('mock-exam-drawer').style.height==='auto'")
   assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+2")
-  page.screenshot(path=str(captures/f'{width}-mock-settings.png'))
+  assert page.locator('#mock-scope-toggle').inner_text().find('全科题库')>=0
+  assert page.locator('#mock-exam-all').is_checked()
+  assert page.locator('#mock-exam-count').input_value()=='425'
+  assert page.evaluate("document.getElementById('mock-scope-drawer').getBoundingClientRect().height<1")
+  page.screenshot(path=str(captures/f'{width}-mock-compact.png'))
+  # Position the row toward the lower screen before opening; the in-flow
+  # half-height picker should visibly push previous content upward via scroll.
+  page.evaluate("""()=>{const row=document.getElementById('mock-setting-row');window.scrollTo({top:Math.max(0,scrollY+row.getBoundingClientRect().top-innerHeight*.65),behavior:'instant'})}""")
+  page.wait_for_timeout(100)
+  before_scope=page.evaluate("""()=>{const shell=document.getElementById('mock-scope-drawer'),row=document.getElementById('mock-setting-row'),card=row.closest('.glass-card');window.__scopeFrames=[];const start=performance.now();function sample(){__scopeFrames.push([performance.now()-start,shell.getBoundingClientRect().height,row.getBoundingClientRect().top,scrollY,card.getBoundingClientRect().height]);if(performance.now()-start<600)requestAnimationFrame(sample)}requestAnimationFrame(sample);return {y:scrollY,top:row.getBoundingClientRect().top,height:card.getBoundingClientRect().height}}""")
+  page.locator('#mock-scope-toggle').click();page.wait_for_timeout(640)
+  geometry=page.evaluate("""()=>{const rect=id=>document.getElementById(id).getBoundingClientRect().toJSON(),row=rect('mock-setting-row'),scope=rect('mock-scope-drawer'),tab=rect('hub-tabs'),head=rect('subject-shell'),card=document.getElementById('mock-setting-row').closest('.glass-card');return {row,scope,tab,head,h:innerHeight,y:scrollY,card:card.getBoundingClientRect().height,position:getComputedStyle(document.getElementById('mock-scope-drawer')).position,same:document.getElementById('mock-scope-drawer').closest('.glass-card')===card}}""")
+  assert .42*geometry['h']<geometry['scope']['height']<=.52*geometry['h'],geometry
+  assert geometry['same'] and geometry['position'] not in ('fixed','absolute'),geometry
+  assert geometry['row']['top']>=max(0,geometry['head']['bottom'])-2 and geometry['scope']['bottom']<=geometry['tab']['top']+2,geometry
+  assert geometry['row']['bottom']<=geometry['scope']['top']+2,geometry
+  assert abs(geometry['card']-before_scope['height']-geometry['scope']['height'])<10,geometry
+  assert geometry['y']>before_scope['y']+8,geometry
+  if reduced=='no-preference':
+   growth=page.evaluate("__scopeFrames")
+   heights=[f[1] for f in growth]
+   assert len({round(h) for h in heights if 1<h<geometry['scope']['height']-1})>=4,growth
+   assert all(b>=a-3 for a,b in zip(heights,heights[1:])),growth
+   # Rapidly retarget a closing range panel back to open from its real height.
+   page.evaluate("document.getElementById('mock-scope-toggle').click();setTimeout(()=>document.getElementById('mock-scope-toggle').click(),90)")
+   page.wait_for_timeout(550);assert page.locator('#mock-scope-toggle').get_attribute('aria-expanded')=='true'
+   assert page.evaluate("document.getElementById('mock-scope-drawer').style.height==='auto'")
+  assert page.locator('#mock-scope-home').is_visible() and page.locator('#mock-scope-topics').is_hidden()
+  # Real wheel event scrolls only the range list, not the parent page.
+  listbox=page.locator('#mock-scope-home .mock-scope-list').bounding_box();parent_y=page.evaluate('scrollY')
+  page.mouse.move(listbox['x']+listbox['width']/2,listbox['y']+listbox['height']/2)
+  page.mouse.wheel(0,155);page.wait_for_timeout(250)
+  assert page.evaluate("document.querySelector('#mock-scope-home .mock-scope-list').scrollTop")>0
+  assert abs(page.evaluate('scrollY')-parent_y)<3
+  page.mouse.wheel(0, -500);page.wait_for_timeout(250)
+  page.screenshot(path=str(captures/f'{width}-mock-scope.png'))
   # Select actual homework and overlapping knowledge scope; union is by ID.
   hw=page.evaluate("mockScopeRows().home.find(r=>r.ids.has('mgmt2026-ch1-single-1')).key")
   topic=page.evaluate("mockScopeRows().topics.find(r=>r.ids.has('mgmt2026-ch1-single-1')).key")
   page.locator(f'[data-mock-scope="{hw}"]').check(force=True)
+  page.locator('#mock-tab-topics').click()
+  assert page.locator('#mock-scope-home').is_hidden() and page.locator('#mock-scope-topics').is_visible()
   page.locator(f'[data-mock-scope="{topic}"]').check(force=True)
   actual=page.evaluate("mockScopePool(mockDraft()).map(q=>q.id)")
   expected=page.evaluate("()=>{const rows=mockScopeRows();return [...new Set([...rows.home,...rows.topics].filter(r=>mockDraft().keys.has(r.key)).flatMap(r=>[...r.ids]))]}")
   assert set(actual)==set(expected) and len(actual)==len(set(actual)) and 'mgmt2026-ch1-single-1' in actual
   assert not page.locator('#mock-exam-all').is_checked()
+  assert page.locator('#mock-scope-summary').inner_text()=='自定义范围'
+  page.locator('#mock-scope-done').click();page.wait_for_timeout(450)
+  assert page.evaluate("document.getElementById('mock-scope-drawer').getBoundingClientRect().height<1")
+  assert page.locator('#mock-scope-toggle').get_attribute('aria-expanded')=='false'
+  assert page.locator('#mock-exam-count').is_visible()
+  assert set(page.evaluate('mockScopePool(mockDraft()).map(q=>q.id)'))==set(actual)
   page.locator('#mock-exam-count').fill('0');assert page.locator('#mock-exam-start').is_disabled()
   page.locator('#mock-exam-count').fill(str(len(actual)+1));assert page.locator('#mock-exam-start').is_disabled()
   page.locator('#mock-exam-count').fill('1.5');assert page.locator('#mock-exam-start').is_disabled()
@@ -105,7 +148,7 @@ with sync_playwright() as pw:
   page.get_by_role('button',name='继续做题').click();page.wait_for_selector('#quiz-screen')
   back_home();open_panel();assert '答对' in page.locator('.mock-history li').inner_text()
   assert page.evaluate("localStorage.getItem('studyhub_progress_统计学')")=='{"keep":"B"}'
-  page.screenshot(path=str(captures/f'{width}-mock-history.png'))
+  page.locator('.mock-history').scroll_into_view_if_needed();page.screenshot(path=str(captures/f'{width}-mock-history.png'))
   # Complete five more true one-item sessions: retain exactly five newest IDs.
   for _ in range(5):
    page.locator('#mock-exam-count').fill('1');page.locator('#mock-exam-start').click();page.wait_for_selector('#quiz-screen')
@@ -129,6 +172,6 @@ with sync_playwright() as pw:
   page.get_by_role('button',name='统计 →',exact=True).click()
   record=page.evaluate("mockData().history[0]");assert record['scored']==55 and record['correct']==55 and record['selfReview']==3
   assert page.evaluate("localStorage.getItem('studyhub_progress_统计学')")=='{"keep":"B"}'
-  print(f'{width}px {reduced}: measured original-card growth, scope union, limits, durable rounds, real shared wrong count, history max five, independent subject & mixed scores PASS',flush=True)
+  print(f'{width}px {reduced}: compact controls, measured half-screen in-flow slide, visible entry boxes/nav, independent scrolling, scope union, limits, durable rounds, real shared wrong count, history max five, independent subject & mixed scores PASS',flush=True)
   page.close()
  browser.close()
