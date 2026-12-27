@@ -15,6 +15,7 @@ with sync_playwright() as pw:
  for width,reduced in [(390,'no-preference'),(320,'reduce')]:
   page=browser.new_page(viewport={'width':width,'height':844},device_scale_factor=1,is_mobile=True,has_touch=True,reduced_motion=reduced)
   page.set_default_timeout(20000)
+  page.on('pageerror',lambda err:print(f'PAGE ERROR: {err}',flush=True))
   page.route('https://cdn.tailwindcss.com/**',lambda r:r.fulfill(path=args.tailwind,content_type='application/javascript'))
   page.route('https://**',lambda r:r.abort() if 'cdn.tailwindcss.com' not in r.request.url else r.fallback())
   page.add_init_script("""if(!localStorage.getItem('mock_test_seed')){
@@ -31,8 +32,14 @@ with sync_playwright() as pw:
    page.get_by_role('button',name='← 返回',exact=True).click();wait_home()
   def open_panel():
    btn=page.locator('#mock-exam-toggle')
+   page.wait_for_timeout(300)
+   btn.scroll_into_view_if_needed()
    if btn.get_attribute('aria-expanded')=='false':btn.click()
-   page.wait_for_function("document.getElementById('mock-exam-drawer').style.height==='auto'")
+   try:
+    page.wait_for_function("document.getElementById('mock-exam-drawer').style.height==='auto'",timeout=3000)
+   except Exception:
+    print('MOCK OPEN DIAGNOSTIC',page.evaluate("()=>({state:currentView,subject:currentSubject,button:document.querySelector('#mock-exam-toggle')?.outerHTML,shell:document.querySelector('#mock-exam-drawer')?.style.cssText,open:[...mockPaneOpen],scroll:window.scrollY,pending:requestedSubject})"),flush=True)
+    page.screenshot(path=str(captures/f'{width}-mock-open-failed.png'));raise
   wait_home()
   btn=page.locator('#mock-exam-toggle');btn.scroll_into_view_if_needed()
   # Sample the original card, not a second overlay, while opening and reversing.
