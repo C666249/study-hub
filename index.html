@@ -2787,9 +2787,9 @@ function updateMockScope(input){
 // resize the layout (WebView) OR shrink/pan only visualViewport (Chrome).
 // Calculate the actual visible intersection with the existing bottom tab.
 // Never move the tab itself, and never restore an obsolete scroll offset.
-let mockCountEdit=null,mockCountFrame=0;
+let mockCountEdit=null,mockCountFrame=0,mockCountCloseTimer=0;
 function stopMockCountEdit(){
-    mockCountEdit=null;cancelAnimationFrame(mockCountFrame);mockCountFrame=0;
+    mockCountEdit=null;clearTimeout(mockCountCloseTimer);cancelAnimationFrame(mockCountFrame);mockCountFrame=0;
     document.documentElement.classList.remove('mock-ime-editing');
     const space=document.getElementById('mock-ime-space');if(space)space.style.height='0px';
 }
@@ -2799,10 +2799,10 @@ function mockCountViewport(){
     return {layout,height:vv?.height||innerHeight,top:vv?.offsetTop||0,scale:vv?.scale||1,width:innerWidth};
 }
 function beginMockCountEdit(input){
-    if(mockCountEdit?.input===input)return;
-    stopMockCountEdit();
-    const view=mockCountViewport();
-    mockCountEdit={input,baseline:Math.max(view.layout,view.height),width:view.width,firstTap:true};
+    if(mockCountEdit?.input===input&&!mockCountEdit.closing)return;
+    const previous=mockCountEdit,view=mockCountViewport();
+    if(previous&&previous.closing){clearTimeout(mockCountCloseTimer);cancelAnimationFrame(mockCountFrame);mockCountFrame=0;}else stopMockCountEdit();
+    mockCountEdit={input,baseline:Math.max(view.layout,view.height,previous?.baseline||0),width:view.width,firstTap:true};
     document.documentElement.classList.add('mock-ime-editing');
     // Text with numeric inputmode keeps the numeric keyboard and supports
     // selectionStart/setSelectionRange, unlike HTML type=number.
@@ -2817,7 +2817,7 @@ function finishMockCountFirstTap(input){
 function updateMockCountViewport(){
     const edit=mockCountEdit;
     if(!edit)return;
-    if(!edit.input.isConnected||document.activeElement!==edit.input||currentView!=='home'){stopMockCountEdit();return;}
+    if(!edit.input.isConnected||currentView!=='home'||(!edit.closing&&document.activeElement!==edit.input)){stopMockCountEdit();return;}
     const view=mockCountViewport();
     if(Math.abs(view.scale-1)>.025)return;
     if(Math.abs(view.width-edit.width)>40){edit.width=view.width;edit.baseline=Math.max(view.layout,view.height);}
@@ -2831,6 +2831,7 @@ function updateMockCountViewport(){
     if(space.style.height!==needed+'px')space.style.height=needed+'px';
     // Returning to the larger viewport must not produce a second scroll.
     // Let layout/native keyboard animation reclaim the extra room naturally.
+    if(edit.closing){if(!keyboard)stopMockCountEdit();return;}
     if(!keyboard)return;
     const row=edit.input.closest('.mock-setting-row'),tab=document.getElementById('hub-tabs');
     if(!row)return;
@@ -2847,7 +2848,14 @@ function scheduleMockCountViewport(){
 window.addEventListener('resize',scheduleMockCountViewport,{passive:true});
 window.visualViewport?.addEventListener('resize',scheduleMockCountViewport,{passive:true});
 window.visualViewport?.addEventListener('scroll',scheduleMockCountViewport,{passive:true});
-document.addEventListener('focusout',event=>{if(event.target===mockCountEdit?.input)stopMockCountEdit();});
+document.addEventListener('focusout',event=>{
+    const edit=mockCountEdit;if(event.target!==edit?.input)return;
+    const view=mockCountViewport();
+    if(edit.baseline-view.height<=72&&view.layout-view.top-view.height<=72){stopMockCountEdit();return;}
+    // Hold the scroll room during the keyboard's exit, not while navigating.
+    edit.closing=true;scheduleMockCountViewport();
+    mockCountCloseTimer=setTimeout(()=>{if(mockCountEdit===edit)stopMockCountEdit();},700);
+});
 function updateMockCount(input){
     if(mockCountEdit?.input===input)mockCountEdit.firstTap=false;
     const draft=mockDraft();draft.count=input.value;

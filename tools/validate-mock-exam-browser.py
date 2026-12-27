@@ -79,8 +79,10 @@ with sync_playwright() as pw:
   page.evaluate("document.getElementById('mock-exam-count').blur()")
   field.tap()
   assert page.evaluate("document.activeElement.selectionStart===0&&document.activeElement.selectionEnd===2")
-  field.tap(position={'x':max(1,field.bounding_box()['width']-2),'y':10})
-  assert page.evaluate("document.activeElement.selectionStart===document.activeElement.selectionEnd")
+  page.wait_for_timeout(500) # avoid a native double tap (word selection)
+  assert page.evaluate('mockCountEdit.firstTap===false')
+  field.click(position={'x':max(1,field.bounding_box()['width']-2),'y':10})
+  assert page.evaluate("document.activeElement.selectionStart===document.activeElement.selectionEnd"),page.evaluate("[document.activeElement.selectionStart,document.activeElement.selectionEnd,mockCountEdit.firstTap]")
   page.keyboard.press('End')
   page.keyboard.type('5')
   assert field.input_value()=='305'
