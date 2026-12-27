@@ -93,7 +93,7 @@ with sync_playwright() as pw:
   def ime_geometry():
    return page.evaluate("""()=>{const r=document.getElementById('mock-setting-row').getBoundingClientRect(),tab=document.getElementById('hub-tabs').getBoundingClientRect(),vv=window.visualViewport,head=document.getElementById('subject-shell').getBoundingClientRect();return {top:r.top,bottom:r.bottom,usableTop:Math.max(vv.offsetTop,head.bottom)+8,usableBottom:Math.min(vv.offsetTop+vv.height,tab.top)-10,spacer:document.getElementById('mock-ime-space').getBoundingClientRect().height,y:scrollY,tab:tab.top}}""")
   g=ime_geometry();assert g['bottom']<=g['usableBottom']+2 and g['top']>=g['usableTop']-2,g
-  assert g['spacer']<2,g
+  assert 12<=g['spacer']<=16,g
   page.screenshot(path=str(captures/f'{width}-mock-ime-resize.png'))
   page.set_viewport_size({'width':width,'height':844});page.wait_for_timeout(250)
   assert ime_geometry()['spacer']<2
