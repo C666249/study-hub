@@ -1,0 +1,127 @@
+"""Real Study Hub mock settings, smooth growth, durable sessions, score and ledger."""
+import argparse,http.server,threading,pathlib,json
+from urllib.parse import urlsplit,unquote
+from playwright.sync_api import sync_playwright
+ap=argparse.ArgumentParser();ap.add_argument('--chrome',required=True);ap.add_argument('--tailwind',required=True);ap.add_argument('--captures',default='/tmp/studyhub-mock-qa');args=ap.parse_args()
+root=pathlib.Path(__file__).resolve().parents[1];captures=pathlib.Path(args.captures);captures.mkdir(parents=True,exist_ok=True)
+class Handler(http.server.SimpleHTTPRequestHandler):
+ def translate_path(self,path):
+  p=unquote(urlsplit(path).path);return str(root/(p[len('/study-hub/'):] if p.startswith('/study-hub/') else p.lstrip('/')))
+ def log_message(self,*a):pass
+server=http.server.ThreadingHTTPServer(('127.0.0.1',0),Handler);threading.Thread(target=server.serve_forever,daemon=True).start()
+url=f'http://127.0.0.1:{server.server_port}/study-hub/'
+with sync_playwright() as pw:
+ browser=pw.chromium.launch(executable_path=args.chrome,headless=True,args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu'])
+ for width,reduced in [(390,'no-preference'),(320,'reduce')]:
+  page=browser.new_page(viewport={'width':width,'height':844},device_scale_factor=1,is_mobile=True,has_touch=True,reduced_motion=reduced)
+  page.set_default_timeout(20000)
+  page.route('https://cdn.tailwindcss.com/**',lambda r:r.fulfill(path=args.tailwind,content_type='application/javascript'))
+  page.route('https://**',lambda r:r.abort() if 'cdn.tailwindcss.com' not in r.request.url else r.fallback())
+  page.add_init_script("""if(!localStorage.getItem('mock_test_seed')){
+    localStorage.setItem('mock_test_seed','1');
+    localStorage.setItem('studyhub_last_subject','管理学');
+    localStorage.setItem('studyhub_progress_管理学',JSON.stringify({'mgmt2026-ch1-single-1':'A'}));
+    localStorage.setItem('studyhub_wrong_counts_管理学',JSON.stringify({'mgmt2026-ch1-single-1':1}));
+    localStorage.setItem('studyhub_wrong_history_v1_管理学',JSON.stringify({'mgmt2026-ch1-single-1':{1:'A'}}));
+    localStorage.setItem('studyhub_progress_统计学','{"keep":"B"}');
+  }""")
+  page.goto(url,wait_until='domcontentloaded')
+  def wait_home():page.wait_for_function("currentSubject==='管理学'&&ALL_QUESTIONS.length===425&&currentView==='home'&&!requestedSubject")
+  def back_home():
+   page.get_by_role('button',name='← 返回',exact=True).click();wait_home()
+  def open_panel():
+   btn=page.locator('#mock-exam-toggle')
+   if btn.get_attribute('aria-expanded')=='false':btn.click()
+   page.wait_for_function("document.getElementById('mock-exam-drawer').style.height==='auto'")
+  wait_home()
+  btn=page.locator('#mock-exam-toggle');btn.scroll_into_view_if_needed()
+  # Sample the original card, not a second overlay, while opening and reversing.
+  base=page.evaluate("""()=>{const t=document.querySelector('#mock-exam-toggle'),card=t.closest('.glass-card');window.__grow=[];const initial=scrollY;const start=performance.now();function sample(){__grow.push([performance.now()-start,card.getBoundingClientRect().height,scrollY]);if(performance.now()-start<650)requestAnimationFrame(sample)}requestAnimationFrame(sample);return {height:card.getBoundingClientRect().height,y:initial}}""")
+  btn.click()
+  page.wait_for_timeout(680)
+  assert page.evaluate("document.querySelector('#mock-exam-drawer').closest('.glass-card')===document.querySelector('#mock-exam-toggle').closest('.glass-card')")
+  frames=page.evaluate("__grow")
+  assert frames[-1][1]>base['height']+250,frames
+  if reduced=='no-preference':
+   heights=[h for _,h,_ in frames]
+   assert len({round(h) for h in heights if base['height']+1<h<frames[-1][1]-1})>=4,frames
+   assert all(b>=a-3 for a,b in zip(heights,heights[1:])),frames
+   assert max(f[2] for f in frames)>base['y']+4,frames
+   # Interrupt and reverse quickly from the currently painted geometry.
+   page.evaluate("document.getElementById('mock-exam-toggle').click();setTimeout(()=>document.getElementById('mock-exam-toggle').click(),90)")
+   page.wait_for_timeout(600)
+   assert page.locator('#mock-exam-toggle').get_attribute('aria-expanded')=='true'
+   assert page.evaluate("document.getElementById('mock-exam-drawer').style.height==='auto'")
+  assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+2")
+  page.screenshot(path=str(captures/f'{width}-mock-settings.png'))
+  # Select actual homework and overlapping knowledge scope; union is by ID.
+  hw=page.evaluate("mockScopeRows().home.find(r=>r.ids.has('mgmt2026-ch1-single-1')).key")
+  topic=page.evaluate("mockScopeRows().topics.find(r=>r.ids.has('mgmt2026-ch1-single-1')).key")
+  page.locator(f'[data-mock-scope="{hw}"]').check(force=True)
+  page.locator(f'[data-mock-scope="{topic}"]').check(force=True)
+  actual=page.evaluate("mockScopePool(mockDraft()).map(q=>q.id)")
+  expected=page.evaluate("()=>{const rows=mockScopeRows();return [...new Set([...rows.home,...rows.topics].filter(r=>mockDraft().keys.has(r.key)).flatMap(r=>[...r.ids]))]}")
+  assert set(actual)==set(expected) and len(actual)==len(set(actual)) and 'mgmt2026-ch1-single-1' in actual
+  assert not page.locator('#mock-exam-all').is_checked()
+  page.locator('#mock-exam-count').fill('0');assert page.locator('#mock-exam-start').is_disabled()
+  page.locator('#mock-exam-count').fill(str(len(actual)+1));assert page.locator('#mock-exam-start').is_disabled()
+  page.locator('#mock-exam-count').fill('1.5');assert page.locator('#mock-exam-start').is_disabled()
+  page.locator('#mock-exam-count').fill(str(len(actual)));assert not page.locator('#mock-exam-start').is_disabled()
+  page.locator('#mock-exam-start').click();page.wait_for_selector('#quiz-screen')
+  def snap():
+   return page.evaluate("()=>({id:currentMockSession.id,ids:questionList.map(q=>q.id),cursor:questionList[currentQuestionIndex].id,answered:getAnsweredCount()})")
+  first=snap();assert first['answered']==0 and set(first['ids'])==set(actual)
+  # A real wrong from mock must raise existing all-practice lifetime count 1→2.
+  page.evaluate("turnQuizQuestion(questionList.findIndex(q=>q.id==='mgmt2026-ch1-single-1'))")
+  page.locator('.option-btn').nth(1).click()
+  page.wait_for_function("document.getElementById('quiz-wrong-count').innerText==='2'")
+  assert page.evaluate("JSON.parse(localStorage.getItem(STORAGE_KEY))['mgmt2026-ch1-single-1']")== 'A'
+  page.locator('#quiz-wrong-count').click()
+  assert page.locator('#quiz-wrong-history li').all_text_contents()==['1次：A','2次：B']
+  page.locator('#quiz-wrong-count').click();page.wait_for_function("!history.state.modal")
+  page.evaluate("turnQuizQuestion((currentQuestionIndex+1)%questionList.length)")
+  paused=snap();page.reload(wait_until='domcontentloaded');page.wait_for_selector('#quiz-screen');assert snap()==paused
+  # Partial result doesn't create a history entry; persisted active round is resumable from home.
+  page.get_by_role('button',name='统计 →',exact=True).click()
+  assert page.evaluate("mockData().history.length")==0
+  assert '本轮未完成' in page.locator('#app').inner_text()
+  page.get_by_role('button',name='继续做题').click();page.wait_for_selector('#quiz-screen')
+  back_home();page.reload(wait_until='domcontentloaded');wait_home();open_panel()
+  page.locator('.mock-resume').click();page.wait_for_selector('#quiz-screen');assert snap()==paused
+  # Answer remaining questions using the exact production submitAnswer path.
+  page.evaluate("""()=>{for(const q of questionList){if(!userAnswers[q.id]){currentQuestionIndex=questionList.findIndex(x=>x.id===q.id);submitAnswer(q.id,q.type==='short'?'reviewed':q.answer)}}}""")
+  page.get_by_role('button',name='统计 →',exact=True).click()
+  history=page.evaluate("mockData().history");assert len(history)==1 and history[0]['correct']==history[0]['scored']-1
+  page.get_by_role('button',name='继续做题').click();page.wait_for_selector('#quiz-screen')
+  page.get_by_role('button',name='统计 →',exact=True).click()
+  assert len(page.evaluate("mockData().history"))==1
+  page.get_by_role('button',name='继续做题').click();page.wait_for_selector('#quiz-screen')
+  back_home();open_panel();assert '答对' in page.locator('.mock-history li').inner_text()
+  assert page.evaluate("localStorage.getItem('studyhub_progress_统计学')")=='{"keep":"B"}'
+  page.screenshot(path=str(captures/f'{width}-mock-history.png'))
+  # Complete five more true one-item sessions: retain exactly five newest IDs.
+  for _ in range(5):
+   page.locator('#mock-exam-count').fill('1');page.locator('#mock-exam-start').click();page.wait_for_selector('#quiz-screen')
+   page.evaluate("submitAnswer(questionList[0].id,questionList[0].type==='short'?'reviewed':questionList[0].answer)")
+   page.get_by_role('button',name='统计 →',exact=True).click()
+   page.get_by_role('button',name='继续做题').click();page.wait_for_selector('#quiz-screen');back_home();open_panel()
+  records=page.evaluate("mockData().history")
+  assert len(records)==5 and len({item['id'] for item in records})==5 and all(item['total']==1 for item in records)
+  assert page.locator('.mock-history li').count()==5
+  # Subject switch uses separate store and the real statistical mixed-score semantics.
+  page.locator('.subject-pill').get_by_text('统计学',exact=True).click()
+  page.wait_for_function("currentSubject==='统计学'&&ALL_QUESTIONS.length===58&&!requestedSubject")
+  open_panel();assert page.locator('.mock-history li').count()==0
+  page.locator('#mock-exam-start').click();page.wait_for_selector('#quiz-screen')
+  assert page.evaluate("questionList.length===58&&questionList.filter(reviewOnly).length===3&&getAnsweredCount()===0")
+  page.evaluate("""()=>{for(const q of questionList.filter(q=>!reviewOnly(q))){currentQuestionIndex=questionList.findIndex(x=>x.id===q.id);submitAnswer(q.id,q.answer)}}""")
+  page.get_by_role('button',name='统计 →',exact=True).click()
+  result=page.locator('#app').inner_text();assert '55 / 55' in result and '100%' in result and '自评复习 0/3 题（不计分）' in result
+  page.get_by_role('button',name='继续做题').click();page.wait_for_selector('#quiz-screen')
+  page.evaluate("""()=>{for(const q of questionList.filter(reviewOnly)){currentQuestionIndex=questionList.findIndex(x=>x.id===q.id);submitAnswer(q.id,'reviewed')}}""")
+  page.get_by_role('button',name='统计 →',exact=True).click()
+  record=page.evaluate("mockData().history[0]");assert record['scored']==55 and record['correct']==55 and record['selfReview']==3
+  assert page.evaluate("localStorage.getItem('studyhub_progress_统计学')")=='{"keep":"B"}'
+  print(f'{width}px {reduced}: measured original-card growth, scope union, limits, durable rounds, real shared wrong count, history max five, independent subject & mixed scores PASS',flush=True)
+  page.close()
+ browser.close()

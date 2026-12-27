@@ -434,6 +434,51 @@ html.hub-theme-wave::view-transition-new(root) { z-index:2; animation:hub-theme-
 .hub-search-result-row:active{transform:scale(.99)}
 #app[data-subject-pushing]{overflow-x:clip}
 #hub-home-normal[hidden],.hub-search-pagination[hidden]{display:none!important}
+/* FMV measured growth: this is the inner content of the existing global card. */
+.mock-exam-drawer{height:0;overflow:hidden;min-width:0}
+.mock-exam-inner{display:flex;flex-direction:column;gap:17px;padding-top:15px}
+.mock-exam-inner h3{font-size:13px;font-weight:750;color:#384657;margin:0 0 7px}
+.mock-hint{font-size:11px;line-height:1.6;color:#718096;margin:4px 0 8px}
+.mock-scope-group{border:0;min-width:0;margin:10px 0 0;padding:0}
+.mock-scope-group legend{font-size:12px;font-weight:650;color:#687887;margin:0 0 4px}
+.mock-scope-list{max-height:195px;overflow:auto;overscroll-behavior:contain;padding:1px 3px 1px 0;scrollbar-width:thin}
+.mock-scope-row{position:relative;min-height:35px;display:flex;align-items:center;gap:8px;padding:4px 2px;color:#4b5969;cursor:pointer;font-size:12px}
+.mock-scope-row input{position:absolute;width:24px;height:24px;opacity:0;cursor:pointer}
+.mock-scope-label{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.45}
+.mock-scope-row small{white-space:nowrap;color:#788696}
+.mock-all-row{font-weight:700}
+.mock-check{width:19px;height:19px;flex:none;border-radius:6px;display:grid;place-items:center;box-shadow:0 2px 5px #34485c1e,inset 0 1px 0 #fff;background:linear-gradient(145deg,#fff,#e9f0f6);transition:background-color 140ms ease}
+.mock-check svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mock-check path{stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset 220ms cubic-bezier(.18,.86,.25,1)}
+.mock-scope-row input:checked+.mock-check{background:#4b86c8;box-shadow:0 2px 6px #3671a649}
+.mock-scope-row input:checked+.mock-check path{stroke-dashoffset:0}
+.mock-scope-row input:focus-visible+.mock-check{outline:2px solid #537db6;outline-offset:3px}
+.mock-count-row{display:flex;align-items:center;gap:9px}
+.mock-count-row label{flex:1;min-width:0}
+.mock-count-row input{width:100%;padding:10px 12px;border-radius:12px;border:0;outline:none;background:linear-gradient(140deg,#f9fcff,#eaf2f8);color:#385068;box-shadow:0 3px 11px #4e65751c,inset 0 1px 1px #fff;font-size:15px;font-weight:650}
+.mock-count-row input:focus-visible{outline:2px solid #709eca}
+.mock-count-row button{border:0;padding:8px 10px;border-radius:11px;background:transparent;color:#47739c;font-weight:650;font-size:12px;white-space:nowrap}
+.mock-start,.mock-resume{display:block;width:100%;min-height:43px;border-radius:12px;color:white;background:linear-gradient(115deg,#df596f,#e6a056);font-weight:700;font-size:13px;margin-top:9px;box-shadow:0 3px 11px #9e65532e}
+.mock-start:disabled{opacity:.44;box-shadow:none;cursor:not-allowed}
+.mock-resume{background:linear-gradient(115deg,#6496c6,#779ec1)}
+.mock-history h3{padding-bottom:4px}
+.mock-history p,.mock-history time{font-size:12px;color:#718096}
+.mock-history ol{list-style:none;padding:0;margin:0}
+.mock-history li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 1px;border-bottom:1px solid #8b9aaa22;font-size:12px}
+.mock-history li:last-child{border:0}
+.mock-history li span{display:block;margin-top:2px;color:#718096}
+.mock-history strong{font-size:16px;color:#2d8667;white-space:nowrap}
+.mock-config-toggle svg{display:inline-block;width:15px;height:15px;margin-left:6px;vertical-align:-3px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;transition:transform 400ms cubic-bezier(.22,1.35,.36,1)}
+.mock-config-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+.hub-dark .mock-exam-inner h3,.hub-dark .mock-scope-row{color:#d7e1ee}
+.hub-dark .mock-hint,.hub-dark .mock-scope-group legend,.hub-dark .mock-scope-row small,.hub-dark .mock-history p,.hub-dark .mock-history time,.hub-dark .mock-history li span{color:#99a9bb}
+.hub-dark .mock-check{background:#273646;box-shadow:0 2px 5px #0004}
+.hub-dark .mock-scope-row input:checked+.mock-check{background:#5389c9}
+.hub-dark .mock-count-row input{background:linear-gradient(135deg,#283748,#1d2b39);color:#e7eff7;box-shadow:0 3px 11px #0003,inset 0 1px 1px #fff1}
+.hub-dark .mock-count-row button{color:#b0d4f4}
+.hub-dark .mock-history strong{color:#83c5a7}
+@media(prefers-reduced-motion:reduce){.mock-check,.mock-check path,.mock-config-toggle svg{transition:none!important}}
+
 .subject-progress-footer{padding:13px 0 5px;text-align:center}
 .subject-progress-reset{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 15px;border:0;border-radius:13px;background:transparent;color:#a3404d;font-size:13px;font-weight:650;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .subject-progress-reset svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -1520,10 +1565,11 @@ function persistStudyLocation(){
         if(!q)return;
         Object.assign(saved,{ids:questionList.map(q=>q.id),cursor:q.id,homework:currentHomework,type:currentType,tag:currentTag,
             shuffle:currentShuffleMode,wrongOnly:currentWrongOnlyMode,favOnly:currentFavoritesOnlyMode,favReview:currentFavReviewMode,
-            independent:currentIndependentDrill,exam:isExamMode,redo:currentRedoSession,
+            independent:currentIndependentDrill,exam:isExamMode,redo:currentRedoSession,mock:currentMockSession,
             answers:currentIndependentDrill&&!currentRedoSession?Object.fromEntries(questionList.filter(q=>userAnswers[q.id]).map(q=>[q.id,userAnswers[q.id]])):null,
             draft:!userAnswers[q.id]&&q.type==='multiple'?Object.keys(currentMultipleSelections).filter(key=>currentMultipleSelections[key]):[]});
     }
+    if(isExamMode&&currentMockSession)persistMockCursor();
     try{localStorage.setItem(STUDY_LOCATION_KEY,JSON.stringify(saved));}catch(e){console.warn('学习位置未保存',e);}
 }
 function restoreStudyLocation(saved){
@@ -1537,8 +1583,12 @@ function restoreStudyLocation(saved){
     if(!Array.isArray(saved.ids)||typeof saved.cursor!=='string')return false;
     const bank=new Map(ALL_QUESTIONS.map(q=>[q.id,q]));
     let ids=saved.ids,cursor=saved.cursor;
-    let redo=null,answers=readStudyMap(STORAGE_KEY);
-    if(saved.redo){
+    let redo=null,mock=null,answers=readStudyMap(STORAGE_KEY);
+    if(saved.mock){
+        const identity=saved.mock,active=mockData().active,questions=mockRoundQuestions(active);
+        if(identity.subject!==currentSubject||identity.id!==active?.id||!questions.length)return false;
+        mock=identity;answers=active.answers;ids=active.ids;cursor=active.cursor||cursor;
+    }else if(saved.redo){
         const identity=saved.redo;
         if(identity.key!==redoStorageKey()||typeof identity.scope!=='string')return false;
         const round=readStudyMap(identity.key)[identity.scope];
@@ -1556,8 +1606,8 @@ function restoreStudyLocation(saved){
     questionList=pool;currentQuestionIndex=index;
     userAnswers=Object.fromEntries(pool.map(q=>[q.id,typeof answers[q.id]==='string'?answers[q.id]:null]));
     currentHomework=saved.homework??'all';currentType=saved.type??'all';currentTag=saved.tag??null;
-    currentShuffleMode=!!(redo||saved.shuffle);currentWrongOnlyMode=!!saved.wrongOnly;currentFavoritesOnlyMode=!!saved.favOnly;currentFavReviewMode=!!saved.favReview;
-    currentRedoSession=redo;currentIndependentDrill=!!saved.independent;isExamMode=!!saved.exam;
+    currentShuffleMode=!!(redo||mock||saved.shuffle);currentWrongOnlyMode=!!saved.wrongOnly;currentFavoritesOnlyMode=!!saved.favOnly;currentFavReviewMode=!!saved.favReview;
+    currentRedoSession=redo;currentMockSession=mock;currentIndependentDrill=!!(mock||saved.independent);isExamMode=!!mock;
     currentMultipleSelections={};
     const q=pool[index];
     if(!userAnswers[q.id]&&q.type==='multiple'&&Array.isArray(saved.draft)){
@@ -2362,7 +2412,7 @@ function startPractice(opts = {}, replaceLevel=false) {
     if(opts.topic!=null&&!spec)return;
     if(spec&&!ALL_QUESTIONS.some(matchesTopic))return;
     rememberRoute();
-    isExamMode = false;
+    isExamMode = false;currentMockSession=null;
     sessionWrongIds = [];
     currentHomework = opts.hw || 'all';
     currentType = opts.type || 'all';
@@ -2438,22 +2488,219 @@ function startPractice(opts = {}, replaceLevel=false) {
     render();
 }
 
-function startExam() {
-    if(requestedSubject && requestedSubject!==currentSubject){document.getElementById("subject-load-status").textContent="正在加载所选科目，请稍候再开始考试";return;}
-    rememberRoute();
-    isExamMode = true;
+// Each exam owns an immutable sampled ID order and its own answers. The shared
+// wrong-attempt ledger is updated only through submitAnswer's existing grading path.
+let currentMockSession=null;
+const mockPaneOpen=new Set(),mockDrafts=new Map(),mockPaneMotion=new WeakMap();
+const mockStorageKey=()=> 'studyhub_mock_exam_v1_'+currentSubject;
+function mockData(){
+    const data=readStudyMap(mockStorageKey());
+    return {active:data.active&&typeof data.active==='object'?data.active:null,
+        history:Array.isArray(data.history)?data.history.filter(x=>x&&typeof x.id==='string'&&Number.isFinite(x.finishedAt)&&Number.isInteger(x.scored)&&Number.isInteger(x.correct)&&x.scored>=0&&x.correct>=0&&x.correct<=x.scored).slice(0,5):[],
+        config:data.config&&typeof data.config==='object'?data.config:null};
+}
+function saveMockData(data){localStorage.setItem(mockStorageKey(),JSON.stringify(data));}
+function mockEligible(){return [...new Map(regularQuestions().filter(q=>!q.pendingPlatform).map(q=>[q.id,q])).values()];}
+function mockScopeRows(pool=mockEligible()){
+    const home=new Map(),topic=new Map();
+    const labels=SUBJECT_META[currentSubject]?.homeworkLabels||{};
+    const topics=isCriminalTopicBank()?criminalTopicById:isPublicSecurityTopicBank()?publicSecurityTopicById:null;
+    const ids=isCriminalTopicBank()?criminalQuestionTopic:isPublicSecurityTopicBank()?publicSecurityQuestionTopic:null;
+    const add=(map,key,label,id)=>{
+        if(!map.has(key))map.set(key,{key,label:String(label),ids:new Set()});
+        map.get(key).ids.add(id);
+    };
+    for(const q of pool){
+        const hw=String(q.homework??'');
+        add(home,'hw:'+hw,labels[q.homework]??(typeof q.homework==='number'?'作业'+q.homework:hw||'其他练习'),q.id);
+        if(topics){
+            const key=ids.get(q.id),spec=topics.get(key);
+            if(spec)add(topic,'topic:'+key,spec.label,q.id);
+        }else for(const tag of q.tags||[])add(topic,'tag:'+tag,tag,q.id);
+    }
+    const order=isCriminalTopicBank()?criminalChapters:isPublicSecurityTopicBank()?publicSecurityChapters:null;
+    const rank=new Map((order||[]).map((x,i)=>['topic:'+x.id,i]));
+    const sorted=(a,b)=>extractSortNum(a.label)-extractSortNum(b.label);
+    const homeOrder=isPublicSecurityTopicBank()?publicSecurityHomeworkGroups(pool).flatMap(g=>g.items):getHwGroups([...new Set(pool.map(q=>q.homework))]).flatMap(g=>g.items);
+    const hrank=new Map(homeOrder.map((x,i)=>['hw:'+String(x??''),i]));
+    return {home:[...home.values()].sort((a,b)=>(hrank.get(a.key)??Infinity)-(hrank.get(b.key)??Infinity)||sorted(a,b)),
+        topics:[...topic.values()].sort((a,b)=>(rank.get(a.key)??Infinity)-(rank.get(b.key)??Infinity)||sorted(a,b))};
+}
+function mockDraft(){
+    if(!mockDrafts.has(currentSubject)){
+        const cfg=mockData().config;
+        mockDrafts.set(currentSubject,{all:cfg?.all!==false,keys:new Set(Array.isArray(cfg?.keys)?cfg.keys:[]),
+            count:typeof cfg?.count==='string'?cfg.count:String(mockEligible().length)});
+    }
+    return mockDrafts.get(currentSubject);
+}
+function mockScopePool(draft,pool=mockEligible(),rows=mockScopeRows(pool)){
+    if(draft.all)return pool;
+    const wanted=new Set();
+    for(const row of [...rows.home,...rows.topics])if(draft.keys.has(row.key))for(const id of row.ids)wanted.add(id);
+    return pool.filter(q=>wanted.has(q.id));
+}
+function mockRoundQuestions(active){
+    if(!active||typeof active.id!=='string'||!Array.isArray(active.ids)||!active.answers||typeof active.answers!=='object')return [];
+    const byId=new Map(mockEligible().map(q=>[q.id,q]));
+    // Never silently substitute a deleted or newly ungradable question.
+    if(new Set(active.ids).size!==active.ids.length||!active.ids.every(id=>byId.has(id)))return [];
+    return active.ids.map(id=>byId.get(id));
+}
+function mockRoundPending(active=mockData().active){
+    const questions=mockRoundQuestions(active);
+    return !active?.finishedAt&&questions.length?questions:null;
+}
+function mockScopeValid(draft,pool){
+    const text=String(draft.count??'').trim(),n=Number(text);
+    return /^\d+$/.test(text)&&Number.isSafeInteger(n)&&n>0&&n<=pool.length;
+}
+function renderMockScopeGroup(title,rows,keys){
+    if(!rows.length)return '';
+    return '<fieldset class="mock-scope-group"><legend>'+title+'</legend><div class="mock-scope-list">'+rows.map(row=>
+        '<label class="mock-scope-row"><input type="checkbox" data-mock-scope="'+escapeContentHtml(row.key)+'" '+(keys.has(row.key)?'checked':'')+' onchange="updateMockScope(this)"><span class="mock-check" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m4 10 4 4 8-8"/></svg></span><span class="mock-scope-label">'+escapeContentHtml(row.label)+'</span><small>'+row.ids.size+'题</small></label>'
+    ).join('')+'</div></fieldset>';
+}
+function mockHistoryMarkup(data=mockData()){
+    return '<div class="mock-history"><h3>最近五次模拟记录</h3>'+(data.history.length?'<ol>'+data.history.map(run=>{
+        const stamp=new Date(run.finishedAt),date=(stamp.getMonth()+1)+'月'+stamp.getDate()+'日 '+String(stamp.getHours()).padStart(2,'0')+':'+String(stamp.getMinutes()).padStart(2,'0');
+        const score=run.scored?Math.round(run.correct/run.scored*100)+'%':'不计分';
+        return '<li><div><time>'+escapeContentHtml(date)+'</time><span>答对 '+run.correct+' / '+run.scored+' 题'+(run.selfReview?' · 自查 '+run.selfReview+' 题':'')+'</span></div><strong>'+score+'</strong></li>';
+    }).join('')+'</ol>':'<p>暂无已完成记录</p>')+'</div>';
+}
+function renderMockPane(open){
+    const base=mockEligible(),rows=mockScopeRows(base),draft=mockDraft(),data=mockData(),pool=mockScopePool(draft,base,rows);
+    const pending=mockRoundPending(data.active),done=pending?.filter(q=>data.active.answers[q.id]).length||0;
+    const invalidActive=data.active&&!data.active.finishedAt&&!pending;
+    const allowed=mockScopeValid(draft,pool);
+    return '<div id="mock-exam-drawer" class="mock-exam-drawer" aria-hidden="'+(!open)+'" '+(open?'style="height:auto;overflow:visible"':'inert')+'><div class="mock-exam-inner">'+
+        '<div class="mock-config-block"><h3>选择范围</h3><p class="mock-hint">作业与知识点可交叉多选，相同题目只算一次。历年卷独立练习，暂未公布答案的题目不纳入模考。</p><label class="mock-scope-row mock-all-row"><input type="checkbox" id="mock-exam-all" '+(draft.all?'checked':'')+' onchange="updateMockScope(this)"><span class="mock-check" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m4 10 4 4 8-8"/></svg></span><span class="mock-scope-label">全科题库（常规）</span><small>'+base.length+'题</small></label>'+
+        renderMockScopeGroup('作业练习',rows.home,draft.all?new Set():draft.keys)+renderMockScopeGroup('按知识点',rows.topics,draft.all?new Set():draft.keys)+'</div>'+
+        '<div class="mock-config-block"><h3>本次题目数量</h3><div class="mock-count-row"><label for="mock-exam-count"><input id="mock-exam-count" type="number" inputmode="numeric" min="1" max="'+pool.length+'" step="1" value="'+escapeContentHtml(draft.count)+'" oninput="updateMockCount(this)" aria-describedby="mock-exam-max"></label><button type="button" onclick="mockUseMax()">全部所选</button></div><p id="mock-exam-max" class="mock-hint" aria-live="polite">当前可选 '+pool.length+' 题'+(allowed?'':' · 请输入范围内的正整数')+'</p>'+
+        (pending?'<button type="button" class="mock-resume" onclick="resumeMockExam()">继续上次模拟 · '+done+'/'+pending.length+' 题</button><p class="mock-hint">继续原题序；完成后才能开始下一轮。</p>':invalidActive?'<p class="mock-hint" role="status">上轮题库已变更，无法继续原题序，旧成绩不受影响。</p>':'')+
+        '<button type="button" id="mock-exam-start" class="mock-start" onclick="startExam()" '+(allowed&&!pending?'':'disabled')+'>开始模拟考试</button><p id="mock-exam-status" class="mock-hint" role="status"></p></div>'+mockHistoryMarkup(data)+'</div></div>';
+}
+function syncMockControls(){
+    const drawer=document.getElementById('mock-exam-drawer');if(!drawer)return;
+    const draft=mockDraft(),pool=mockScopePool(draft),status=drawer.querySelector('#mock-exam-max'),input=drawer.querySelector('#mock-exam-count');
+    drawer.querySelector('#mock-exam-all').checked=draft.all;
+    drawer.querySelectorAll('[data-mock-scope]').forEach(el=>{el.checked=!draft.all&&draft.keys.has(el.dataset.mockScope);});
+    input.max=String(pool.length);
+    const valid=mockScopeValid(draft,pool);
+    status.textContent='当前可选 '+pool.length+' 题'+(valid?'':' · 请输入范围内的正整数');
+    input.setAttribute('aria-invalid',String(!valid));
+    drawer.querySelector('#mock-exam-start').disabled=!valid||!!mockRoundPending();
+}
+function updateMockScope(input){
+    const draft=mockDraft();
+    if(input.id==='mock-exam-all'){draft.all=input.checked;draft.keys.clear();}
+    else{if(draft.all){draft.all=false;draft.keys.clear();}if(input.checked)draft.keys.add(input.dataset.mockScope);else draft.keys.delete(input.dataset.mockScope);}
+    const max=mockScopePool(draft).length;
+    // User may narrow a scope; preserve their requested count until they change it.
+    if(max&&Number(draft.count)>max)draft.count=String(max);
+    document.getElementById('mock-exam-count').value=draft.count;syncMockControls();
+}
+function updateMockCount(input){mockDraft().count=input.value;syncMockControls();}
+function mockUseMax(){
+    const draft=mockDraft();draft.count=String(mockScopePool(draft).length);
+    document.getElementById('mock-exam-count').value=draft.count;syncMockControls();
+}
+function toggleMockExam(button){
+    const shell=document.getElementById('mock-exam-drawer');if(!shell||requestedSubject)return;
+    const open=button.getAttribute('aria-expanded')!=='true';
+    const height=shell.getBoundingClientRect().height,prev=mockPaneMotion.get(shell);
+    if(prev){prev.cancelled=true;prev.anim?.cancel();cancelAnimationFrame(prev.frame);}
+    if(open)mockPaneOpen.add(currentSubject);else mockPaneOpen.delete(currentSubject);
+    button.setAttribute('aria-expanded',String(open));shell.inert=!open;shell.setAttribute('aria-hidden',String(!open));
+    shell.style.overflow='hidden';shell.style.height=height+'px';
+    // Measure the real child, not a guessed max-height or a second floating card.
+    const target=open?shell.firstElementChild.getBoundingClientRect().height:0;
+    const beforeY=window.scrollY,header=document.getElementById('subject-rail')?.getBoundingClientRect().bottom??74;
+    const buttonTop=button.getBoundingClientRect().top+beforeY;
+    const maxY=Math.max(beforeY,buttonTop-Math.max(header,74)-16);
+    const scrollDistance=open?maxY-beforeY:0;
+    const finish=()=>{shell.style.height=open?'auto':'0px';shell.style.overflow=open?'visible':'hidden';};
+    if(hubMotionReduced.matches||!shell.animate){finish();if(open&&scrollDistance)window.scrollTo({top:maxY,behavior:'instant'});return;}
+    const run={cancelled:false,frame:0,anim:null},duration=400;
+    mockPaneMotion.set(shell,run);
+    run.anim=shell.animate([{height:height+'px'},{height:target+'px'}],{duration,easing:'cubic-bezier(.18,.82,.22,1)',fill:'forwards'});
+    let interrupted=false;const stopFollow=()=>{interrupted=true;};
+    addEventListener('wheel',stopFollow,{passive:true,once:true});addEventListener('touchstart',stopFollow,{passive:true,once:true});
+    const start=performance.now();
+    function follow(now){
+        if(run.cancelled||!shell.isConnected||interrupted||!open)return;
+        const progress=target===height?1:Math.max(0,Math.min(1,(shell.getBoundingClientRect().height-height)/(target-height)));
+        // Scroll only by the fraction of panel grown; preserve the original
+        // trigger, allow the user to interrupt at any time.
+        if(scrollDistance)window.scrollTo({top:beforeY+scrollDistance*progress,behavior:'instant'});
+        if(now-start<duration+32)run.frame=requestAnimationFrame(follow);
+    }
+    if(open)run.frame=requestAnimationFrame(follow);
+    run.anim.finished.catch(()=>{}).then(()=>{
+        removeEventListener('wheel',stopFollow);removeEventListener('touchstart',stopFollow);
+        if(mockPaneMotion.get(shell)!==run||run.cancelled)return;
+        cancelAnimationFrame(run.frame);finish();if(open&&!interrupted&&scrollDistance)window.scrollTo({top:maxY,behavior:'instant'});
+        run.anim.cancel();mockPaneMotion.delete(shell);
+    });
+}
+function launchMockRound(active,questions){
+    rememberRoute();isExamMode=true;currentMockSession={id:active.id,subject:currentSubject};
     currentHomework='all';currentType='all';currentTag=null;
     currentShuffleMode=true;currentWrongOnlyMode=false;currentFavoritesOnlyMode=false;currentFavReviewMode=false;
-    currentRedoSession=null;currentIndependentDrill=false;seedWrongAttempts();
-    sessionWrongIds = [];
-    currentQuestionIndex = 0;
-    currentMultipleSelections = {};
-    questionList = shuffleArray(regularQuestions().filter(q=>!q.pendingPlatform));
-    userAnswers = {};
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-    questionList.forEach(q => { userAnswers[q.id] = saved[q.id] || null; });
-    enterRoute('quiz', false);
-    render();
+    currentRedoSession=null;currentIndependentDrill=true;seedWrongAttempts();
+    questionList=questions;
+    userAnswers=Object.fromEntries(questions.map(q=>[q.id,typeof active.answers[q.id]==='string'?active.answers[q.id]:null]));
+    const index=questions.findIndex(q=>q.id===active.cursor);
+    currentQuestionIndex=index>=0?index:Math.max(0,questions.findIndex(q=>!userAnswers[q.id]));
+    currentMultipleSelections={};
+    sessionWrongIds=practiceWrongIds();
+    enterRoute('quiz',false);render();
+}
+function resumeMockExam(){
+    if(requestedSubject||currentView!=='home')return;
+    const active=mockData().active,questions=mockRoundPending(active);
+    if(questions)launchMockRound(active,questions);
+}
+function startExam(){
+    if(requestedSubject||currentView!=='home')return;
+    const draft=mockDraft(),pool=mockScopePool(draft),data=mockData();
+    if(mockRoundPending(data.active)||!mockScopeValid(draft,pool))return;
+    const selected=shuffleArray(pool).slice(0,Number(draft.count)),now=Date.now();
+    // Even a small pool may draw the same sequence by chance; avoid repeating
+    // identical complete sets when a different order is possible.
+    if(selected.length>1&&data.active?.ids?.length===selected.length&&selected.every((q,i)=>q.id===data.active.ids[i]))selected.push(selected.shift());
+    const active={id:now.toString(36)+'-'+Math.random().toString(36).slice(2),ids:selected.map(q=>q.id),answers:{},startedAt:now,cursor:selected[0].id};
+    data.active=active;data.config={all:draft.all,keys:[...draft.keys],count:String(draft.count)};
+    try{saveMockData(data);}catch(_){const status=document.getElementById('mock-exam-status');if(status)status.textContent='暂时无法保存本次模拟，请稍后重试。';return;}
+    launchMockRound(active,selected);
+}
+function activeMockData(){
+    if(!isExamMode||!currentMockSession||currentMockSession.subject!==currentSubject)return null;
+    const data=mockData();return data.active?.id===currentMockSession.id?data:null;
+}
+function persistMockCursor(){
+    const data=activeMockData();
+    const q=questionList[currentQuestionIndex];
+    if(!data||!q||data.active.cursor===q.id)return;
+    data.active.cursor=q.id;
+    try{saveMockData(data);}catch(e){console.warn('模拟位置未保存',e);}
+}
+function saveMockAnswer(qid,answer){
+    const data=activeMockData();if(!data||data.active.finishedAt||!data.active.ids.includes(qid))return false;
+    if(data.active.answers[qid]){userAnswers[qid]=data.active.answers[qid];render();return false;}
+    data.active.answers[qid]=answer;data.active.cursor=questionList[currentQuestionIndex]?.id||qid;
+    try{saveMockData(data);return true;}catch(e){console.warn('模拟答案未保存',e);return false;}
+}
+function completeMockRound(){
+    const data=activeMockData();if(!data)return false;
+    const active=data.active,questions=mockRoundQuestions(active);
+    if(active.finishedAt||!questions.length||questions.some(q=>!active.answers[q.id]))return false;
+    const gradeable=questions.filter(q=>!reviewOnly(q)),finishedAt=Date.now();
+    const record={id:active.id,finishedAt,total:questions.length,scored:gradeable.length,
+        correct:gradeable.filter(q=>isAnswerCorrect(active.answers[q.id],q.answer,q.type)).length,selfReview:questions.length-gradeable.length};
+    active.finishedAt=finishedAt;
+    data.history=[record,...data.history.filter(x=>x.id!==record.id)].slice(0,5);
+    try{saveMockData(data);return true;}catch(e){console.warn('模拟成绩未保存',e);return false;}
 }
 
 // FMV-DISCLOSURE-CASCADE-001: measured curtain, capped left-to-right stagger.
@@ -2532,7 +2779,7 @@ function requestRouteBack(steps=1){
 }
 const routeToken = 'studyhub-v12-' + Date.now() + '-' + Math.random().toString(36).slice(2);
 function snapshotRoute(){
-    return {view:currentView,subject:currentSubject,bankQuestions:[...ALL_QUESTIONS],bankMedia:activeBankMedia,questionList,userAnswers,currentQuestionIndex,currentHomework,currentType,currentTag,currentShuffleMode,currentWrongOnlyMode,currentFavoritesOnlyMode,currentFavReviewMode,currentRedoSession,currentIndependentDrill,isExamMode,sessionWrongIds,currentMultipleSelections,searchQuery,savedScrollY,collapsed:[...collapsedSections],scroll:window.scrollY};
+    return {view:currentView,subject:currentSubject,bankQuestions:[...ALL_QUESTIONS],bankMedia:activeBankMedia,questionList,userAnswers,currentQuestionIndex,currentHomework,currentType,currentTag,currentShuffleMode,currentWrongOnlyMode,currentFavoritesOnlyMode,currentFavReviewMode,currentRedoSession,currentIndependentDrill,isExamMode,currentMockSession,sessionWrongIds,currentMultipleSelections,searchQuery,savedScrollY,collapsed:[...collapsedSections],scroll:window.scrollY};
 }
 function rememberRoute(){routeSnapshots.set(routeId,snapshotRoute());}
 function routeState(modal){return {studyHub:routeToken,id:routeId,depth:routeDepth,view:currentView,searchResults:currentView==='home'&&searchRouteActive,modal:modal||null};}
@@ -2568,7 +2815,7 @@ function restoreRoute(s){
                 ALL_QUESTIONS.splice(0,ALL_QUESTIONS.length,...snap.bankQuestions);activeBankMedia=snap.bankMedia;
                 localStorage.setItem("studyhub_last_subject",currentSubject);
             }
-            ({view:currentView,questionList,userAnswers,currentQuestionIndex,currentHomework,currentType,currentTag,currentShuffleMode,currentWrongOnlyMode,currentFavoritesOnlyMode,currentFavReviewMode,currentRedoSession,currentIndependentDrill,isExamMode,sessionWrongIds,currentMultipleSelections,searchQuery,savedScrollY}=snap);
+            ({view:currentView,questionList,userAnswers,currentQuestionIndex,currentHomework,currentType,currentTag,currentShuffleMode,currentWrongOnlyMode,currentFavoritesOnlyMode,currentFavReviewMode,currentRedoSession,currentIndependentDrill,isExamMode,currentMockSession,sessionWrongIds,currentMultipleSelections,searchQuery,savedScrollY}=snap);
             collapsedSections=new Set(snap.collapsed||['kp-section']);
             if(currentView==='home')savedScrollY=snap.scroll;
         }else currentView=s.view;
@@ -2606,7 +2853,7 @@ function goBack(){
 }
 function goHome(){
     if(routeDepth>0){requestRouteBack(routeDepth+(history.state?.modal?1:0));return;}
-    currentView='home';isExamMode=false;render();
+    currentView='home';isExamMode=false;currentMockSession=null;render();
 }
 window.addEventListener('popstate',e=>{
     unlockRouteBack();
@@ -2886,7 +3133,7 @@ async function revisitNotebookQuestion(source){
     if(view!==routeId||currentView!=='notes'||currentSubject!==source.subject||!ALL_QUESTIONS.some(q=>q.id===source.questionId))return false;
     startPractice({searchIds:source.questionId,startId:source.questionId});return currentView==='quiz';
 }
-function showResult() { if(currentView!=='result'){enterRoute('result');render();} }
+function showResult() { if(currentView!=='result'){if(isExamMode&&currentMockSession)completeMockRound();enterRoute('result');render();} }
 // FMV-inspired stagger, biased toward a fast reading start. Durations overlap;
 // even a long option list has a bounded delay budget and no serial wait.
 function quizReadingTiming(role,index=0,count=1,lastOptionDelay=0){
@@ -2989,7 +3236,9 @@ function submitAnswer(qid, answer) {
     if (!q) return;
     seedWrongAttempts();
     // Never duplicate a submitted attempt when returning to a stale route.
-    if(currentRedoSession){
+    if(isExamMode&&currentMockSession){
+        if(!saveMockAnswer(qid,answer))return;
+    }else if(currentRedoSession){
         const {key,scope,id}=currentRedoSession,round=readStudyMap(key)[scope];
         if(!round||round.id!==id)return;
         if(round.answers[qid]){userAnswers[qid]=round.answers[qid];render();return;}
@@ -3004,7 +3253,7 @@ function submitAnswer(qid, answer) {
         localStorage.setItem(STORAGE_KEY,JSON.stringify(saved));
         if(q.unpublishedPlatform){const key='studyhub_reference_grade_v1_'+currentSubject,done=readStudyMap(key);done[qid]=true;localStorage.setItem(key,JSON.stringify(done));}
     }
-    if(reviewOnly(q)){render();return;}
+    if(reviewOnly(q)){if(isExamMode&&currentMockSession)completeMockRound();render();return;}
 
     const correct = isAnswerCorrect(answer, q.answer, q.type);
     const previousWrongCount=wrongAttemptCount(qid);
@@ -3016,6 +3265,7 @@ function submitAnswer(qid, answer) {
         else if (!wrongIds.includes(qid)) wrongIds.push(qid);
         saveWrongQuestions(wrongIds);
     }
+    if(isExamMode&&currentMockSession)completeMockRound();
     sessionWrongIds=practiceWrongIds();
     const active=currentView==='quiz'&&questionList[currentQuestionIndex]?.id===qid;
     const slot=active&&q.type==='multiple'?document.getElementById('quiz-multi-confirm')?.closest('.quiz-submit-slot'):null;
@@ -3598,9 +3848,10 @@ function renderHome() {
                 <button onclick="startPractice({shuffle:false})" class="py-3 bg-emerald-500 text-white rounded-xl text-sm font-medium hover:bg-emerald-600 transition-all">全部刷题</button>
                 <button onclick="startPractice({redo:true})" class="py-3 bg-blue-500 text-white rounded-xl text-sm font-medium hover:bg-blue-600 transition-all">随机刷题</button>
             </div>
-            <button onclick="startExam()" class="w-full py-3 bg-gradient-to-r from-rose-500 to-amber-500 text-white rounded-xl font-bold text-sm hover:from-rose-600 hover:to-amber-600 transition-all">
-                🎯 模拟考试（${regular.filter(q=>!q.pendingPlatform).length}题）
+            <button type="button" id="mock-exam-toggle" aria-controls="mock-exam-drawer" aria-expanded="${mockPaneOpen.has(currentSubject)}" onclick="toggleMockExam(this)" class="mock-config-toggle w-full py-3 bg-gradient-to-r from-rose-500 to-amber-500 text-white rounded-xl font-bold text-sm hover:from-rose-600 hover:to-amber-600 transition-all">
+                🎯 模拟考试（${mockEligible().length}题）<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
             </button>
+            ${renderMockPane(mockPaneOpen.has(currentSubject))}
         </div>
 
         <footer class="subject-progress-footer">
@@ -4353,6 +4604,7 @@ function renderResult() {
                 <div class="text-xs text-red-400 mb-1">模拟考试成绩</div>
                 <div class="text-3xl font-extrabold text-red-500">${correct} <span class="text-lg text-gray-300">/ ${gradableTotal}</span></div>
                 <div class="text-xs text-gray-400 mt-1">已判分 ${scored}/${gradableTotal} · 已答正确率 ${scored>0?Math.round(correct/scored*100)+'%':'暂无'}</div>
+                ${currentMockSession&&answered<total?'<div class="text-xs text-gray-500 mt-2">本轮未完成，继续答题后才计入模拟记录。</div>':''}
             </div>` : ''}
 
             <div class="text-center text-gray-400 text-sm mb-4">${archived||selfReviewTotal?'已判分 '+scored+' 题 · ':''}正确率：${scored>0?Math.round(correct/scored*100)+'%':archived||selfReviewTotal?'暂无':'0%'}${selfReviewTotal?'<div class="mt-1">自评复习 '+selfReviewed+'/'+selfReviewTotal+' 题（不计分）</div>':''}</div>
