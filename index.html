@@ -2787,9 +2787,9 @@ function updateMockScope(input){
 // resize the layout (WebView) OR shrink/pan only visualViewport (Chrome).
 // Calculate the actual visible intersection with the existing bottom tab.
 // Never move the tab itself, and never restore an obsolete scroll offset.
-let mockCountEdit=null,mockCountFrame=0,mockCountCloseTimer=0;
+let mockCountEdit=null,mockCountFrame=0,mockCountCloseTimer=0,mockCountSettleTimer=0;
 function stopMockCountEdit(){
-    mockCountEdit=null;clearTimeout(mockCountCloseTimer);cancelAnimationFrame(mockCountFrame);mockCountFrame=0;
+    mockCountEdit=null;clearTimeout(mockCountCloseTimer);clearTimeout(mockCountSettleTimer);cancelAnimationFrame(mockCountFrame);mockCountFrame=0;
     document.documentElement.classList.remove('mock-ime-editing');
     const space=document.getElementById('mock-ime-space');if(space)space.style.height='0px';
 }
@@ -2846,8 +2846,15 @@ function updateMockCountViewport(){
 function scheduleMockCountViewport(){
     if(mockCountEdit&&!mockCountFrame)mockCountFrame=requestAnimationFrame(()=>{mockCountFrame=0;updateMockCountViewport();});
 }
-window.addEventListener('resize',scheduleMockCountViewport,{passive:true});
-window.visualViewport?.addEventListener('resize',scheduleMockCountViewport,{passive:true});
+function onMockCountResize(){
+    scheduleMockCountViewport();
+    if(!mockCountEdit)return;
+    // Native focus scrolling can land after the first resize frame. Check
+    // the settled geometry once more, without repeatedly fighting gestures.
+    clearTimeout(mockCountSettleTimer);mockCountSettleTimer=setTimeout(scheduleMockCountViewport,150);
+}
+window.addEventListener('resize',onMockCountResize,{passive:true});
+window.visualViewport?.addEventListener('resize',onMockCountResize,{passive:true});
 window.visualViewport?.addEventListener('scroll',scheduleMockCountViewport,{passive:true});
 document.addEventListener('focusout',event=>{
     const edit=mockCountEdit;if(event.target!==edit?.input)return;
