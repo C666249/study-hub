@@ -1140,21 +1140,41 @@ function recordWrongAttempt(qid,answer){
     counts[qid]=next;localStorage.setItem(key,JSON.stringify(counts));
     const recent=readStudyMap(latestWrongKey());recent[qid]=answer;localStorage.setItem(latestWrongKey(),JSON.stringify(recent));
 }
-// A redo round owns its answers and cursor, scoped by subject and drill filters.
-// All-practice and wrong-book/favorites remain separate from this round.
+// A random round owns the shuffled order, answers and cursor, scoped by
+// subject and drill filters. Reuse the redo storage namespace so existing
+// unfinished progress survives the upgrade. Main practice stays independent.
 function redoScope(opts){
     return JSON.stringify([opts.hw??'all',opts.type??'all',opts.topic??null,opts.tag??null,!!opts.archive,!!opts.choiceOnly,opts.searchIds??null]);
 }
 function redoStorageKey(){return 'studyhub_redo_v1_'+currentSubject;}
+function randomRoundOrder(ids,previous=[]){
+    const next=shuffleArray(ids);
+    // A new round of two or more questions must differ even if Fisher–Yates
+    // happens to reproduce the previous permutation.
+    if(next.length>1&&next.length===previous.length&&next.every((id,index)=>id===previous[index])){
+        [next[0],next[1]]=[next[1],next[0]];
+    }
+    return next;
+}
 function openRedoRound(opts,pool){
     const key=redoStorageKey(),scope=redoScope(opts),rounds=readStudyMap(key),old=rounds[scope];
-    const ids=pool.map(q=>q.id);
-    let round=old&&Array.isArray(old.ids)&&old.answers&&typeof old.answers==='object'&&typeof old.id==='string'?old:null;
-    if(!round||opts.redoRestart){
-        round={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),ids,answers:{},cursor:ids[0]||null};
+    const ids=[...new Set(pool.map(q=>q.id))],active=new Set(ids);
+    let round=old&&Array.isArray(old.ids)&&old.answers&&typeof old.answers==='object'&&!Array.isArray(old.answers)&&typeof old.id==='string'?old:null;
+    const previous=round?[...new Set(round.ids)].filter(id=>active.has(id)):[];
+    // Completed rounds can restart from the home entry as well as the result
+    // button. A premature/stale restart never discards an unfinished round.
+    const complete=!!round&&ids.length>0&&ids.every(id=>typeof round.answers[id]==='string'&&!!round.answers[id]);
+    if(!round||complete){
+        const order=randomRoundOrder(ids,previous.length===ids.length?previous:ids);
+        round={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),ids:order,answers:{},cursor:order[0]||null};
     }else{
-        // Retain exact saved IDs; new/retired bank entries never inherit old answers.
-        round={...round,ids,answers:Object.fromEntries(ids.filter(id=>Object.hasOwn(round.answers,id)).map(id=>[id,round.answers[id]]))};
+        // Preserve old permutations (including legacy ordered redo rounds),
+        // answers, and cursor. New bank entries join at the end rather than
+        // moving questions already visited; retired IDs can never map by ordinal.
+        const kept=new Set(previous);
+        const order=[...previous,...randomRoundOrder(ids.filter(id=>!kept.has(id)))];
+        const cursor=active.has(round.cursor)?round.cursor:order.find(id=>!round.answers[id])??order[0]??null;
+        round={...round,ids:order,cursor};
     }
     rounds[scope]=round;localStorage.setItem(key,JSON.stringify(rounds));
     return {key,scope,id:round.id,opts:{hw:opts.hw,type:opts.type,topic:opts.topic,tag:opts.tag,archive:opts.archive,choiceOnly:opts.choiceOnly,searchIds:opts.searchIds},round};
@@ -1516,10 +1536,7 @@ function restoreStudyLocation(saved){
     }
     if(!Array.isArray(saved.ids)||typeof saved.cursor!=='string')return false;
     const bank=new Map(ALL_QUESTIONS.map(q=>[q.id,q]));
-    const pool=[...new Set(saved.ids)].filter(id=>bank.has(id)).map(id=>bank.get(id));
-    const index=pool.findIndex(q=>q.id===saved.cursor);
-    // Never substitute an unrelated question by ordinal after a bank update.
-    if(index<0)return false;
+    let ids=saved.ids,cursor=saved.cursor;
     let redo=null,answers=readStudyMap(STORAGE_KEY);
     if(saved.redo){
         const identity=saved.redo;
@@ -1527,13 +1544,19 @@ function restoreStudyLocation(saved){
         const round=readStudyMap(identity.key)[identity.scope];
         if(!round||round.id!==identity.id||!round.answers)return false;
         redo=identity;answers=round.answers;
+        ids=Array.isArray(round.ids)?round.ids:ids;
+        cursor=typeof round.cursor==='string'?round.cursor:cursor;
     }else if(saved.independent)answers=saved.answers||{};
     else if(saved.wrongOnly)answers={...answers,...readStudyMap(latestWrongKey())};
+    const pool=[...new Set(ids)].filter(id=>bank.has(id)).map(id=>bank.get(id));
+    const index=pool.findIndex(q=>q.id===cursor);
+    // Never substitute an unrelated question by ordinal after a bank update.
+    if(index<0)return false;
     rememberRoute();
     questionList=pool;currentQuestionIndex=index;
     userAnswers=Object.fromEntries(pool.map(q=>[q.id,typeof answers[q.id]==='string'?answers[q.id]:null]));
     currentHomework=saved.homework??'all';currentType=saved.type??'all';currentTag=saved.tag??null;
-    currentShuffleMode=!!saved.shuffle;currentWrongOnlyMode=!!saved.wrongOnly;currentFavoritesOnlyMode=!!saved.favOnly;currentFavReviewMode=!!saved.favReview;
+    currentShuffleMode=!!(redo||saved.shuffle);currentWrongOnlyMode=!!saved.wrongOnly;currentFavoritesOnlyMode=!!saved.favOnly;currentFavReviewMode=!!saved.favReview;
     currentRedoSession=redo;currentIndependentDrill=!!saved.independent;isExamMode=!!saved.exam;
     currentMultipleSelections={};
     const q=pool[index];
@@ -2344,7 +2367,7 @@ function startPractice(opts = {}, replaceLevel=false) {
     currentHomework = opts.hw || 'all';
     currentType = opts.type || 'all';
     currentTag = spec?.label || opts.tag || null;
-    currentShuffleMode = opts.shuffle || false;
+    currentShuffleMode = !!(opts.redo||opts.shuffle);
     currentWrongOnlyMode = opts.wrongOnly || false;
     currentFavoritesOnlyMode = opts.favOnly || false;
     currentFavReviewMode = opts.favReview || false;
@@ -2378,7 +2401,7 @@ function startPractice(opts = {}, replaceLevel=false) {
     }
 
     questionList = pool;
-    if (opts.shuffle && questionList.length > 1) questionList = shuffleArray(questionList);
+    if (!opts.redo&&opts.shuffle && questionList.length > 1) questionList = shuffleArray(questionList);
     // 精准跳转到指定题目
     if (opts.startId) {
         const idx = questionList.findIndex(q => q.id === opts.startId);
@@ -2390,6 +2413,8 @@ function startPractice(opts = {}, replaceLevel=false) {
     if(opts.redo){
         const session=openRedoRound(opts,questionList);
         const {round,...identity}=session;currentRedoSession=identity;
+        const byId=new Map(questionList.map(q=>[q.id,q]));
+        questionList=round.ids.map(id=>byId.get(id)).filter(Boolean);
         questionList.forEach(q=>{userAnswers[q.id]=round.answers[q.id]||null;});
         const at=questionList.findIndex(q=>q.id===round.cursor);
         const next=questionList.findIndex(q=>!userAnswers[q.id]);
@@ -3505,7 +3530,7 @@ function renderHome() {
                                 <div id="hw_${gkSafe}_${i}_d" class="hw-action-drawer" inert aria-hidden="true">
                                     <div class="hw-action-inner"><div class="hw-action-row">
                                     <button onclick="startPractice({hw:${escapeContentHtml(JSON.stringify(hw))},wrongOnly:true,resetWrong:true})" class="bg-red-500 text-white hover:bg-red-600">错题重做</button>
-                                    <button onclick="startPractice({hw:${escapeContentHtml(JSON.stringify(hw))},redo:true})" class="bg-blue-500 text-white hover:bg-blue-600">重做</button>
+                                    <button onclick="startPractice({hw:${escapeContentHtml(JSON.stringify(hw))},redo:true})" class="bg-blue-500 text-white hover:bg-blue-600">随机刷题</button>
                                     <button onclick="startPractice({hw:${escapeContentHtml(JSON.stringify(hw))},shuffle:false})" class="bg-emerald-500 text-white hover:bg-emerald-600">全部刷题</button>
                                     </div></div>
                                 </div>` : '</div>'}
@@ -3571,7 +3596,7 @@ function renderHome() {
             <div class="font-bold text-sm text-gray-800 mb-3">🎯 全局模式 & 模拟考试</div>
             <div class="grid grid-cols-2 gap-2 mb-3">
                 <button onclick="startPractice({shuffle:false})" class="py-3 bg-emerald-500 text-white rounded-xl text-sm font-medium hover:bg-emerald-600 transition-all">全部刷题</button>
-                <button onclick="startPractice({redo:true})" class="py-3 bg-blue-500 text-white rounded-xl text-sm font-medium hover:bg-blue-600 transition-all">重做</button>
+                <button onclick="startPractice({redo:true})" class="py-3 bg-blue-500 text-white rounded-xl text-sm font-medium hover:bg-blue-600 transition-all">随机刷题</button>
             </div>
             <button onclick="startExam()" class="w-full py-3 bg-gradient-to-r from-rose-500 to-amber-500 text-white rounded-xl font-bold text-sm hover:from-rose-600 hover:to-amber-600 transition-all">
                 🎯 模拟考试（${regular.filter(q=>!q.pendingPlatform).length}题）
@@ -4214,7 +4239,7 @@ function renderQuiz() {
                 <button onclick="goBack()" class="text-sm text-gray-500 hover:text-gray-700 px-3 py-1.5 bg-white/60 rounded-lg">← 返回</button>
                 <div class="flex flex-col items-center leading-tight">
                     <button id="quiz-index-label" onclick="showQuestionNav()" class="text-xs text-gray-500 hover:text-gray-700 bg-white/60 px-1.5 py-0.5 rounded-lg font-mono" style="font-size:11px">${currentQuestionIndex+1}/${total}</button>
-                    <span id="quiz-answered-label" class="text-gray-400" style="font-size:10px">${currentRedoSession?'重做 · ':''}已答${answered}</span>
+                    <span id="quiz-answered-label" class="text-gray-400" style="font-size:10px">${currentRedoSession?'随机刷题 · ':''}已答${answered}</span>
                 </div>
                 <button onclick="showResult()" class="text-sm text-gray-500 hover:text-gray-700 px-3 py-1.5 bg-white/60 rounded-lg">统计 →</button>
             </div>
@@ -4337,7 +4362,7 @@ function renderResult() {
                 ? `<button onclick="startPractice({searchIds:'${roundWrongIds.join(',')}',resetWrong:true})" class="w-full py-3 bg-red-500 text-white rounded-xl font-bold text-sm hover:bg-red-600 transition-all mb-3">🔄 重做本轮错题</button>`
                 : archived||!scored||correct!==scored||(isExamMode&&scored!==gradableTotal)?'':`<div class="text-center text-green-500 font-bold text-sm mb-3">🎉 太棒了！本轮全部正确！</div>`}
 
-            ${currentRedoSession&&answered===total&&total>0?'<button onclick="startPractice({...currentRedoSession.opts,redo:true,redoRestart:true})" class="w-full py-3 bg-blue-500 text-white rounded-xl font-bold text-sm mb-3">再重做一轮</button>':''}
+            ${currentRedoSession&&answered===total&&total>0?'<button onclick="startPractice({...currentRedoSession.opts,redo:true,redoRestart:true})" class="w-full py-3 bg-blue-500 text-white rounded-xl font-bold text-sm mb-3">再随机刷一轮</button>':''}
             <button onclick="goBack()" class="w-full py-3 bg-red-500 text-white rounded-xl font-bold text-sm hover:bg-red-600 transition-all">返回上一层</button>
         </div>
     </div>`;

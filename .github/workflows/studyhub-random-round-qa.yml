@@ -1,0 +1,33 @@
+name: Study Hub random round browser QA
+on:
+  push:
+    branches: ['fix/studyhub-random-round']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Source and production graph
+        run: |
+          node tools/validate-stable-pages.js
+          node tools/validate-random-round.js
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Real mobile Chromium controls
+        run: |
+          python -m pip install playwright
+          curl -L --retry 3 --fail https://cdn.tailwindcss.com -o /tmp/tailwind.js
+          python tools/validate-redo-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/random-shot
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studyhub-random-qa
+          path: /tmp/random-shot
