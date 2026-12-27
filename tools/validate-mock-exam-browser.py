@@ -68,6 +68,47 @@ with sync_playwright() as pw:
   assert page.locator('#mock-exam-count').input_value()=='425'
   assert page.evaluate("document.getElementById('mock-scope-drawer').getBoundingClientRect().height<1")
   page.screenshot(path=str(captures/f'{width}-mock-compact.png'))
+  # Numeric keyboard-compatible text control selects on its first actual tap,
+  # whether the tap targets the label or the number. A second tap is normal editing.
+  field=page.locator('#mock-exam-count');row=page.locator('#mock-setting-row')
+  assert field.get_attribute('inputmode')=='numeric' and field.get_attribute('type')=='text'
+  page.locator('.mock-count-box .mock-setting-label').tap()
+  assert page.evaluate("document.activeElement.id==='mock-exam-count'&&document.activeElement.selectionStart===0&&document.activeElement.selectionEnd===3")
+  page.keyboard.type('30')
+  assert field.input_value()=='30'
+  page.evaluate("document.getElementById('mock-exam-count').blur()")
+  field.tap()
+  assert page.evaluate("document.activeElement.selectionStart===0&&document.activeElement.selectionEnd===2")
+  field.tap(position={'x':max(1,field.bounding_box()['width']-2),'y':10})
+  assert page.evaluate("document.activeElement.selectionStart===document.activeElement.selectionEnd")
+  page.keyboard.press('End')
+  page.keyboard.type('5')
+  assert field.input_value()=='305'
+  # Real Chromium layout resize represents Android adjustResize WebView.
+  # Place the row low enough that the reduced layout would conceal it.
+  page.evaluate("""()=>{const r=document.getElementById('mock-setting-row').getBoundingClientRect();window.scrollTo({top:Math.max(0,scrollY+r.bottom-innerHeight+105),behavior:'instant'})}""")
+  page.set_viewport_size({'width':width,'height':430});page.wait_for_timeout(300)
+  def ime_geometry():
+   return page.evaluate("""()=>{const r=document.getElementById('mock-setting-row').getBoundingClientRect(),tab=document.getElementById('hub-tabs').getBoundingClientRect(),vv=window.visualViewport,head=document.getElementById('subject-shell').getBoundingClientRect();return {top:r.top,bottom:r.bottom,usableTop:Math.max(vv.offsetTop,head.bottom)+8,usableBottom:Math.min(vv.offsetTop+vv.height,tab.top)-10,spacer:document.getElementById('mock-ime-space').getBoundingClientRect().height,y:scrollY,tab:tab.top}}""")
+  g=ime_geometry();assert g['bottom']<=g['usableBottom']+2 and g['top']>=g['usableTop']-2,g
+  assert g['spacer']<2,g
+  page.screenshot(path=str(captures/f'{width}-mock-ime-resize.png'))
+  page.set_viewport_size({'width':width,'height':844});page.wait_for_timeout(250)
+  assert ime_geometry()['spacer']<2
+  # Visual viewport only: desktop-headless Chrome cannot raise Android IME.
+  # Override just the IME-reported metrics, with actual layout/scroll geometry
+  # and standard visualViewport resize events. This exercises the Chrome branch.
+  page.evaluate("""()=>{const r=document.getElementById('mock-setting-row').getBoundingClientRect();window.scrollTo({top:Math.max(0,scrollY+r.bottom-innerHeight+100),behavior:'instant'});const vv=window.visualViewport;Object.defineProperty(vv,'height',{configurable:true,get:()=>420});vv.dispatchEvent(new Event('resize'))}""")
+  page.wait_for_timeout(300)
+  g=ime_geometry();assert g['bottom']<=g['usableBottom']+2 and g['top']>=g['usableTop']-2 and g['spacer']>=400,g
+  page.evaluate("""()=>{const vv=window.visualViewport;delete vv.height;vv.dispatchEvent(new Event('resize'))}""")
+  page.wait_for_timeout(250)
+  assert ime_geometry()['spacer']<2
+  page.keyboard.press('Enter')
+  assert page.evaluate("document.activeElement.id!=='mock-exam-count'&&!document.documentElement.classList.contains('mock-ime-editing')")
+  field.fill('425')
+  field.press('Enter')
+  print(f'{width}px numeric-first-tap and both layout/visual viewport IME avoidance PASS',flush=True)
   # Position the row toward the lower screen before opening; the in-flow
   # half-height picker should visibly push previous content upward via scroll.
   page.evaluate("""()=>{const row=document.getElementById('mock-setting-row');window.scrollTo({top:Math.max(0,scrollY+row.getBoundingClientRect().top-innerHeight*.65),behavior:'instant'})}""")

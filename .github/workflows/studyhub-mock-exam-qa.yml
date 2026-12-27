@@ -1,7 +1,7 @@
 name: Study Hub mock exam browser QA
 on:
   push:
-    branches: ['fix/studyhub-mock-exam','fix/studyhub-mock-compact','fix/studyhub-mock-polish']
+    branches: ['fix/studyhub-mock-exam','fix/studyhub-mock-compact','fix/studyhub-mock-polish','fix/studyhub-mock-ime']
   workflow_dispatch:
 permissions:
   contents: read

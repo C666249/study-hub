@@ -537,6 +537,10 @@ html.hub-theme-wave::view-transition-new(root) { z-index:2; animation:hub-theme-
 .mock-setting-label{font-size:12px;flex:none}
 .mock-setting-main{font-size:16px;gap:4px;font-weight:750}
 .mock-setting-box input{font-size:18px;height:28px;text-align:right;flex:1;min-width:0}
+.mock-count-box{cursor:text;scroll-margin-block:12px}
+.mock-count-box input{user-select:text;-webkit-user-select:text}
+#mock-ime-space{height:0;overflow-anchor:none;pointer-events:none;flex:none}
+html.mock-ime-editing,html.mock-ime-editing body{overflow-anchor:none}
 .mock-setting-main svg{width:12px;height:12px}
 .mock-scope-tabs{position:relative;isolation:isolate;overflow:hidden}
 .mock-scope-thumb{position:absolute;z-index:0;pointer-events:none;top:3px;bottom:3px;left:0;width:calc((100% - 12px)/2);border-radius:10px;background:#fff;box-shadow:0 2px 7px #355b751a;transform:translateX(3px);transform-origin:center}
@@ -1101,6 +1105,7 @@ body.hub-dark #quiz-c-dock button.quiz-annotation-eye{background:linear-gradient
 <body class="min-h-dvh" style="background: linear-gradient(180deg, #fef2f2 0%, #fff7ed 50%, #fffbeb 100%);">
 <div id="subject-shell" hidden><div id="subject-rail" role="group" aria-label="科目切换"></div><div id="local-bank-picker"></div><div id="subject-load-status" role="status" aria-live="polite"></div></div>
 <div id="app"></div>
+<div id="mock-ime-space" aria-hidden="true"></div>
 <nav id="hub-tabs" class="hub-tabs" aria-label="Study Hub 导航">
     <div class="hub-rail" role="tablist" aria-label="Study Hub 页面">
         <span class="hub-thumb" data-thumb aria-hidden="true"></span>
@@ -2725,7 +2730,7 @@ function renderMockPane(open){
     const allowed=mockScopeValid(draft,pool),scopeOpen=open&&mockScopeOpen.has(currentSubject);
     return '<div id="mock-exam-drawer" class="mock-exam-drawer" aria-hidden="'+(!open)+'" '+(open?'style="height:auto;overflow:visible"':'inert')+'><div class="mock-exam-inner">'+
         '<div class="mock-setting-row" id="mock-setting-row"><button type="button" class="mock-setting-box" id="mock-scope-toggle" aria-label="'+escapeContentHtml(mockScopeAccessible(draft,pool))+'" aria-expanded="'+scopeOpen+'" aria-controls="mock-scope-drawer" onclick="toggleMockScope(this)"><span class="mock-setting-label">范围</span><span class="mock-setting-main"><span id="mock-scope-summary">'+mockScopeSummary(draft,pool)+'</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></span></button>'+
-        '<div class="mock-setting-box"><label class="mock-setting-label" for="mock-exam-count">题数</label><input type="number" id="mock-exam-count" inputmode="numeric" min="1" max="'+pool.length+'" step="1" value="'+escapeContentHtml(draft.count)+'" oninput="updateMockCount(this)" aria-label="题数" aria-invalid="'+(!allowed)+'"></div></div>'+
+        '<label class="mock-setting-box mock-count-box" for="mock-exam-count"><span class="mock-setting-label">题数</span><input type="text" id="mock-exam-count" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" aria-describedby="mock-exam-status" data-max="'+pool.length+'" value="'+escapeContentHtml(draft.count)+'" onfocus="beginMockCountEdit(this)" onclick="finishMockCountFirstTap(this)" oninput="updateMockCount(this)" onkeydown="if(mockCountEdit?.input===this)mockCountEdit.firstTap=false;if(event.key===\'Enter\'){event.preventDefault();this.blur()}" aria-label="题数" aria-invalid="'+(!allowed)+'"></label></div>'+
         mockScopePanelMarkup(base,rows,draft,scopeOpen)+
         '<div class="mock-config-block">'+
         (pending?'<button type="button" class="mock-resume" onclick="resumeMockExam()">继续上次模拟 · '+done+'/'+pending.length+' 题</button><p class="mock-hint">继续原题序；完成后才能开始下一轮。</p>':invalidActive?'<p class="mock-hint" role="status">上轮题库已变更，无法继续原题序，旧成绩不受影响。</p>':'')+
@@ -2742,7 +2747,7 @@ function syncMockControls(){
         const n=draft.all?0:list.filter(r=>draft.keys.has(r.key)).length;
         drawer.querySelector('#mock-'+kind+'-selected').textContent=n?'('+n+')':'';
     }
-    input.max=String(pool.length);
+    input.dataset.max=String(pool.length);
     const valid=mockScopeValid(draft,pool);
     input.setAttribute('aria-invalid',String(!valid));
     drawer.querySelector('#mock-exam-start').disabled=!valid||!!mockRoundPending();
@@ -2778,7 +2783,73 @@ function updateMockScope(input){
     const count=document.getElementById('mock-exam-count');
     clampMockCount(draft,count,mockScopePool(draft).length);syncMockControls();
 }
+// Only an active mock count editor owns this correction. The Android IME may
+// resize the layout (WebView) OR shrink/pan only visualViewport (Chrome).
+// Calculate the actual visible intersection with the existing bottom tab.
+// Never move the tab itself, and never restore an obsolete scroll offset.
+let mockCountEdit=null,mockCountFrame=0;
+function stopMockCountEdit(){
+    mockCountEdit=null;cancelAnimationFrame(mockCountFrame);mockCountFrame=0;
+    document.documentElement.classList.remove('mock-ime-editing');
+    const space=document.getElementById('mock-ime-space');if(space)space.style.height='0px';
+}
+function mockCountViewport(){
+    const vv=window.visualViewport;
+    const layout=document.documentElement.clientHeight||innerHeight;
+    return {layout,height:vv?.height||innerHeight,top:vv?.offsetTop||0,scale:vv?.scale||1,width:innerWidth};
+}
+function beginMockCountEdit(input){
+    if(mockCountEdit?.input===input)return;
+    stopMockCountEdit();
+    const view=mockCountViewport();
+    mockCountEdit={input,baseline:Math.max(view.layout,view.height),width:view.width,firstTap:true};
+    document.documentElement.classList.add('mock-ime-editing');
+    // Text with numeric inputmode keeps the numeric keyboard and supports
+    // selectionStart/setSelectionRange, unlike HTML type=number.
+    input.select();
+    scheduleMockCountViewport();
+}
+function finishMockCountFirstTap(input){
+    const edit=mockCountEdit;
+    if(!edit||edit.input!==input||!edit.firstTap)return;
+    edit.firstTap=false;input.select();
+}
+function updateMockCountViewport(){
+    const edit=mockCountEdit;
+    if(!edit)return;
+    if(!edit.input.isConnected||document.activeElement!==edit.input||currentView!=='home'){stopMockCountEdit();return;}
+    const view=mockCountViewport();
+    if(Math.abs(view.scale-1)>.025)return;
+    if(Math.abs(view.width-edit.width)>40){edit.width=view.width;edit.baseline=Math.max(view.layout,view.height);}
+    edit.baseline=Math.max(edit.baseline,view.height);
+    const covered=Math.max(0,view.layout-view.top-view.height);
+    const keyboard=edit.baseline-view.height>72||covered>72;
+    const space=document.getElementById('mock-ime-space');
+    // Extra scroll room is necessary only for a visual-viewport resize;
+    // adjustResize WebViews already gain that scroll room from layout resize.
+    const needed=keyboard?Math.ceil(covered):0;
+    if(space.style.height!==needed+'px')space.style.height=needed+'px';
+    // Returning to the larger viewport must not produce a second scroll.
+    // Let layout/native keyboard animation reclaim the extra room naturally.
+    if(!keyboard)return;
+    const row=edit.input.closest('.mock-setting-row'),tab=document.getElementById('hub-tabs');
+    if(!row)return;
+    const box=row.getBoundingClientRect();
+    const top=Math.max(view.top,document.getElementById('subject-shell')?.getBoundingClientRect().bottom||0)+8;
+    const bottom=Math.min(view.top+view.height,tab?.getBoundingClientRect().top||Infinity)-10;
+    if(bottom-top<box.height)return;
+    const delta=box.bottom>bottom?box.bottom-bottom:box.top<top?box.top-top:0;
+    if(Math.abs(delta)>1)window.scrollTo({top:Math.max(0,scrollY+delta),behavior:'instant'});
+}
+function scheduleMockCountViewport(){
+    if(mockCountEdit&&!mockCountFrame)mockCountFrame=requestAnimationFrame(()=>{mockCountFrame=0;updateMockCountViewport();});
+}
+window.addEventListener('resize',scheduleMockCountViewport,{passive:true});
+window.visualViewport?.addEventListener('resize',scheduleMockCountViewport,{passive:true});
+window.visualViewport?.addEventListener('scroll',scheduleMockCountViewport,{passive:true});
+document.addEventListener('focusout',event=>{if(event.target===mockCountEdit?.input)stopMockCountEdit();});
 function updateMockCount(input){
+    if(mockCountEdit?.input===input)mockCountEdit.firstTap=false;
     const draft=mockDraft();draft.count=input.value;
     clampMockCount(draft,input,mockScopePool(draft).length);syncMockControls();
 }
