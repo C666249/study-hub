@@ -356,7 +356,8 @@ async function probe({width,height,image,capture,dark}){
  assert(questionList[currentQuestionIndex].id===qid,'reopened wrong quiz question');
  history.back();await until(()=>currentView==='notes'&&find('.sh-note-record'),'system back did not restore notes');
  const stored=(await StudyHubKnowledgeNotes.list()).find(n=>n.draft.title==='我自己的管辖笔记');
- assert(stored.draft.title==='我自己的管辖笔记'&&stored.draft.bodyMarkdown===table&&stored.followUps.some(x=>x.question.includes('级别管辖')),'unexpected persisted draft or scope');
+ assert(stored.draft.title==='我自己的管辖笔记'&&stored.draft.bodyMarkdown===table+'\n\n**注意：** 检察院直接立案是例外。'&&stored.draft.pitfalls.length===0&&stored.followUps.some(x=>x.question.includes('级别管辖')),'unexpected persisted draft, migrated warning or scope');
+ assert(!find('.sh-note-record').textContent.includes('易混点 / 待核实'),'legacy separate pitfalls section leaked into minimal notebook');
 
  const search=find('.sh-notebook [aria-label="搜索知识笔记"]');
  const searchWell=search.closest('.sh-note-well');
