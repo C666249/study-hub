@@ -37,7 +37,7 @@ function bind(container,{selector,resolve,onEdit,onJump}){
  container.addEventListener('pointerdown',e=>{if(e.button!==0||!e.isPrimary){stop();return}stop();fired=false;const b=find(e);if(!b)return;hold={id:e.pointerId,x:e.clientX,y:e.clientY,b};timer=setTimeout(()=>{if(hold&&hold.b.isConnected){invoke(hold.b);stop()}},500)});
  container.addEventListener('pointermove',e=>{if(hold&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>8)stop()});
  for(const type of ['pointerup','pointercancel','pointerleave','scroll'])container.addEventListener(type,stop,{passive:true});
- container.addEventListener('contextmenu',e=>{const b=find(e);if(!b)return;e.preventDefault();if(!fired){stop();invoke(b)}});
+ container.addEventListener('contextmenu',e=>{const b=find(e);if(!b)return;e.preventDefault();if(!fired||!activeMenu){stop();invoke(b)}});
  container.addEventListener('click',e=>{if(fired){e.preventDefault();e.stopImmediatePropagation();fired=false}},true);
  container.addEventListener('keydown',e=>{if(e.key==='Escape'){close();return}if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10')){const b=find(e);if(b){e.preventDefault();invoke(b)}}});
 }
