@@ -128,7 +128,7 @@ with sync_playwright() as pw:
   assert '不要收录' not in json.dumps(draft,ensure_ascii=False)
   assert 'question' not in draft['currentQuestion'] and 'answer' not in draft['currentQuestion']
   page.screenshot(path=str(out/f'{width}-quote-note.png'))
-  page.get_by_role('button',name='保存到知识笔记').click();page.wait_for_function("window.StudyHubKnowledgeNotes.list().then(n=>n.length===1)")
+  page.get_by_role('button',name='保存到知识笔记').click();page.locator('.sh-note-preview[data-note-saved="true"]').wait_for(state='visible')
   notes=page.evaluate("window.StudyHubKnowledgeNotes.list()");assert notes[0]['source']['questionId']==cid and notes[0]['source']['subject']=='刑事诉讼法学' and notes[0]['followUps'][0]['answer']==selected
   assert page.evaluate("currentSubject")=='管理学'
   # Drag handle to lower edge and keep it there; our custom drag scrolls the real transcript.
@@ -200,7 +200,7 @@ with sync_playwright() as pw:
   # Deleting a note does not turn its historical receipt into a stale/jumbled target.
   receipt.get_by_role('link',name='查看知识笔记').tap();page.wait_for_function("currentView==='notes'");record=locate_note(target_id)
   record.get_by_role('button',name='删除笔记').tap();record.get_by_role('button',name='确认删除').tap()
-  page.wait_for_function("StudyHubKnowledgeNotes.read("+json.dumps(target_id)+").then(n=>!n)")
+  record.wait_for(state='detached');assert page.evaluate("StudyHubKnowledgeNotes.read("+json.dumps(target_id)+")") is None
   page.go_back();page.wait_for_function("currentView==='quiz'&&StudyHubMapAgentUI.isOpen()");page.wait_for_timeout(550)
   receipt.get_by_role('link',name='查看知识笔记').tap();page.wait_for_function("currentView==='notes'")
   page.get_by_text('这则笔记可能已删除或暂不可用，已打开知识笔记列表。').wait_for()
