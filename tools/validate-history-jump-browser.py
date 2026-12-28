@@ -52,7 +52,7 @@ with sync_playwright() as pw:
     bb=b.bounding_box();page.mouse.move(bb['x']+bb['width']/2,bb['y']+bb['height']/2);page.mouse.down();page.wait_for_timeout(540);page.mouse.up()
    else:b.click(button='right')
    m=page.locator('.chat-action-layer.shown .chat-action-menu');m.wait_for();page.wait_for_timeout(330)
-   assert m.locator('button').all_inner_texts()==['复制','编辑','跳转']
+   assert m.locator('button').all_inner_texts()==['跳转','复制','编辑']
    bb=m.bounding_box();assert bb['x']>=1 and bb['x']+bb['width']<=width+1,(width,bb)
    return m
   m=menu('查看同科历史题',True);page.screenshot(path=str(out/f'{width}-three-capsules.png'))

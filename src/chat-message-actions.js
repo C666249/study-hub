@@ -14,9 +14,9 @@ function open(bubble,opts){
  close();const text=String(opts.text||'');if(!text.trim())return;
  const layer=document.createElement('div');layer.className='chat-action-layer';const box=document.createElement('div');box.className='chat-action-menu';if(bubble.closest('.agent-dark'))box.classList.add('is-dark');box.setAttribute('role','group');box.setAttribute('aria-label','消息操作');layer.append(box);
  const make=(label,path,fn)=>{const b=document.createElement('button');b.type='button';b.append(svg(path),document.createTextNode(label));b.onclick=()=>{close();fn()};box.append(b)};
+ if(opts.jump){layer.classList.add('has-jump');make('跳转','M13 4.5h6.5V11 M19.5 4.5 9.5 14.5 M10 5.5H6.3Q4.5 5.5 4.5 7.3v10.4q0 1.8 1.8 1.8h10.4q1.8 0 1.8-1.8V14',async()=>{try{const result=await opts.jump();if(result!==true)notice(typeof result==='string'?result:'暂时无法定位此题')}catch(_){notice('暂时无法定位此题')}})}
  make('复制','M8 8h12v12H8z M16 8V4H4v12h4',async()=>notice(await copy(text)?'已复制':'复制失败，请检查浏览器权限'));
  if(opts.edit)make('编辑','M4 20h4L20 8l-4-4L4 16z M14 6l4 4',()=>opts.edit(text));
- if(opts.jump){layer.classList.add('has-jump');make('跳转','M13 4.5h6.5V11 M19.5 4.5 9.5 14.5 M10 5.5H6.3Q4.5 5.5 4.5 7.3v10.4q0 1.8 1.8 1.8h10.4q1.8 0 1.8-1.8V14',async()=>{try{const result=await opts.jump();if(result!==true)notice(typeof result==='string'?result:'暂时无法定位此题')}catch(_){notice('暂时无法定位此题')}})}
  document.body.append(layer);
  const rect=bubble.getBoundingClientRect(),b={width:box.offsetWidth,height:box.offsetHeight},vv=root.visualViewport,left=vv?.offsetLeft||0,top=vv?.offsetTop||0,width=vv?.width||innerWidth,height=vv?.height||innerHeight;
  const above=rect.top-top>b.height+12;
