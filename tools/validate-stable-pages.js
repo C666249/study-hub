@@ -225,7 +225,18 @@ if(process.argv[2]==='--prepare'){
   html=html.replace(/(<(?:script|link)\b[^>]*?\b(?:src|href)=")([^"]+)(")/g,(m,a,url,b)=>{
     if(/^(?:https?:|\/\/|data:|#)/.test(url)||!/\.(?:js|mjs|css)(?:[?#]|$)/i.test(url))return m;
     const hash=url.indexOf('#'),before=hash<0?url:url.slice(0,hash),after=hash<0?'':url.slice(hash);
-    return a+before+(before.includes('?')?'&':'?')+'rev='+rev+after+b;
+    // The fixed quiz entry uses each directly loaded file's own digest:
+    // a UI-only release must not invalidate 34 unchanged boot resources.
+    // Other canonical knowledge pages keep the existing release-wide stamp.
+    let assetRevision=rev;
+    if(p==='index.html'){
+      const pageUrl='https://c666249.github.io/study-hub/'+p;
+      const declaredBase=html.match(/<base\b[^>]*\bhref="([^"]+)"/i)?.[1];
+      const resolved=new URL(before,new URL(declaredBase||pageUrl,pageUrl));
+      const file=local(decodeURIComponent(resolved.pathname));
+      assetRevision=createHash('sha256').update(fs.readFileSync(path.join(root,file))).digest('hex').slice(0,20);
+    }
+    return a+before+(before.includes('?')?'&':'?')+'rev='+assetRevision+after+b;
   });
   write(p,html);
  }

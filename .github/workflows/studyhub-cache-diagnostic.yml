@@ -10,6 +10,9 @@ jobs:
     timeout-minutes: 7
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -19,3 +22,15 @@ jobs:
           curl -L --retry 3 --fail https://cdn.tailwindcss.com -o /tmp/tailwind.js
           python tools/diagnose-stable-cache-upgrade-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js
           python tools/validate-builtin-cache-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js
+      - name: Actual production stamping, unchanged and changed assets
+        run: |
+          node tools/validate-stable-pages.js --prepare 1111111111111111111111111111111111111111 >/tmp/prepare-a.log
+          cp index.html /tmp/prepared-a.html
+          git restore --source=HEAD --worktree .
+          node tools/validate-stable-pages.js --prepare 2222222222222222222222222222222222222222 >/tmp/prepare-b.log
+          cp index.html /tmp/prepared-b.html
+          git restore --source=HEAD --worktree .
+          printf '\n/* cache verification fixture only */\n' >> src/subject-rail.js
+          node tools/validate-stable-pages.js --prepare 3333333333333333333333333333333333333333 >/tmp/prepare-c.log
+          cp index.html /tmp/prepared-c.html
+          python tools/validate-root-asset-revisions.py
