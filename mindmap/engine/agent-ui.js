@@ -411,6 +411,26 @@ function hideHistory(immediate=false){
  if(immediate||matchMedia('(prefers-reduced-motion:reduce)').matches){done();return}
  sheet._retire=setTimeout(done,350);
 }
+// FMV-STATUS-001: a bounded, owner-scoped visual receipt, never a persisted
+// history field. Keep the title in the same row and collapse only the icon slot.
+function historyRunIndicator(run){
+ const indicator=el('span','agent-session-running');indicator.dataset.runId=run.owner.turnId;indicator.setAttribute('aria-label','正在生成');indicator.setAttribute('role','status');
+ indicator.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle class="agent-run-ring" cx="10" cy="10" r="7.2"/><path class="agent-run-check" pathLength="1" d="M5.5 10.2 8.6 13.3 14.8 6.8"/></svg>';
+ return indicator;
+}
+function retireHistoryIndicator(run,success){
+ const sheet=historySheet;if(!sheet||historyClosing)return;
+ for(const indicator of sheet.querySelectorAll('.agent-session-running')){
+  if(indicator.dataset.runId!==run.owner.turnId)continue;
+  const done=()=>{indicator.removeEventListener('animationend',finish);indicator.remove();};
+  const finish=e=>{if(e.target===indicator&&e.animationName==='agentRunSlotRetire')done()};
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){done();continue;}
+  indicator.setAttribute('aria-label',success?'生成完成':run.turn.state==='cancelled'?'生成已停止':'生成未完成');
+  indicator.classList.add(success?'is-success':'is-incomplete');indicator.addEventListener('animationend',finish);
+  // Backstop is local to the old DOM node: cannot retire the next run's slot.
+  setTimeout(done,success?830:340);
+ }
+}
 function showHistory(){
  selectionUI?.clear();
  if(historySheet||historyDissolve)return;stopSessionWave();closeEffort(true);toggleShortcuts(false);dismissSettings();input.blur();
@@ -679,7 +699,7 @@ function showHistory(){
   if(!options.keepPinMotion)clearHistoryPinMotion();finishHistoryRename(true);const q=historyInput.value.trim(),hits=historyMatches(sessions,q);historyList.replaceChildren();historyClear.hidden=!q;historyCount.textContent=(storageWarning?'本机历史保存失败，请检查存储空间。':'')||(q?'找到 '+hits.length+' 个会话':'共 '+sessions.length+' 个会话');
   let i=0;for(const group of groupHistoryDates(hits)){const heading=document.createElement('div');heading.className='nexa-agent-history-date';heading.textContent=group.label;heading.setAttribute('role','heading');heading.setAttribute('aria-level','3');historyList.append(heading);
   for(const hit of group.hits){const s=hit.session,b=button('',()=>switchSession(s.id,q));b.className='nexa-agent-history-item agent-session-open';b.style.setProperty('--history-delay',animate?Math.min(i++*35,175)+'ms':'0ms');b.setAttribute('aria-current',String(s.id===sessionId));
-   const title=document.createElement('span');title.textContent=s.title;b.setAttribute('aria-label',(s.pinned?'已置顶：':'')+s.title);b.append(title);if(runningSession(s.id)){const status=el('small','agent-session-running','生成中');b.append(status);}
+   const title=el('span','agent-session-title',s.title),titleRow=el('span','agent-session-title-row');b.setAttribute('aria-label',(s.pinned?'已置顶：':'')+s.title);if(runningSession(s.id))titleRow.append(historyRunIndicator(activeRun));titleRow.append(title);b.append(titleRow);
    if(hit.snippet){const detail=document.createElement('span');detail.className='nexa-agent-history-snippet';detail.textContent=hit.snippet;b.append(detail);b.classList.add('has-snippet');}const item=document.createElement('div');item.className='nexa-history-wrap agent-session-row';item.dataset.sessionId=s.id;const line=document.createElement('div');line.className='nexa-history-line';line.dataset.current=String(s.id===sessionId);const more=button('',()=>historyActions(s,item));more.className='nexa-history-more agent-session-more';more.setAttribute('aria-label','管理会话 '+s.title);more.setAttribute('aria-expanded','false');more.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="1.65"/><circle cx="12" cy="12" r="1.65"/><circle cx="19" cy="12" r="1.65"/></svg>';line.append(b,more);if(s.pinned)line.prepend(makeHistoryPin(s,item));item.append(line);historyList.append(item);
   }}if(!hits.length){const empty=document.createElement('p');empty.textContent=q?'没有匹配的历史对话':'暂无历史对话';historyList.append(empty);}
   if(!animate)historyList.scrollTop=options.scrollTop??0;
@@ -1438,14 +1458,14 @@ async function submit(question,useAttachment=true){
    turn.noteProposal=true;
    attachOwnedNotePreview(reply,session,turn,noteSource,noteDraft,[...noteTurns.slice(-2),{question:question.slice(0,850),answer:''}]);
   }
-  turn.answer=out.answer;turn.state='done';markReply(reply,turn,session,session.turns.indexOf(turn));if(!persistOwnedRun(run))reply.append(el('p','agent-rich-note','本机历史保存失败，请检查存储空间。'));if(visible()){history.push({role:'user',content:(turn.context?.label?'【当时场景：'+turn.context.label+'】\n':'')+question+(quote?'\n【当时引用的 AI 文本资料】\n'+quote.text:'')},{role:'assistant',content:out.answer});history=history.slice(-8);scroll();}
+  turn.answer=out.answer;turn.state='done';markReply(reply,turn,session,session.turns.indexOf(turn));run.historySuccess=persistOwnedRun(run);if(!run.historySuccess)reply.append(el('p','agent-rich-note','本机历史保存失败，请检查存储空间。'));if(visible()){history.push({role:'user',content:(turn.context?.label?'【当时场景：'+turn.context.label+'】\n':'')+question+(quote?'\n【当时引用的 AI 文本资料】\n'+quote.text:'')},{role:'assistant',content:out.answer});history=history.slice(-8);scroll();}
   if(out.focus&&opened&&visible()&&scene?.id===owner.scene.id){const ok=openRef(makeRef(out.focus,owner.tools,owner.scene));if(!ok){reply.append(el('p','agent-rich-note','定位未成功，请点击引用重试。'))}}
  }catch(e){if(seq===generation){const partial=exportFormat?'':api.streamPreview(pendingText);pendingText=partial;paint(true);turn.answer=partial;turn.state=signal.aborted?'cancelled':'error';turn.failureMessage=signal.aborted?'已停止生成':'暂未完成：'+e.message;persistOwnedRun(run);trace.dispatch(signal.aborted?{type:'cancel'}:{type:'error',message:e.message});reply.append(el('p','agent-rich-note',turn.failureMessage));const retry=el('button','map-agent-ref','重新发送');retry.type='button';if(attachment)retry.textContent='不带附件重发';retry.onclick=()=>{if(busy||!ownsRun(run)||scene?.id!==owner.scene.id){nextRoundNotice('请在原题、原会话中等当前任务结束后重发');return;}if(quote){setQuote({text:quote.text,origin:quote});submit(question,true)}else submit(question,false)};reply.append(retry);if(visible())scroll()}}
  finally{clearTimeout(paintTimer);if(seq===generation)retireTurn(run)}
 
 }
 function retireTurn(run){
- if(activeRun!==run)return;activeRun=null;busy=false;paintMode();syncComposer();activeTrace=null;provider.disabled=false;settings.disabled=false;historyButton.disabled=false;controller=null;document.querySelectorAll('.agent-session-running').forEach(n=>n.remove());
+ if(activeRun!==run)return;activeRun=null;busy=false;paintMode();syncComposer();activeTrace=null;provider.disabled=false;settings.disabled=false;historyButton.disabled=false;controller=null;retireHistoryIndicator(run,run.historySuccess===true&&run.turn.state==='done'&&!run.controller.signal.aborted);
  if(pendingContext){const {next,nextTools,replace}=pendingContext;pendingContext=null;offerContext(next,nextTools,replace)}
 }
 function offerContext(next,nextTools,replace=false){

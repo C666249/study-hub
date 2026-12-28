@@ -1,7 +1,7 @@
 name: Study Hub active generation browsing QA
 on:
   push:
-    branches: ['fix/studyhub-agent-busy-browse','fix/studyhub-agent-busy-browse-merged']
+    branches: ['fix/studyhub-agent-busy-browse','fix/studyhub-agent-busy-browse-merged','fix/history-running-ring-note-minimal']
 permissions:
   contents: read
 jobs:

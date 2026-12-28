@@ -77,7 +77,7 @@ with sync_playwright() as pw:
   assert send.get_attribute('aria-label')=='停止生成'
   p.screenshot(path=str(out/f'{width}-live-original.png'))
   history();run=p.locator('.nexa-history-wrap[data-session-id="original"]')
-  assert '生成中' in run.inner_text()
+  assert '生成中' not in run.inner_text() and run.locator('.agent-session-running .agent-run-ring').count()==1
   run.locator('.nexa-history-more').click();p.wait_for_timeout(460);run.locator('[data-action=delete]').click()
   assert '正在生成的会话暂不可删除' in p.locator('.nexa-agent-history-count').inner_text()
   assert record('original')['id']=='original'
@@ -132,7 +132,7 @@ with sync_playwright() as pw:
   p.evaluate("()=>{qaStreams[4].push(JSON.stringify({tool_calls:[{name:'prepare_knowledge_note',arguments:{}}]}));qaStreams[4].finish()}")
   p.wait_for_function('qaRequests.length===6')
   history('已改名原会话')
-  note=json.dumps({'name':'propose_knowledge_note','arguments':{'title':'后台笔记来源核验','points':['保留原题概念与参考依据'],'pitfalls':[],'bodyMarkdown':'## 复习要点\n核验真实来源'}},ensure_ascii=False)
+  note=json.dumps({'name':'propose_knowledge_note','arguments':{'title':'后台笔记来源核验','points':['保留原题概念与参考依据'],'pitfalls':['旧线路警语需要核实'],'bodyMarkdown':'## 复习要点\n核验真实来源'}},ensure_ascii=False)
   p.evaluate("s=>{qaStreams[5].push(s);qaStreams[5].finish()}",note);p.wait_for_function("!window.StudyHubMapAgentUI.isBusy()")
   assert p.locator('.sh-note-preview').count()==0
   b=record('other');assert b['turns'][-1]['state']=='done' and b['turns'][-1]['noteProposal'] is True
@@ -140,6 +140,8 @@ with sync_playwright() as pw:
   p.wait_for_function("document.querySelector('.sh-note-preview[data-note-saved=true]')")
   notes=p.evaluate('window.StudyHubKnowledgeNotes.list()');assert len(notes)==1 and notes[0]['source']['questionId']==note_source and notes[0]['source']['subject']=='管理学'
   note_id=notes[0]['id'];assert any(r['id']==note_id for r in record('other')['noteReceipts'])
+  assert notes[0]['draft']['pitfalls']==[] and '旧线路警语需要核实' in notes[0]['draft']['bodyMarkdown']
+  legacy_id=p.evaluate('''async()=>{const api=StudyHubKnowledgeNotes,n=(await api.list())[0];const old=api.prepare(n.source,{title:'旧字段保留验证',points:['旧知识点正文'],pitfalls:['旧栏目原始内容不得丢失']},[],'manual');await api.save(old);return old.id}''')
   # Start another task in A. While it streams, switch to B, inspect B's saved
   # note through its real receipt, and return to B without affecting A.
   history('已改名原会话');send_text('查看笔记期间运行测试',7)
@@ -148,6 +150,18 @@ with sync_playwright() as pw:
   receipt=p.locator('.sh-note-preview[data-note-saved=true] .sh-note-receipt-link');receipt.click()
   p.wait_for_function("currentView==='notes'&&!window.StudyHubMapAgentUI.isOpen()")
   p.wait_for_function("id=>document.querySelector('[data-note-id=\"'+id+'\"]')?.dataset.noteLocated==='true'",arg=note_id)
+  notebook=p.locator('.sh-notebook');record_node=notebook.locator(f'[data-note-id="{note_id}"]')
+  assert '旧线路警语需要核实' in record_node.inner_text()
+  assert '易混点 / 待核实' not in record_node.inner_text()
+  assert record_node.locator('details').count()==1 and not record_node.locator('details').evaluate('e=>e.open')
+  assert '原题及解析' in record_node.locator('details summary').inner_text()
+  p.screenshot(path=str(out/f'{width}-minimal-notebook.png'))
+  old_node=notebook.locator(f'[data-note-id="{legacy_id}"]');old_node.locator('summary').first.click();p.wait_for_timeout(450)
+  assert '旧知识点正文' in old_node.inner_text() and '旧栏目原始内容不得丢失' not in old_node.inner_text()
+  assert p.evaluate("id=>StudyHubKnowledgeNotes.read(id).then(x=>x.draft.pitfalls[0])",legacy_id)=='旧栏目原始内容不得丢失'
+  old_node.get_by_role('button',name='删除笔记',exact=True).click();old_node.get_by_role('button',name='确认删除',exact=True).click()
+  p.wait_for_function("id=>StudyHubKnowledgeNotes.read(id).then(x=>!x)",arg=legacy_id)
+
   p.evaluate("qaStreams[6].push('在笔记页继续输出，')")
   assert p.evaluate("window.StudyHubMapAgentUI.isBusy()&&!qaStreams[6].aborted")
   p.go_back();p.wait_for_function("currentView==='quiz'&&window.StudyHubMapAgentUI.isOpen()&&history.state.modal==='ai'")
@@ -158,6 +172,38 @@ with sync_playwright() as pw:
   p.evaluate("qaStreams[6].push('查看期间任务完成。');qaStreams[6].finish()");p.wait_for_function("!window.StudyHubMapAgentUI.isBusy()")
   assert record('original')['turns'][-1]['state']=='done' and '查看期间任务完成' in record('original')['turns'][-1]['answer']
   assert len(p.evaluate('window.StudyHubKnowledgeNotes.list()'))==1 and not errors,errors
+  # Actual completion animation while the history drawer remains open.
+  send_text('行内圆环成功',8);history()
+  owner=p.locator('.nexa-history-wrap[data-session-id="original"]')
+  slot=owner.locator('.agent-session-running');title=owner.locator('.agent-session-title')
+  slot.wait_for();assert slot.get_attribute('aria-label')=='正在生成'
+  start_box=slot.bounding_box();title_box=title.bounding_box()
+  assert abs(start_box['y']+start_box['height']/2-title_box['y']-title_box['height']/2)<2
+  assert 12<=start_box['height']<=16 and 18<=start_box['width']<=21
+  p.screenshot(path=str(out/f'{width}-inline-ring.png'))
+  p.evaluate("qaStreams[7].push('任务完成');qaStreams[7].finish()")
+  p.wait_for_function("!window.StudyHubMapAgentUI.isBusy()")
+  if reduced!='reduce':
+   slot.locator('.agent-run-check').wait_for();assert slot.evaluate("e=>e.classList.contains('is-success')")
+   p.wait_for_timeout(175);assert 0<float(slot.locator('.agent-run-check').evaluate("e=>getComputedStyle(e).strokeDashoffset").removesuffix('px'))<1
+   p.screenshot(path=str(out/f'{width}-inline-check.png'))
+   positions=[]
+   for _ in range(8):
+    positions.append(title.bounding_box()['x']);p.wait_for_timeout(55)
+   assert all(positions[i]>=positions[i+1]-.8 for i in range(len(positions)-1)),positions
+  slot.wait_for(state='detached');assert title.bounding_box()['x']<=title_box['x']-18
+  # Closing and reopening must not replay the success.
+  p.get_by_role('button',name='关闭',exact=True).click();p.wait_for_timeout(370);history()
+  assert owner.locator('.agent-session-running').count()==0
+  p.get_by_role('button',name='关闭',exact=True).click();p.wait_for_timeout(370)
+  send_text('行内失败',9);history();slot.wait_for();p.evaluate("qaStreams[8].fail()");p.wait_for_function("!window.StudyHubMapAgentUI.isBusy()")
+  assert slot.locator('.agent-run-check').count()==0 or not slot.evaluate("e=>e.classList.contains('is-success')")
+  slot.wait_for(state='detached')
+  p.get_by_role('button',name='关闭',exact=True).click();p.wait_for_timeout(370)
+  send_text('行内取消',10);history();slot.wait_for();p.get_by_role('button',name='关闭',exact=True).click();p.wait_for_timeout(360)
+  send.click();p.wait_for_function("!window.StudyHubMapAgentUI.isBusy()");history();assert slot.count()==0
+  assert not errors,errors
+
   print(f'{width}px {reduced}: real long SSE, live controls/next-round model+effort/toast, search/switch/rename protection, owner reattach, independent drafts, blocking second send, exact cfg/history, close/reopen on changed quiz, cancel/failure original-only, original reference and background note save ownership, saved receipt navigation during active stream and exact AI return PASS',flush=True)
   context.close()
  browser.close()

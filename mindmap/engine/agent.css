@@ -665,3 +665,24 @@ body.dark .map-agent-host,.map-agent-host.agent-dark{--agent-emphasis:#c4b5fd;--
 /* A single active background generation stays labelled in its own history row. */
 .nexa-agent-history-item .agent-session-running{flex:none;font-size:10px;line-height:16px;font-weight:650;color:#6483ac;white-space:nowrap;margin-left:5px}
 .agent-dark .nexa-agent-history-item .agent-session-running{color:#a6c5ee}
+
+
+/* FMV-STATUS: inline 14px loading ring; successful completion ink stroke, then
+   opacity and reserved width settle together. No reflow until actual retirement. */
+.map-agent-host .nexa-history-wrap .nexa-agent-history-item>span.agent-session-title-row:first-child{display:flex;align-items:center;min-width:0;width:100%;height:1.4em;overflow:hidden}
+.agent-session-title-row .agent-session-title{display:block;min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nexa-agent-history-item .agent-session-title-row .agent-session-running{display:block;position:relative;flex:0 0 auto;width:20px;height:14px;margin:0;color:#6483ac;overflow:hidden}
+.agent-dark .nexa-agent-history-item .agent-session-title-row .agent-session-running{color:#a6c5ee}
+.agent-session-running svg{position:absolute;inset:0 auto auto 0;width:14px;height:14px;overflow:visible;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.agent-session-running .agent-run-ring{stroke:currentColor;stroke-dasharray:33 13;transform-origin:50% 50%;animation:agentRunSpin 820ms linear infinite}
+.agent-session-running .agent-run-check{stroke:#259956;stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
+.agent-dark .agent-session-running .agent-run-check{stroke:#75d29a}
+.agent-session-running.is-success{animation:agentRunSlotRetire 250ms 370ms cubic-bezier(.18,.74,.24,1) both}
+.agent-session-running.is-success .agent-run-ring{animation:agentRunRingOut 105ms ease-out both}
+.agent-session-running.is-success .agent-run-check{animation:agentRunInk 265ms 65ms cubic-bezier(.2,.7,.3,1) both}
+.agent-session-running.is-incomplete{animation:agentRunSlotRetire 230ms cubic-bezier(.18,.74,.24,1) both}
+@keyframes agentRunSpin{to{transform:rotate(360deg)}}
+@keyframes agentRunRingOut{to{opacity:0}}
+@keyframes agentRunInk{from{stroke-dashoffset:1;opacity:1}to{stroke-dashoffset:0;opacity:1}}
+@keyframes agentRunSlotRetire{from{width:20px;opacity:1}to{width:0;opacity:0}}
+@media(prefers-reduced-motion:reduce){.agent-session-running .agent-run-ring{animation:none}.agent-session-running.is-success,.agent-session-running.is-incomplete{animation:none}}
