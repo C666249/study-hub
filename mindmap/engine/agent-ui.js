@@ -137,7 +137,61 @@ const rich=window.StudyHubAgentRich,traceUI=window.StudyHubAgentTrace;
 if(!rich||!traceUI)return;
 const jump=el('button','map-agent-jump','↓');jump.type='button';jump.setAttribute('aria-label','跳到最新消息');jump.hidden=true;panel.insertBefore(jump,shortcuts);
 function distance(){return log.scrollHeight-log.scrollTop-log.clientHeight}
-log.addEventListener('scroll',()=>{followLatest=distance()<22;jump.hidden=followLatest},{passive:true});
+// A real pointer owns an already-visible note control until its trusted click.
+// Don't let automatic following, focus scrolling or in-flight layout animation
+// relocate the target during the press. This never synthesizes a click or blocks
+// native pan: a drag/cancel releases the lease and hands scrolling back.
+let notePress=null;
+function endNotePress(resume=true){
+ const p=notePress;if(!p)return;notePress=null;clearTimeout(p.timer);cancelAnimationFrame(p.frame);
+ log.style.overflowAnchor=p.anchor;
+ for(const a of p.paused)if(a.playState==='paused')try{a.play()}catch(_){}
+ if(!resume||!p.button.isConnected||!opened)return;
+ if(p.deferredViewport)scheduleViewport();
+ if(p.deferredComposer)layoutComposer();
+ if(p.follow)scroll();else{followLatest=distance()<22;jump.hidden=followLatest}
+}
+function notePressStart(e){
+ if(e.button!==0||!e.isPrimary)return;
+ const button=e.target.closest?.('.sh-note-preview button:not(:disabled)');
+ if(!button||!log.contains(button))return;
+ endNotePress(false);
+ const r=button.getBoundingClientRect();if(!r.width||!r.height)return;
+ const p={id:e.pointerId,button,x:e.clientX,y:e.clientY,top:r.top,follow:followLatest,anchor:log.style.overflowAnchor,paused:[],frame:0,timer:0};notePress=p;
+ // Stop any smooth jump at its current position; disable scroll anchoring so
+ // late content reflow has just one scroll owner.
+ try{log.scrollTo({top:log.scrollTop,behavior:'instant'})}catch(_){log.scrollTop=log.scrollTop}log.style.overflowAnchor='none';
+ const candidates=new Set();
+ for(let n=button.parentElement;n&&n!==host.parentElement;n=n.parentElement)for(const a of n.getAnimations?.()||[])candidates.add(a);
+ for(const a of log.getAnimations?.({subtree:true})||[])candidates.add(a);
+ for(const a of candidates){
+  if(a.playState!=='running')continue;
+  const target=a.effect?.target;if(!target||target===button)continue;
+  const frames=a.effect?.getKeyframes?.()||[];
+  const geometry=frames.some(k=>Object.keys(k).some(name=>/^(?:height|minHeight|maxHeight|width|minWidth|maxWidth|padding.*|margin.*|top|bottom|left|right|flexBasis|gridTemplate.*)$/.test(name)||
+    (target.contains?.(button)&&/^(?:transform|translate|scale)$/.test(name))));
+  if(geometry){try{a.pause();p.paused.push(a)}catch(_){}}
+ }
+ const settle=()=>{
+  if(notePress!==p)return;
+  if(!button.isConnected||!opened){endNotePress(false);return;}
+  const delta=button.getBoundingClientRect().top-p.top;
+  if(Math.abs(delta)>.5)log.scrollTop+=delta;
+  p.frame=requestAnimationFrame(settle);
+ };
+ settle();
+}
+log.addEventListener('pointerdown',notePressStart,true);
+// Prevent the browser's implicit mouse focus scroll for an already pressed
+// button; keyboard users and programmatic/native clicks keep their own focus.
+log.addEventListener('mousedown',e=>{if(notePress?.button.contains(e.target))e.preventDefault()},true);
+window.addEventListener('pointermove',e=>{const p=notePress;if(p&&e.pointerId===p.id&&Math.hypot(e.clientX-p.x,e.clientY-p.y)>10){p.follow=false;followLatest=false;endNotePress()}},{capture:true,passive:true});
+window.addEventListener('pointercancel',e=>{if(notePress?.id===e.pointerId){notePress.follow=false;followLatest=false;endNotePress()}},true);
+window.addEventListener('pointerup',e=>{const p=notePress;if(p&&e.pointerId===p.id){p.timer=setTimeout(()=>{if(notePress===p)endNotePress()},320)}},true);
+window.addEventListener('click',e=>{const p=notePress;if(p&&p.button.contains(e.target)){clearTimeout(p.timer);p.timer=setTimeout(()=>{if(notePress===p)endNotePress()},0)}},true);
+window.addEventListener('blur',()=>endNotePress(false));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)endNotePress(false)});
+log.addEventListener('scroll',()=>{if(notePress)return;followLatest=distance()<22;jump.hidden=followLatest},{passive:true});
 jump.onclick=()=>{followLatest=true;log.scrollTo({top:log.scrollHeight,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 function storageGet(k){try{return localStorage.getItem(k)||''}catch(_){return ''}}
 function storageSet(k,v){if(v)localStorage.setItem(k,v);else localStorage.removeItem(k)}
@@ -305,6 +359,7 @@ function appendSavedReceipt(record,parent){
  (parent||log).append(notesUI.savedReceipt(record,openSavedNote));
 }
 function restoreSession(){
+ endNotePress(false);
  clearAttachment();clearQuote();retireNoteDraft();
  const session=currentSession();history=[];followLatest=true;log.replaceChildren();
  const receipts=receiptRows(session);
@@ -410,6 +465,26 @@ function hideHistory(immediate=false){
  const done=()=>{if(historySheet!==sheet)return;clearTimeout(sheet._retire);sheet._layer.remove();historySheet=null;historyClosing=false;head.inert=false;subtitle.inert=false;log.inert=false;form.inert=false;shortcuts.inert=false;modeRow.inert=false};
  if(immediate||matchMedia('(prefers-reduced-motion:reduce)').matches){done();return}
  sheet._retire=setTimeout(done,350);
+}
+// FMV-STATUS-001: a bounded, owner-scoped visual receipt, never a persisted
+// history field. Keep the title in the same row and collapse only the icon slot.
+function historyRunIndicator(run){
+ const indicator=el('span','agent-session-running');indicator.dataset.runId=run.owner.turnId;indicator.setAttribute('aria-label','正在生成');indicator.setAttribute('role','status');
+ indicator.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle class="agent-run-ring" cx="10" cy="10" r="7.2"/><path class="agent-run-check" pathLength="1" d="M5.5 10.2 8.6 13.3 14.8 6.8"/></svg>';
+ return indicator;
+}
+function retireHistoryIndicator(run,success){
+ const sheet=historySheet;if(!sheet||historyClosing)return;
+ for(const indicator of sheet.querySelectorAll('.agent-session-running')){
+  if(indicator.dataset.runId!==run.owner.turnId)continue;
+  const done=()=>{indicator.removeEventListener('animationend',finish);indicator.remove();};
+  const finish=e=>{if(e.target===indicator&&e.animationName==='agentRunSlotRetire')done()};
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){done();continue;}
+  indicator.setAttribute('aria-label',success?'生成完成':run.turn.state==='cancelled'?'生成已停止':'生成未完成');
+  indicator.classList.add(success?'is-success':'is-incomplete');indicator.addEventListener('animationend',finish);
+  // Backstop is local to the old DOM node: cannot retire the next run's slot.
+  setTimeout(done,success?830:340);
+ }
 }
 function showHistory(){
  selectionUI?.clear();
@@ -679,7 +754,7 @@ function showHistory(){
   if(!options.keepPinMotion)clearHistoryPinMotion();finishHistoryRename(true);const q=historyInput.value.trim(),hits=historyMatches(sessions,q);historyList.replaceChildren();historyClear.hidden=!q;historyCount.textContent=(storageWarning?'本机历史保存失败，请检查存储空间。':'')||(q?'找到 '+hits.length+' 个会话':'共 '+sessions.length+' 个会话');
   let i=0;for(const group of groupHistoryDates(hits)){const heading=document.createElement('div');heading.className='nexa-agent-history-date';heading.textContent=group.label;heading.setAttribute('role','heading');heading.setAttribute('aria-level','3');historyList.append(heading);
   for(const hit of group.hits){const s=hit.session,b=button('',()=>switchSession(s.id,q));b.className='nexa-agent-history-item agent-session-open';b.style.setProperty('--history-delay',animate?Math.min(i++*35,175)+'ms':'0ms');b.setAttribute('aria-current',String(s.id===sessionId));
-   const title=document.createElement('span');title.textContent=s.title;b.setAttribute('aria-label',(s.pinned?'已置顶：':'')+s.title);b.append(title);if(runningSession(s.id)){const status=el('small','agent-session-running','生成中');b.append(status);}
+   const title=el('span','agent-session-title',s.title),titleRow=el('span','agent-session-title-row');b.setAttribute('aria-label',(s.pinned?'已置顶：':'')+s.title);if(runningSession(s.id))titleRow.append(historyRunIndicator(activeRun));titleRow.append(title);b.append(titleRow);
    if(hit.snippet){const detail=document.createElement('span');detail.className='nexa-agent-history-snippet';detail.textContent=hit.snippet;b.append(detail);b.classList.add('has-snippet');}const item=document.createElement('div');item.className='nexa-history-wrap agent-session-row';item.dataset.sessionId=s.id;const line=document.createElement('div');line.className='nexa-history-line';line.dataset.current=String(s.id===sessionId);const more=button('',()=>historyActions(s,item));more.className='nexa-history-more agent-session-more';more.setAttribute('aria-label','管理会话 '+s.title);more.setAttribute('aria-expanded','false');more.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="1.65"/><circle cx="12" cy="12" r="1.65"/><circle cx="19" cy="12" r="1.65"/></svg>';line.append(b,more);if(s.pinned)line.prepend(makeHistoryPin(s,item));item.append(line);historyList.append(item);
   }}if(!hits.length){const empty=document.createElement('p');empty.textContent=q?'没有匹配的历史对话':'暂无历史对话';historyList.append(empty);}
   if(!animate)historyList.scrollTop=options.scrollTop??0;
@@ -741,6 +816,7 @@ function refresh(){provider.textContent=config().provider==='agnes'?'Agnes AI':'
 let viewportBase=0,viewportWidth=0,viewportFrame=0,viewportSettle=0;
 let nativeImeKnown=false,nativeImeMoving=false,nativeImeVisibleBottom=0,nativeImeActive=false,nativeImeWasVisible=false,nativeImeViewportOwned=false;
 function viewport(){
+ if(notePress){notePress.deferredViewport=true;return;}
  const vv=window.visualViewport;if(vv&&Math.abs(vv.scale-1)>.025&&!nativeImeKnown)return;
  const rect=host.getBoundingClientRect(),visible=vv?.height||innerHeight,offset=Math.max(0,vv?.offsetTop||0),width=innerWidth;
  if(!rect.height||!visible)return;
@@ -827,6 +903,7 @@ composerMeasure.setAttribute('aria-hidden','true');composerMeasure.tabIndex=-1;c
 document.body.append(composerMeasure);
 let composerLayout={height:48,editor:36,left:82,right:45},composerWidth=0;
 function layoutComposer(){
+ if(notePress){notePress.deferredComposer=true;return;}
  const width=capsule.clientWidth;if(width<100)return;
  composerWidth=width;
  const style=getComputedStyle(input),line=parseFloat(style.lineHeight)||20.72,pad=parseFloat(style.paddingTop)+parseFloat(style.paddingBottom);
@@ -1287,9 +1364,9 @@ function retractQuizHero(){
 }
 window.addEventListener('resize',()=>{settleInterruptedQuizHero();stopSessionWave()},{passive:true});
 quizHeroMotion.addEventListener?.('change',settleInterruptedQuizHero);
-function hide(fromRoute=false){if(!opened)return;finishHistoryDissolve();closePhotoSheet(true,true);clearAttachment();clearQuote();retireNoteDraft();stopSessionWave();pendingContext=null;window.StudyHubChatActions?.close();closeReader();opened=false;closeEffort(true);toggleShortcuts(false,true);hideHistory(true);dismissSettings();input.blur();panel.inert=true;retractQuizHero();launch.setAttribute('aria-expanded','false');if(!fromRoute)adapter?.onClose?.()}
+function hide(fromRoute=false){if(!opened)return;endNotePress(false);finishHistoryDissolve();closePhotoSheet(true,true);clearAttachment();clearQuote();retireNoteDraft();stopSessionWave();pendingContext=null;window.StudyHubChatActions?.close();closeReader();opened=false;closeEffort(true);toggleShortcuts(false,true);hideHistory(true);dismissSettings();input.blur();panel.inert=true;retractQuizHero();launch.setAttribute('aria-expanded','false');if(!fromRoute)adapter?.onClose?.()}
 function locate(id){if(!tools?.get(id))return false;const ref=makeRef(id);return openRef(ref)}
-function scroll(){if(followLatest){log.scrollTop=log.scrollHeight;jump.hidden=true}else jump.hidden=distance()<22}
+function scroll(){if(notePress)return;if(followLatest){log.scrollTop=log.scrollHeight;jump.hidden=true}else jump.hidden=distance()<22}
 function appendMessage(text,user,context){const b=el('div','map-agent-msg '+(user?'is-user':'is-ai'));if(user&&context)messageContexts.set(b,context);b.append(el('div','map-agent-copy',text));log.append(b);scroll();return b}
 function retireNoteDraft(){
  noteViewEpoch++;
@@ -1438,14 +1515,14 @@ async function submit(question,useAttachment=true){
    turn.noteProposal=true;
    attachOwnedNotePreview(reply,session,turn,noteSource,noteDraft,[...noteTurns.slice(-2),{question:question.slice(0,850),answer:''}]);
   }
-  turn.answer=out.answer;turn.state='done';markReply(reply,turn,session,session.turns.indexOf(turn));if(!persistOwnedRun(run))reply.append(el('p','agent-rich-note','本机历史保存失败，请检查存储空间。'));if(visible()){history.push({role:'user',content:(turn.context?.label?'【当时场景：'+turn.context.label+'】\n':'')+question+(quote?'\n【当时引用的 AI 文本资料】\n'+quote.text:'')},{role:'assistant',content:out.answer});history=history.slice(-8);scroll();}
+  turn.answer=out.answer;turn.state='done';markReply(reply,turn,session,session.turns.indexOf(turn));run.historySuccess=persistOwnedRun(run);if(!run.historySuccess)reply.append(el('p','agent-rich-note','本机历史保存失败，请检查存储空间。'));if(visible()){history.push({role:'user',content:(turn.context?.label?'【当时场景：'+turn.context.label+'】\n':'')+question+(quote?'\n【当时引用的 AI 文本资料】\n'+quote.text:'')},{role:'assistant',content:out.answer});history=history.slice(-8);scroll();}
   if(out.focus&&opened&&visible()&&scene?.id===owner.scene.id){const ok=openRef(makeRef(out.focus,owner.tools,owner.scene));if(!ok){reply.append(el('p','agent-rich-note','定位未成功，请点击引用重试。'))}}
  }catch(e){if(seq===generation){const partial=exportFormat?'':api.streamPreview(pendingText);pendingText=partial;paint(true);turn.answer=partial;turn.state=signal.aborted?'cancelled':'error';turn.failureMessage=signal.aborted?'已停止生成':'暂未完成：'+e.message;persistOwnedRun(run);trace.dispatch(signal.aborted?{type:'cancel'}:{type:'error',message:e.message});reply.append(el('p','agent-rich-note',turn.failureMessage));const retry=el('button','map-agent-ref','重新发送');retry.type='button';if(attachment)retry.textContent='不带附件重发';retry.onclick=()=>{if(busy||!ownsRun(run)||scene?.id!==owner.scene.id){nextRoundNotice('请在原题、原会话中等当前任务结束后重发');return;}if(quote){setQuote({text:quote.text,origin:quote});submit(question,true)}else submit(question,false)};reply.append(retry);if(visible())scroll()}}
  finally{clearTimeout(paintTimer);if(seq===generation)retireTurn(run)}
 
 }
 function retireTurn(run){
- if(activeRun!==run)return;activeRun=null;busy=false;paintMode();syncComposer();activeTrace=null;provider.disabled=false;settings.disabled=false;historyButton.disabled=false;controller=null;document.querySelectorAll('.agent-session-running').forEach(n=>n.remove());
+ if(activeRun!==run)return;activeRun=null;busy=false;paintMode();syncComposer();activeTrace=null;provider.disabled=false;settings.disabled=false;historyButton.disabled=false;controller=null;retireHistoryIndicator(run,run.historySuccess===true&&run.turn.state==='done'&&!run.controller.signal.aborted);
  if(pendingContext){const {next,nextTools,replace}=pendingContext;pendingContext=null;offerContext(next,nextTools,replace)}
 }
 function offerContext(next,nextTools,replace=false){

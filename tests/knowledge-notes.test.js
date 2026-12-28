@@ -25,7 +25,9 @@ test('native draft wire is bounded, uses named tool and refuses length/error or 
  const cfg={provider:'agnes',model:'agnes-3.0-flash',apiKey:'synthetic-regression',region:'china'};
  const selected={...client,request:(cfg,opts)=>client.request(cfg,{...opts,fetcher:async(url,init)=>{sent={url,body:JSON.parse(init.body)};return payload(toolMessage);}})};
  const result=await notes.draft(selected,cfg,source,[],new AbortController().signal);
- assert.deepEqual(result,args);
+ assert.deepEqual(result,{...args,pitfalls:[],bodyMarkdown:'**注意：** '+args.pitfalls[0]});
+ assert.deepEqual(sent.body.tools[0].function.parameters.required,['title','points']);
+ assert.equal(sent.body.tools[0].function.parameters.properties.pitfalls,undefined);
  assert.equal(sent.url,'https://api.agnes-ai.cn/v1/chat/completions');
  assert.equal(sent.body.stream,false); assert.equal(sent.body.tools.length,1);assert.equal(sent.body.tool_choice.function.name,notes.NAME);
  const incomplete={...client,request:(cfg,opts)=>client.request(cfg,{...opts,fetcher:async()=>new Response(JSON.stringify({choices:[{finish_reason:'length',message:toolMessage}]}))})};
@@ -53,7 +55,7 @@ test('class default proposes from a complete response without native tools or cl
    sent={url,body:JSON.parse(init.body),headers:init.headers};
    return new Response('data: '+JSON.stringify({choices:[{delta:{content:JSON.stringify({name:notes.NAME,arguments:args})}}]})+'\n\ndata: [DONE]\n\n',{headers:{'content-type':'text/event-stream'}});
  }})};
- assert.deepEqual(await notes.draft(fake,{provider:'agnes',model:'agnes-3.0-flash'},source,[]),args);
+ assert.deepEqual(await notes.draft(fake,{provider:'agnes',model:'agnes-3.0-flash'},source,[]),{...args,pitfalls:[],bodyMarkdown:'**注意：** '+args.pitfalls[0]});
  assert.equal(sent.body.tools,undefined);assert.equal(sent.headers.Authorization,undefined);assert.equal(sent.body.stream,true);
 });
 
@@ -129,4 +131,9 @@ test('precise reply quote is the only content supplied to the note draft, verifi
  assert.doesNotMatch(supplied[0].content,/其他题不应该混入/);
  assert.equal(JSON.parse(supplied.at(-1).content.split('【本轮精准引用的 AI 文本资料】\n')[1]).text,quote.text);
  assert.deepEqual(notes.prepare(source,args,[{question:'引用 AI 回答',answer:quote.text}],'ai').source,source);
+});
+
+test('new concise note protocol omits separate pitfalls and keeps legacy storage compatible',()=>{
+ const simple={title:'短笔记',points:['一条知识点']};assert.deepEqual(notes.normalize(simple),{...simple,pitfalls:[]});assert.deepEqual(notes.prepare(source,args,[],'manual').draft,args);
+ const prompt=notes.messagesFor(source,[],false,'整理')[0].content;assert.match(prompt,/直接作为知识点中的明确警语/);assert.doesNotMatch(prompt,/"pitfalls"/);
 });

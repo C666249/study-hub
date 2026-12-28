@@ -101,7 +101,7 @@ function paintDraft(content,draft,source,origin){
   else if(points.length)content.append(richItems(points));
   if(draft.bodyMarkdown)content.append(richNote(el('div','sh-note-rich'),draft.bodyMarkdown));
  }
- if(draft.pitfalls?.length)content.append(el('strong','sh-note-subhead','易混点 / 待核实'),richItems(draft.pitfalls));
+ // Legacy pitfalls remain in IndexedDB; this compact view has no separate section.
 }
 // A saved receipt links only to the actual verified IndexedDB ID. Failed or
 // legacy records without that identity can open the notebook list, never guess by title.
@@ -141,14 +141,14 @@ function preview({source,args,followUps=[],origin='ai',active=()=>true,onSaved=(
  const meta=el('div','sh-note-meta');meta.append(el('small','sh-note-draft-subject',source.subject+' · '+source.chapterTitle));
  const titleField=fieldText('input',args?.title,64);titleField.placeholder='给知识点起个标题';titleField.setAttribute('aria-label','笔记标题');
  const points=fieldText('textarea',args?.points.join('\n'),2165);points.placeholder='每行一个要点，支持 Markdown';
- const pitfalls=fieldText('textarea',args?.pitfalls.join('\n'),783);pitfalls.rows=2;pitfalls.placeholder='仅必要的易混点或待核实内容';
+ const legacyPitfalls=Array.isArray(args?.pitfalls)?args.pitfalls.slice():[];
  const format=markdownEditor(args?.bodyMarkdown);
  const content=el('div','sh-note-draft-content'),edits=el('details','sh-note-draft-edit'),editBody=el('div');
- editBody.append(field('知识点 · Markdown',points),field('易混点 / 待核实',pitfalls),format.group);
+ editBody.append(field('知识点 · Markdown',points),format.group);
  disclosure(edits,el('span','','编辑正文'),editBody,!args);
- const getDraft=()=>({title:titleField.value,points:bits(points.value),pitfalls:bits(pitfalls.value),bodyMarkdown:format.textarea.value});
- const paint=()=>{const value=getDraft();paintDraft(content,value,source,origin);content.hidden=!value.points.length&&!value.bodyMarkdown&&!value.pitfalls.length;};
- for(const editor of [points,pitfalls,format.textarea])editor.addEventListener('input',paint);
+ const getDraft=()=>({title:titleField.value,points:bits(points.value),pitfalls:legacyPitfalls,bodyMarkdown:format.textarea.value});
+ const paint=()=>{const value=getDraft();paintDraft(content,value,source,origin);content.hidden=!value.points.length&&!value.bodyMarkdown;};
+ for(const editor of [points,format.textarea])editor.addEventListener('input',paint);
  paint();
  const noteStatus=statusNode(),actions=el('div','sh-note-actions');
  let attempted=null;

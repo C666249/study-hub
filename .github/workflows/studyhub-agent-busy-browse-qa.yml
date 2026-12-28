@@ -1,7 +1,7 @@
 name: Study Hub active generation browsing QA
 on:
   push:
-    branches: ['fix/studyhub-agent-busy-browse','fix/studyhub-agent-busy-browse-merged']
+    branches: ['fix/studyhub-integrated-quote-notes', 'fix/studyhub-agent-busy-browse','fix/studyhub-agent-busy-browse-merged','fix/history-running-ring-note-minimal']
 permissions:
   contents: read
 jobs:
@@ -32,6 +32,7 @@ jobs:
           curl -L --retry 3 --fail --max-time 40 https://cdn.tailwindcss.com -o /tmp/tailwind.js
       - name: Real Chrome synthetic streaming and regression
         run: |
+          python tools/validate-note-press-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/busy-shot
           python tools/validate-busy-browsing-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/busy-shot
           python tools/validate-history-sidebar-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/busy-shot
           python tools/validate-history-jump-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/busy-shot
