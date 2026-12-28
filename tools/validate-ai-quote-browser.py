@@ -128,7 +128,13 @@ with sync_playwright() as pw:
   assert '不要收录' not in json.dumps(draft,ensure_ascii=False)
   assert 'question' not in draft['currentQuestion'] and 'answer' not in draft['currentQuestion']
   page.screenshot(path=str(out/f'{width}-quote-note.png'))
-  page.get_by_role('button',name='保存到知识笔记').click();page.locator('.sh-note-preview[data-note-saved="true"]').wait_for(state='visible')
+  page.evaluate("""()=>{window.noteClickTelemetry=[];for(const type of ['pointerdown','pointerup','click'])document.addEventListener(type,e=>{if(window.noteClickTelemetry.length>25)return;window.noteClickTelemetry.push({type,target:e.target?.closest?.('button')?.textContent||e.target?.tagName,x:e.clientX,y:e.clientY,prevented:e.defaultPrevented,scroll:document.querySelector('.map-agent-log')?.scrollTop})},true)}""")
+  page.get_by_role('button',name='保存到知识笔记').click()
+  try:page.locator('.sh-note-preview[data-note-saved="true"]').wait_for(state='visible')
+  except Exception:
+   print('NOTE RECEIPT DIAGNOSTIC',page.evaluate("""async()=>({events:window.noteClickTelemetry,status:Array.from(document.querySelectorAll('.sh-note-preview')).map(x=>({text:x.innerText,connected:x.isConnected,saved:x.dataset.noteSaved,rect:[x.getBoundingClientRect().x,x.getBoundingClientRect().y],buttons:Array.from(x.querySelectorAll('button')).map(b=>[b.textContent,b.disabled])})),active:JSON.parse(localStorage.getItem('studyhub_agent_workspace_v1')||'{}').active,busy:window.StudyHubMapAgentUI.isBusy(),notes:(await window.StudyHubKnowledgeNotes.list()).map(n=>({id:n.id,title:n.draft.title}))})"""),flush=True)
+   page.screenshot(path=str(out/f'{width}-note-receipt-timeout.png'))
+   raise
   notes=page.evaluate("window.StudyHubKnowledgeNotes.list()");assert notes[0]['source']['questionId']==cid and notes[0]['source']['subject']=='刑事诉讼法学' and notes[0]['followUps'][0]['answer']==selected
   assert page.evaluate("currentSubject")=='管理学'
   # Drag handle to lower edge and keep it there; our custom drag scrolls the real transcript.
