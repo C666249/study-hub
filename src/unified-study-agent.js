@@ -19,14 +19,30 @@ function questionRows(chapterId){
  if(!entry||(entry.s.bankSubject??entry.s.name)!==currentSubject)return [];
  return ALL_QUESTIONS.filter(q=>{const l=links()[q.id];return l?.subject===subject&&l.chapter===chapter}).slice(0,80).map(q=>({id:q.id,question:text(q.question).slice(0,350),node:links()[q.id].node}));
 }
-function noteQuestionSource(q){
+function noteQuestionSource(q,subject=currentSubject){
  if(!q||!window.StudyHubKnowledgeNotes)return null;
- const topic=currentSubject===criminalTopicData?.bankSubject?criminalTopicById.get(criminalQuestionTopic.get(q.id)):null;
+ const topic=subject===criminalTopicData?.bankSubject?criminalTopicById.get(criminalQuestionTopic.get(q.id)):
+  subject===window.StudyHubPublicSecurityChapters?.bankSubject?publicSecurityTopicById.get(publicSecurityQuestionTopic.get(q.id)):null;
  const link=links()[q.id],entry=link?knowledgeChapter(link.subject,link.chapter):null;
- const matched=entry&&(entry.s.bankSubject??entry.s.name)===currentSubject?entry:null;
- return window.StudyHubKnowledgeNotes.sourceFrom(q,{subject:currentSubject,
-  chapterId:topic?'criminal-topic-'+topic.id:(matched?matched.s.id+'/'+matched.c.id:''),
-  chapterTitle:topic?.label||matched?.c.title});
+ const matched=entry&&(entry.s.bankSubject??entry.s.name)===subject?entry:null;
+ return window.StudyHubKnowledgeNotes.sourceFrom(q,{subject,
+  chapterId:topic?(subject===criminalTopicData?.bankSubject?'criminal-topic-'+topic.id:topic.id):(matched?matched.s.id+'/'+matched.c.id:''),
+  chapterTitle:topic?.label||matched?.c.title,topicTitle:matched?link.title:''});
+}
+// Exact read-only lookup for an explicitly referenced history turn; no route,
+// practice index, active bank, or prior chat record is changed.
+async function resolveNoteSource(context){
+ if(!context||context.kind!=='quiz'||typeof context.subject!=='string'||typeof context.questionId!=='string')return null;
+ const subject=context.subject,id=context.questionId;
+ let bank;
+ if(subject===currentSubject)bank=ALL_QUESTIONS;
+ else if(SUBJECT_LIST.includes(subject)){
+  bank=await loadBuiltInQuestions(subject);
+  if(SUBJECT_DATA[subject])bank=SUBJECT_DATA[subject];
+  if(subject==='行测'){if(!personalFigureLoaded){try{await loadPersonalFigureBank()}catch(_){}}bank=mergePersonalFigureBank(bank);}
+ }else if(localBankCatalog.has(subject))bank=(await QuestionBank.get(localBankCatalog.get(subject).id))?.questions;
+ const q=Array.isArray(bank)?bank.find(q=>q.id===id):null;
+ return q?noteQuestionSource(q,subject):null;
 }
 function makeTools(chapter,scene,q){
  const base=api.createTools(chapter,()=>false),baseGet=base.get;
@@ -200,6 +216,6 @@ function openReference(ref){
  }
  return afterClose(()=>openKnowledgeMap(entry,{node:ref.id,title:ref.title}));
 }
-window.StudyHubAgentHost=Object.freeze({onClose,openReference,jumpQuestion,onLayerOpen,onLayerClose});
+window.StudyHubAgentHost=Object.freeze({onClose,openReference,jumpQuestion,resolveNoteSource,onLayerOpen,onLayerClose});
 window.StudyHubUnifiedAgent=Object.freeze({toggleQuiz,openMap,routeClosed,restoreParentLayer,restoreQuestionJump,isMapOpen:()=>modal==='agent-map'});
 })();

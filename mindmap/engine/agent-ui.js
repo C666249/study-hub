@@ -1240,8 +1240,8 @@ async function submit(question,useAttachment=true){
  const attachment=useAttachment&&selectedAttachment?.sceneId===scene?.id&&selectedAttachment.sessionId===sessionId?{kind:selectedAttachment.type==='image'?'图片识别转写':'文件文字',name:selectedAttachment.name,text:attachmentEditor.value.trim().slice(0,6000)}:null;
  if(useAttachment)clearAttachment();
  input.value='';input.style.height='auto';closeEffort(true);toggleShortcuts(false);followLatest=true;busy=true;paintMode();syncComposer();provider.disabled=true;settings.disabled=true;historyButton.disabled=true;controller=new AbortController();const signal=controller.signal,seq=++generation;
- const noteSource=tools.noteSource,notebookContext=scene?.id;
- const session=ensureSession(question),noteTurns=noteSource?notesAPI.scopedTurns(session.turns,notebookContext,noteSource.questionId):[];
+ let noteSource=tools.noteSource;const notebookContext=scene?.id;
+ const session=ensureSession(question),priorNoteTurns=session.turns.slice();let noteTurns=noteSource?notesAPI.scopedTurns(priorNoteTurns,notebookContext,noteSource.questionId):[];
  const turn={question,answer:'',references:[],state:'pending',context:sceneMeta()};session.turns.push(turn);session.updated=Date.now();saveSessions();const exportFormat=attachment?null:api.fileIntent(question),turnMode=responseMode,modeSpec=api.modeFor(turnMode);turn.mode=turnMode;
  const user=appendMessage(question,true,turn.context);if(attachment)user.prepend(el('small','agent-context-label','本轮附件 · '+attachment.name));if(turn.context?.label)user.prepend(el('small','agent-context-label',turn.context.label));const reply=appendMessage('',false),copy=reply.firstChild;
  const names={search_nodes:'检索知识点',read_nodes:'读取节点正文',compare_nodes:'比较分支',chapter_outline:'读取章节结构',focus_node:'验证定位目标'};
@@ -1271,6 +1271,13 @@ async function submit(question,useAttachment=true){
    // a separate, bounded request containing this question and its own turns.
    trace.dispatch({type:'tool.start',callId:'compose-note',name:'propose_knowledge_note',label:'整理本题的复习要点',argsPreview:''});
    try{
+    const previous=notesAPI.requestedContext(priorNoteTurns,notebookContext,question);
+    if(previous){
+     const resolved=await adapter?.resolveNoteSource?.(previous);
+     if(seq!==generation||signal.aborted)return;
+     if(!resolved)throw Error('此前的原题暂不可用，未生成可能归错题的笔记。可先跳转到原题重试');
+     noteSource=resolved;noteTurns=notesAPI.scopedTurns(priorNoteTurns,previous.id,previous.questionId);
+    }
     noteDraft=await notesAPI.draft(client,cfg,noteSource,noteTurns,signal,question,attachment);
     if(seq!==generation||signal.aborted)return;
     trace.dispatch({type:'tool.finish',callId:'compose-note',ok:true,resultPreview:'已生成草稿，等你确认保存'});

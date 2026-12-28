@@ -3568,6 +3568,7 @@ function knowledgeNoteDestinations(){
         bySubject.set(bankSubject??name,chapters.map(c=>({id:id+'/'+c.id,title:c.title})));
     }
     if(criminalTopicData?.bankSubject)bySubject.set(criminalTopicData.bankSubject,criminalChapters.map(c=>({id:'criminal-topic-'+c.id,title:c.label})));
+    if(window.StudyHubPublicSecurityChapters?.bankSubject)bySubject.set(window.StudyHubPublicSecurityChapters.bankSubject,publicSecurityChapters.map(c=>({id:c.id,title:c.label})));
     for(const name of [...SUBJECT_LIST,...localBankCatalog.keys()])if(!bySubject.has(name))bySubject.set(name,[]);
     return bySubject;
 }

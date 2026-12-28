@@ -173,7 +173,8 @@ async function probe({width,height,image,capture,dark}){
   if(body.messages[0].content.includes('你是 Study Hub 的复习编辑')){
    assert(body.tools===undefined,'class route used native tools');
    const supplied=JSON.parse(user);
-   const throughChat=supplied.request.includes('收到我的学习笔记');
+   const throughChat=supplied.request.includes('收到我的学习笔记')||supplied.request.includes('只保存那个总结');
+   if(supplied.request.includes('只保存那个总结')){assert(supplied.lengthPreference==='excerpt'&&supplied.focusExcerpt.includes('**级别**'),'summary scope not enforced in actual request');}
    if(throughChat)counter.naturalDraft++;else counter.shortcut++;
    assert(!JSON.stringify(supplied).includes('OTHER_SCENE_ONLY'),'older question leaked into scoped draft');
    assert(supplied.currentQuestion.questionId===qid&&supplied.currentQuestion.chapterTitle==='管辖','wrong tool source');
@@ -185,13 +186,13 @@ async function probe({width,height,image,capture,dark}){
    assert(packet.kind==='文件文字'&&packet.text==='手动校对的文件文字'&&packet.name==='synthetic.txt','uploaded something other than reviewed user text');
    assert(!body.messages.slice(0,-1).some(m=>m.content.includes('手动校对的文件文字')),'attachment escaped current request');
    result='已读附加的文字。';
-  }else if(user.includes('收到我的学习笔记')){
+  }else if(user.includes('收到我的学习笔记')||user.includes('只保存那个总结')){
    counter.natural++;assert(body.messages[0].content.includes('prepare_knowledge_note'),'natural note tool missing');
    assert(body.messages.some(m=>m.content.includes('OTHER_SCENE_ONLY')),'history continuity unexpectedly removed');
    result=JSON.stringify({tool_calls:[{name:'prepare_knowledge_note',arguments:{}}]});
   }else{
    assert(!body.messages.some(m=>m.content.includes('手动校对的文件文字')),'older attached text leaked into later question');
-   counter.regular++;result='普通答疑：这里比较级别与地域管辖。';
+   counter.regular++;result='普通答疑：这里比较级别与地域管辖。\n\n## 总结\n- **级别**：法院层级。\n- **地域**：地点。';
   }
   return new Response('data: '+JSON.stringify({choices:[{delta:{content:result}}]})+'\n\ndata: [DONE]\n\n',{headers:{'content-type':'text/event-stream'}});
  };
@@ -259,6 +260,7 @@ async function probe({width,height,image,capture,dark}){
  const card=await until(()=>find('.sh-note-preview'),'natural-language note proposal missing').catch(e=>{throw Error(e.message+': '+JSON.stringify(counter)+' '+testFailures.join('; ')+' '+find('.map-agent-log')?.textContent.slice(-500));});
  assert(counter.natural===1&&counter.naturalDraft===1&&(await StudyHubKnowledgeNotes.list()).length===0,'natural proposal saved without confirmation');
  assert(card.textContent.includes('管辖')&&card.textContent.includes('题库原解析'),'preview categorized incorrectly or lacks source');
+ assert(!card.querySelector('.sh-note-sources').open&&card.querySelector('.sh-note-draft-content .agent-rich-table')&&!card.querySelector('.sh-note-draft-edit').open,'draft not concise rich-first with source and editor collapsed');
  const td=card.querySelector('input');td.value='我自己的管辖笔记';
  const save=byText(card,'保存到知识笔记');save.click();save.click();
  await until(()=>card.dataset.noteSaved==='true','actual IndexedDB readback did not succeed');
@@ -271,6 +273,19 @@ async function probe({width,height,image,capture,dark}){
  chooseNote();
  const native=await until(()=>[...document.querySelectorAll('.sh-note-preview')].find(x=>x.querySelector('input')?.value==='个人模型笔记'),'private model native tool draft missing');
  byText(native,'取消').click();localStorage.removeItem('studyhub_agnes_key_cn');
+ find('.map-agent-close').click();await until(()=>!history.state?.modal&&!find('.map-agent-host.is-open'),'close for history summary failed');
+ startPractice({searchIds:oldId,startId:oldId});find('.quiz-c-ai').click();
+ await until(()=>find('.map-agent-host.is-open'),'historical-summary current question failed to open');
+ // The latest substantive answer came from qid, not the visible oldId.
+ send('只保存那个总结即可，其他都不保存');
+ const summaryCard=await until(()=>find('.sh-note-preview'),'historical summary draft not generated');
+ assert(summaryCard.querySelector('.sh-note-draft-content').textContent.includes('法院层级')&&summaryCard.querySelector('.sh-note-draft-content').textContent.includes('地点')&&!summaryCard.querySelector('.sh-note-draft-content').textContent.includes('例外'),'explicit summary included unrelated content');
+ assert(summaryCard.querySelector('.sh-note-sources').textContent.includes('级别管辖')&&questionList[currentQuestionIndex].id===oldId,'summary did not retain correct scope without navigating');
+ byText(summaryCard,'取消').click();
+ find('.map-agent-close').click();await until(()=>!history.state?.modal&&!find('.map-agent-host.is-open'),'close history summary failed');
+ startPractice({searchIds:qid,startId:qid});find('.quiz-c-ai').click();
+ await until(()=>find('.map-agent-host.is-open'),'restore original quiz failed');
+
  const qLabel=find('#quiz-index-label').textContent;
  let releaseSlow;
  const requests=counter.shortcut;
@@ -283,7 +298,25 @@ async function probe({width,height,image,capture,dark}){
  assert(!find('[data-note-pending]')&&!find('[data-note-preview]')&&(await StudyHubKnowledgeNotes.list()).length===1,'late result wrote or kept an obsolete pending draft');
  assert(find('#quiz-index-label').textContent===qLabel,'lost original quiz position');
  goBack();await until(()=>currentView==='home','could not return to the quiz home');
+ const psChapter=window.StudyHubPublicSecurityChapters.chapters.find(c=>c.label.includes('户政'))||window.StudyHubPublicSecurityChapters.chapters[0];
+ const legacySource=StudyHubKnowledgeNotes.sourceFrom({id:psChapter.questionIds[0],question:'合成原题',answer:'A',explanation:'合成原解析'},{subject:'治安管理学',chapterId:'unclassified',chapterTitle:'未分类'});
+ const legacy=StudyHubKnowledgeNotes.prepare(legacySource,{title:'存量治安笔记',points:['**证件**：短知识点'],pitfalls:[]},[],'ai');await StudyHubKnowledgeNotes.save(legacy);
  find('#hub-mine').click();byText(document,'知识笔记把答疑和图片整理成可复习的知识点').click();
+ const selectSubject=async subject=>{
+  const b=await until(()=>[...document.querySelectorAll('.sh-note-subject-tab')].find(t=>t.dataset.subject===subject),'missing subject tab');
+  b.click();await until(()=>b.getAttribute('aria-selected')==='true','tab failed to select');return b;
+ };
+ const psTab=await selectSubject('治安管理学');
+ const legacyRow=await until(()=>find('.sh-note-record'),'legacy note not displayed');
+ assert(legacyRow.textContent.includes('存量治安笔记')&&find('.sh-note-folder').textContent.includes(psChapter.label),'old uncategorized note did not project into verified chapter');
+ assert((await StudyHubKnowledgeNotes.read(legacy.id)).source.chapterId==='unclassified','read projection rewrote the old note');
+ assert(document.querySelectorAll('.sh-note-document').length===1&&getComputedStyle(legacyRow).backgroundColor==='rgba(0, 0, 0, 0)','notebook is not one continuous paper');
+ const indicator=find('.sh-note-subject-underline');
+ const previous=indicator.style.transform;const criminalTab=await selectSubject('刑事诉讼法学');
+ if(!reduce){await wait(70);assert(indicator.style.transform!==previous,'underline did not move');await wait(450);}
+ assert(indicator.style.width&&criminalTab.getAttribute('aria-selected')==='true','underline did not settle to selected subject');
+ const uploadGlyph=find('.sh-note-new-image');assert(uploadGlyph.querySelector('svg')&&uploadGlyph.textContent.trim()===''&&uploadGlyph.getAttribute('aria-label')==='从图片收录','image action must be one accessible icon');
+
  const book=await until(()=>find('.sh-notebook .sh-note-record'),'notebook route did not display saved note');
  function widthState(){
   const box=find('.sh-notebook').getBoundingClientRect();
@@ -296,7 +329,10 @@ async function probe({width,height,image,capture,dark}){
     throw Error(e.message+' '+JSON.stringify({...widthState(),overflow}));
   });
  assert(find('.sh-note-group').textContent.includes('刑事诉讼法学')&&find('.sh-note-folder').textContent.includes('管辖'),'grouping wrong');
- book.open=true;
+ const rowSummary=book.querySelector(':scope > summary');rowSummary.click();
+ if(!reduce){assert(book.querySelector('.sh-note-disclosure-shell').getAnimations().length>0,'no measured disclosure cascade');rowSummary.click();rowSummary.click();await wait(420);}
+ await until(()=>book.open&&!book.querySelector('.sh-note-disclosure-shell').inert,'disclosure did not settle');
+ assert(!book.querySelector('.sh-note-sources').open&&getComputedStyle(book.querySelector('.sh-note-sources .sh-note-source-body')).display!=='none','source detail default not closed');
  const rich=book.querySelector('.sh-note-rich table');
  assert(rich?.rows.length===2&&rich.textContent.includes('级别管辖')&&book.querySelector('.sh-note-rich mark')?.textContent==='法院层级','rich text or Markdown table did not render');
  const tableWrap=rich.closest('.agent-rich-table-scroll');
@@ -305,14 +341,16 @@ async function probe({width,height,image,capture,dark}){
  byText(book,'回到原题').click();await until(()=>currentView==='quiz','original question did not open');
  assert(questionList[currentQuestionIndex].id===qid,'reopened wrong quiz question');
  history.back();await until(()=>currentView==='notes'&&find('.sh-note-record'),'system back did not restore notes');
- const stored=(await StudyHubKnowledgeNotes.list())[0];
+ const stored=(await StudyHubKnowledgeNotes.list()).find(n=>n.draft.title==='我自己的管辖笔记');
  assert(stored.draft.title==='我自己的管辖笔记'&&stored.draft.bodyMarkdown===table&&stored.followUps.some(x=>x.question.includes('级别管辖')),'unexpected persisted draft or scope');
 
  const search=find('.sh-notebook [aria-label="搜索知识笔记"]');
  const searchWell=search.closest('.sh-note-well');
+ search.value='存量治安';search.dispatchEvent(new Event('input'));await until(()=>find('.sh-note-record')?.textContent.includes('存量治安笔记'),'cross-subject search did not reveal a match');
+ search.value='';search.dispatchEvent(new Event('input'));await selectSubject('刑事诉讼法学');
  assert(searchWell&&getComputedStyle(searchWell).backgroundImage.includes('gradient')&&getComputedStyle(search).borderTopWidth==='0px','search is not inside the borderless FMV well');
  await shot('02-notebook-search');
- search.focus({preventScroll:true});tap(byText(document,'从图片收录'));
+ search.focus({preventScroll:true});tap(find('.sh-note-new-image'));
  const editor=find('.sh-note-image-editor'),type=editor.querySelector('input[type=file]');
  assert(editor.getAttribute('role')==='dialog'&&getComputedStyle(type).display==='none'&&!editor.querySelector('select')&&find('.sh-notebook').inert,'image editor exposes native input or lacks a single custom sheet');
  assert(document.activeElement!==editor.querySelector('textarea'),'opening image workflow summoned the keyboard');
@@ -369,7 +407,7 @@ async function probe({width,height,image,capture,dark}){
  const photo=await until(async()=> (await StudyHubKnowledgeNotes.list()).find(n=>n.origin==='image'),'image note did not persist');
  assert(photo.source.chapterTitle==='管辖'&&photo.source.question.includes('〔已划掉〕')&&photo.draft.bodyMarkdown==='**图片笔记手写整理**'&&!photo.source.dataURL,'image source verification or text-only rule failed');
  await until(()=>!find('.sh-note-image-editor'),'image sheet did not dismiss after save');
- byText(document,'从图片收录').click();const next=find('.sh-note-image-editor');
+ find('.sh-note-new-image').click();const next=find('.sh-note-image-editor');
  next.querySelector('[aria-label="关闭图片收录"]').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
  await until(()=>!find('.sh-note-image-editor'),'Escape did not close image sheet');
 
@@ -443,7 +481,7 @@ async function main(){
    await send('Page.reload',{ignoreCache:true},sessionId);
    let survived=false;
    for(let i=0;i<120;i++){
-    const res=await send('Runtime.evaluate',{expression:`document.querySelectorAll('.sh-note-record').length === ${rsp.result.value.notes} && document.body.textContent.includes('我自己的管辖笔记') && !!document.querySelector('.sh-note-record .sh-note-rich table') && !document.querySelector('.sh-note-record script')`,returnByValue:true},sessionId);
+    const res=await send('Runtime.evaluate',{expression:`document.querySelectorAll('.sh-note-record').length === ${rsp.result.value.notes-1} && document.body.textContent.includes('我自己的管辖笔记') && !!document.querySelector('.sh-note-record .sh-note-rich table') && !document.querySelector('.sh-note-record script')`,returnByValue:true},sessionId);
     if(res.result.value){survived=true;break;}await new Promise(r=>setTimeout(r,35));
    }
    if(!survived)throw Error('Notes did not survive full page reload at width '+width);

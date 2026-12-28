@@ -80,3 +80,31 @@ test('attachment text is available only as explicitly supplied untrusted data, n
  assert.equal(JSON.parse(notes.messagesFor(source,[],true,question)[1].content).explicitAttachment,undefined);
  assert.deepEqual(JSON.parse(notes.messagesFor(source,[],true,question,attachment)[1].content).explicitAttachment,attachment);
 });
+
+
+test('concise notes respect the explicit summary scope and retain source separately',async()=>{
+ const lines='## 说明\n附加背景不可进入笔记。\n\n**总结：**\n- **10年**：16—25周岁。\n- **20年**：26—45周岁。';
+ assert.equal(notes.lengthIntent('只保存一点点，就那个总结即可，其他都不保存'),'excerpt');
+ assert.equal(notes.lengthIntent('简练点，几十字即可'),'brief');
+ assert.equal(notes.lengthIntent('详细讲解条件和例外，整理成笔记'),'detailed');
+ assert.equal(notes.lengthIntent('整理成笔记'),'auto');
+ const turns=[{question:'有效期怎么区分',answer:lines}];
+ const intent='只保存一点点，就那个总结即可，其他都不保存';
+ const request=JSON.parse(notes.messagesFor(source,turns,true,intent)[1].content);
+ assert.equal(request.lengthPreference,'excerpt');assert.match(request.focusExcerpt,/10年/);assert.doesNotMatch(request.focusExcerpt,/附加背景/);
+ const fake={canProposeKnowledgeNote:()=>true,request:async()=>({toolMessage})};
+ const newDraft=await notes.draft(fake,{model:'agnes-3.0-flash'},source,turns,undefined,intent);
+ assert.deepEqual(newDraft.points,['**10年**：16—25周岁。','**20年**：26—45周岁。']);
+ assert.deepEqual(newDraft.pitfalls,[]);
+ assert.equal(notes.prepare(source,newDraft,turns,'ai').source.question,source.question);
+ assert.match(notes.messagesFor(source,turns,true,'详细整理')[0].content,/条件和例外/);
+ assert.match(notes.messagesFor(source,turns,true,'简练整理')[0].content,/几十字/);
+});
+test('historical note selection uses stable recorded subject and question ID only when expressly referenced',()=>{
+ const previous={kind:'quiz',id:'quiz:管理学:mgmt-example',subject:'管理学',questionId:'mgmt-example',label:'管理学 · 第 18 题'};
+ const turns=[{state:'done',context:previous,question:'历史问题',answer:'总结'}];
+ assert.deepEqual(notes.requestedContext(turns,'quiz:行政法:current','只保存一点点，就那个总结即可，其他都不保存'),previous);
+ assert.equal(notes.requestedContext(turns,'quiz:行政法:current','这题整理成简练笔记'),null);
+ assert.equal(notes.requestedContext([{...turns[0],context:{label:previous.label}}],'quiz:行政法:current','只保存总结'),null);
+ assert.equal(notes.requestedContext(turns,previous.id,'只保存总结'),null);
+});
