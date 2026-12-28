@@ -461,6 +461,11 @@ html.hub-theme-wave::view-transition-new(root) { z-index:2; animation:hub-theme-
 .mock-start,.mock-resume{display:block;width:100%;min-height:43px;border-radius:12px;color:white;background:linear-gradient(115deg,#df596f,#e6a056);font-weight:700;font-size:13px;margin-top:9px;box-shadow:0 3px 11px #9e65532e}
 .mock-start:disabled{opacity:.44;box-shadow:none;cursor:not-allowed}
 .mock-resume{background:linear-gradient(115deg,#6496c6,#779ec1)}
+.mock-pending-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:9px;align-items:stretch}
+.mock-pending-actions .mock-resume{margin:0;min-width:0}
+.mock-abandon{min-height:43px;padding:0 12px;white-space:nowrap;border:0;border-radius:12px;background:#f9e9e8;color:#a23742;font-size:13px;font-weight:700;box-shadow:inset 0 1px 0 #ffffffbd}
+.hub-dark .mock-abandon{background:#493038;color:#ffb4ba;box-shadow:inset 0 1px 0 #ffffff15}
+.mock-abandon:focus-visible{outline:2px solid #397fe7;outline-offset:3px}
 .mock-history h3{padding-bottom:4px}
 .mock-history p,.mock-history time{font-size:12px;color:#718096}
 .mock-history ol{list-style:none;padding:0;margin:0}
@@ -921,14 +926,37 @@ html.quiz-answer-in-place{overflow-anchor:none}
 .quiz-meta-badges{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0;flex:1}
 .quiz-meta-actions{display:flex;align-items:center;gap:8px;flex-shrink:0;min-height:22px;position:relative}
 .quiz-wrong-count{min-width:24px;min-height:26px;display:inline-grid;place-items:center;padding:0 2px;border:0;background:none;color:#dc2626;font-size:14px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;cursor:pointer}
+.quiz-wrong-count[data-wrong-tone="0"]{color:var(--quiz-ok)}
+.quiz-wrong-count[data-wrong-tone="1"]{color:#5b7319}
+.quiz-wrong-count[data-wrong-tone="2"]{color:#8b6500}
+.quiz-wrong-count[data-wrong-tone="3"]{color:#a94e12}
 .hub-dark .quiz-wrong-count{color:#ff7676}
-.quiz-wrong-count.is-zero{color:var(--quiz-ok)}
+.hub-dark .quiz-wrong-count[data-wrong-tone="0"]{color:var(--quiz-ok)}
+.hub-dark .quiz-wrong-count[data-wrong-tone="1"]{color:#b8d574}
+.hub-dark .quiz-wrong-count[data-wrong-tone="2"]{color:#e8c865}
+.hub-dark .quiz-wrong-count[data-wrong-tone="3"]{color:#f7af69}
 .quiz-wrong-reel{display:inline-flex;align-items:center;line-height:1.2}
 .quiz-wrong-digit{display:inline-block;height:1.2em;min-width:1ch;overflow:hidden;text-align:center;vertical-align:middle}
 .quiz-wrong-digit-track{position:relative;display:block;height:100%;line-height:1.2}
 .quiz-wrong-digit-track[data-previous]{animation:quizWrongDigitRoll 150ms cubic-bezier(.42,0,.58,1) both}
 .quiz-wrong-digit-track[data-previous]::before{content:attr(data-previous);position:absolute;inset:auto 0 100%;line-height:1.2}
-.quiz-wrong-digit-track[data-previous="0"].was-zero::before{color:var(--quiz-ok)}
+/* Clip ink to the actual glyph, never the hit region or moving track. The old
+   digit keeps its former colour while the new one scrolls into the reel. */
+.quiz-wrong-ink,.quiz-wrong-digit-track::before{--ink-a:#b92236;--ink-b:#ce313e;color:var(--ink-a)}
+.quiz-wrong-ink[data-tone="0"],.quiz-wrong-digit-track[data-previous-tone="0"]::before{--ink-a:#087d55;--ink-b:#267d46}
+.quiz-wrong-ink[data-tone="1"],.quiz-wrong-digit-track[data-previous-tone="1"]::before{--ink-a:#087d55;--ink-b:#8a6907}
+.quiz-wrong-ink[data-tone="2"],.quiz-wrong-digit-track[data-previous-tone="2"]::before{--ink-a:#8a6907;--ink-b:#9d7006}
+.quiz-wrong-ink[data-tone="3"],.quiz-wrong-digit-track[data-previous-tone="3"]::before{--ink-a:#956300;--ink-b:#b54414}
+.hub-dark .quiz-wrong-ink,.hub-dark .quiz-wrong-digit-track::before{--ink-a:#ff7778;--ink-b:#ffa3a4}
+.hub-dark .quiz-wrong-ink[data-tone="0"],.hub-dark .quiz-wrong-digit-track[data-previous-tone="0"]::before{--ink-a:#91daba;--ink-b:#b0df93}
+.hub-dark .quiz-wrong-ink[data-tone="1"],.hub-dark .quiz-wrong-digit-track[data-previous-tone="1"]::before{--ink-a:#91daba;--ink-b:#edcc68}
+.hub-dark .quiz-wrong-ink[data-tone="2"],.hub-dark .quiz-wrong-digit-track[data-previous-tone="2"]::before{--ink-a:#e4ce76;--ink-b:#ffbe54}
+.hub-dark .quiz-wrong-ink[data-tone="3"],.hub-dark .quiz-wrong-digit-track[data-previous-tone="3"]::before{--ink-a:#ffcd6a;--ink-b:#ff8d53}
+@supports ((background-clip:text) or (-webkit-background-clip:text)){
+ .quiz-wrong-ink,.quiz-wrong-digit-track[data-previous]::before{background-image:linear-gradient(135deg,var(--ink-a) 8%,var(--ink-b) 94%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+}
+@media(forced-colors:active){.quiz-wrong-ink,.quiz-wrong-digit-track[data-previous]::before{background:none;-webkit-text-fill-color:ButtonText;color:ButtonText}}
+
 @keyframes quizWrongDigitRoll{from{transform:translateY(100%)}to{transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.quiz-wrong-digit-track[data-previous]{animation:none}}
 
@@ -1228,18 +1256,20 @@ function reconcileUnpublishedPlatformAttempts(){
 function wrongAttemptCount(qid){const n=readStudyMap(wrongAttemptKey())[qid];return Number.isSafeInteger(n)&&n>0?n:0;}
 // FMV-NUM-COUNTER-001: preserve each decimal place in a clipped reel.
 // Only a newly recorded mistake rolls; restored questions show the stored total immediately.
+function wrongCountTone(count){return Math.max(0,Math.min(4,count));}
 function wrongCountReelMarkup(count, previous=count){
     const next=String(count),old=String(previous).padStart(next.length,' ');
     return '<span class="quiz-wrong-reel" aria-hidden="true">'+Array.from(next,(digit,i)=>{
         const before=old[i];
         const rolling=previous<count&&before!==digit;
-        const attr=rolling?' data-previous="'+before+'"':'';
-        return '<span class="quiz-wrong-digit"><span class="quiz-wrong-digit-track'+(rolling&&previous===0?' was-zero':'')+'"'+attr+'>'+digit+'</span></span>';
+        const attr=rolling?' data-previous="'+before+'" data-previous-tone="'+wrongCountTone(previous)+'"':'';
+        return '<span class="quiz-wrong-digit"><span class="quiz-wrong-digit-track"'+attr+'><span class="quiz-wrong-ink" data-tone="'+wrongCountTone(count)+'">'+digit+'</span></span></span>';
     }).join('')+'</span>';
 }
 function rollWrongCount(previous,count){
     const button=document.getElementById('quiz-wrong-count');
     if(!button||previous>=count||hubMotionReduced.matches||document.hidden)return;
+    button.dataset.wrongTone=String(wrongCountTone(count));
     button.innerHTML=wrongCountReelMarkup(count,previous);
 }
 
@@ -2733,7 +2763,7 @@ function renderMockPane(open){
         '<label class="mock-setting-box mock-count-box" for="mock-exam-count"><span class="mock-setting-label">题数</span><input type="text" id="mock-exam-count" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" aria-describedby="mock-exam-status" data-max="'+pool.length+'" value="'+escapeContentHtml(draft.count)+'" onfocus="beginMockCountEdit(this)" onclick="finishMockCountFirstTap(this)" oninput="updateMockCount(this)" onkeydown="if(mockCountEdit?.input===this)mockCountEdit.firstTap=false;if(event.key===\'Enter\'){event.preventDefault();this.blur()}" aria-label="题数" aria-invalid="'+(!allowed)+'"></label></div>'+
         mockScopePanelMarkup(base,rows,draft,scopeOpen)+
         '<div class="mock-config-block">'+
-        (pending?'<button type="button" class="mock-resume" onclick="resumeMockExam()">继续上次模拟 · '+done+'/'+pending.length+' 题</button><p class="mock-hint">继续原题序；完成后才能开始下一轮。</p>':invalidActive?'<p class="mock-hint" role="status">上轮题库已变更，无法继续原题序，旧成绩不受影响。</p>':'')+
+        '<div id="mock-active-round">'+(pending?'<div class="mock-pending-actions"><button type="button" class="mock-resume" onclick="resumeMockExam()">继续上次模拟 · '+done+'/'+pending.length+' 题</button><button type="button" class="mock-abandon" onclick="openMockAbandon()">放弃本轮</button></div><p class="mock-hint">可继续原题序，或放弃本轮后开始新模拟。</p>':invalidActive?'<p class="mock-hint" role="status">上轮题库已变更，无法继续原题序，旧成绩不受影响。</p>':'')+'</div>'+
         '<button type="button" id="mock-exam-start" class="mock-start" onclick="startExam()" '+(allowed&&!pending?'':'disabled')+'>开始模拟考试</button><p id="mock-exam-status" class="mock-hint" role="status"></p></div>'+mockHistoryMarkup(data)+'</div></div>';
 }
 function syncMockControls(){
@@ -2998,6 +3028,48 @@ function resumeMockExam(){
     const active=mockData().active,questions=mockRoundPending(active);
     if(questions)launchMockRound(active,questions);
 }
+// Abandon only the captured, unfinished mock. Never touch practice records,
+// completed history, cumulative mistakes or another subject's random round.
+let mockAbandonDialog=null;
+function dismissMockAbandon(){
+    const d=mockAbandonDialog;mockAbandonDialog=null;
+    if(!d)return;if(d.open)d.close();d.remove();
+}
+function closeMockAbandon(){dismissMockAbandon();closeRouteOverlay('mock-abandon');}
+function abandonMockRound(subject,identity,invokingRoute){
+    if(currentView!=='home'||requestedSubject||currentSubject!==subject||routeId!==invokingRoute)return false;
+    const data=mockData();
+    if(data.active?.id!==identity||!mockRoundPending(data.active))return false;
+    data.active=null;
+    try{saveMockData(data);}catch(_){return false;}
+    // Keep the edited scope/count and not-yet-started configuration on screen.
+    const activeArea=document.getElementById('mock-active-round');if(activeArea)activeArea.replaceChildren();
+    syncMockControls();
+    const status=document.getElementById('mock-exam-status');
+    if(status)status.textContent='已放弃本轮，可以开始新模拟。';
+    return true;
+}
+function openMockAbandon(){
+    if(currentView!=='home'||requestedSubject||mockAbandonDialog||history.state?.modal)return;
+    const subject=currentSubject,invokingRoute=routeId,data=mockData(),active=data.active,questions=mockRoundPending(active);
+    if(!questions)return;
+    const answered=questions.filter(q=>active.answers[q.id]).length;
+    const apply=()=>abandonMockRound(subject,active.id,invokingRoute);
+    if(!answered){if(!apply()){const status=document.getElementById('mock-exam-status');if(status)status.textContent='暂时无法放弃，请重试。';}return;}
+    const d=document.createElement('dialog');mockAbandonDialog=d;
+    d.className='subject-reset-dialog';d.id='mock-abandon-dialog';
+    d.setAttribute('aria-labelledby','mock-abandon-title');d.setAttribute('aria-describedby','mock-abandon-description');
+    d.innerHTML='<h2 id="mock-abandon-title">放弃这轮模拟？</h2><p id="mock-abandon-description">本轮已答 <strong>'+answered+' / '+questions.length+' 题</strong>。放弃后不计入最近五次模拟记录；累计错题次数、原有学习进度、收藏和笔记均保留。</p><div class="reset-actions"><button type="button" data-reset-cancel autofocus>继续保留</button><button type="button" data-reset-confirm>放弃本轮</button></div>';
+    d.querySelector('[data-reset-cancel]').onclick=closeMockAbandon;
+    d.querySelector('[data-reset-confirm]').onclick=()=>{
+        if(mockAbandonDialog!==d)return;
+        if(apply())closeMockAbandon();
+        else d.querySelector('#mock-abandon-description').textContent='暂时无法放弃，记录未改变，请取消后重试。';
+    };
+    d.addEventListener('cancel',e=>{e.preventDefault();closeMockAbandon();});
+    d.addEventListener('click',e=>{if(e.target===d){const b=d.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)closeMockAbandon();}});
+    document.body.append(d);try{d.showModal();openRouteOverlay('mock-abandon');}catch(_){dismissMockAbandon();}
+}
 function startExam(){
     if(requestedSubject||currentView!=='home')return;
     const draft=mockDraft(),pool=mockScopePool(draft),data=mockData();
@@ -3153,6 +3225,13 @@ function restoreRoute(s){
                 localStorage.setItem("studyhub_last_subject",currentSubject);
             }
             ({view:currentView,questionList,userAnswers,currentQuestionIndex,currentHomework,currentType,currentTag,currentShuffleMode,currentWrongOnlyMode,currentFavoritesOnlyMode,currentFavReviewMode,currentRedoSession,currentIndependentDrill,isExamMode,currentMockSession,sessionWrongIds,currentMultipleSelections,searchQuery,savedScrollY}=snap);
+            // A stale browser-forward entry must never resurrect an abandoned
+            // mock as a generic practice session or allow a second submission.
+            if(currentMockSession&&mockData().active?.id!==currentMockSession.id){
+                currentView='home';isExamMode=false;currentMockSession=null;currentIndependentDrill=false;currentRedoSession=null;
+                questionList=[];userAnswers={};currentMultipleSelections={};currentQuestionIndex=0;sessionWrongIds=[];
+                history.replaceState(routeState(),'',location.pathname+location.search+'#practice');
+            }
             collapsedSections=new Set(snap.collapsed||['kp-section']);
             if(currentView==='home')savedScrollY=snap.scroll;
         }else currentView=s.view;
@@ -3166,6 +3245,7 @@ function clearRouteOverlays(instant=false){
     dismissQuizDisputeToast();
     dismissWrongHistory();
     dismissSubjectReset();
+    dismissMockAbandon();
     window.StudyHubKnowledgeNotesView?.dismissImport?.(instant);
     window.StudyHubUnifiedAgent?.routeClosed();
     dismissPersonalFigurePicker(instant);
@@ -4845,7 +4925,7 @@ function renderQuiz() {
                     <span class="px-2 py-0.5 ${tc.bg} ${tc.text} rounded-full text-xs font-bold">${typeLabels[q.type]||q.type}</span>
                     ${displayTags.map(t => '<span class="px-2 py-0.5 bg-red-50 text-red-400 rounded-full text-xs">'+escapeContentHtml(t)+'</span>').join('')}
                 </div><div class="quiz-meta-actions">
-                    <button type="button" id="quiz-wrong-count" class="quiz-wrong-count${wrongCount===0?' is-zero':''}" title="查看历史错误选择" aria-label="累计答错 ${wrongCount} 次，查看历史错误选择" aria-expanded="false" aria-controls="quiz-wrong-history" onclick="toggleWrongHistory(this)">${wrongCountReelMarkup(wrongCount)}</button>
+                    <button type="button" id="quiz-wrong-count" class="quiz-wrong-count" data-wrong-tone="${wrongCountTone(wrongCount)}" title="查看历史错误选择" aria-label="累计答错 ${wrongCount} 次，查看历史错误选择" aria-expanded="false" aria-controls="quiz-wrong-history" onclick="toggleWrongHistory(this)">${wrongCountReelMarkup(wrongCount)}</button>
                     <button type="button" id="quiz-favorite-button" aria-pressed="${isFav}" aria-label="${isFav?'取消收藏':'收藏'}" onclick="toggleFavorite('${escapeContentHtml(q.id)}')" class="${isFav?'text-amber-500':'text-gray-400'}"><span aria-hidden="true">⭐</span>收藏</button>
                 </div></div>
 

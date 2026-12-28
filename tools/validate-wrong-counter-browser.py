@@ -25,12 +25,12 @@ with sync_playwright() as pw:
   page.wait_for_selector('#quiz-screen')
   q=page.evaluate("questionList[0]")
   n=page.locator('#quiz-wrong-count')
-  assert n.inner_text()=='0' and n.evaluate("e=>getComputedStyle(e).color")=='rgb(8, 125, 85)'
+  assert n.inner_text()=='0' and n.get_attribute('data-wrong-tone')=='0'
   assert n.locator('[data-previous]').count()==0
   page.evaluate("""()=>{window.rollEvidence=[];const old=rollWrongCount;rollWrongCount=function(a,b){old(a,b);const tracks=[...document.querySelectorAll('#quiz-wrong-count [data-previous]')];window.rollEvidence.push(tracks.map(t=>({old:t.dataset.previous,next:t.textContent,duration:getComputedStyle(t).animationDuration,easing:getComputedStyle(t).animationTimingFunction,animations:t.getAnimations().length})));}}""")
   wrong=next(i for i,x in enumerate(q['options']) if chr(65+i)!=q['answer'])
   page.locator('.option-btn').nth(wrong).click()
-  assert n.inner_text()=='1' and n.evaluate("e=>getComputedStyle(e).color")=='rgb(220, 38, 38)'
+  assert n.inner_text()=='1' and n.get_attribute('data-wrong-tone')=='1'
   observed=page.evaluate('rollEvidence[0]')
   if reduced=='reduce':assert observed==[]
   else:
@@ -54,7 +54,23 @@ with sync_playwright() as pw:
   assert n.get_attribute('aria-label').startswith('累计答错 10 次')
   page.wait_for_timeout(180)
   page.evaluate('()=>{render()}');assert n.text_content()=='10' and n.locator('[data-previous]').count()==0
-  print(f'{width}px {reduced}: 0 green → 1 red; 9→10 two reels, 150ms ease-in-out; history, restore and reduced motion passed',flush=True)
+  # Every displayed tier clips a distinct two-tone gradient to the digit,
+  # including two-theme fallbacks and >4 saturation; count stays unchanged.
+  colors=[]
+  for dark in (False,True):
+   page.evaluate("d=>{currentTheme=d?'dark':'ice';render()}",dark)
+   gradients=[]
+   for count in range(6):
+    page.evaluate("n=>{const q=questionList[currentQuestionIndex],c=readStudyMap(wrongAttemptKey());c[q.id]=n;localStorage.setItem(wrongAttemptKey(),JSON.stringify(c));render()}",count)
+    ink=n.locator('.quiz-wrong-ink')
+    assert n.inner_text()==str(count) and n.get_attribute('data-wrong-tone')==str(min(4,count))
+    g=ink.evaluate("e=>{const s=getComputedStyle(e);return [s.backgroundImage,s.backgroundClip,s.webkitTextFillColor]}")
+    assert 'linear-gradient' in g[0] and g[1]=='text' and g[2]=='rgba(0, 0, 0, 0)',g
+    gradients.append(g[0]);assert n.locator('[data-previous]').count()==0
+   assert len(set(gradients[:5]))==5 and gradients[4]==gradients[5],gradients
+   colors.append(gradients)
+  assert colors[0]!=colors[1]
+  print(f'{width}px {reduced}: 0 green → 1 green-yellow; 9→10 two reels, 150ms ease-in-out; history, restore and reduced motion passed',flush=True)
   page.close()
  browser.close()
 

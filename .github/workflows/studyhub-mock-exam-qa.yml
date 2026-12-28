@@ -1,7 +1,7 @@
 name: Study Hub mock exam browser QA
 on:
   push:
-    branches: ['fix/studyhub-mock-exam','fix/studyhub-mock-compact','fix/studyhub-mock-polish','fix/studyhub-mock-ime']
+    branches: ['fix/studyhub-mock-exam','fix/studyhub-mock-compact','fix/studyhub-mock-polish','fix/studyhub-mock-ime','fix/studyhub-mock-abandon']
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,6 +27,8 @@ jobs:
           if ! fc-list :lang=zh | grep -q .; then sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk || true; fi
           curl -L --retry 3 --fail https://cdn.tailwindcss.com -o /tmp/tailwind.js
           python tools/validate-mock-exam-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/mock-shot
+          python tools/validate-mock-abandon-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/mock-shot
+          python tools/validate-wrong-counter-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js
       - uses: actions/upload-artifact@v4
         if: always()
         with:
