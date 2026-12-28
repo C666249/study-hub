@@ -15,6 +15,8 @@ mgmt=json.loads((root/'v1.2/data/管理学.json').read_text());crime=json.loads(
 first='预备内容不要收录。\n\n**级别管辖**：法院层级。\n\n地域管辖：案件地点。\n\n此段不要收录。'
 turns=[{'id':'original-reply','question':'历史刑诉题','answer':first,'state':'done','context':{'kind':'quiz','label':'刑事诉讼法学 · 历史题','id':'quiz:刑事诉讼法学:'+cid,'questionId':cid,'subject':'刑事诉讼法学'}},{'id':'second-reply','question':'普通管理题','answer':'管理学回复：此处不应串入引用。','state':'done','context':{'kind':'quiz','label':'管理学 · 历史题','id':'quiz:管理学:'+mid,'questionId':mid,'subject':'管理学'}}]
 turns.append({'id':'long-reply','question':'长文滚动测试','answer':'\n\n'.join(f'滚动段落 {i:02d}：用于测试手柄跨越视口滚动边缘且不进入另一条回复。' for i in range(1,30)),'state':'done','context':turns[0]['context']})
+turns.append({'id':'legacy-note-explicit','question':'旧笔记有记录ID','answer':'历史笔记回执有 ID','state':'done','context':turns[0]['context'],'noteProposal':True,'savedNoteId':'fixture-legacy-note-id'})
+turns.append({'id':'legacy-note-list','question':'旧笔记没有记录ID','answer':'历史笔记回执无 ID','state':'done','context':turns[0]['context'],'noteProposal':True})
 seed={'version':1,'active':'fixture','importedLegacy':True,'sessions':[{'id':'fixture','title':'精准引用测试','updated':int(time.time()*1000),'turns':turns}]}
 with sync_playwright() as pw:
  browser=pw.chromium.launch(executable_path=args.chrome,headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
@@ -154,6 +156,57 @@ with sync_playwright() as pw:
   for handle in page.locator('.agent-text-selection-handle:visible').all():
    hb=handle.bounding_box();assert hb['y']+hb['height']<=bounds['y']+bounds['height']+1,(hb,bounds)
   page.locator('.map-agent-input').click();page.locator('.agent-text-selection-layer').wait_for(state='hidden')
+  # Saved-note receipt is an actual route to the exact verified IndexedDB record.
+  target_id=notes[0]['id']
+  page.evaluate("""async()=>{const [n]=await StudyHubKnowledgeNotes.list();const decoy=StudyHubKnowledgeNotes.prepare(n.source,{title:'同一道题的另一则笔记',points:['不得错定位到我'],pitfalls:[]},[],'ai');decoy.id='fixture-legacy-note-id';await StudyHubKnowledgeNotes.save(decoy)}""")
+  def quizstate():
+   return page.evaluate("""()=>({subject:currentSubject,question:questionList[currentQuestionIndex]?.id,index:currentQuestionIndex,ids:questionList.map(q=>q.id),answers:userAnswers,choices:currentMultipleSelections,redo:currentRedoSession,mock:currentMockSession,loc:localStorage.getItem('studyhub_location_v1')})""")
+  original=quizstate()
+  composer_input.fill('原聊天未发送的草稿');composer_input.blur()
+  receipt=page.locator('.sh-note-preview[data-note-saved][data-note-id="'+target_id+'"]')
+  receipt.scroll_into_view_if_needed();page.screenshot(path=str(out/f'{width}-saved-link.png'))
+  receipt.get_by_role('link',name='查看知识笔记').tap()
+  page.wait_for_function("currentView==='notes'&&!StudyHubMapAgentUI.isOpen()")
+  def locate_note(note_id):
+   record=page.locator('.sh-note-record[data-note-id="'+note_id+'"]')
+   record.wait_for(state='visible')
+   assert record.evaluate("e=>e.open&&e.dataset.noteLocated==='true'&&[...function*(x){while(x=x.parentElement){if(x.tagName==='DETAILS')yield x}}(e)].every(d=>d.open)")
+   assert page.locator('.sh-note-subject-tab[aria-selected="true"]').get_attribute('data-subject')=='刑事诉讼法学'
+   sb=record.locator('summary').first.bounding_box();assert sb['y']+sb['height']>0 and sb['y']<844,sb
+   return record
+  locate_note(target_id)
+  assert page.locator('.sh-note-record[data-note-id="fixture-legacy-note-id"]').get_attribute('data-note-located') is None
+  assert page.evaluate("localStorage.getItem('studyhub_location_v1')")==original['loc']
+  page.screenshot(path=str(out/f'{width}-exact-note-destination.png'))
+  page.get_by_role('button',name='返回答疑').tap();page.wait_for_function("currentView==='quiz'&&StudyHubMapAgentUI.isOpen()&&history.state.modal==='ai'")
+  page.wait_for_timeout(550);assert quizstate()==original and composer_input.input_value()=='原聊天未发送的草稿'
+  # Saved receipt is persisted: reload at original durable quiz and reopen the same chat.
+  page.get_by_role('button',name='关闭助手').tap();page.wait_for_function("!StudyHubMapAgentUI.isOpen()&&!history.state.modal")
+  page.reload(wait_until='domcontentloaded');page.wait_for_function("currentView==='quiz'&&!requestedSubject")
+  page.locator('#quiz-c-dock .quiz-c-ai').tap();page.wait_for_function("StudyHubMapAgentUI.isOpen()")
+  page.wait_for_timeout(550)
+  receipt=page.locator('.sh-note-preview[data-note-saved][data-note-id="'+target_id+'"]')
+  receipt.get_by_role('link',name='查看知识笔记').tap();page.wait_for_function("currentView==='notes'")
+  locate_note(target_id);page.go_back();page.wait_for_function("currentView==='quiz'&&StudyHubMapAgentUI.isOpen()")
+  page.wait_for_timeout(550);assert quizstate()==original
+  # Historical card with an explicit recorded ID resolves exactly; no-ID history opens list safely.
+  legacy=page.locator('.map-agent-msg.is-ai').filter(has_text='历史笔记回执有 ID')
+  legacy.get_by_role('link',name='查看知识笔记').tap();page.wait_for_function("currentView==='notes'");locate_note('fixture-legacy-note-id')
+  page.go_back();page.wait_for_function("currentView==='quiz'&&StudyHubMapAgentUI.isOpen()");page.wait_for_timeout(550)
+  legacy_missing=page.locator('.map-agent-msg.is-ai').filter(has_text='历史笔记回执无 ID')
+  legacy_missing.get_by_role('link',name='查看知识笔记').tap();page.wait_for_function("currentView==='notes'")
+  page.get_by_text('这条历史记录未关联具体笔记，已打开知识笔记列表。').wait_for()
+  page.go_back();page.wait_for_function("currentView==='quiz'&&StudyHubMapAgentUI.isOpen()");page.wait_for_timeout(550)
+  # Deleting a note does not turn its historical receipt into a stale/jumbled target.
+  receipt.get_by_role('link',name='查看知识笔记').tap();page.wait_for_function("currentView==='notes'");record=locate_note(target_id)
+  record.get_by_role('button',name='删除笔记').tap();record.get_by_role('button',name='确认删除').tap()
+  page.wait_for_function("StudyHubKnowledgeNotes.read("+json.dumps(target_id)+").then(n=>!n)")
+  page.go_back();page.wait_for_function("currentView==='quiz'&&StudyHubMapAgentUI.isOpen()");page.wait_for_timeout(550)
+  receipt.get_by_role('link',name='查看知识笔记').tap();page.wait_for_function("currentView==='notes'")
+  page.get_by_text('这则笔记可能已删除或暂不可用，已打开知识笔记列表。').wait_for()
+  assert not page.locator('.sh-note-record[data-note-located="true"]').count()
+  page.go_back();page.wait_for_function("currentView==='quiz'&&StudyHubMapAgentUI.isOpen()");page.wait_for_timeout(550);assert quizstate()==original
+  print(f'{width}px exact saved-ID link, same-question decoy, history reload, legacy ID/list, deleted target and return PASS',flush=True)
   # User action remains intact; quote is cleared after send.
   assert not quote.is_visible()
   old=page.locator('.map-agent-msg.is-user').filter(has_text='普通管理题');old.scroll_into_view_if_needed();old.click(button='right')

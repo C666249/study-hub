@@ -327,3 +327,8 @@ details[data-expanded=true]>.sh-note-disclosure-label>.sh-note-disclosure-chevro
    Give the notebook a real dark canvas as well; all other screens are untouched. */
 body:has(.sh-notebook){min-height:100dvh;background-repeat:no-repeat!important}
 body.hub-dark:has(.sh-notebook){background:#080c14!important;color-scheme:dark}
+
+/* Receipt is text navigation, not another card or control. */
+.sh-note-receipt-link{color:#2563eb;text-decoration:underline;text-underline-offset:3px;font-size:13px;line-height:1.55;cursor:pointer}
+.sh-note-receipt-link:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:3px}
+.agent-dark .sh-note-receipt-link,body.hub-dark .sh-note-receipt-link{color:#91baff}

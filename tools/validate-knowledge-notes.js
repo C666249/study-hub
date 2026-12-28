@@ -278,7 +278,7 @@ async function probe({width,height,image,capture,dark}){
  await until(()=>find('.map-agent-host.is-open'),'historical-summary current question failed to open');
  // The latest substantive answer came from qid, not the visible oldId.
  send('只保存那个总结即可，其他都不保存');
- const summaryCard=await until(()=>find('.sh-note-preview'),'historical summary draft not generated');
+ const summaryCard=await until(()=>find('.sh-note-preview:not([data-note-saved])'),'historical summary draft not generated');
  assert(summaryCard.querySelector('.sh-note-draft-content').textContent.includes('法院层级')&&summaryCard.querySelector('.sh-note-draft-content').textContent.includes('地点')&&!summaryCard.querySelector('.sh-note-draft-content').textContent.includes('例外'),'explicit summary included unrelated content');
  assert(summaryCard.querySelector('.sh-note-sources').textContent.includes('级别管辖')&&questionList[currentQuestionIndex].id===oldId,'summary did not retain correct scope without navigating');
  await wait(160);
@@ -298,7 +298,7 @@ async function probe({width,height,image,capture,dark}){
  find('.map-agent-close').click();
  await until(()=>!history.state?.modal&&!find('.map-agent-host.is-open'),'AI did not close');
  releaseSlow();defer=null;await wait(80);
- assert(!find('[data-note-pending]')&&!find('[data-note-preview]')&&(await StudyHubKnowledgeNotes.list()).length===1,'late result wrote or kept an obsolete pending draft');
+ assert(!find('[data-note-pending]')&&!find('[data-note-preview]:not([data-note-saved])')&&(await StudyHubKnowledgeNotes.list()).length===1,'late result wrote or kept an obsolete pending draft');
  assert(find('#quiz-index-label').textContent===qLabel,'lost original quiz position');
  goBack();await until(()=>currentView==='home','could not return to the quiz home');
  const psChapter=window.StudyHubPublicSecurityChapters.chapters.find(c=>c.label.includes('户政'))||window.StudyHubPublicSecurityChapters.chapters[0];

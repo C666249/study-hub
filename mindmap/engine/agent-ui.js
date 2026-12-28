@@ -271,13 +271,36 @@ function ensureSession(question){
  let session=currentSession();if(!session){session={id:newId(),title:question.replace(/\s+/g,' ').slice(0,36)||'新对话',updated:Date.now(),turns:[]};sessions.unshift(session);sessionId=session.id}
  return session;
 }
+function openSavedNote(noteId){
+ if(!opened||busy||noteTask)return '请先完成当前答疑，再查看知识笔记';
+ return adapter?.openSavedNote?.(noteId,captureJumpState())||false;
+}
+function receiptRows(session){
+ return (Array.isArray(session?.noteReceipts)?session.noteReceipts:[]).filter(r=>r&&typeof r.id==='string'&&r.id&&typeof r.title==='string'&&typeof r.subject==='string'&&typeof r.chapterTitle==='string'&&Number.isInteger(r.afterTurn));
+}
+function appendSavedReceipt(record,parent){
+ if(!notesUI?.savedReceipt)return;
+ (parent||log).append(notesUI.savedReceipt(record,openSavedNote));
+}
 function restoreSession(){
  clearAttachment();clearQuote();retireNoteDraft();
  const session=currentSession();history=[];followLatest=true;log.replaceChildren();
- if(!session?.turns.length){log.append(el('p','map-agent-welcome',scene?.kind==='quiz'?'可以问这道题、各选项的理由，或拓展相关知识点。':'可问整章知识点、比较不同分支，或让我定位到具体知识点。'));scroll();return}
+ const receipts=receiptRows(session);
+ if(!session?.turns.length){log.append(el('p','map-agent-welcome',scene?.kind==='quiz'?'可以问这道题、各选项的理由，或拓展相关知识点。':'可问整章知识点、比较不同分支，或让我定位到具体知识点。'));for(const record of receipts)appendSavedReceipt(record);scroll();return}
+ for(const record of receipts.filter(r=>r.afterTurn<0))appendSavedReceipt(record);
  for(const [index,t] of session.turns.entries()){
   const user=appendMessage(t.question,true,t.context);if(t.context?.label)user.prepend(el('small','agent-context-label',t.context.label));showTurnQuote(user,t);
-  if(t.answer){const b=appendMessage('',false),copy=b.firstChild;copy.dataset.rawMessage=t.answer;rich.render(copy,t.answer,true);markReply(b,t,session,index);if(Array.isArray(t.references))references(b,t.references,t.context,t.legacyReferences)}
+  let b=null;
+  if(t.answer){b=appendMessage('',false);const copy=b.firstChild;copy.dataset.rawMessage=t.answer;rich.render(copy,t.answer,true);markReply(b,t,session,index);if(Array.isArray(t.references))references(b,t.references,t.context,t.legacyReferences)}
+  const saved=receipts.filter(r=>r.afterTurn===index),inline=saved.filter(r=>r.inline);
+  for(const record of inline)appendSavedReceipt(record,b);
+  if(t.noteProposal&&!inline.length&&notesUI?.savedNoteLink){
+   // Legacy proposal text has no proof it was saved. Link without inventing
+   // a saved status, and only use an explicit recorded note identity.
+   const id=typeof t.savedNoteId==='string'?t.savedNoteId:typeof t.noteId==='string'?t.noteId:typeof t.noteReceipt?.id==='string'?t.noteReceipt.id:null;
+   (b||log).append(notesUI.savedNoteLink(id,openSavedNote));
+  }
+  for(const record of saved.filter(r=>!r.inline))appendSavedReceipt(record);
   if(t.state==='done')history.push({role:'user',content:(t.context?.label?'【当时场景：'+t.context.label+'】\n':'')+t.question+(t.quote?.text?'\n【当时引用的 AI 文本资料】\n'+t.quote.text:'')},{role:'assistant',content:t.answer});
   else {const note=el('p','agent-rich-note',t.state==='error'?'该次回答未完成':'该次回答已中断');log.append(note)}
  }
@@ -1247,12 +1270,23 @@ function retireNoteDraft(){
  noteViewEpoch++;
  if(noteTask){noteTask.abort();noteTask=null;noteButton.disabled=busy}
  log.querySelectorAll('[data-note-pending]').forEach(x=>x.remove());
- log.querySelectorAll('[data-note-preview]').forEach(x=>x.remove());
+ log.querySelectorAll('[data-note-preview]:not([data-note-saved])').forEach(x=>x.remove());
 }
 function insertNoteDraft(parent,source,args,followUps,origin='ai'){
  if(!notesUI||!source)return;
- const epoch=noteViewEpoch,captured=scene?.id,session=sessionId;
- parent.append(notesUI.preview({source,args,followUps,origin,active:()=>opened&&epoch===noteViewEpoch&&scene?.id===captured&&sessionId===session}));scroll();
+ const epoch=noteViewEpoch,captured=scene?.id,session=sessionId,owner=currentSession();
+ const afterTurn=(owner?.turns.length||0)-1,inline=parent.classList.contains('map-agent-msg');
+ const onSaved=record=>{
+  // Persist receipt metadata only (not another copy of the note). Never attach
+  // an asynchronously saved note to a different session.
+  let target=owner;
+  if(!target&&sessionId===session)target=ensureSession(record.draft.title);
+  if(!target||!sessions.includes(target))return;
+  const entries=receiptRows(target);
+  if(!entries.some(r=>r.id===record.id))target.noteReceipts=[...entries,{id:record.id,title:record.draft.title,subject:record.source.subject,chapterTitle:record.source.chapterTitle,origin:record.origin,afterTurn,inline}];
+  saveSessions();
+ };
+ parent.append(notesUI.preview({source,args,followUps,origin,onSaved,onOpen:openSavedNote,active:()=>opened&&epoch===noteViewEpoch&&scene?.id===captured&&sessionId===session}));scroll();
 }
 noteButton.onclick=async()=>{
  toggleShortcuts(false);

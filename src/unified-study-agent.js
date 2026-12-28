@@ -189,6 +189,10 @@ async function jumpQuestion(context,state){
  }catch(_){return '目标题库暂未加载成功，请稍后重试'}
  finally{jumpPending=false}
 }
+function openSavedNote(noteId,state){
+ if(modal!=='ai'||history.state?.modal!=='ai'||!ui()?.isOpen()||!question()||ui()?.isBusy())return '请先完成当前答疑，再尝试查看笔记';
+ return openAgentKnowledgeNote(noteId,state)||'暂时无法打开知识笔记';
+}
 function restoreQuestionJump(state){
  if(modal||history.state?.modal!=='ai'||currentView!=='quiz'||ui()?.isBusy())return false;
  if(!toggleQuiz(document.querySelector('.quiz-c-ai svg text'),true))return false;
@@ -216,6 +220,6 @@ function openReference(ref){
  }
  return afterClose(()=>openKnowledgeMap(entry,{node:ref.id,title:ref.title}));
 }
-window.StudyHubAgentHost=Object.freeze({onClose,openReference,jumpQuestion,resolveNoteSource,onLayerOpen,onLayerClose});
+window.StudyHubAgentHost=Object.freeze({onClose,openReference,jumpQuestion,openSavedNote,resolveNoteSource,onLayerOpen,onLayerClose});
 window.StudyHubUnifiedAgent=Object.freeze({toggleQuiz,openMap,routeClosed,restoreParentLayer,restoreQuestionJump,isMapOpen:()=>modal==='agent-map'});
 })();

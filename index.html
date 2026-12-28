@@ -1675,7 +1675,7 @@ function loadStudyLocation(){
     return saved.version===1&&typeof saved.subject==='string'&&['home','knowledge','mine','notes','quiz','result'].includes(saved.view)?saved:null;
 }
 function persistStudyLocation(){
-    if(currentAgentQuestionJump||pendingStudyLocation||requestedSubject||!ALL_QUESTIONS.length)return;
+    if(currentAgentQuestionJump||agentNoteTargets.has(routeId)||pendingStudyLocation||requestedSubject||!ALL_QUESTIONS.length)return;
     const saved={version:1,subject:currentSubject,view:currentView};
     if(currentView==='quiz'||currentView==='result'){
         const q=questionList[currentQuestionIndex];
@@ -3175,7 +3175,7 @@ function toggleSection(id) {
 // Browser history stores real page levels; question sessions remain in memory and
 // durable answer data continues to use the existing localStorage keys.
 const routeSnapshots = new Map();
-const agentQuestionReturns=new Map();
+const agentQuestionReturns=new Map(),agentNoteReturns=new Map(),agentNoteTargets=new Map();
 let routeSerial = 0, routeId = 0, routeDepth = 0;
 let searchRouteActive=false,pendingSearchSubject=null,pendingClearSearch=false;
 let routeBackPending=false, routeBackTimer=0, pendingDrillRetry=null;
@@ -3211,7 +3211,8 @@ function enterRoute(view, remember=true, replaceLevel=false){
 function restoreRoute(s){
     if(!s||s.studyHub!==routeToken)return;
     const oldId=routeId;
-    const agentReturn=oldId!==s.id&&currentAgentQuestionJump&&s.modal==='ai'?agentQuestionReturns.get(s.id):null;
+    const noteReturn=oldId!==s.id&&s.modal==='ai'&&agentNoteTargets.has(oldId)?agentNoteReturns.get(s.id):null;
+    const agentReturn=noteReturn||(oldId!==s.id&&currentAgentQuestionJump&&s.modal==='ai'?agentQuestionReturns.get(s.id):null);
     if(oldId===s.id&&window.StudyHubKnowledgeNotesView?.restoreLayer?.(s.modal))return;
     if(oldId===s.id&&window.StudyHubUnifiedAgent?.restoreParentLayer?.(s.modal))return;
     if(oldId===s.id&&s.modal==='knowledge'&&window.StudyHubUnifiedAgent?.isMapOpen()){window.StudyHubUnifiedAgent.routeClosed();return;}
@@ -3268,6 +3269,19 @@ function openAgentHistoryQuestion(subject,bank,media,id,state){
     sessionWrongIds=practiceWrongIds();
     enterRoute('quiz',false);render();
     if(!hubMotionReduced.matches){const card=document.getElementById('quiz-question-card');if(card)prepareQuizReadingCascade(card);}
+    return true;
+}
+// One nested route directly into the existing notebook. Browser Back returns
+// to the exact AI modal entry; never push a phantom intermediate '我的' page.
+function openAgentKnowledgeNote(noteId,state){
+    if(currentView!=='quiz'||history.state?.modal!=='ai'||routeBackPending||requestedSubject)return false;
+    const sourceQuestion=questionList[currentQuestionIndex];if(!sourceQuestion)return false;
+    rememberRoute();
+    agentNoteReturns.set(routeId,{subject:currentSubject,questionId:sourceQuestion.id,state});
+    clearRouteOverlays(true);
+    enterRoute('notes',false);
+    agentNoteTargets.set(routeId,{noteId:typeof noteId==='string'&&noteId?noteId:null});
+    render();
     return true;
 }
 function clearRouteOverlays(instant=false){
@@ -5664,7 +5678,7 @@ function render(options={}) {
     }
     else if (currentView === 'knowledge') app.innerHTML = renderKnowledge();
     else if (currentView === 'mine') app.innerHTML = renderMine();
-    else if (currentView === 'notes') {if(!app.querySelector('.sh-notebook'))window.StudyHubKnowledgeNotesView.mount(app,{back:goBack,destinations:knowledgeNoteDestinations(),openSource:revisitNotebookQuestion,openLayer:openNoteOverlay,closeLayer:closeNoteOverlay});}
+    else if (currentView === 'notes') {if(!app.querySelector('.sh-notebook'))window.StudyHubKnowledgeNotesView.mount(app,{back:goBack,destinations:knowledgeNoteDestinations(),openSource:revisitNotebookQuestion,openLayer:openNoteOverlay,closeLayer:closeNoteOverlay,focusId:agentNoteTargets.get(routeId)?.noteId||null,fromAgent:agentNoteTargets.has(routeId)});}
     else if (currentView === 'quiz') {app.innerHTML = renderQuiz();refreshQuizAnnotationLayout(options.quizInkMode||'restore');scheduleStudyMedia(questionList,currentQuestionIndex);}
     else if (currentView === 'result') app.innerHTML = renderResult();
     persistStudyLocation();

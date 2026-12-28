@@ -103,7 +103,36 @@ function paintDraft(content,draft,source,origin){
  }
  if(draft.pitfalls?.length)content.append(el('strong','sh-note-subhead','易混点 / 待核实'),richItems(draft.pitfalls));
 }
-function preview({source,args,followUps=[],origin='ai',active=()=>true}){
+// A saved receipt links only to the actual verified IndexedDB ID. Failed or
+// legacy records without that identity can open the notebook list, never guess by title.
+function savedNoteLink(noteId,onOpen){
+ const link=el('a','sh-note-receipt-link','查看知识笔记');link.href='#notes';
+ let pending=false;
+ link.onclick=async event=>{
+  event.preventDefault();event.stopPropagation();if(pending||!onOpen)return;
+  pending=true;
+  try{const ok=await onOpen(noteId||null);if(ok!==true)link.title=typeof ok==='string'?ok:'暂时无法打开知识笔记，请稍后重试';}
+  catch(_){link.title='暂时无法打开知识笔记，请稍后重试';}
+  finally{pending=false;}
+ };
+ return link;
+}
+function paintSavedReceipt(root,top,meta,record,onOpen){
+ root.dataset.noteSaved='true';root.dataset.noteId=record.id;root.setAttribute('aria-label','已保存知识笔记');
+ top.querySelector('small').textContent=record.origin==='manual'?'手动笔记 · 已保存':'AI 归纳 · 已保存';
+ top.querySelector('button').textContent='收起';
+ const receipt=el('div','sh-note-receipt');receipt.append(el('span','sh-note-success','✓ 已保存并核对'),el('strong','',record.title||record.draft?.title));
+ const noteStatus=statusNode();noteStatus.append(savedNoteLink(record.id,onOpen));
+ root.replaceChildren(top,meta,receipt,noteStatus);
+}
+function savedReceipt(record,onOpen){
+ const root=el('section','sh-note-preview');root.dataset.notePreview='true';
+ const top=el('header','sh-note-draft-head'),heading=el('div');heading.append(el('strong','','知识笔记草稿'),el('small',''));
+ top.append(heading,button('收起',()=>root.remove(),'sh-note-action sh-note-subtle'));
+ const meta=el('div','sh-note-meta');meta.append(el('small','sh-note-draft-subject',record.subject+' · '+record.chapterTitle));
+ paintSavedReceipt(root,top,meta,record,onOpen);return root;
+}
+function preview({source,args,followUps=[],origin='ai',active=()=>true,onSaved=()=>{},onOpen}){
  const root=el('section','sh-note-preview');root.dataset.notePreview='true';
  root.setAttribute('aria-label','知识笔记草稿');
  const top=el('header','sh-note-draft-head');
@@ -133,13 +162,12 @@ function preview({source,args,followUps=[],origin='ai',active=()=>true}){
   }catch(e){noteStatus.textContent=e.message;return;}
   attempted=record;save.disabled=true;noteStatus.textContent='正在保存并核对…';
   try{
-   await notes.save(record);
-   root.dataset.noteSaved='true';root.setAttribute('aria-label','已保存知识笔记');
-   top.querySelector('small').textContent=origin==='ai'?'AI 归纳 · 已保存':'手动笔记 · 已保存';
-   top.querySelector('button').textContent='收起';
-   const receipt=el('div','sh-note-receipt');receipt.append(el('span','sh-note-success','✓ 已保存并核对'),el('strong','',record.draft.title));
-   noteStatus.textContent='在「我的 → 知识笔记」查看。';
-   root.replaceChildren(top,meta,receipt,noteStatus);
+   const verified=await notes.save(record);
+   // The receipt is independent from a possibly-retired view. Persist the small
+   // historical identity only after the database's verified readback.
+   const actual=verified||record;
+   try{onSaved(actual);}catch(_){}
+   paintSavedReceipt(root,top,meta,actual,onOpen);
   }catch(e){save.disabled=false;noteStatus.textContent='未能确认保存：'+e.message;}
  },'sh-note-action sh-note-primary');
  actions.append(save);root.append(top,meta,well(titleField),content,edits,sourceDetails(source,followUps),actions,noteStatus);
@@ -568,12 +596,12 @@ function subjectUnderline(rail,track,marker){
  prefers.addEventListener?.('change',settle);
  return {select,dispose(){cancelAnimationFrame(frame);observer?.disconnect();prefers.removeEventListener?.('change',settle);}};
 }
-function mount(app,{back,destinations,openSource,openLayer,closeLayer}){
+function mount(app,{back,destinations,openSource,openLayer,closeLayer,focusId=null,fromAgent=false}){
  unmount();let version=0,editor=null,disposed=false;
  const main=el('main','sh-notebook');app.replaceChildren(main);
  const header=el('header','sh-notebook-header');
- const returnButton=button('返回我的',back,'sh-note-action sh-note-back');
- returnButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg><span>返回我的</span>';
+ const returnLabel=fromAgent?'返回答疑':'返回我的',returnButton=button(returnLabel,back,'sh-note-action sh-note-back');
+ returnButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg><span>'+returnLabel+'</span>';
  const title=el('h1','','知识笔记'),counter=el('span','sh-note-muted','仅在当前设备保存'),titleLine=el('div','sh-note-title-line');
  const navLine=el('div','sh-note-nav-line');navLine.append(returnButton,counter);titleLine.append(title);header.append(navLine,titleLine);
  const controls=el('div','sh-notebook-controls'),search=fieldText('input','',160);search.type='search';search.placeholder='搜索笔记';search.setAttribute('aria-label','搜索知识笔记');
@@ -662,7 +690,7 @@ function mount(app,{back,destinations,openSource,openLayer,closeLayer}){
    disclosure(folder,label,inner,remembered(folder,'chapter:'+notebookSubject+':'+chapter.id,!!q||group.chapters.length===1||chapter.notes.some(n=>n.id===focusId)));
    section.append(folder);
   }
-  if(focusId){const target=[...results.querySelectorAll('[data-note-id]')].find(x=>x.dataset.noteId===focusId);target?.scrollIntoView({block:'nearest'});}
+  if(focusId){const target=[...results.querySelectorAll('[data-note-id]')].find(x=>x.dataset.noteId===focusId);if(target){target.dataset.noteLocated='true';const label=target.querySelector(':scope > summary');requestAnimationFrame(()=>{if(active()&&target.isConnected){(label||target).scrollIntoView({block:'center'});label?.focus({preventScroll:true});}});}}
  }
  function revealSubject(tab){
   if(!tab)return;
@@ -702,10 +730,12 @@ function mount(app,{back,destinations,openSource,openLayer,closeLayer}){
    const all=await notes.list();if(!active()||seq!==version)return;
    current=all.map(n=>({...n,source:effectiveSource(n.source)}));counter.textContent=all.length+' 则 · 本机保存';
    updateTabs(focusId);
+   if(fromAgent&&focusId&&!current.some(n=>n.id===focusId))status.textContent='这则笔记可能已删除或暂不可用，已打开知识笔记列表。';
   }catch(e){if(active()&&seq===version)status.textContent='笔记暂不可用：'+e.message;}
  }
  search.oninput=()=>updateTabs();
- refresh();
+ if(fromAgent&&!focusId)status.textContent='这条历史记录未关联具体笔记，已打开知识笔记列表。';
+ refresh(focusId);
 }
-window.StudyHubKnowledgeNotesView=Object.freeze({preview,mount,unmount,dismissImport,restoreLayer,transcribeAttachment,openPhotoSheet});
+window.StudyHubKnowledgeNotesView=Object.freeze({preview,savedReceipt,savedNoteLink,mount,unmount,dismissImport,restoreLayer,transcribeAttachment,openPhotoSheet});
 })();

@@ -1,7 +1,7 @@
 name: Study Hub Knowledge Notes QA
 on:
   push:
-    branches: [feature/knowledge-notes, feature/notes-fmv-polish, feature/agent-plus-notes-rich, feature/knowledge-notes-notebook-v2, feature/ai-precise-quote, feature/ai-quote-polish]
+    branches: [feature/knowledge-notes, feature/notes-fmv-polish, feature/agent-plus-notes-rich, feature/knowledge-notes-notebook-v2, feature/ai-precise-quote, feature/ai-quote-polish, feature/ai-note-receipt-link]
 permissions:
   contents: read
 jobs:
@@ -52,7 +52,7 @@ jobs:
           name: studyhub-knowledge-notes-chromium
           path: ${{ runner.temp }}/studyhub-note-evidence/
   quote-selection:
-    if: github.ref_name == 'feature/ai-precise-quote' || github.ref_name == 'feature/ai-quote-polish'
+    if: github.ref_name == 'feature/ai-precise-quote' || github.ref_name == 'feature/ai-quote-polish' || github.ref_name == 'feature/ai-note-receipt-link'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
