@@ -23,12 +23,12 @@ with sync_playwright() as pw:
   page=context.new_page();page.set_default_timeout(12000);errors=[];page.on('pageerror',lambda err:errors.append(str(err)))
   page.route('https://cdn.tailwindcss.com/**',lambda r:r.fulfill(path=args.tailwind,content_type='application/javascript'))
   page.route('https://**',lambda r:r.abort() if 'cdn.tailwindcss.com' not in r.request.url else r.fallback())
-  page.add_init_script('if(!localStorage.getItem("quote_fixture_seed")){localStorage.setItem("quote_fixture_seed","1");localStorage.setItem("studyhub_last_subject","管理学");localStorage.setItem("studyhub_agent_workspace_v1",'+json.dumps(json.dumps(seed,ensure_ascii=False))+');}')
+  page.add_init_script('if(!localStorage.getItem("quote_fixture_seed")){localStorage.setItem("quote_fixture_seed","1");localStorage.setItem("studyhub_last_subject","管理学");localStorage.setItem("studyhub_theme",'+json.dumps('dark' if theme=='dark' else 'ice')+');localStorage.setItem("studyhub_agent_workspace_v1",'+json.dumps(json.dumps(seed,ensure_ascii=False))+');}')
   page.goto(url,wait_until='domcontentloaded');page.wait_for_function("currentSubject==='管理学'&&ALL_QUESTIONS.length===425&&currentView==='home'&&!requestedSubject")
   page.evaluate("startPractice({redo:true})")
   page.locator('#quiz-c-dock .quiz-c-ai').click();page.wait_for_function("window.StudyHubMapAgentUI.isOpen()")
   page.wait_for_timeout(600)
-  if theme=='dark':page.locator('.map-agent-host').evaluate("e=>e.classList.add('agent-dark')")
+  assert page.locator('.map-agent-host').evaluate("e=>e.classList.contains('agent-dark')")== (theme=='dark')
   toolbar=page.locator('.agent-selection-toolbar');quote=page.locator('.agent-quote-row');firstmsg=page.locator('.map-agent-msg.is-ai > .map-agent-copy').nth(0)
   firstmsg.scroll_into_view_if_needed();p1=firstmsg.locator('p').nth(1);p2=firstmsg.locator('p').nth(2)
   p1.scroll_into_view_if_needed()
@@ -137,6 +137,7 @@ with sync_playwright() as pw:
   assert len(marks)>=2 and any(abs(marks[i+1]['t']-marks[i]['b'])<1.2 for i in range(len(marks)-1)),marks
   handles=page.evaluate("""()=>Array.from(document.querySelectorAll('.agent-text-selection-handle span')).map(x=>({size:x.getBoundingClientRect().width,shape:getComputedStyle(x).borderRadius,stem:getComputedStyle(x,'::after').content}))""")
   assert all(h['size']>=16 and h['stem']=='none' for h in handles) and handles[0]['shape']!=handles[1]['shape'],handles
+  assert page.locator('.agent-text-selection-layer').evaluate("e=>e.classList.contains('is-dark')")== (theme=='dark')
   page.screenshot(path=str(out/f'{width}-continuous-highlight.png'))
   toolbar.get_by_role('button',name='复制选中文字').click();page.wait_for_timeout(250)
   assert page.evaluate('navigator.clipboard.readText()')==long_p.text_content()
