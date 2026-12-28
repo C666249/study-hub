@@ -132,7 +132,7 @@ with sync_playwright() as pw:
   p.evaluate("()=>{qaStreams[4].push(JSON.stringify({tool_calls:[{name:'prepare_knowledge_note',arguments:{}}]}));qaStreams[4].finish()}")
   p.wait_for_function('qaRequests.length===6')
   history('已改名原会话')
-  note=json.dumps({'title':'后台笔记来源核验','points':['保留原题概念与参考依据'],'pitfalls':[],'bodyMarkdown':'## 复习要点\n核验真实来源'},ensure_ascii=False)
+  note=json.dumps({'name':'propose_knowledge_note','arguments':{'title':'后台笔记来源核验','points':['保留原题概念与参考依据'],'pitfalls':[],'bodyMarkdown':'## 复习要点\n核验真实来源'}},ensure_ascii=False)
   p.evaluate("s=>{qaStreams[5].push(s);qaStreams[5].finish()}",note);p.wait_for_function("!window.StudyHubMapAgentUI.isBusy()")
   assert p.locator('.sh-note-preview').count()==0
   b=record('other');assert b['turns'][-1]['state']=='done' and b['turns'][-1]['noteProposal'] is True
