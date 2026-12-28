@@ -61,7 +61,20 @@ panel.append(head,subtitle,log,shortcuts,form);const shade=el('div','agent-works
 let opened=false,busy=false,generation=0,history=[],settingsSheet=null,followLatest=true,activeTrace=null;
 const messageContexts=new WeakMap(),replyOrigins=new WeakMap();
 let selectedQuote=null,selectionUI=null,editedQuote=null,quoteFlight=null;
-let pendingContext=null,cancelTurnForNewChat=null,sessionWave=null,noteTask=null,noteViewEpoch=0;
+let pendingContext=null,sessionWave=null,noteTask=null,noteViewEpoch=0;
+let activeRun=null,nextRoundToast=null,nextRoundToastTimer=0;
+const browsingDrafts=new Map(),ownedNotePreviews=new Map();
+const ownsRun=(run=activeRun)=>!!run&&sessionId===run.owner.sessionId;
+const runningSession=id=>!!activeRun&&activeRun.owner.sessionId===id;
+function nextRoundNotice(message='下一轮对话生效'){if(!opened)return;clearTimeout(nextRoundToastTimer);nextRoundToast?.remove();const node=el('div','chat-action-notice',message);node.setAttribute('role','status');document.body.append(node);nextRoundToast=node;nextRoundToastTimer=setTimeout(()=>{node.remove();if(nextRoundToast===node)nextRoundToast=null},1450);}
+function saveBrowsingDraft(id){browsingDrafts.set(id,editedQuote?(parseEditedQuote(input.value)?.prompt||''):input.value);}
+function loadBrowsingDraft(id){input.value=browsingDrafts.get(id)||'';input.dispatchEvent(new Event('input'));}
+function attachOwnedNotePreview(parent,session,turn,source,args,followUps){
+ let item=ownedNotePreviews.get(turn.id);
+ if(!item){const node=notesUI.preview({source,args,followUps,active:()=>opened&&sessionId===session.id&&node.isConnected});item={sessionId:session.id,node};ownedNotePreviews.set(turn.id,item);node.addEventListener('click',e=>{const b=e.target.closest?.('button');if(b&&['取消','收起'].includes(b.textContent.trim()))ownedNotePreviews.delete(turn.id)},true);}
+ parent.append(item.node);
+}
+function persistOwnedRun(run){const owner=sessions.find(s=>s.id===run.owner.sessionId),turn=owner?.turns.find(t=>t.id===run.owner.turnId);if(!turn)return false;if(turn!==run.turn)Object.assign(turn,run.turn);owner.updated=Date.now();return saveSessions();}
 let selectedAttachment=null,attachmentRead=null,pickOwner=null,shortcutsOpen=false,trayMotion=[],trayEpoch=0;
 const quoteToolbar=el('div','agent-selection-toolbar');quoteToolbar.hidden=true;quoteToolbar.setAttribute('role','group');quoteToolbar.setAttribute('aria-label','选中文字操作');
 const quoteChoice=inkIcon('agent-selection-action','引用','<path d="M7.8 11c-2 .4-2.7 2.3-1.4 3.8 1.4 1.6 4.4.8 4.4-2V6.8Q6.1 7.2 5 11m12.6 0c-2 .4-2.7 2.3-1.4 3.8 1.4 1.6 4.4.8 4.4-2V6.8Q15.9 7.2 14.8 11"/>');
@@ -148,20 +161,20 @@ function createEnergyFlow(){
 const energyFlow=createEnergyFlow();fill.append(energyFlow,thumb);slider.type='range';slider.min='0';slider.max='2';slider.step='0.01';slider.setAttribute('aria-label','思考等级滑条');rail.append(fill,slider);
 const tabs=el('div','agent-effort-tabs');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','选择思考等级');const modeButtons={};
 let effortOpen=false,effortPreview=null,effortDragging=false,effortRetire=0,effortEpoch=0,effortPointer=null;
-function setEffort(key){if(busy||!levels.includes(key))return;responseMode=key;effortPreview=null;try{storageSet(modeKey,String(api.modeFor(key).tokens))}catch(_){}paintMode()}
+function setEffort(key){if(!levels.includes(key))return;const changed=responseMode!==key;responseMode=key;effortPreview=null;try{storageSet(modeKey,String(api.modeFor(key).tokens))}catch(_){}paintMode();if(changed&&busy)nextRoundNotice()}
 for(const [i,key] of levels.entries()){const b=el('button','agent-mode-button',levelLabels[i]);b.type='button';b.dataset.mode=key;b.title=api.modeFor(key).instruction;b.onclick=()=>setEffort(key);modeButtons[key]=b;tabs.append(b)}
 modeRow.append(effortHead,rail,tabs);form.append(modeRow);
 function paintMode(){
  const index=Math.max(0,levels.indexOf(responseMode)),position=effortPreview??index,preview=Math.round(position);
- modeLabel.textContent=levelLabels[index];modeTrigger.dataset.mode=responseMode;modeTrigger.disabled=busy;modeTrigger.setAttribute('aria-label','思考等级：'+levelLabels[index]);
+ modeLabel.textContent=levelLabels[index];modeTrigger.dataset.mode=responseMode;modeTrigger.disabled=false;modeTrigger.setAttribute('aria-label','思考等级：'+levelLabels[index]);
  modeRow.dataset.mode=levels[preview];const fraction=position/2;energyFlow.dataset.active=String(effortOpen&&fraction>=.995);modeRow.style.setProperty('--effort-fill-width',`calc(${fraction*100}% + ${29*(1-fraction)}px)`);effortTitle.textContent=levelLabels[preview]+' · 思考等级';effortDescription.textContent=levelDescriptions[preview];
- slider.value=String(position);slider.disabled=busy;slider.setAttribute('aria-valuetext',levelLabels[preview]);for(const [key,b] of Object.entries(modeButtons)){b.setAttribute('aria-pressed',String(key===levels[preview]));b.disabled=busy}
+ slider.value=String(position);slider.disabled=false;slider.setAttribute('aria-valuetext',levelLabels[preview]);for(const [key,b] of Object.entries(modeButtons)){b.setAttribute('aria-pressed',String(key===levels[preview]));b.disabled=false}
 }
 function closeEffort(immediate=false){
  if(shortcuts.classList.contains('quiz-plus-tray')){if(effortOpen)setQuizPopover(null,immediate);return;}
  if(!effortOpen&&modeRow.hidden)return;effortOpen=false;effortPreview=null;effortDragging=false;const pointer=effortPointer;effortPointer=null;if(pointer!==null){try{if(slider.hasPointerCapture(pointer))slider.releasePointerCapture(pointer)}catch(_){}}modeRow.classList.remove('is-dragging','is-open');modeRow.inert=true;modeTrigger.setAttribute('aria-expanded','false');paintMode();clearTimeout(effortRetire);const epoch=++effortEpoch;const done=()=>{if(epoch===effortEpoch&&!effortOpen)modeRow.hidden=true};if(immediate||matchMedia('(prefers-reduced-motion:reduce)').matches)done();else effortRetire=setTimeout(done,220)
 }
-function openEffort(){if(busy||effortOpen)return;if(shortcuts.classList.contains('quiz-plus-tray')){setQuizPopover('effort');return;}toggleShortcuts(false);clearTimeout(effortRetire);++effortEpoch;effortOpen=true;modeRow.hidden=false;modeRow.inert=false;modeTrigger.setAttribute('aria-expanded','true');paintMode();void modeRow.offsetWidth;modeRow.classList.add('is-open')}
+function openEffort(){if(effortOpen)return;if(shortcuts.classList.contains('quiz-plus-tray')){setQuizPopover('effort');return;}toggleShortcuts(false);clearTimeout(effortRetire);++effortEpoch;effortOpen=true;modeRow.hidden=false;modeRow.inert=false;modeTrigger.setAttribute('aria-expanded','true');paintMode();void modeRow.offsetWidth;modeRow.classList.add('is-open')}
 modeTrigger.onclick=e=>{e.preventDefault();e.stopPropagation();effortOpen?closeEffort():openEffort()};effortClose.onclick=e=>{e.preventDefault();e.stopPropagation();closeEffort()};
 // Keep the composer focus/IME while manipulating the effort popover. A genuine
 // outside pointer dismisses it; a focus event caused by keyboard relayout must not.
@@ -177,7 +190,7 @@ function previewEffortAt(x){
  effortPreview=2*Math.max(0,Math.min(1,(x-r.left-cap)/Math.max(1,r.width-2*cap)));paintMode()
 }
 slider.addEventListener('pointerdown',e=>{
- if(busy||!effortOpen||e.button!==0||(e.isTrusted&&e.pointerType==='touch'))return;
+ if(!effortOpen||e.button!==0||(e.isTrusted&&e.pointerType==='touch'))return;
  effortDragging=true;modeRow.classList.add('is-dragging');
  // Pointer gestures always stay independent of IME. Tab/arrow keys retain
  // native range semantics without requesting text-editor focus.
@@ -188,8 +201,8 @@ slider.addEventListener('pointerdown',e=>{
  }
 });
 slider.addEventListener('pointermove',e=>{if(effortPointer===null||e.pointerId!==effortPointer)return;e.preventDefault();previewEffortAt(e.clientX)});
-slider.addEventListener('input',()=>{if(busy||effortPointer!==null)return;effortPreview=Math.max(0,Math.min(2,Number(slider.value)||0));paintMode()});
-function snapEffort(){if(!effortOpen||busy)return;const value=effortPreview??Number(slider.value);effortDragging=false;modeRow.classList.remove('is-dragging');setEffort(levels[Math.round(Math.max(0,Math.min(2,value)))]);}
+slider.addEventListener('input',()=>{if(effortPointer!==null)return;effortPreview=Math.max(0,Math.min(2,Number(slider.value)||0));paintMode()});
+function snapEffort(){if(!effortOpen)return;const value=effortPreview??Number(slider.value);effortDragging=false;modeRow.classList.remove('is-dragging');setEffort(levels[Math.round(Math.max(0,Math.min(2,value)))]);}
 function cancelEffortDrag(){effortPointer=null;effortDragging=false;effortPreview=null;modeRow.classList.remove('is-dragging');paintMode()}
 slider.addEventListener('change',()=>{if(effortPointer===null)snapEffort()});
 slider.addEventListener('pointerup',e=>{
@@ -199,7 +212,7 @@ slider.addEventListener('pointerup',e=>{
 });
 slider.addEventListener('pointercancel',e=>{if(!(e.isTrusted&&e.pointerType==='touch'))cancelEffortDrag()});
 slider.addEventListener('lostpointercapture',e=>{if(effortPointer===e.pointerId)cancelEffortDrag()});
-slider.addEventListener('keydown',e=>{if(busy)return;const i=levels.indexOf(responseMode);let target;if(e.key==='ArrowRight'||e.key==='ArrowUp')target=i+1;else if(e.key==='ArrowLeft'||e.key==='ArrowDown')target=i-1;else if(e.key==='Home')target=0;else if(e.key==='End')target=2;else return;e.preventDefault();setEffort(levels[Math.max(0,Math.min(2,target))])});
+slider.addEventListener('keydown',e=>{const i=levels.indexOf(responseMode);let target;if(e.key==='ArrowRight'||e.key==='ArrowUp')target=i+1;else if(e.key==='ArrowLeft'||e.key==='ArrowDown')target=i-1;else if(e.key==='Home')target=0;else if(e.key==='End')target=2;else return;e.preventDefault();setEffort(levels[Math.max(0,Math.min(2,target))])});
 document.addEventListener('pointerdown',e=>{if(shortcuts.classList.contains('quiz-plus-tray')&&(plus.contains(e.target)||modeTrigger.contains(e.target)))return;if(effortOpen&&!modeRow.contains(e.target)&&!modeTrigger.contains(e.target))closeEffort();if(shortcutsOpen&&!shortcuts.contains(e.target)&&!plus.contains(e.target))toggleShortcuts(false)},{capture:true,passive:true});
 // Own real touch sequences before WebView creates compatibility mouse clicks or
 // reactivates a dormant IME editor. Keyboard activation still uses normal click.
@@ -211,20 +224,20 @@ panel.addEventListener('touchstart',e=>{
  if(e.touches.length!==1){toolbarTouch=null;return}
  const t=e.changedTouches[0],target=e.target,range=slider.contains(target);
  toolbarTouch={id:t.identifier,x:t.clientX,y:t.clientY,button:target.closest('button'),range,cancelled:false};
- if(range&&!busy&&effortOpen){effortDragging=true;modeRow.classList.add('is-dragging');previewEffortAt(t.clientX)}
+ if(range&&effortOpen){effortDragging=true;modeRow.classList.add('is-dragging');previewEffortAt(t.clientX)}
 },{capture:true,passive:false});
 panel.addEventListener('touchmove',e=>{
  const g=toolbarTouch;if(!g)return;
  if(e.cancelable)e.preventDefault();e.stopPropagation();
  const t=Array.from(e.touches).find(t=>t.identifier===g.id);
  if(!t||e.touches.length!==1){g.cancelled=true;return}
- if(g.range&&!busy&&effortOpen)previewEffortAt(t.clientX);
+ if(g.range&&effortOpen)previewEffortAt(t.clientX);
  else if(Math.hypot(t.clientX-g.x,t.clientY-g.y)>12)g.cancelled=true;
 },{capture:true,passive:false});
 function endToolbarTouch(e,cancel=false){
  const g=toolbarTouch;if(!g)return;const t=Array.from(e.changedTouches).find(t=>t.identifier===g.id);if(!t&&!cancel)return;
  toolbarTouch=null;if(e.cancelable)e.preventDefault();e.stopPropagation();suppressToolbarClickUntil=performance.now()+500;
- if(g.range){if(cancel||g.cancelled||busy||!effortOpen)cancelEffortDrag();else{previewEffortAt(t.clientX);snapEffort()}return}
+ if(g.range){if(cancel||g.cancelled||!effortOpen)cancelEffortDrag();else{previewEffortAt(t.clientX);snapEffort()}return}
  if(!cancel&&!g.cancelled&&t&&Math.hypot(t.clientX-g.x,t.clientY-g.y)<=12&&g.button?.isConnected&&!g.button.disabled)g.button.click();
 }
 panel.addEventListener('touchend',e=>endToolbarTouch(e),{capture:true,passive:false});
@@ -276,10 +289,11 @@ function restoreSession(){
  const session=currentSession();history=[];followLatest=true;log.replaceChildren();
  if(!session?.turns.length){log.append(el('p','map-agent-welcome',scene?.kind==='quiz'?'可以问这道题、各选项的理由，或拓展相关知识点。':'可问整章知识点、比较不同分支，或让我定位到具体知识点。'));scroll();return}
  for(const [index,t] of session.turns.entries()){
+  if(activeRun?.owner.sessionId===session.id&&activeRun.owner.turnId===t.id){log.append(activeRun.user,activeRun.reply);continue;}
   const user=appendMessage(t.question,true,t.context);if(t.context?.label)user.prepend(el('small','agent-context-label',t.context.label));showTurnQuote(user,t);
-  if(t.answer){const b=appendMessage('',false),copy=b.firstChild;copy.dataset.rawMessage=t.answer;rich.render(copy,t.answer,true);markReply(b,t,session,index);if(Array.isArray(t.references))references(b,t.references,t.context,t.legacyReferences)}
+  if(t.answer){const b=appendMessage('',false),copy=b.firstChild;copy.dataset.rawMessage=t.answer;rich.render(copy,t.answer,true);markReply(b,t,session,index);if(Array.isArray(t.references))references(b,t.references,t.context,t.legacyReferences);const draft=ownedNotePreviews.get(t.id);if(draft?.sessionId===session.id)b.append(draft.node);}
   if(t.state==='done')history.push({role:'user',content:(t.context?.label?'【当时场景：'+t.context.label+'】\n':'')+t.question+(t.quote?.text?'\n【当时引用的 AI 文本资料】\n'+t.quote.text:'')},{role:'assistant',content:t.answer});
-  else {const note=el('p','agent-rich-note',t.state==='error'?'该次回答未完成':'该次回答已中断');log.append(note)}
+  else {const note=el('p','agent-rich-note',t.failureMessage||(t.state==='error'?'该次回答未完成':'该次回答已中断'));log.append(note)}
  }
  history=history.slice(-8);scroll();
 }
@@ -310,11 +324,11 @@ function startNewSession(event,trigger){
    log.before(old);
   }
  }
- cancelTurnForNewChat?.();
+ saveBrowsingDraft(sessionId);
  window.StudyHubChatActions?.close();closeEffort(true);toggleShortcuts(false);
  if(fromHistory)hideHistory(true);
  input.blur();input.value='';
- sessionId=null;saveSessions();restoreSession();syncComposer();
+ sessionId=null;browsingDrafts.set(null,'');saveSessions();restoreSession();loadBrowsingDraft(null);syncComposer();
  if(!old)return;
  const x=(event?.detail?event.clientX:button.left+button.width/2)-rect.left;
  const y=(event?.detail?event.clientY:button.top+button.height/2)-rect.top;
@@ -366,7 +380,7 @@ function hideHistory(immediate=false){
 }
 function showHistory(){
  selectionUI?.clear();
- if(busy||historySheet||historyDissolve)return;stopSessionWave();closeEffort(true);toggleShortcuts(false);dismissSettings();input.blur();
+ if(historySheet||historyDissolve)return;stopSessionWave();closeEffort(true);toggleShortcuts(false);dismissSettings();input.blur();
  const reduceMotion=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
  const button=(label,action)=>{const b=el('button','',label);b.type='button';b.onclick=action;return b};
  const drawerLayer=el('div','nexa-agent-history-layer'),drawerShade=button('',()=>hideHistory());drawerShade.className='nexa-agent-history-shade';drawerShade.setAttribute('aria-label','关闭历史会话');
@@ -384,16 +398,17 @@ function showHistory(){
  head.inert=true;subtitle.inert=true;log.inert=true;form.inert=true;shortcuts.inert=true;modeRow.inert=true;drawerLayer.setAttribute('aria-hidden','false');
  function persistHistoryArchive(next){const old=sessions;sessions=next;if(saveSessions())return true;sessions=old;return false}
  function switchSession(id,query=''){
-  if(historyClosing||busy)return;finishHistoryRename(true);const previous=sessionId;
-  if(id!==previous){sessionId=id;if(!saveSessions()){sessionId=previous;feedback();return;}restoreSession();}
+  if(historyClosing)return;finishHistoryRename(true);const previous=sessionId;
+  if(id!==previous){saveBrowsingDraft(previous);sessionId=id;if(!saveSessions()){sessionId=previous;feedback();return;}restoreSession();loadBrowsingDraft(id);syncComposer();}
   hideHistory();if(query)requestAnimationFrame(()=>{if(sessionId===id)locateHistory(query)});
  }
  function deleteSession(id){
-  if(historyClosing||busy||historyDissolve)return;
+  if(historyClosing||historyDissolve)return;if(runningSession(id)){feedback('正在生成的会话暂不可删除');return;}
   const remaining=sessions.filter(x=>x.id!==id);if(remaining.length===sessions.length)return;
   const oldId=sessionId,wasActive=sessionId===id;if(wasActive)sessionId=null;
   if(!persistHistoryArchive(remaining)){sessionId=oldId;feedback();return;}
-  if(wasActive){window.StudyHubChatActions?.close();hideHistory(true);dissolveHistoryLog();}
+  browsingDrafts.delete(id);for(const [key,item] of ownedNotePreviews)if(item.sessionId===id)ownedNotePreviews.delete(key);
+  if(wasActive){window.StudyHubChatActions?.close();hideHistory(true);dissolveHistoryLog();syncComposer();}
   else paintHistory(false,{scrollTop:historyList.scrollTop});
  }
  function historyDateLabel(timestamp,now=new Date()){
@@ -620,7 +635,7 @@ function showHistory(){
    delete:'<path d="M4.2 6.5h15.6M9 6.5V4.4Q9 3.4 10 3.4h4q1 0 1 1v2.1M6.3 6.5l1 12.9q.1 1.2 1.4 1.2h6.6q1.3 0 1.4-1.2l1-12.9M10 10v6.5M14 10v6.5"/>'
   };
   function action(kind,label,fn,danger=false){const b=button('',fn);b.className='nexa-history-menu-action';b.dataset.action=kind;if(danger)b.classList.add('danger');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+menuInk[kind]+'</svg>';const text=document.createElement('span');text.textContent=label;b.append(text);b.style.opacity='0';b.style.transform='translateY(-7px) scaleY(.86)';return b;}
-  const remove=()=>{if(historyDissolve||busy){feedback('任务结束后再删除');return;}
+  const remove=()=>{if(historyDissolve||runningSession(s.id)){feedback('正在生成的会话暂不可删除');return;}
    const confirmLabel=document.createElement('div');confirmLabel.className='nexa-history-confirm-label';confirmLabel.textContent=s.id===sessionId?'确认删除当前会话并开启新对话？':'确认删除这条会话？';
    const confirmRow=document.createElement('div');confirmRow.className='nexa-history-confirm-row';confirmRow.append(button('取消',()=>animateHistoryMenu(m,false)),button('确认删除',()=>deleteSession(s.id)));
    const prev=historyMotion.get(m),height=m.getBoundingClientRect().height;prev?.height?.cancel();prev?.rows.forEach(x=>x.cancel());m.style.height=height+'px';body.replaceChildren(confirmLabel,confirmRow);animateHistoryMenu(m,true);
@@ -631,7 +646,7 @@ function showHistory(){
   if(!options.keepPinMotion)clearHistoryPinMotion();finishHistoryRename(true);const q=historyInput.value.trim(),hits=historyMatches(sessions,q);historyList.replaceChildren();historyClear.hidden=!q;historyCount.textContent=(storageWarning?'本机历史保存失败，请检查存储空间。':'')||(q?'找到 '+hits.length+' 个会话':'共 '+sessions.length+' 个会话');
   let i=0;for(const group of groupHistoryDates(hits)){const heading=document.createElement('div');heading.className='nexa-agent-history-date';heading.textContent=group.label;heading.setAttribute('role','heading');heading.setAttribute('aria-level','3');historyList.append(heading);
   for(const hit of group.hits){const s=hit.session,b=button('',()=>switchSession(s.id,q));b.className='nexa-agent-history-item agent-session-open';b.style.setProperty('--history-delay',animate?Math.min(i++*35,175)+'ms':'0ms');b.setAttribute('aria-current',String(s.id===sessionId));
-   const title=document.createElement('span');title.textContent=s.title;b.setAttribute('aria-label',(s.pinned?'已置顶：':'')+s.title);b.append(title);
+   const title=document.createElement('span');title.textContent=s.title;b.setAttribute('aria-label',(s.pinned?'已置顶：':'')+s.title);b.append(title);if(runningSession(s.id)){const status=el('small','agent-session-running','生成中');b.append(status);}
    if(hit.snippet){const detail=document.createElement('span');detail.className='nexa-agent-history-snippet';detail.textContent=hit.snippet;b.append(detail);b.classList.add('has-snippet');}const item=document.createElement('div');item.className='nexa-history-wrap agent-session-row';item.dataset.sessionId=s.id;const line=document.createElement('div');line.className='nexa-history-line';line.dataset.current=String(s.id===sessionId);const more=button('',()=>historyActions(s,item));more.className='nexa-history-more agent-session-more';more.setAttribute('aria-label','管理会话 '+s.title);more.setAttribute('aria-expanded','false');more.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="1.65"/><circle cx="12" cy="12" r="1.65"/><circle cx="19" cy="12" r="1.65"/></svg>';line.append(b,more);if(s.pinned)line.prepend(makeHistoryPin(s,item));item.append(line);historyList.append(item);
   }}if(!hits.length){const empty=document.createElement('p');empty.textContent=q?'没有匹配的历史对话':'暂无历史对话';historyList.append(empty);}
   if(!animate)historyList.scrollTop=options.scrollTop??0;
@@ -651,7 +666,7 @@ function historySelection(){return selectionUI?.hasSelection()||String(window.ge
 panel.addEventListener('pointerdown',e=>{
  if(!e.isPrimary){historyGesture=null;return}
  suppressHistoryClick=0;historyGesture=null;
- if(e.pointerType==='mouse'||busy||settingsSheet||readerSheet||effortOpen||historyClosing||!opened||historySelection())return;
+ if(e.pointerType==='mouse'||settingsSheet||readerSheet||effortOpen||historyClosing||!opened||historySelection())return;
  const closing=!!historySheet;
  // History rows are buttons: allow swipe over them to close, but never start
  // on action menus, inputs, links or other explicit controls.
@@ -677,7 +692,7 @@ panel.addEventListener('pointermove',historyAxis,{passive:true});
 panel.addEventListener('pointercancel',e=>{if(historyGesture?.id===e.pointerId)historyGesture=null},{passive:true});
 panel.addEventListener('pointerup',e=>{
  const v=historyAxis(e);if(historyGesture?.id===e.pointerId)historyGesture=null;
- if(!v||v.g.axis!=='x'||v.forward<HISTORY_COMMIT||Math.abs(v.dy)>v.forward*HISTORY_SLOPE||historySelection()||busy||settingsSheet||readerSheet||effortOpen||!opened)return;
+ if(!v||v.g.axis!=='x'||v.forward<HISTORY_COMMIT||Math.abs(v.dy)>v.forward*HISTORY_SLOPE||historySelection()||settingsSheet||readerSheet||effortOpen||!opened)return;
  suppressHistoryClick=performance.now()+300;
  if(v.g.closing){if(historySheet&&!historyClosing)hideHistory()}else if(!historySheet)showHistory()
 },{passive:true});
@@ -805,7 +820,7 @@ const ink=send.querySelector('path');let composerProgress=0,composerTarget=0,com
 ink.setAttribute('d',composerMorphPath(0));
 function syncComposer(){
  layoutComposer();
- const target=busy?1:0;send.dataset.mode=busy?'stop':'send';send.type=busy?'button':'submit';send.setAttribute('aria-label',busy?'停止生成':'发送');send.classList.toggle('agent-stop',busy);send.disabled=!busy&&(!input.value.trim()||!!attachmentRead||(selectedAttachment&&!attachmentEditor.value.trim()));plus.disabled=busy;noteButton.disabled=busy||!!noteTask;
+ const ownerBusy=busy&&ownsRun(),target=ownerBusy?1:0;send.dataset.mode=ownerBusy?'stop':'send';send.type=busy?'button':'submit';send.setAttribute('aria-label',ownerBusy?'停止生成':busy?'另一个会话正在生成':'发送');send.title=busy&&!ownerBusy?'另一个会话正在生成，任务完成后可发送':'';send.classList.toggle('agent-stop',ownerBusy);send.disabled=busy?!ownerBusy:(!input.value.trim()||!!attachmentRead||(selectedAttachment&&!attachmentEditor.value.trim()));plus.disabled=busy;noteButton.disabled=busy||!!noteTask;
  if(target===composerTarget)return;composerTarget=target;clearTimeout(composerWatchdog);if(composerFrame)cancelAnimationFrame(composerFrame);composerFrame=0;const from=composerProgress,started=performance.now(),duration=360*Math.max(.35,Math.abs(target-from));const paint=p=>{composerProgress=p;ink.setAttribute('d',composerMorphPath(p))};
  if(matchMedia('(prefers-reduced-motion:reduce)').matches){paint(target);return}
  const step=now=>{const u=Math.min(1,(now-started)/duration),e=u*u*u*(10-15*u+6*u*u);paint(from+(target-from)*e);composerFrame=u<1?requestAnimationFrame(step):0};composerFrame=requestAnimationFrame(step);
@@ -1146,7 +1161,7 @@ plus.addEventListener('keydown',e=>{
  if(quizMorph){quizFocusAfter=true;return;}
  trayRows.querySelector('.agent-tray-tier:not([hidden]) button:not([disabled])')?.focus({preventScroll:true});
 });
-send.onclick=e=>{if(busy){e.preventDefault();controller?.abort()}};
+send.onclick=e=>{if(busy){e.preventDefault();if(ownsRun())activeRun.controller.abort()}};
 for(const event of ['pointerdown','mousedown'])send.addEventListener(event,e=>{if(document.activeElement===input)e.preventDefault()});
 input.addEventListener('input',syncComposer);input.addEventListener('focus',scheduleViewport);input.addEventListener('blur',scheduleViewport);
 syncComposer();
@@ -1279,7 +1294,7 @@ noteButton.onclick=async()=>{
  }finally{if(noteTask===task){noteTask=null;noteButton.disabled=busy}}
 };
 function sceneMeta(){return scene?{kind:scene.kind,id:scene.id,label:scene.label,chapterId:scene.chapterId||scene.chapter?.id,questionId:scene.questionId,subject:scene.subject}:null}
-function makeRef(id){const n=tools?.get(id);return n?{id,title:n.title,pages:n.pages||'',context:sceneMeta()}:null}
+function makeRef(id,sourceTools=tools,sourceScene=sceneMeta()){const n=sourceTools?.get(id);return n?{id,title:n.title,pages:n.pages||'',context:sourceScene}:null}
 function openRef(ref){if(!ref)return false;if(adapter){const ok=adapter.openReference?.(ref);if(ok){hide();return true}return false}if(ref.context?.id!==scene?.id&&ref.context?.chapterId!==scene?.id)return false;if(!tools?.get(ref.id)||tools.get(ref.id).title!==ref.title)return false;hide();return tools.focus(ref.id)}
 function references(b,ids,ctx,legacy=false){if(!ids.length)return;const wrap=el('div','map-agent-refs');for(const v of ids){let ref=typeof v==='object'?v:null;if(!ref&&(!ctx||ctx.id===scene?.id))ref=makeRef(v);if(!ref)continue;const button=el('button','map-agent-ref');button.type='button';button.append(el('span','',ref.title),el('small','',(ref.pages?'P'+ref.pages+' · ':'')+'定位'));button.onclick=()=>{if(!openRef(ref)){button.title='来源不在当前可用场景';button.querySelector('small').textContent='暂不可定位'}};wrap.append(button)}if(wrap.children.length)b.append(wrap)}
 function closeReader(){if(!readerSheet)return;adapter?.onLayerClose('reader');readerSheet.remove();readerSheet=null;log.inert=false;form.inert=false;shortcuts.inert=false;modeRow.inert=false}
@@ -1289,14 +1304,16 @@ window.StudyHubArtifactPreview=openReader;
 function dismissSettings(){if(settingsSheet){adapter?.onLayerClose('settings');const layer=settingsSheet;settingsSheet=null;layer.inert=true;layer.classList.remove('is-open');const retire=()=>layer.remove();if(matchMedia('(prefers-reduced-motion:reduce)').matches)retire();else setTimeout(retire,250);log.inert=false;form.inert=false;shortcuts.inert=false;modeRow.inert=false}}
 function showSettings(){
  selectionUI?.clear();
- if(busy)return;stopSessionWave();closeEffort(true);toggleShortcuts(false);hideHistory(true);dismissSettings();input.blur();const c=config(),layer=el('div','agent-config-layer'),sheet=el('section','map-agent-config');settingsSheet=layer;layer.setAttribute('role','dialog');layer.setAttribute('aria-label','连接设置');layer.setAttribute('aria-modal','true');const backdrop=el('div','agent-config-shade');backdrop.onclick=dismissSettings;layer.append(backdrop,sheet);
+ stopSessionWave();closeEffort(true);toggleShortcuts(false);hideHistory(true);dismissSettings();input.blur();const c=config(),layer=el('div','agent-config-layer'),sheet=el('section','map-agent-config');settingsSheet=layer;layer.setAttribute('role','dialog');layer.setAttribute('aria-label','连接设置');layer.setAttribute('aria-modal','true');const backdrop=el('div','agent-config-shade');backdrop.onclick=dismissSettings;layer.append(backdrop,sheet);
  const h=el('div','map-agent-config-head');h.append(el('strong','','连接设置'));const back=el('button','','返回');back.type='button';back.onclick=dismissSettings;h.append(back);sheet.append(h);
  function choice(label,options,value,change){const row=el('div','map-agent-field');row.append(el('span','',label));const opts=el('div','map-agent-options');let selected=value;const buttons=[];function paint(){buttons.forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.value===selected));b.classList.toggle('selected',b.dataset.value===selected)})}for(const [v,t] of options){const b=el('button','',t);b.type='button';b.dataset.value=v;b.onclick=()=>{selected=v;paint();change?.(v)};buttons.push(b);opts.append(b)}row.append(opts);sheet.append(row);paint();return {get value(){return selected},row}}
- const p=choice('服务商',[['agnes','Agnes AI'],['deepseek','DeepSeek']],c.provider,()=>populate());
+ function chooseProvider(v){const before=config().provider;try{storageSet('studyhub_ai_provider',v);refresh();if(busy&&before!==v)nextRoundNotice()}catch(_){}populate()}
+ function chooseModel(service,v){const key=service==='agnes'?'studyhub_agnes_model':'studyhub_deepseek_model',before=client.modelFor(service,storageGet(key));try{storageSet(key,v);refresh();if(busy&&before!==v){const current=config();nextRoundNotice(service==='agnes'&&current.provider==='agnes'&&!current.apiKey?'班级线路固定 3.0 Flash，个人 Key 配置后生效':undefined)}}catch(_){}}
+ const p=choice('服务商',[['agnes','Agnes AI'],['deepseek','DeepSeek']],c.provider,chooseProvider);
  const reg=choice('账户地区',[['international','国际站'],['china','中国站']],c.region,()=>populate());
  const route=choice('线路',[['auto','自动'],['primary','主线'],['alternate','备用优先']],c.route);
- const mA=choice('Agnes 模型',[['agnes-3.0-flash','3.0 Flash'],['agnes-2.0-flash','2.0 Flash'],['agnes-2.5-flash','2.5 Flash']],client.modelFor('agnes',storageGet('studyhub_agnes_model')));
- const mD=choice('DeepSeek 模型',[['deepseek-chat','Chat'],['deepseek-reasoner','Reasoner']],client.modelFor('deepseek',storageGet('studyhub_deepseek_model')));
+ const mA=choice('Agnes 模型',[['agnes-3.0-flash','3.0 Flash'],['agnes-2.0-flash','2.0 Flash'],['agnes-2.5-flash','2.5 Flash']],client.modelFor('agnes',storageGet('studyhub_agnes_model')),v=>chooseModel('agnes',v));
+ const mD=choice('DeepSeek 模型',[['deepseek-chat','Chat'],['deepseek-reasoner','Reasoner']],client.modelFor('deepseek',storageGet('studyhub_deepseek_model')),v=>chooseModel('deepseek',v));
  const keyLabel=el('label','map-agent-field','API Key'),key=el('input','map-agent-key');key.type='password';key.autocomplete='off';key.placeholder='本设备保存';keyLabel.append(key);sheet.append(keyLabel);
  const status=el('p','map-agent-config-status','与刷题答疑共用本设备配置，不会上传仓库。');sheet.append(status);
  const ownKey=el('button','map-agent-save','使用个人 Key');ownKey.type='button';ownKey.hidden=true;sheet.append(ownKey);
@@ -1319,35 +1336,33 @@ function showSettings(){
 async function submit(question,useAttachment=true){
  const rawQuestion=String(question||'');const editedPacket=useAttachment?parseEditedQuote(rawQuestion):null;
  question=editedPacket?editedPacket.prompt:rawQuestion.trim();if(!question||busy||historyDissolve||!tools||useAttachment&&(attachmentRead||selectedAttachment&&!attachmentEditor.value.trim()))return;
- const cfg=config();if(!(client.canRequest?client.canRequest(cfg):cfg.apiKey)){input.value=rawQuestion;input.dispatchEvent(new Event('input'));showSettings();return;}
+ const cfg=Object.freeze({...config()});if(!(client.canRequest?client.canRequest(cfg):cfg.apiKey)){input.value=rawQuestion;input.dispatchEvent(new Event('input'));showSettings();return;}
  const attachment=useAttachment&&selectedAttachment?.sceneId===scene?.id&&selectedAttachment.sessionId===sessionId?{kind:selectedAttachment.type==='image'?'图片识别转写':'文件文字',name:selectedAttachment.name,text:attachmentEditor.value.trim().slice(0,6000)}:null;
  const quote=useAttachment&&selectedQuote?.sessionId===sessionId&&(!editedQuote||editedPacket)?{...selectedQuote,...(editedPacket?{text:editedPacket.text,...(editedPacket.edited?{edited:true,originalText:selectedQuote.text}:{})}:{})}:null;
  if(quote&&attachment){const hint=el('p','agent-rich-note','请先移除附件或引用，本轮只处理一份明确的资料。');log.append(hint);setTimeout(()=>hint.remove(),3000);scroll();return}
  if(useAttachment){clearAttachment();clearQuote()}
- input.value='';closeEffort(true);toggleShortcuts(false);followLatest=true;busy=true;paintMode();syncComposer();provider.disabled=true;settings.disabled=true;historyButton.disabled=true;controller=new AbortController();const signal=controller.signal,seq=++generation;
+ input.value='';closeEffort(true);toggleShortcuts(false);followLatest=true;busy=true;provider.disabled=false;settings.disabled=false;historyButton.disabled=false;controller=new AbortController();const signal=controller.signal,seq=++generation;
  let noteSource=tools.noteSource;const notebookContext=scene?.id;
  const session=ensureSession(question),priorNoteTurns=session.turns.slice();let noteTurns=noteSource?notesAPI.scopedTurns(priorNoteTurns,notebookContext,noteSource.questionId,question):[];
  const quoteContext=quote?.context?.kind==='quiz'&&quote.context.questionId&&quote.context.subject?quote.context:null;
- const turn={id:newId(),question,answer:'',references:[],state:'pending',context:quoteContext||sceneMeta(),...(quote?{quote}: {})};session.turns.push(turn);session.updated=Date.now();saveSessions();const exportFormat=attachment||quote?null:api.fileIntent(question),turnMode=responseMode,modeSpec=api.modeFor(turnMode);turn.mode=turnMode;
+ const turn={id:newId(),question,answer:'',references:[],state:'pending',context:quoteContext||sceneMeta(),...(quote?{quote}: {})};session.turns.push(turn);session.updated=Date.now();saveSessions();const exportFormat=attachment||quote?null:api.fileIntent(question),turnMode=responseMode,modeSpec=api.modeFor(turnMode);turn.mode=turnMode;turn.request={provider:cfg.provider,model:cfg.model,mode:turnMode};
  const user=appendMessage(question,true,turn.context);if(attachment)user.prepend(el('small','agent-context-label','本轮附件 · '+attachment.name));if(turn.context?.label)user.prepend(el('small','agent-context-label',turn.context.label));showTurnQuote(user,turn);const reply=appendMessage('',false),copy=reply.firstChild;
  const names={search_nodes:'检索知识点',read_nodes:'读取节点正文',compare_nodes:'比较分支',chapter_outline:'读取章节结构',focus_node:'验证定位目标'};
- const trace=traceUI.createTrace('map-'+seq,scroll);activeTrace=trace;reply.prepend(trace.node);trace.dispatch({type:'start'});
- let pendingText='',rendered='',paintTimer=0;
- cancelTurnForNewChat=()=>{
-  // Retire the old turn before a new active session can send anything.
-  ++generation;controller.abort();clearTimeout(paintTimer);trace.dispose();
-  turn.answer=exportFormat?'':api.streamPreview(pendingText);turn.state='cancelled';session.updated=Date.now();
-  retireTurn();
- };
+ const owner=Object.freeze({sessionId:session.id,turnId:turn.id,scene:Object.freeze({...sceneMeta()}),tools,mode:turnMode,config:cfg,history:Object.freeze(history.map(x=>Object.freeze({...x})))});
+ const run={owner,controller,turn,user,reply,copy,trace:null};activeRun=run;
+ const visible=()=>ownsRun(run)&&reply.isConnected;
+ const trace=traceUI.createTrace('map-'+seq,()=>{if(visible())scroll()});run.trace=trace;activeTrace=trace;reply.prepend(trace.node);trace.dispatch({type:'start'});
+ paintMode();syncComposer();
+ let pendingText='',rendered='',paintTimer=0,lastSaved=0;
  function paint(final=false){clearTimeout(paintTimer);paintTimer=0;const next=final?pendingText:api.streamPreview(pendingText);
-   if(!next&&!final)return;if(next===rendered&&!final)return;rendered=next;copy.dataset.rawMessage=next;rich.render(copy,next,final);scroll()}
+   if(!next&&!final)return;if(next===rendered&&!final)return;rendered=next;turn.answer=next;copy.dataset.rawMessage=next;rich.render(copy,next,final);if(visible())scroll();if(Date.now()-lastSaved>350){lastSaved=Date.now();persistOwnedRun(run)}}
  function schedule(){if(!rendered&&api.streamPreview(pendingText)){paint();return}if(!paintTimer)paintTimer=setTimeout(()=>{if(seq===generation)paint()},32)}
  try{
-  const out=await api.run({tools,question,attachment,quote,history:quote?[]:history,mode:turnMode,active:()=>seq===generation&&!signal.aborted,
+  const out=await api.run({tools:owner.tools,question,attachment,quote,history:quote?[]:owner.history,mode:owner.mode,active:()=>seq===generation&&!signal.aborted,
    ask:async messages=>{pendingText='';rendered='';rich.render(copy,'');const result=await client.request(cfg,{messages,signal,maxTokens:exportFormat?(cfg.model==='deepseek-reasoner'?8000:4000):(cfg.model==='deepseek-reasoner'?modeSpec.reasonerTokens:modeSpec.tokens),timeout:25000,idle:90000,
      onRoute:(_,backup)=>{if(backup&&seq===generation)trace.dispatch({type:'status',summary:'正在尝试备用线路'})},
      onToken:token=>{if(seq!==generation||signal.aborted)return;pendingText+=token;if(!exportFormat)schedule()}
-   });clearTimeout(paintTimer);paintTimer=0;return result.text},
+   });if(result.model)turn.request.model=result.model;clearTimeout(paintTimer);paintTimer=0;return result.text},
    onEvent:event=>{if(seq!==generation)return;if(event.type==='tool.start'){pendingText='';rendered='';rich.render(copy,'');event={...event,label:event.label||names[event.name]||'未知工具'}}trace.dispatch(event)}
   });
   if(seq!==generation)return;
@@ -1377,24 +1392,23 @@ async function submit(question,useAttachment=true){
    }catch(e){if(seq===generation)trace.dispatch({type:'tool.finish',callId:'compose-note',ok:false,resultPreview:e.message});throw e;}
   }
   pendingText=out.answer;paint(true);trace.dispatch({type:'finish',answer:out.answer});
-  turn.references=out.references.map(makeRef).filter(Boolean);references(reply,turn.references);
+  turn.references=out.references.map(id=>makeRef(id,owner.tools,owner.scene)).filter(Boolean);references(reply,turn.references);
   if(noteDraft&&noteSource){
    turn.noteProposal=true;
-   if(opened&&scene?.id===notebookContext)insertNoteDraft(reply,noteSource,noteDraft,[...noteTurns.slice(-2),{question:question.slice(0,850),answer:''}]);
+   attachOwnedNotePreview(reply,session,turn,noteSource,noteDraft,[...noteTurns.slice(-2),{question:question.slice(0,850),answer:''}]);
   }
-  turn.answer=out.answer;turn.state='done';markReply(reply,turn,session,session.turns.indexOf(turn));session.updated=Date.now();if(!saveSessions())reply.append(el('p','agent-rich-note','本机历史保存失败，请检查存储空间。'));history.push({role:'user',content:(turn.context?.label?'【当时场景：'+turn.context.label+'】\n':'')+question+(quote?'\n【当时引用的 AI 文本资料】\n'+quote.text:'')},{role:'assistant',content:out.answer});history=history.slice(-8);scroll();
-  if(out.focus&&opened){const ok=locate(out.focus);if(!ok){reply.append(el('p','agent-rich-note','定位未成功，请点击引用重试。'))}}
- }catch(e){if(seq===generation){const partial=exportFormat?'':api.streamPreview(pendingText);pendingText=partial;paint(true);turn.answer=partial;turn.state=signal.aborted?'cancelled':'error';session.updated=Date.now();saveSessions();trace.dispatch(signal.aborted?{type:'cancel'}:{type:'error',message:e.message});reply.append(el('p','agent-rich-note',signal.aborted?'已停止生成':'暂未完成：'+e.message));const retry=el('button','map-agent-ref','重新发送');retry.type='button';if(attachment)retry.textContent='不带附件重发';retry.onclick=()=>{if(quote){setQuote({text:quote.text,origin:quote});submit(question,true)}else submit(question,false)};reply.append(retry);scroll()}}
- finally{clearTimeout(paintTimer);if(seq===generation)retireTurn()}
+  turn.answer=out.answer;turn.state='done';markReply(reply,turn,session,session.turns.indexOf(turn));if(!persistOwnedRun(run))reply.append(el('p','agent-rich-note','本机历史保存失败，请检查存储空间。'));if(visible()){history.push({role:'user',content:(turn.context?.label?'【当时场景：'+turn.context.label+'】\n':'')+question+(quote?'\n【当时引用的 AI 文本资料】\n'+quote.text:'')},{role:'assistant',content:out.answer});history=history.slice(-8);scroll();}
+  if(out.focus&&opened&&visible()&&scene?.id===owner.scene.id){const ok=openRef(makeRef(out.focus,owner.tools,owner.scene));if(!ok){reply.append(el('p','agent-rich-note','定位未成功，请点击引用重试。'))}}
+ }catch(e){if(seq===generation){const partial=exportFormat?'':api.streamPreview(pendingText);pendingText=partial;paint(true);turn.answer=partial;turn.state=signal.aborted?'cancelled':'error';turn.failureMessage=signal.aborted?'已停止生成':'暂未完成：'+e.message;persistOwnedRun(run);trace.dispatch(signal.aborted?{type:'cancel'}:{type:'error',message:e.message});reply.append(el('p','agent-rich-note',turn.failureMessage));const retry=el('button','map-agent-ref','重新发送');retry.type='button';if(attachment)retry.textContent='不带附件重发';retry.onclick=()=>{if(busy||!ownsRun(run)||scene?.id!==owner.scene.id){nextRoundNotice('请在原题、原会话中等当前任务结束后重发');return;}if(quote){setQuote({text:quote.text,origin:quote});submit(question,true)}else submit(question,false)};reply.append(retry);if(visible())scroll()}}
+ finally{clearTimeout(paintTimer);if(seq===generation)retireTurn(run)}
 
 }
-function retireTurn(){
- busy=false;paintMode();syncComposer();activeTrace=null;provider.disabled=false;settings.disabled=false;historyButton.disabled=false;controller=null;cancelTurnForNewChat=null;
+function retireTurn(run){
+ if(activeRun!==run)return;activeRun=null;busy=false;paintMode();syncComposer();activeTrace=null;provider.disabled=false;settings.disabled=false;historyButton.disabled=false;controller=null;document.querySelectorAll('.agent-session-running').forEach(n=>n.remove());
  if(pendingContext){const {next,nextTools,replace}=pendingContext;pendingContext=null;offerContext(next,nextTools,replace)}
 }
 function offerContext(next,nextTools,replace=false){
  if(!opened||(!replace&&scene?.id!==next.id&&pendingContext?.next.id!==next.id))return;
- if(busy){pendingContext={next,nextTools,replace:replace||scene?.id!==next.id};return}
  if(replace&&scene?.id!==next.id){setContext(next,nextTools);return}
  // Same question: upgrade its tools without rerendering messages or focus.
  scene=next;tools=nextTools;
@@ -1421,7 +1435,7 @@ function paintShortcuts(){
   tier('attachments',attachFile,attachImage);
  }else tier('prompts',prompt('总结本章','总结本章核心知识和复习重点，给出相关节点。'),prompt('关联对比','找出本章不同主分支中有联系或容易混淆的知识点，比较异同并列出节点。'));
 }paintShortcuts();
-function setContext(next,nextTools){if(busy)return false;if(scene?.id!==next.id){closePhotoSheet(true,true);clearAttachment();clearQuote();retireNoteDraft();}pendingContext=null;scene=next;tools=nextTools;if(scene.kind==='quiz'){if(!title.querySelector('.quiz-ai-title-mark'))title.replaceChildren(el('span','quiz-ai-title-mark','AI'),el('span','quiz-ai-title-suffix',' 答疑'))}else title.textContent='知图 AI 助手';subtitleText.textContent=scene.label;input.placeholder=scene.kind==='quiz'?'问这道题，或拓展知识点…':'问知识点，或让我定位…';paintShortcuts();return true}
+function setContext(next,nextTools){if(scene?.id!==next.id){closePhotoSheet(true,true);clearAttachment();clearQuote();retireNoteDraft();}pendingContext=null;scene=next;tools=nextTools;if(scene.kind==='quiz'){if(!title.querySelector('.quiz-ai-title-mark'))title.replaceChildren(el('span','quiz-ai-title-mark','AI'),el('span','quiz-ai-title-suffix',' 答疑'))}else title.textContent='知图 AI 助手';subtitleText.textContent=scene.label;input.placeholder=scene.kind==='quiz'?'问这道题，或拓展知识点…':'问知识点，或让我定位…';paintShortcuts();return true}
 
 form.onsubmit=e=>{e.preventDefault();submit(input.value)};input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit(input.value)}};
 // A message's source is its stored turn context, never the visible ordinal.
@@ -1437,6 +1451,7 @@ function restoreJumpState(state){
   if(saveSessions())restoreSession();else sessionId=prior;
  }
  if(sessionId!==state.sessionId)return false;
+ syncComposer();
  input.value=state.draft||'';input.dispatchEvent(new Event('input'));
  followLatest=false;
  const paint=()=>{
@@ -1451,15 +1466,15 @@ function restoreJumpState(state){
  };
  paint();requestAnimationFrame(paint);return true;
 }
-window.StudyHubChatActions?.bind(log,{selector:'.map-agent-msg',allowNativeSelection:true,resolve:b=>busy&&b===log.lastElementChild&&!b.classList.contains('is-user')?null:({text:b.querySelector('.map-agent-copy')?.dataset.rawMessage||b.querySelector('.map-agent-copy')?.textContent||'',role:b.classList.contains('is-user')?'user':'assistant',context:messageContexts.get(b),canJump:scene?.kind==='quiz'&&!!adapter?.jumpQuestion}),onEdit:text=>{input.value=text;input.dispatchEvent(new Event('input'));input.focus();input.setSelectionRange(text.length,text.length)},onJump:context=>adapter?.jumpQuestion(context,captureJumpState())});
+window.StudyHubChatActions?.bind(log,{selector:'.map-agent-msg',allowNativeSelection:true,resolve:b=>busy&&b===activeRun?.reply?null:({text:b.querySelector('.map-agent-copy')?.dataset.rawMessage||b.querySelector('.map-agent-copy')?.textContent||'',role:b.classList.contains('is-user')?'user':'assistant',context:messageContexts.get(b),canJump:scene?.kind==='quiz'&&!!adapter?.jumpQuestion}),onEdit:text=>{if(busy){nextRoundNotice('当前任务结束后可编辑重发');return;}input.value=text;input.dispatchEvent(new Event('input'));input.focus();input.setSelectionRange(text.length,text.length)},onJump:context=>adapter?.jumpQuestion(context,captureJumpState())});
 selectionUI=window.StudyHubChatActions?.bindSelection(log,{toolbar:quoteToolbar,buttonQuote:quoteChoice,buttonCopy:quoteCopy,resolve:b=>replyOrigins.get(b),onQuote:setQuote,enabled:()=>opened&&!busy&&!historySheet&&!settingsSheet&&!readerSheet&&!photoSheet&&!effortOpen});
 launch.onclick=()=>{try{if(window.parent!==window&&window.parent.StudyHubUnifiedAgent){window.parent.StudyHubUnifiedAgent.openMap(window);return}}catch(_){}if(opened)hide();else show()};close.onclick=()=>closeLayer();shade.onclick=()=>closeLayer();settings.onclick=showSettings;
-const switchProvider=()=>{if(busy)return;try{storageSet('studyhub_ai_provider',config().provider==='agnes'?'deepseek':'agnes');refresh()}catch(_){}};
+const switchProvider=()=>{try{storageSet('studyhub_ai_provider',config().provider==='agnes'?'deepseek':'agnes');refresh();if(busy)nextRoundNotice()}catch(_){}};
 if(window.StudyHubAiControls)window.StudyHubAiControls.bindProvider(provider,{tap:switchProvider,hold:showSettings});else provider.onclick=switchProvider;
 function closeLayer(fromRoute=false){if(!opened)return false;if(photoSheet)closePhotoSheet(fromRoute);else if(readerSheet)closeReader();else if(historySheet)hideHistory(fromRoute);else if(settingsSheet)dismissSettings();else if(effortOpen)closeEffort();else if(shortcutsOpen)toggleShortcuts(false);else hide(fromRoute);return true}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened){e.preventDefault();e.stopImmediatePropagation();if(selectionUI?.hasSelection())selectionUI.clear();else closeLayer()}},true);
 window.addEventListener('resize',scheduleViewport,{passive:true});window.visualViewport?.addEventListener('resize',scheduleViewport,{passive:true});window.visualViewport?.addEventListener('scroll',scheduleViewport,{passive:true});
-window.addEventListener('storage',refresh);window.addEventListener('pagehide',()=>{closePhotoSheet(true,true);clearAttachment();clearQuote();retireNoteDraft();controller?.abort();activeTrace?.dispose();generation++;busy=false;paintMode();syncComposer();provider.disabled=false;settings.disabled=false;historyButton.disabled=false});refresh();viewport();restoreSession();host.dataset.agentReady='true';
+window.addEventListener('storage',refresh);window.addEventListener('pagehide',()=>{closePhotoSheet(true,true);clearAttachment();clearQuote();retireNoteDraft();if(activeRun){activeRun.turn.state='cancelled';activeRun.turn.failureMessage='已停止生成';persistOwnedRun(activeRun);activeRun.controller.abort();activeRun.trace?.dispose();activeRun=null;}generation++;busy=false;paintMode();syncComposer();provider.disabled=false;settings.disabled=false;historyButton.disabled=false});refresh();viewport();restoreSession();host.dataset.agentReady='true';
 function closeOwnedLayer(kind){if(kind==='photos')closePhotoSheet(true);else if(kind==='reader')closeReader();else if(kind==='settings')dismissSettings();else if(kind==='history')hideHistory()}
 window.StudyHubMapAgentUI=Object.freeze({isOpen:()=>opened,close:closeLayer,hide:()=>hide(true),show,setContext,offerContext,closeOwnedLayer,captureJumpState,restoreJumpState,isBusy:()=>busy});
 })();

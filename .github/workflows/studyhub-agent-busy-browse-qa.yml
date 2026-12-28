@@ -1,0 +1,35 @@
+name: Study Hub active generation browsing QA
+on:
+  push:
+    branches: ['fix/studyhub-agent-busy-browse']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Source graph
+        run: |
+          node tools/validate-stable-pages.js
+          node tools/validate-random-round.js
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Real Chrome synthetic streaming and regression
+        run: |
+          python -m pip install playwright
+          if ! fc-list :lang=zh | grep -q .; then sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk || true; fi
+          curl -L --retry 3 --fail https://cdn.tailwindcss.com -o /tmp/tailwind.js
+          python tools/validate-busy-browsing-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/busy-shot
+          python tools/validate-history-sidebar-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/busy-shot
+          python tools/validate-history-jump-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/busy-shot
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studyhub-busy-browse-qa
+          path: /tmp/busy-shot

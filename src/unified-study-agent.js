@@ -97,8 +97,8 @@ function onClose(){
 }
 function openScene(scene,chapter,q,origin,restore=false){
  if(!ui()||modal)return false;
- // Resume the running turn without replacing its scene or conversation.
- if(!ui().isBusy()&&!ui().setContext(scene,makeTools(chapter,scene,q)))return false;
+ // The visible scene is independent of the immutable request owner.
+ if(!ui().setContext(scene,makeTools(chapter,scene,q)))return false;
  if(scene.kind==='map'){
   if(history.state?.modal!=='knowledge')return false;
   history.pushState(routeState('agent-map'),'');modal='agent-map';
@@ -114,7 +114,6 @@ function openScene(scene,chapter,q,origin,restore=false){
  host?.classList.toggle('agent-map-mode',scene.kind==='map');
  host?.classList.toggle('agent-dark',scene.kind==='map'?knowledgeOverlay?.shell.dataset.theme==='dark':currentTheme==='dark');
  ui().show(origin);
- if(q&&ui().isBusy())ui().offerContext(scene,makeTools(chapter,scene,q),true);
  return true;
 }
 function toggleQuiz(origin,restore=false){
@@ -154,7 +153,6 @@ function openMap(source){
  try{
   if(ui().isOpen()){ui().close();return true}
   if(modal)return true;
-  if(ui().isBusy())return openScene({kind:'map'},null,null);
   const chapter=source.KnowledgeChapter;if(!chapter?.id||!chapter.data)return false;
   const [subject,id]=chapter.id.split('/'),entry=knowledgeChapter(subject,id);
   if(!entry||entry.c.title!==chapter.title)return false;
