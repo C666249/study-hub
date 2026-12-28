@@ -21,9 +21,9 @@ with sync_playwright() as pw:
   page.add_init_script("""localStorage.setItem('studyhub_last_subject','管理学');""")
   page.goto(url,wait_until='domcontentloaded')
   page.wait_for_function("currentSubject==='管理学'&&ALL_QUESTIONS.length===425&&currentView==='home'")
-  page.evaluate("""()=>startPractice({hw:ALL_QUESTIONS[0].homework,redo:true})""")
+  page.evaluate("""()=>startPractice({hw:ALL_QUESTIONS[0].homework,type:'single',redo:true})""")
   page.wait_for_selector('#quiz-screen')
-  q=page.evaluate("questionList[0]")
+  q=page.evaluate("questionList[0]");assert q['type']=='single'
   n=page.locator('#quiz-wrong-count')
   assert n.inner_text()=='0' and n.get_attribute('data-wrong-tone')=='0'
   assert n.locator('[data-previous]').count()==0
@@ -43,7 +43,7 @@ with sync_playwright() as pw:
   page.evaluate('turnQuizQuestion(0)');assert n.inner_text()=='1' and n.locator('[data-previous]').count()==0
   # Same real grade path on a fresh question with nine recorded mistakes.
   page.evaluate("""()=>{turnQuizQuestion(1);const q=questionList[1],c=readStudyMap(wrongAttemptKey());c[q.id]=9;localStorage.setItem(wrongAttemptKey(),JSON.stringify(c));render()}""")
-  q2=page.evaluate("questionList[1]")
+  q2=page.evaluate("questionList[1]");assert q2['type']=='single'
   wrong2=next(i for i,x in enumerate(q2['options']) if chr(65+i)!=q2['answer'])
   assert n.inner_text()=='9'
   page.locator('.option-btn').nth(wrong2).click()
