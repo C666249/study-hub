@@ -188,7 +188,7 @@ function bindSelection(container,{toolbar,buttonCopy,buttonQuote,resolve,onQuote
  }
  // Track the actual touch separately: Android WebView may send pointercancel
  // for a stationary native long press before its contextmenu, with touch still down.
- let touch=null, lastTouch=0;
+ let touch=null, cancelledTouch=null, lastTouch=-1000;
  function arm(b,x,y,id){if(current)clear();stopHold();hold={id,x,y,b};holdTimer=setTimeout(()=>{if(hold?.b.isConnected){const h=hold;stopHold();start(h.b,h.x,h.y)}},470)}
  container.addEventListener('pointerdown',e=>{
   if(e.button!==0||e.isPrimary===false||!enabled())return;
@@ -201,7 +201,7 @@ function bindSelection(container,{toolbar,buttonCopy,buttonQuote,resolve,onQuote
  container.addEventListener('touchstart',e=>{
   if(e.touches.length!==1||!enabled()){touch=null;stopHold();return}
   const t=e.touches[0],b=body(e.target);if(!b){touch=null;stopHold();return}
-  touch={id:t.identifier,x:t.clientX,y:t.clientY,b,moved:false,started:performance.now()};
+  cancelledTouch=null;touch={id:t.identifier,x:t.clientX,y:t.clientY,b,moved:false,started:performance.now()};
   lastTouch=performance.now();arm(b,t.clientX,t.clientY,'touch:'+t.identifier)
  },{passive:true});
  container.addEventListener('touchmove',e=>{
@@ -209,12 +209,13 @@ function bindSelection(container,{toolbar,buttonCopy,buttonQuote,resolve,onQuote
   if(e.touches.length!==1||!t||Math.hypot(t.clientX-touch.x,t.clientY-touch.y)>9){touch.moved=true;stopHold()}
  },{passive:true});
  for(const kind of ['touchend','touchcancel'])container.addEventListener(kind,e=>{
-  if(touch&&[...e.changedTouches].some(t=>t.identifier===touch.id)){lastTouch=performance.now();touch=null;stopHold()}
+  if(touch&&[...e.changedTouches].some(t=>t.identifier===touch.id)){lastTouch=performance.now();cancelledTouch=kind==='touchcancel'&&!touch.moved?{...touch,at:lastTouch}:null;touch=null;stopHold()}
  },{passive:true});
  container.addEventListener('contextmenu',e=>{const b=body(e.target);if(!b)return;e.preventDefault();
   if(current||!enabled())return;
   if(touch){if(!touch.moved&&touch.b===b){const t=touch;stopHold();start(b,t.x,t.y)}}
   else if(hold){const h=hold;stopHold();start(h.b,h.x,h.y)}
+  else if(cancelledTouch?.b===b&&performance.now()-cancelledTouch.at<600){const t=cancelledTouch;cancelledTouch=null;start(b,t.x,t.y)}
   else if(performance.now()-lastTouch>900)start(b,e.clientX,e.clientY)
  });
  for(const e of [left,right]){
@@ -223,7 +224,7 @@ function bindSelection(container,{toolbar,buttonCopy,buttonQuote,resolve,onQuote
   for(const kind of ['pointerup','pointercancel','lostpointercapture'])e.addEventListener(kind,event=>{if(drag?.id!==event.pointerId)return;releaseDrag();paint()})
  }
  document.addEventListener('pointerdown',e=>{if(current&&!overlay.contains(e.target)&&!container.contains(e.target))clear()},{passive:true});
- container.addEventListener('scroll',()=>{if(touch)touch.moved=true;if(hold)stopHold();if(current)paint()},{passive:true});
+ container.addEventListener('scroll',()=>{if(touch)touch.moved=true;cancelledTouch=null;if(hold)stopHold();if(current)paint()},{passive:true});
  root.addEventListener('resize',()=>{if(current)paint()},{passive:true});
  root.visualViewport?.addEventListener('resize',()=>{if(current)paint()},{passive:true});
  // Do not depend on WebView synthesizing a click after cancelled pointerdown.
