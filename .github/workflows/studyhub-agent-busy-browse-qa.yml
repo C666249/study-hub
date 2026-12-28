@@ -17,6 +17,8 @@ jobs:
         run: |
           node tools/validate-stable-pages.js
           node tools/validate-random-round.js
+          node tools/validate-map-agent.js
+          node --test tests/knowledge-notes.test.js
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -28,6 +30,7 @@ jobs:
           python tools/validate-busy-browsing-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/busy-shot
           python tools/validate-history-sidebar-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/busy-shot
           python tools/validate-history-jump-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/busy-shot
+          python tools/validate-ai-quote-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/busy-shot
       - uses: actions/upload-artifact@v4
         if: always()
         with:

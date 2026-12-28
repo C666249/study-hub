@@ -114,6 +114,32 @@ with sync_playwright() as pw:
   assert '第三轮' not in log.inner_text()
   history('其他会话');assert '第三轮部分结果' in log.inner_text() and '暂未完成' in log.inner_text()
   assert record('original')==a and not errors,errors
-  print(f'{width}px {reduced}: real long SSE, live controls/next-round model+effort/toast, search/switch/rename protection, owner reattach, independent drafts, blocking second send, exact cfg/history, close/reopen on changed quiz, cancel/failure original-only PASS',flush=True)
+  # Structured references are generated against the request's captured subject
+  # and question, not the subsequently opened quiz or conversation.
+  ref_source=p.evaluate('questionList[currentQuestionIndex].id')
+  send_text('第四轮原题定位测试',4)
+  p.locator('.map-agent-close').click();p.wait_for_function("!window.StudyHubMapAgentUI.isOpen()&&!history.state.modal")
+  p.evaluate('turnQuizQuestion((currentQuestionIndex+1)%questionList.length)');open_agent()
+  history('已改名原会话')
+  ref=json.dumps({'answer':'这个引用只属于原题。','references':['question:'+ref_source]},ensure_ascii=False)
+  p.evaluate("s=>{qaStreams[3].push(s);qaStreams[3].finish()}",ref);p.wait_for_function("!window.StudyHubMapAgentUI.isBusy()")
+  b=record('other');found=b['turns'][-1]['references'];assert len(found)==1 and found[0]['id']=='question:'+ref_source and found[0]['context']['questionId']==ref_source
+  assert '这个引用只属于原题' not in log.inner_text();history('其他会话');assert '这个引用只属于原题' in log.inner_text()
+  # A note proposal completed while a different conversation is visible must
+  # stay available in the original session, tied to the real source, and save once.
+  note_source=p.evaluate('questionList[currentQuestionIndex].id')
+  send_text('请把当前题整理成知识笔记',5)
+  p.evaluate("()=>{qaStreams[4].push(JSON.stringify({tool_calls:[{name:'prepare_knowledge_note',arguments:{}}]}));qaStreams[4].finish()}")
+  p.wait_for_function('qaRequests.length===6')
+  history('已改名原会话')
+  note=json.dumps({'title':'后台笔记来源核验','points':['保留原题概念与参考依据'],'pitfalls':[],'bodyMarkdown':'## 复习要点\n核验真实来源'},ensure_ascii=False)
+  p.evaluate("s=>{qaStreams[5].push(s);qaStreams[5].finish()}",note);p.wait_for_function("!window.StudyHubMapAgentUI.isBusy()")
+  assert p.locator('.sh-note-preview').count()==0
+  b=record('other');assert b['turns'][-1]['state']=='done' and b['turns'][-1]['noteProposal'] is True
+  history('其他会话');preview=p.locator('.sh-note-preview');preview.wait_for();preview.get_by_role('button',name='保存到知识笔记',exact=True).click()
+  p.wait_for_function("document.querySelector('.sh-note-preview[data-note-saved=true]')")
+  notes=p.evaluate('window.StudyHubKnowledgeNotes.list()');assert len(notes)==1 and notes[0]['source']['questionId']==note_source and notes[0]['source']['subject']=='管理学'
+  assert record('original')==a and not errors,errors
+  print(f'{width}px {reduced}: real long SSE, live controls/next-round model+effort/toast, search/switch/rename protection, owner reattach, independent drafts, blocking second send, exact cfg/history, close/reopen on changed quiz, cancel/failure original-only, original reference and background note save ownership PASS',flush=True)
   context.close()
  browser.close()
