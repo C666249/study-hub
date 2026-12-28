@@ -1,0 +1,36 @@
+name: Study Hub Nexa history sidebar QA
+on:
+  push:
+    branches: ['fix/studyhub-nexa-history']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Canonical graph and existing Agent regression
+        env:
+          CHROME_BIN: google-chrome
+        run: |
+          node tools/validate-stable-pages.js
+          node tools/validate-agent-rich.js
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Real quiz-entry mobile layouts and history transactions
+        run: |
+          python -m pip install playwright
+          if ! fc-list :lang=zh | grep -q .; then sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk || true; fi
+          curl -L --retry 3 --fail https://cdn.tailwindcss.com -o /tmp/tailwind.js
+          python tools/validate-history-sidebar-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/history-shot
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studyhub-history-sidebar-qa
+          path: /tmp/history-shot

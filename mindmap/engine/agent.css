@@ -497,3 +497,137 @@ body.dark .map-agent-host,.map-agent-host.agent-dark{--agent-emphasis:#c4b5fd;--
   backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--agent-surface);
  }
 }
+
+.nexa-agent-history-layer{z-index:8;isolation:isolate;transition:visibility 0s 340ms}
+.nexa-agent-history-layer.is-open{visibility:visible;pointer-events:auto;transition-delay:0s}
+.nexa-agent-history-shade{position:absolute;inset:0;display:block;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:#30283b40;opacity:0;transition:opacity 340ms cubic-bezier(.18,.78,.24,1)}
+.nexa-agent-history-layer.is-open .nexa-agent-history-shade{opacity:1}
+.nexa-agent-history{position:absolute;inset:0 auto 0 0;width:min(82%,340px);display:flex;flex-direction:column;box-sizing:border-box;padding:16px 14px;background:#fbf8fc;color:#514659;box-shadow:6px 0 18px #34263d12;border-radius:0 22px 22px 0;overflow:hidden;clip-path:none;transform:translate3d(calc(-100% - 24px),0,0);transition:transform 340ms cubic-bezier(.18,.78,.24,1);will-change:transform}
+.nexa-agent-history-layer.is-open .nexa-agent-history{transform:translate3d(0,0,0)}
+.nexa-agent-history header{justify-content:space-between;margin-bottom:12px}.nexa-agent-history header strong{font-size:16px}
+.nexa-agent-history-list{min-height:0;flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 0;display:flex;flex-direction:column;gap:7px}
+.nexa-agent-history-item{display:flex;flex-direction:column;align-items:flex-start;gap:5px;flex-shrink:0;min-height:52px;border:0;border-radius:14px;text-align:left;padding:12px;background:#f3edf5;color:#514659;font:inherit;font-size:13px;opacity:0;transform:translateX(-10px);transition:opacity 180ms ease,transform 200ms cubic-bezier(.18,.78,.24,1)}
+.nexa-agent-history-layer.is-present .nexa-agent-history-item{opacity:1;transform:none;transition-delay:var(--history-delay,0ms)}
+.nexa-agent-history-item[aria-current=true]{background:#e7deef;color:#655374}
+.nexa-agent-history-item span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nexa-agent-history-item small,.nexa-agent-history-list p{font-size:11px;color:#95879b}
+.nexa-agent-history-search{display:flex;align-items:center;gap:7px;flex-shrink:0;margin-top:12px;padding:0 10px;min-height:42px;border-radius:22px;background:linear-gradient(135deg,#fff,#eee6f4);box-shadow:0 2px 9px #5d457c0c}
+.nexa-agent-history-search>span{display:grid;place-items:center;color:#8e7ca0;flex:none}.nexa-agent-history-search svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.nexa-agent-history-search input{min-width:0;width:100%;flex:1;padding:10px 0;background:transparent;border:0;outline:0;box-shadow:none;color:#514659;font:inherit;font-size:13px;appearance:none;-webkit-appearance:none}
+.nexa-agent-history-search input::-webkit-search-cancel-button{display:none}.nexa-agent-history-search:focus-within{box-shadow:0 2px 9px #5d457c18}
+.nexa-agent-history .nexa-agent-history-clear{flex:none;min-height:30px;width:30px;padding:5px;background:transparent;box-shadow:none}.nexa-agent-history .nexa-agent-history-clear[hidden]{display:none}
+.nexa-agent-history-count{font-size:11px;color:#95879b;padding:8px 3px 0;flex-shrink:0}.nexa-agent-history-item .nexa-agent-history-snippet{font-size:11px;color:#817689;max-width:100%;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.45}
+.nexa-agent-history header{margin-bottom:0;gap:6px}.nexa-agent-history header strong{margin-right:auto}.nexa-agent-history header .nexa-agent-history-new{background:transparent!important;box-shadow:none!important;border:0!important;padding:0;width:40px;height:40px;min-height:40px;color:#8064a0;display:grid;place-items:center}.nexa-agent-history-new svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.nexa-agent-history-search{margin-top:8px;background:linear-gradient(135deg,#fffdfd,#ede6f2);border:0!important;box-shadow:0 2px 7px #5d457c12,inset 0 1px 1px #ffffffb0}.nexa-agent-history-search input{outline:none!important;border:0!important;background:transparent!important;box-shadow:none!important}.nexa-agent-history-search:focus-within{box-shadow:0 2px 8px #5d457c1b,inset 0 1px 1px #ffffffb0}
+.nexa-history-wrap{position:relative;flex-shrink:0}.nexa-history-wrap .nexa-agent-history-item{width:100%;padding-right:38px}.nexa-agent-history .nexa-history-more{position:absolute;right:4px;top:5px;background:transparent!important;box-shadow:none!important;min-height:32px;width:32px;padding:0;font-size:18px}.nexa-history-manage{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:5px}.nexa-history-manage input{min-width:0;width:100%;border:0;border-radius:16px;padding:10px;background:#eee7f3;color:#514659}.nexa-history-hit{animation:nexaHistoryHit 1.4s ease both}@keyframes nexaHistoryHit{0%,40%{background:#e8dcef}100%{background:transparent}}
+.map-agent-host .nexa-agent-history-list{gap:2px;padding:8px 0 12px}
+.map-agent-host .nexa-agent-history-date{font-size:12px;font-weight:500;line-height:1.5;color:#888d94;padding:10px 7px 3px;flex-shrink:0;letter-spacing:.02em}
+.map-agent-host .nexa-agent-history-date:first-child{padding-top:4px}
+.map-agent-host .nexa-history-wrap .nexa-agent-history-item{box-sizing:border-box;width:100%;min-height:42px;padding:9px 36px 9px 8px;gap:3px;justify-content:center;border:0;outline-offset:-2px;border-radius:9px;box-shadow:none;background:transparent;color:#27292d;text-align:left;font-size:14px;line-height:1.4;font-weight:400}
+.map-agent-host .nexa-history-wrap .nexa-agent-history-item[aria-current=true]{background:#eaf2ff;color:#245bb3}
+.map-agent-host .nexa-history-wrap .nexa-agent-history-item>span:first-child{display:block;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.map-agent-host .nexa-history-wrap .nexa-agent-history-item.has-snippet{min-height:52px}
+.map-agent-host .nexa-agent-history-item .nexa-agent-history-snippet{font-size:11px;line-height:1.35;color:#737982;-webkit-line-clamp:1}
+.map-agent-host .nexa-agent-history .nexa-history-more{top:5px;right:2px;color:#737982;font-size:17px;min-height:32px;width:32px}
+.map-agent-host .nexa-agent-history-search{background:#f0f1f2;box-shadow:none}
+.map-agent-host .nexa-agent-history-search>span{color:#858b92}
+.map-agent-host .nexa-history-line{display:flex;align-items:center;width:100%;min-width:0;min-height:42px;border-radius:9px;background:transparent}
+.map-agent-host .nexa-history-line[data-current=true]{background:#eaf2ff;color:#245bb3}
+.map-agent-host .nexa-history-wrap .nexa-history-line .nexa-agent-history-item{flex:1;min-width:0;width:auto;padding:9px 0 9px 8px;background:transparent;box-shadow:none;border:0}
+.map-agent-host .nexa-history-wrap .nexa-history-line .nexa-agent-history-item[aria-current=true]{background:transparent;color:#245bb3}
+.map-agent-host .nexa-history-line .nexa-agent-history-item[hidden]{display:none!important}
+.map-agent-host .nexa-agent-history .nexa-history-line .nexa-history-more{position:static;display:grid;place-items:center;flex:0 0 36px;width:36px;height:42px;min-height:42px;padding:0;margin:0;border:0;border-radius:9px;background:transparent!important;box-shadow:none!important;color:#737982}
+.map-agent-host .nexa-history-more svg{display:block;width:22px;height:22px;overflow:visible;fill:currentColor;stroke:none}
+.map-agent-host .nexa-history-line[data-current=true] .nexa-history-more{color:#245bb3}
+.map-agent-host .nexa-history-wrap .nexa-history-manage{display:block;height:0;overflow:hidden;margin:0;min-width:0;flex:none}
+.map-agent-host .nexa-history-manage-body{display:flex;flex-direction:column;gap:2px;padding:3px 0 5px 14px;box-sizing:border-box}
+.map-agent-host .nexa-agent-history .nexa-history-menu-action{display:flex;align-items:center;justify-content:flex-start;width:100%;min-height:32px;padding:6px 10px;background:transparent;border:0;border-radius:7px;box-shadow:none;color:#464c55;font-size:13px;line-height:1.4;transform-origin:top center}
+.map-agent-host .nexa-agent-history .nexa-history-menu-action:active{background:#eaf2ff;color:#245bb3}
+.map-agent-host .nexa-agent-history .nexa-history-menu-action.danger{color:#b04d48}
+.map-agent-host .nexa-history-confirm-label{font-size:12px;color:#70757c;padding:5px 8px}
+.map-agent-host .nexa-history-confirm-row{display:flex;justify-content:flex-end;gap:5px}
+.map-agent-host .nexa-agent-history .nexa-history-confirm-row button{min-height:30px;padding:5px 10px;font-size:12px}
+.map-agent-host .nexa-agent-history .nexa-history-inline-title,.map-agent-host .nexa-agent-history .nexa-history-inline-title:focus{flex:1;min-width:0;width:0;min-height:42px;box-sizing:border-box;padding:9px 0 9px 8px;margin:0;border:0!important;border-radius:0!important;background:transparent!important;outline:none!important;box-shadow:none!important;appearance:none;-webkit-appearance:none;color:#27292d;caret-color:#09b3f0;font:inherit;font-size:14px;font-weight:400;line-height:1.4}
+.map-agent-host .history-renaming .nexa-history-line[data-current=true] .nexa-history-inline-title{color:#245bb3}
+.map-agent-host .nexa-agent-history-list{scroll-padding-top:8px;scroll-padding-bottom:12px}
+.map-agent-host .nexa-agent-history .nexa-history-manage-body{gap:0;padding:4px 0 9px 14px;margin:0 5px;border-bottom:1px solid #e2e4e6}
+.map-agent-host .nexa-agent-history button.nexa-history-menu-action,
+.map-agent-host .nexa-agent-history button.nexa-history-menu-action:active,
+.map-agent-host .nexa-agent-history button.nexa-history-menu-action:focus,
+.map-agent-host .nexa-agent-history button.nexa-history-menu-action:focus-visible{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:36px;padding:7px 9px;margin:0;border:0!important;border-radius:0;background:transparent!important;box-shadow:none!important;outline:0!important;color:#27292d;font-size:14px;font-weight:400;line-height:1.45;text-align:left;-webkit-tap-highlight-color:transparent;appearance:none;-webkit-appearance:none;transform-origin:top center}
+.map-agent-host .nexa-agent-history button.nexa-history-menu-action svg{width:19px;height:19px;flex:0 0 19px;display:block;fill:none;stroke:#737982;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.map-agent-host .nexa-agent-history button.nexa-history-menu-action.danger,
+.map-agent-host .nexa-agent-history button.nexa-history-menu-action.danger svg{color:#b04d48;stroke:currentColor}
+.map-agent-host .nexa-agent-history button.nexa-history-menu-action:active>span,
+.map-agent-host .nexa-agent-history button.nexa-history-menu-action:focus-visible>span{color:#245bb3}
+.map-agent-host .nexa-agent-history button.nexa-history-menu-action.danger:active>span,
+.map-agent-host .nexa-agent-history button.nexa-history-menu-action.danger:focus-visible>span{color:#943d39}
+.map-agent-host .nexa-agent-history button.nexa-history-menu-action:focus-visible>span{text-decoration:underline;text-underline-offset:3px}
+.map-agent-host .nexa-agent-history button.nexa-history-more:focus,
+.map-agent-host .nexa-agent-history button.nexa-history-more:focus-visible{outline:0!important;box-shadow:none!important;background:transparent!important}
+.map-agent-host .nexa-agent-history button.nexa-history-more:focus-visible svg{color:#245bb3}
+.map-agent-host .nexa-agent-history .nexa-history-inline-title:focus-visible{outline:0!important;border:0!important;box-shadow:none!important;background:transparent!important}
+.map-agent-host .nexa-history-pin-marker svg{display:block;width:16px;height:16px;min-width:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transform:rotate(-45deg)}
+.map-agent-host .nexa-history-pin-marker svg path:first-child{fill:currentColor}
+.map-agent-host .nexa-history-line[data-current=true] .nexa-history-pin-marker{color:#245bb3}
+.map-agent-host .nexa-history-pin-flight{position:absolute;top:0;left:0;z-index:12;pointer-events:none;display:block;color:#65707b;will-change:transform}
+.map-agent-host .nexa-history-pin-flight svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transform-origin:center}
+.map-agent-host .nexa-history-pin-flight svg path:first-child{fill:currentColor;fill-opacity:0}
+.map-agent-host .nexa-history-wrap.pin-row-travel{z-index:2;background:#fafafa;border-radius:9px;will-change:transform}
+/* Stable 100 — exact-size pin handoff, no row entry transitions during reflow. */
+.map-agent-host .nexa-history-pin-marker{overflow:visible}
+.map-agent-host .nexa-history-pin-marker svg{flex:none}
+.map-agent-host .history-pin-transition .nexa-agent-history-item{transition:none!important}
+.map-agent-host .nexa-agent-history.nexa-history-curtain-flight{position:absolute;right:auto;bottom:auto;max-width:none;height:auto;display:block;padding:0;background:transparent;box-shadow:none;border:0;border-radius:0;transform:none!important;transition:none!important;overflow:visible;z-index:10;pointer-events:none;visibility:visible}
+.map-agent-host .nexa-history-curtain-flight .nexa-history-manage{display:block;overflow:hidden;margin:0;min-width:0;pointer-events:none}
+/* Stable 102 — symmetric upright pin, independently tappable, title-centered. */
+.map-agent-host .nexa-agent-history button.nexa-history-menu-action[data-action=pin] svg{transform:rotate(45deg);transform-origin:center}
+.map-agent-host .nexa-history-line .nexa-history-pin-marker,.map-agent-host .nexa-agent-history button.nexa-history-pin-marker{box-sizing:border-box;display:grid;place-items:center;align-self:flex-start;flex:0 0 auto;width:32px;height:42px;min-height:0;min-width:0;margin:0;padding:0;border:0;border-radius:0;background:transparent!important;box-shadow:none!important;color:#65707b;overflow:hidden;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.map-agent-host .nexa-history-line[data-current=true] .nexa-history-pin-marker{color:#245bb3}
+.map-agent-host .nexa-history-line:has(.has-snippet) .nexa-history-pin-marker{height:38px}
+.map-agent-host .nexa-history-line .nexa-history-pin-marker svg{transform:none;pointer-events:none;width:16px;height:16px;min-width:16px}
+.map-agent-host .nexa-agent-history button.nexa-history-pin-marker:focus-visible svg{outline:1px solid currentColor;outline-offset:3px;border-radius:3px}
+.map-agent-host .history-pin-transition .nexa-history-pin-marker{pointer-events:none}
+/* Stable 103 — one persistent pin SVG from start to finish; no layer swap. */
+.map-agent-host .nexa-history-line .nexa-history-pin-marker,.map-agent-host .nexa-agent-history button.nexa-history-pin-marker{position:relative;overflow:visible}
+.map-agent-host .nexa-history-line .nexa-history-pin-marker svg{position:absolute;left:8px;top:calc(50% - 8px);transform:translate3d(0px,0px,0) rotate(0deg) scale(1);transform-origin:50% 50%;transition:none!important;animation:none!important}
+.map-agent-host .history-pin-transition .nexa-history-wrap.pin-row-travel{z-index:11}
+.map-agent-host .nexa-history-pin-marker:active,.map-agent-host .nexa-history-pin-marker:focus{background:transparent!important;box-shadow:none!important}
+
+/* Nexa 169 archive drawer; no memory-space or operation-history controls.
+   Preserve StudyHub's independent dark palette, viewport, route and chat layout. */
+.map-agent-host .nexa-agent-history-layer{position:absolute;inset:0;pointer-events:none;visibility:hidden;z-index:8;isolation:isolate}
+.map-agent-host .nexa-agent-history-layer.is-open{pointer-events:auto;visibility:visible}
+.map-agent-host .nexa-agent-history{gap:0;min-width:0;background:#fafafa;color:#232426;padding:16px 14px;width:min(82%,340px);border-radius:0 22px 22px 0}
+.map-agent-host .nexa-agent-history header{display:flex;align-items:center;flex:none;justify-content:space-between;min-height:44px;gap:6px;margin:0}
+.map-agent-host .nexa-agent-history header strong{margin-right:auto;min-width:0;white-space:nowrap;font-size:16px;font-weight:700}
+.map-agent-host .nexa-agent-history header button:not(.nexa-agent-history-new){border:0;border-radius:999px;padding:9px 14px;min-height:40px;background:#eeece8;color:#56534e;font-size:12px;box-shadow:none}
+.map-agent-host .nexa-agent-history header .nexa-agent-history-new{background:transparent!important;box-shadow:none!important;border:0!important;padding:0;width:40px;height:40px;min-height:40px;color:#2563d9;display:grid;place-items:center}
+.map-agent-host .nexa-agent-history .nexa-agent-history-search{margin-top:8px;min-height:42px;box-shadow:none;border:0!important;background:#f0f1f2;color:#3d4858}
+.map-agent-host .nexa-agent-history .nexa-agent-history-search>span{color:#858b92}
+.map-agent-host .nexa-agent-history .nexa-agent-history-search input{min-width:0;width:100%;flex:1;min-height:0;padding:10px 0;background:transparent!important;color:#232426;border:0!important;border-radius:0;font-size:13px;box-shadow:none!important}
+.map-agent-host .nexa-agent-history-search input::placeholder{color:#777;opacity:1}
+.map-agent-host .nexa-agent-history .nexa-agent-history-clear{flex:none;min-height:30px;width:30px;padding:5px;background:transparent;box-shadow:none;color:#737982}
+.map-agent-host .nexa-agent-history .nexa-agent-history-count{display:block;font-size:11px;font-weight:400;color:#95879b;padding:8px 3px 0;flex-shrink:0}
+.map-agent-host .nexa-agent-history-list{display:flex;flex-direction:column;gap:2px;padding:8px 0 12px;overflow-anchor:none;touch-action:pan-y;scrollbar-width:thin}
+.map-agent-host .nexa-history-wrap.agent-session-row{display:block;padding:0;margin:0;border:0;background:transparent;flex-shrink:0;position:relative;min-width:0}
+.map-agent-host .nexa-history-wrap .nexa-history-line{box-sizing:border-box}
+.map-agent-host .nexa-history-wrap .nexa-history-line .nexa-agent-history-item{display:flex;align-items:flex-start;min-height:42px}
+.map-agent-host .nexa-history-wrap .nexa-history-line .nexa-agent-history-item.has-snippet{min-height:52px}
+.map-agent-host .nexa-agent-history .nexa-history-curtain-flight{pointer-events:none}
+.map-agent-host .nexa-agent-history .nexa-history-confirm-row button{background:#eeece8;color:#56534e;border-radius:999px}
+.map-agent-host .nexa-agent-history .nexa-history-confirm-row button:last-child{color:#b04d48}
+.map-agent-host .nexa-history-hit{animation:studyhubHistoryHit 1.4s ease both}
+@keyframes studyhubHistoryHit{0%,40%{background:#e8dcef}100%{background:transparent}}
+.agent-history-paper-particles{position:absolute;pointer-events:none;z-index:7}
+.map-agent-host.agent-dark .nexa-agent-history,body.dark .map-agent-host .nexa-agent-history{background:#20283a;color:#f1f4fc}
+.map-agent-host.agent-dark .nexa-agent-history .nexa-agent-history-search,body.dark .map-agent-host .nexa-agent-history .nexa-agent-history-search{background:#30394e}
+.map-agent-host.agent-dark .nexa-agent-history .nexa-agent-history-search input,body.dark .map-agent-host .nexa-agent-history .nexa-agent-history-search input{color:#f1f4fc}
+.map-agent-host.agent-dark .nexa-agent-history .nexa-history-line .nexa-agent-history-item,body.dark .map-agent-host .nexa-agent-history .nexa-history-line .nexa-agent-history-item{color:#e1e6f0}
+.map-agent-host.agent-dark .nexa-history-line[data-current=true],body.dark .map-agent-host .nexa-history-line[data-current=true]{background:#2b4264;color:#acd0ff}
+.map-agent-host.agent-dark .nexa-history-line[data-current=true] .nexa-agent-history-item,.map-agent-host.agent-dark .nexa-history-line[data-current=true] .nexa-history-more,.map-agent-host.agent-dark .nexa-history-line[data-current=true] .nexa-history-pin-marker,body.dark .map-agent-host .nexa-history-line[data-current=true] :is(.nexa-agent-history-item,.nexa-history-more,.nexa-history-pin-marker){color:#acd0ff}
+.map-agent-host.agent-dark .nexa-agent-history button.nexa-history-menu-action:not(.danger),body.dark .map-agent-host .nexa-agent-history button.nexa-history-menu-action:not(.danger),.map-agent-host.agent-dark .nexa-agent-history .nexa-history-inline-title,body.dark .map-agent-host .nexa-agent-history .nexa-history-inline-title{color:#e1e6f0}
+.map-agent-host.agent-dark .nexa-agent-history .nexa-agent-history-count,body.dark .map-agent-host .nexa-agent-history .nexa-agent-history-count{color:#aab2c3}
+.map-agent-host.agent-dark .nexa-agent-history .nexa-history-manage-body,body.dark .map-agent-host .nexa-agent-history .nexa-history-manage-body{border-color:#586075}
+.map-agent-host.agent-dark .nexa-agent-history button.nexa-history-menu-action.danger,body.dark .map-agent-host .nexa-agent-history button.nexa-history-menu-action.danger{color:#ee9290}
+@media(prefers-reduced-motion:reduce){.map-agent-host .nexa-agent-history-layer,.map-agent-host .nexa-agent-history,.map-agent-host .nexa-agent-history-shade,.map-agent-host .nexa-agent-history-item{transition:none!important}.map-agent-host .nexa-history-hit{animation:none!important}}
