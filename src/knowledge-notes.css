@@ -230,10 +230,11 @@ body.hub-dark .sh-notebook{--note-tab-blue:#79baff;--note-doc-shadow:0 5px 20px 
 .sh-notebook [hidden],.sh-note-preview [hidden]{display:none!important}
 .sh-notebook-header{gap:1px;margin-bottom:12px}
 .sh-notebook-header .sh-note-back{min-height:39px;font-size:13px}
-.sh-note-title-line{display:flex;align-items:baseline;justify-content:space-between;gap:9px;width:100%;min-width:0}
-.sh-note-title-line h1{font-size:clamp(22px,6.5vw,29px);line-height:1.25;margin:0;font-weight:740}
-.sh-note-title-line .sh-note-muted{font-size:11px;text-align:right;flex:none}
-.sh-notebook-controls{margin:0 0 8px;gap:9px}
+.sh-note-nav-line{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px}
+.sh-note-title-line{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-width:0}
+.sh-note-title-line h1{flex:none;font-size:clamp(19px,5.8vw,24px);line-height:1.25;margin:0;font-weight:740;white-space:nowrap}
+.sh-note-nav-line .sh-note-muted{font-size:11px;text-align:right;flex:none}
+.sh-note-title-line .sh-notebook-controls{flex:1;margin:0;min-width:0;gap:7px}
 .sh-notebook .sh-note-well{min-height:44px;border-radius:17px;padding-inline:12px}
 .sh-notebook .sh-note-input{min-height:44px;font-size:15px}
 .sh-notebook .sh-note-new-image{width:44px;height:44px;min-height:44px;padding:0;border-radius:15px;
@@ -312,7 +313,9 @@ details[data-expanded=true]>.sh-note-disclosure-label>.sh-note-disclosure-chevro
 @media(max-width:340px){
  .sh-notebook{padding-inline:11px}
  .sh-note-title-line{gap:6px}
- .sh-note-title-line .sh-note-muted{font-size:10px}
+ .sh-note-nav-line .sh-note-muted{font-size:10px}
+ .sh-note-title-line .sh-notebook-controls{gap:5px}
+ .sh-notebook .sh-note-well{gap:5px;padding-inline:9px}
  .sh-note-document{padding-inline:10px}
  .sh-note-document .sh-note-chapter-body{margin-left:6px;padding-left:6px}
  .sh-note-document .sh-note-body{padding-left:16px}

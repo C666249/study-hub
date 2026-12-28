@@ -537,7 +537,7 @@ function effectiveSource(source){
   if(chapter)return {...source,chapterId:chapter.id,chapterTitle:chapter.label};
  }
  if(!source.chapterId||source.chapterId==='unclassified'){
-  const link=window.StudyHubKnowledgeLinks?.[source.questionId],subject=window.KnowledgeCatalog?.subjects.find(x=>x.id===link?.subject&&(x.bankSubject??x.name)===source.subject);
+  const link=window.StudyHubKnowledgeLinks?.[source.questionId],subject=window.KnowledgeCatalog?.subjects?.find(x=>x.id===link?.subject&&(x.bankSubject??x.name)===source.subject);
   const chapter=subject?.chapters.find(c=>c.id===link?.chapter);
   if(chapter)return {...source,chapterId:subject.id+'/'+chapter.id,chapterTitle:chapter.title,...(link.title?{topicTitle:link.title}:{})};
  }
@@ -575,8 +575,8 @@ function mount(app,{back,destinations,openSource,openLayer,closeLayer}){
  const returnButton=button('返回我的',back,'sh-note-action sh-note-back');
  returnButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg><span>返回我的</span>';
  const title=el('h1','','知识笔记'),counter=el('span','sh-note-muted','仅在当前设备保存'),titleLine=el('div','sh-note-title-line');
- titleLine.append(title,counter);header.append(returnButton,titleLine);
- const controls=el('div','sh-notebook-controls'),search=fieldText('input','',160);search.type='search';search.placeholder='搜索知识笔记';search.setAttribute('aria-label','搜索知识笔记');
+ const navLine=el('div','sh-note-nav-line');navLine.append(returnButton,counter);titleLine.append(title);header.append(navLine,titleLine);
+ const controls=el('div','sh-notebook-controls'),search=fieldText('input','',160);search.type='search';search.placeholder='搜索笔记';search.setAttribute('aria-label','搜索知识笔记');
  const rail=el('div','sh-note-subject-rail'),track=el('div','sh-note-subject-track'),marker=el('span','sh-note-subject-underline');
  track.setAttribute('role','tablist');track.setAttribute('aria-label','笔记学科');marker.setAttribute('aria-hidden','true');marker.hidden=true;track.append(marker);rail.append(track);
  const results=el('div','sh-note-results'),status=statusNode();results.id='sh-note-subject-content';results.setAttribute('role','tabpanel');
@@ -602,7 +602,7 @@ function mount(app,{back,destinations,openSource,openLayer,closeLayer}){
   upload.setAttribute('aria-expanded','true');editor.enter(isKeyboardLaunch);
  },'sh-note-action sh-note-new-image');
  upload.setAttribute('aria-expanded','false');upload.setAttribute('aria-haspopup','dialog');
- controls.append(well(search,'search'),upload);main.append(header,controls,rail,status,results);
+ controls.append(well(search,'search'),upload);titleLine.append(controls);main.append(header,rail,status,results);
  currentMount=()=>{disposed=true;underline.dispose();dismiss(true);};
  const expanded=new Set();
  function remembered(details,key,initial){

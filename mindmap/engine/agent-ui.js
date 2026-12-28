@@ -1241,7 +1241,7 @@ async function submit(question,useAttachment=true){
  if(useAttachment)clearAttachment();
  input.value='';input.style.height='auto';closeEffort(true);toggleShortcuts(false);followLatest=true;busy=true;paintMode();syncComposer();provider.disabled=true;settings.disabled=true;historyButton.disabled=true;controller=new AbortController();const signal=controller.signal,seq=++generation;
  let noteSource=tools.noteSource;const notebookContext=scene?.id;
- const session=ensureSession(question),priorNoteTurns=session.turns.slice();let noteTurns=noteSource?notesAPI.scopedTurns(priorNoteTurns,notebookContext,noteSource.questionId):[];
+ const session=ensureSession(question),priorNoteTurns=session.turns.slice();let noteTurns=noteSource?notesAPI.scopedTurns(priorNoteTurns,notebookContext,noteSource.questionId,question):[];
  const turn={question,answer:'',references:[],state:'pending',context:sceneMeta()};session.turns.push(turn);session.updated=Date.now();saveSessions();const exportFormat=attachment?null:api.fileIntent(question),turnMode=responseMode,modeSpec=api.modeFor(turnMode);turn.mode=turnMode;
  const user=appendMessage(question,true,turn.context);if(attachment)user.prepend(el('small','agent-context-label','本轮附件 · '+attachment.name));if(turn.context?.label)user.prepend(el('small','agent-context-label',turn.context.label));const reply=appendMessage('',false),copy=reply.firstChild;
  const names={search_nodes:'检索知识点',read_nodes:'读取节点正文',compare_nodes:'比较分支',chapter_outline:'读取章节结构',focus_node:'验证定位目标'};
@@ -1276,7 +1276,7 @@ async function submit(question,useAttachment=true){
      const resolved=await adapter?.resolveNoteSource?.(previous);
      if(seq!==generation||signal.aborted)return;
      if(!resolved)throw Error('此前的原题暂不可用，未生成可能归错题的笔记。可先跳转到原题重试');
-     noteSource=resolved;noteTurns=notesAPI.scopedTurns(priorNoteTurns,previous.id,previous.questionId);
+     noteSource=resolved;noteTurns=notesAPI.scopedTurns(priorNoteTurns,previous.id,previous.questionId,question);
     }
     noteDraft=await notesAPI.draft(client,cfg,noteSource,noteTurns,signal,question,attachment);
     if(seq!==generation||signal.aborted)return;

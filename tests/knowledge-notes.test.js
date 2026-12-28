@@ -88,6 +88,9 @@ test('concise notes respect the explicit summary scope and retain source separat
  assert.equal(notes.lengthIntent('简练点，几十字即可'),'brief');
  assert.equal(notes.lengthIntent('详细讲解条件和例外，整理成笔记'),'detailed');
  assert.equal(notes.lengthIntent('整理成笔记'),'auto');
+ const long=[{state:'done',context:sceneMeta,question:'长回复',answer:'背景'.repeat(1100)+'\n## 总结\n- 真实末尾结论'}];
+ assert.match(notes.scopedTurns(long,sceneMeta.id,q.id,'只保存总结')[0].answer,/真实末尾结论/);
+ assert.doesNotMatch(notes.scopedTurns(long,sceneMeta.id,q.id,'只保存总结')[0].answer,/背景/);
  const turns=[{question:'有效期怎么区分',answer:lines}];
  const intent='只保存一点点，就那个总结即可，其他都不保存';
  const request=JSON.parse(notes.messagesFor(source,turns,true,intent)[1].content);

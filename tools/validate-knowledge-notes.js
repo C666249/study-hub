@@ -315,7 +315,7 @@ async function probe({width,height,image,capture,dark}){
  const previous=indicator.style.transform;const criminalTab=await selectSubject('刑事诉讼法学');
  if(!reduce){await wait(70);assert(indicator.style.transform!==previous,'underline did not move');await wait(450);}
  assert(indicator.style.width&&criminalTab.getAttribute('aria-selected')==='true','underline did not settle to selected subject');
- const uploadGlyph=find('.sh-note-new-image');assert(uploadGlyph.querySelector('svg')&&uploadGlyph.textContent.trim()===''&&uploadGlyph.getAttribute('aria-label')==='从图片收录','image action must be one accessible icon');
+ const uploadGlyph=find('.sh-note-new-image');assert(Math.abs(uploadGlyph.getBoundingClientRect().y-find('.sh-note-title-line').getBoundingClientRect().y)<1.5,'title, search and image not on one compact row');assert(uploadGlyph.querySelector('svg')&&uploadGlyph.textContent.trim()===''&&uploadGlyph.getAttribute('aria-label')==='从图片收录','image action must be one accessible icon');
 
  const book=await until(()=>find('.sh-notebook .sh-note-record'),'notebook route did not display saved note');
  function widthState(){

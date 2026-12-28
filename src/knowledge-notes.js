@@ -60,9 +60,14 @@ function draftFromCall(message){
  let args;try{args=JSON.parse(call.function.arguments)}catch(_){throw Error('知识笔记工具参数不完整')}
  return normalize(args);
 }
-function scopedTurns(turns,sceneId,questionId){
+function scopedTurns(turns,sceneId,questionId,instruction){
  return (Array.isArray(turns)?turns:[]).filter(t=>t.state==='done'&&t.context?.id===sceneId&&t.context?.questionId===questionId&&!t.noteProposal)
- .slice(-3).map(t=>({question:clean(t.question,850),answer:clean(t.answer,1500)})).filter(x=>x.question);
+ .slice(-3).map((t,index,scope)=>{
+  // The conclusion often follows a long response. For a precise summary-only
+  // request, select from the complete recorded answer before applying bounds.
+  const excerpt=index===scope.length-1?focusedSummary([{answer:t.answer}],instruction):'';
+  return {question:clean(t.question,850),answer:excerpt?'## 总结\n'+excerpt:clean(t.answer,1500)};
+ }).filter(x=>x.question);
 }
 function lengthIntent(instruction){
  const request=clean(instruction,850);
