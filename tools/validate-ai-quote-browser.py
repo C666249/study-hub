@@ -128,7 +128,13 @@ with sync_playwright() as pw:
   assert '不要收录' not in json.dumps(draft,ensure_ascii=False)
   assert 'question' not in draft['currentQuestion'] and 'answer' not in draft['currentQuestion']
   page.screenshot(path=str(out/f'{width}-quote-note.png'))
-  page.get_by_role('button',name='保存到知识笔记').click();page.locator('.sh-note-preview[data-note-saved="true"]').wait_for(state='visible')
+  page.get_by_role('button',name='保存到知识笔记').click()
+  try:
+   page.locator('.sh-note-preview[data-note-saved="true"]').wait_for(state='visible')
+  except Exception:
+   print('NOTE_SAVE_DIAGNOSTIC',page.evaluate("""async()=>({preview:document.querySelector('.sh-note-preview')?.outerHTML?.slice(0,2500),records:(await window.StudyHubKnowledgeNotes.list()).length})"""),errors,flush=True)
+   page.screenshot(path=str(out/f'{width}-quote-note-timeout.png'))
+   raise
   notes=page.evaluate("window.StudyHubKnowledgeNotes.list()");assert notes[0]['source']['questionId']==cid and notes[0]['source']['subject']=='刑事诉讼法学' and notes[0]['followUps'][0]['answer']==selected
   assert page.evaluate("currentSubject")=='管理学'
   # Drag handle to lower edge and keep it there; our custom drag scrolls the real transcript.
