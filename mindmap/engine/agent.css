@@ -646,3 +646,5 @@ body.dark .map-agent-host,.map-agent-host.agent-dark{--agent-emphasis:#c4b5fd;--
 .agent-quote-remove svg,.agent-quote-edit svg {width:17px;height:17px;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;fill:none}
 .agent-quote-flight{position:fixed;z-index:10002;pointer-events:none;color:var(--quote-ink,#303544);font-size:12px;line-height:1.45;transform-origin:top left;white-space:pre-wrap;overflow:hidden}
 .map-agent-form .agent-quote-row{margin-bottom:2px;padding-block:5px;border-radius:12px 12px 7px 7px;gap:3px}
+
+.map-agent-host .map-agent-input.agent-quote-inflight {color:transparent!important;caret-color:var(--agent-ink)}

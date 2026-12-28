@@ -84,10 +84,10 @@ function parseEditedQuote(value){
  const i=matches[0].index,body=value.slice(1,i);if(!body.trim()||body.length>6000)return null;
  return {text:body,prompt:value.slice(i+2).trim(),edited:true,prefix:value.slice(0,i+2)}
 }
-function finishQuoteFlight(){if(quoteFlight){quoteFlight.remove();quoteFlight=null}}
+function finishQuoteFlight(){if(quoteFlight){quoteFlight.remove();quoteFlight=null}input.classList.remove('agent-quote-inflight')}
 function clearQuote(){
  finishQuoteFlight();
- if(editedQuote){const packet=parseEditedQuote(input.value);if(packet){input.value=input.value.slice(packet.prefix.length);input.dispatchEvent(new Event('input'))}}
+ if(editedQuote){const packet=parseEditedQuote(input.value);if(packet){input.value=input.value.slice(packet.prefix.length)}else input.value='';input.dispatchEvent(new Event('input'))}
  editedQuote=null;selectedQuote=null;quoteRow.hidden=true;quoteText.textContent='';selectionUI?.clear()
 }
 quoteRemove.onclick=clearQuote;
@@ -105,12 +105,12 @@ quoteEdit.onclick=()=>{
  if(matchMedia('(prefers-reduced-motion:reduce)').matches||!input.animate)return;
  const to=input.getBoundingClientRect(),flight=el('div','agent-quote-flight','「'+selectedQuote.text+'」');
  flight.setAttribute('aria-hidden','true');Object.assign(flight.style,{left:from.left+'px',top:from.top+'px',width:from.width+'px',height:from.height+'px'});
- flight.style.setProperty('--quote-ink',getComputedStyle(input).color);document.body.append(flight);quoteFlight=flight;
+ flight.style.setProperty('--quote-ink',getComputedStyle(input).color);document.body.append(flight);quoteFlight=flight;if(!prior.trim())input.classList.add('agent-quote-inflight');
  const anim=flight.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:'translate('+(to.left-from.left+5)+'px,'+(to.top-from.top+6)+'px) scale('+Math.min(1.15,(to.width-10)/Math.max(1,from.width))+',1)',opacity:1,offset:.65},{transform:'translate('+(to.left-from.left+5)+'px,'+(to.top-from.top+6)+'px)',opacity:0}],{duration:240,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});
  anim.onfinish=()=>{if(quoteFlight===flight)finishQuoteFlight()};setTimeout(()=>{if(quoteFlight===flight)finishQuoteFlight()},320)
 };
 function markReply(b,t,session,index){if(t.state!=='done'||!t.answer.trim())return;replyOrigins.set(b.firstChild,{context:t.context||null,sessionId:session.id,replyId:t.id||session.id+':'+index})}
-function showTurnQuote(b,t){if(t.quote?.text){const q=el('div','agent-message-quote');q.append(el('strong','','引用 AI 回答'),el('span','',t.quote.text));b.prepend(q)}}
+function showTurnQuote(b,t){if(t.quote?.text){const q=el('div','agent-message-quote');q.append(el('strong','',t.quote.edited?'引用 AI 回答 · 已编辑':'引用 AI 回答'),el('span','',t.quote.text));b.prepend(q)}}
 const rich=window.StudyHubAgentRich,traceUI=window.StudyHubAgentTrace;
 if(!rich||!traceUI)return;
 const jump=el('button','map-agent-jump','↓');jump.type='button';jump.setAttribute('aria-label','跳到最新消息');jump.hidden=true;panel.insertBefore(jump,shortcuts);
@@ -1226,7 +1226,7 @@ function insertNoteDraft(parent,source,args,followUps,origin='ai'){
 }
 noteButton.onclick=async()=>{
  toggleShortcuts(false);
- if(selectedQuote){if(editedQuote){const packet=parseEditedQuote(input.value);if(packet){input.value=packet.prefix+'将引用片段整理到知识笔记';input.dispatchEvent(new Event('input'));await submit(input.value);return}}else{await submit('将引用片段整理到知识笔记');return}}
+ if(selectedQuote){if(editedQuote){const packet=parseEditedQuote(input.value);if(packet){input.value=packet.prefix+'将引用片段整理到知识笔记';input.dispatchEvent(new Event('input'));await submit(input.value);return}clearQuote();}else{await submit('将引用片段整理到知识笔记');return}}
  const source=tools?.noteSource,context=scene?.id;
  if(!source||!notesAPI||!notesUI||!opened||busy||noteTask)return;
  const turns=notesAPI.scopedTurns(currentSession()?.turns,context,source.questionId);
@@ -1333,7 +1333,7 @@ async function submit(question,useAttachment=true){
      const resolved=await adapter?.resolveNoteSource?.(quoteContext);
      if(seq!==generation||signal.aborted)return;
      if(!resolved)throw Error('引用内容的原题暂不可用，未生成可能归错题的笔记');
-     noteSource=resolved;noteTurns=[{question:'引用 AI 回答',answer:quote.text}];
+     noteSource=resolved;noteTurns=[{question:'引用 AI 回答',answer:quote.text,kind:quote.edited?'editedQuote':'quote',...(quote.edited?{original:quote.originalText}:{})}];
     }else if(previous){
      const resolved=await adapter?.resolveNoteSource?.(previous);
      if(seq!==generation||signal.aborted)return;

@@ -60,7 +60,7 @@ function sourceDetails(source,followUps){
  }else{
   sourceLine(body,'原题',source.question);sourceLine(body,'原题选项',source.options);sourceLine(body,source.answerLabel,source.answer);
   sourceLine(body,'题库原解析',source.explanation);sourceLine(body,'原资料提示',source.caution);
-  for(const turn of followUps||[]){sourceLine(body,'我的追问',turn.question);sourceLine(body,'当时 AI 的回答 · 非题库原文',turn.answer);}
+  for(const turn of followUps||[]){if(turn.kind==='quote'||turn.kind==='editedQuote'){sourceLine(body,turn.kind==='quote'?'AI 原文选段 · 非题库原文':'用户编辑的引用 · 非题库原文',turn.answer);if(turn.kind==='editedQuote')sourceLine(body,'当时 AI 原文选段',turn.original)}else{sourceLine(body,'我的追问',turn.question);sourceLine(body,'当时 AI 的回答 · 非题库原文',turn.answer);}}
  }
  disclosure(details,el('span','',source.kind==='image'?'原图文字与来源':'原题及解析'),body);
  return details;

@@ -18,7 +18,7 @@ seed={'version':1,'active':'fixture','importedLegacy':True,'sessions':[{'id':'fi
 with sync_playwright() as pw:
  browser=pw.chromium.launch(executable_path=args.chrome,headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
  for width,theme in [(390,'light'),(320,'dark')]:
-  context=browser.new_context(viewport={'width':width,'height':844},device_scale_factor=1,is_mobile=True,has_touch=True,reduced_motion='reduce',permissions=['clipboard-read','clipboard-write'])
+  context=browser.new_context(viewport={'width':width,'height':844},device_scale_factor=1,is_mobile=True,has_touch=True,reduced_motion='no-preference' if width==390 else 'reduce',permissions=['clipboard-read','clipboard-write'])
   page=context.new_page();page.set_default_timeout(12000);errors=[];page.on('pageerror',lambda err:errors.append(str(err)))
   page.route('https://cdn.tailwindcss.com/**',lambda r:r.fulfill(path=args.tailwind,content_type='application/javascript'))
   page.route('https://**',lambda r:r.abort() if 'cdn.tailwindcss.com' not in r.request.url else r.fallback())
@@ -40,7 +40,7 @@ with sync_playwright() as pw:
    assert toolbar.locator('button').all_inner_texts()==['引用','复制']
    assert page.locator('.agent-text-selection-mark').count()>0
   def glyph(el,where):
-   return el.evaluate("""(e,where)=>{const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let nodes=[];while(w.nextNode())nodes.push(w.currentNode);const n=nodes[where==='first'?0:nodes.length-1],r=document.createRange(),i=where==='first'?0:n.length-1;r.setStart(n,i);r.setEnd(n,i+1);const b=r.getBoundingClientRect();return {x:where==='first'?b.left+.1:b.right-.1,y:b.top+b.height/2}}""",where)
+   return el.evaluate("""(e,where)=>{const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let nodes=[];while(w.nextNode())if(w.currentNode.length)nodes.push(w.currentNode);const n=nodes[where==='first'?0:nodes.length-1],r=document.createRange(),i=where==='first'?0:n.length-1;r.setStart(n,i);r.setEnd(n,i+1);const b=r.getBoundingClientRect();return {x:where==='first'?b.left+.1:b.right-.1,y:b.top+b.height/2}}""",where)
   def drag(which,target):
    h=page.locator('.agent-text-selection-handle.'+which);h.wait_for(state='visible');box=h.bounding_box();x=box['x']+box['width']/2;y=box['y']+9
    cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]})
@@ -73,7 +73,16 @@ with sync_playwright() as pw:
   quote.get_by_role('button',name='编辑引用').click();quote.wait_for(state='hidden')
   expected='「'+selected+'」\n';assert page.locator('.map-agent-input').input_value()==expected
   assert page.locator('.map-agent-input').evaluate('e=>e.selectionStart')==len(expected)
+  if width==390:assert page.locator('.agent-quote-flight').count()>=1
+  page.wait_for_timeout(360);assert page.locator('.agent-quote-flight').count()==0
+  assert page.locator('.map-agent-input').input_value().count(expected)==1
   page.screenshot(path=str(out/f'{width}-quote-edit.png'))
+  # Closing the assistant drops unsent quote and pending edited prefix.
+  page.get_by_role('button',name='关闭助手').click();page.wait_for_function("!window.StudyHubMapAgentUI.isOpen()")
+  page.locator('#quiz-c-dock .quiz-c-ai').click();page.wait_for_function("window.StudyHubMapAgentUI.isOpen()")
+  page.wait_for_timeout(550);assert not quote.is_visible() and page.locator('.map-agent-input').input_value()==''
+  select_exact();toolbar.get_by_role('button',name='引用',exact=True).click();quote.wait_for(state='visible')
+  quote.get_by_role('button',name='编辑引用').click();quote.wait_for(state='hidden');page.wait_for_timeout(350)
   # Class transport stays fixture-only. Verify both request payloads and final persisted source.
   page.evaluate("""()=>{window.quoteRequests=[];const f=window.fetch.bind(window);window.fetch=async(url,init)=>{if(!String(url).includes('/chat/completions'))return f(url,init);const body=JSON.parse(init.body);window.quoteRequests.push(body.messages);let result;
    if(body.messages[0].content.includes('你是 Study Hub 的复习编辑'))result=JSON.stringify({name:'propose_knowledge_note',arguments:{title:'审判管辖区分',points:['级别管辖：法院层级。','地域管辖：案件地点。'],pitfalls:[]}});

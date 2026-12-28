@@ -42,10 +42,29 @@ jobs:
         run: |
           python -m pip install playwright
           python tools/validate-history-jump-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/jump-shot
-      - name: Verify precise reply selection and quoted-note provenance
-        run: |
-          python tools/validate-ai-quote-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures "${{ runner.temp }}/studyhub-note-evidence/quote"
       - uses: actions/upload-artifact@v4
         with:
           name: studyhub-knowledge-notes-chromium
           path: ${{ runner.temp }}/studyhub-note-evidence/
+  quote-selection:
+    if: github.ref_name == 'feature/ai-precise-quote'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare UI and browser tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+          curl -L --retry 3 --fail https://cdn.tailwindcss.com -o /tmp/tailwind.js
+          python -m pip install playwright
+      - name: Verify precise reply selection and quoted-note provenance
+        run: |
+          python tools/validate-ai-quote-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures "${{ runner.temp }}/studyhub-quote-evidence"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studyhub-precise-quote-chromium
+          path: ${{ runner.temp }}/studyhub-quote-evidence/
