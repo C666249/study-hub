@@ -26,9 +26,11 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq fonts-noto-cjk
+          curl -L --retry 3 --fail https://cdn.tailwindcss.com -o /tmp/tailwind.js
       - name: Exercise real mobile-browser UI and OCR with synthetic inputs
         env:
           CHROME_BIN: google-chrome
+          NOTE_TAILWIND_PATH: /tmp/tailwind.js
           NOTE_EVIDENCE_DIR: ${{ runner.temp }}/studyhub-note-evidence
         run: |
           mkdir -p "$NOTE_EVIDENCE_DIR"
@@ -39,7 +41,6 @@ jobs:
       - name: Verify history jump regression on the combined source
         run: |
           python -m pip install playwright
-          curl -L --retry 3 --fail https://cdn.tailwindcss.com -o /tmp/tailwind.js
           python tools/validate-history-jump-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/jump-shot
       - uses: actions/upload-artifact@v4
         with:

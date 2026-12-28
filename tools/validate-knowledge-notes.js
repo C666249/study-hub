@@ -281,6 +281,8 @@ async function probe({width,height,image,capture,dark}){
  const summaryCard=await until(()=>find('.sh-note-preview'),'historical summary draft not generated');
  assert(summaryCard.querySelector('.sh-note-draft-content').textContent.includes('法院层级')&&summaryCard.querySelector('.sh-note-draft-content').textContent.includes('地点')&&!summaryCard.querySelector('.sh-note-draft-content').textContent.includes('例外'),'explicit summary included unrelated content');
  assert(summaryCard.querySelector('.sh-note-sources').textContent.includes('级别管辖')&&questionList[currentQuestionIndex].id===oldId,'summary did not retain correct scope without navigating');
+ await wait(160);
+ const noteLog=find('.map-agent-log');noteLog.scrollTop=noteLog.scrollHeight;await wait(90);
  await shot('12-summary-draft');
  byText(summaryCard,'取消').click();
  find('.map-agent-close').click();await until(()=>!history.state?.modal&&!find('.map-agent-host.is-open'),'close history summary failed');
@@ -447,7 +449,12 @@ async function main(){
    if(!url.pathname.startsWith('/study-hub/')||name.includes('..')){res.writeHead(404);res.end();return;}
    const resource=name.endsWith('/')||!name?name+'index.html':name;
    const mime=types[path.extname(resource)]||'application/octet-stream';
-   const body=await readFile(path.join(root,resource));
+   let body;
+   if(resource==='__tailwind.js'&&process.env.NOTE_TAILWIND_PATH)body=await readFile(process.env.NOTE_TAILWIND_PATH);
+   else{
+    body=await readFile(path.join(root,resource));
+    if(resource==='index.html'&&process.env.NOTE_TAILWIND_PATH)body=Buffer.from(body.toString('utf8').replace('https://cdn.tailwindcss.com','/study-hub/__tailwind.js'));
+   }
    res.writeHead(200,{'content-type':name.endsWith('/')||!name?'text/html':mime});res.end(body);
   }catch(_){res.writeHead(404);res.end();}
  });
