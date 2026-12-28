@@ -323,7 +323,7 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
  check(!chatLog.querySelector('.map-agent-msg'),'new chat exposed original turn');
  completeFresh();await until(()=>!workspace.isBusy(),'original task did not finish after switching to new chat');
  const final=JSON.parse(localStorage.getItem(key)),completed=final.sessions.find(row=>row.id===ownedId);
- check(final.active===null&&!freshAborted&&completed?.turns[0].state==='done'&&completed.turns[0].answer.includes('旧任务后台完成')&&final.sessions.length===priorSessions.length+1&&priorSessions.every(old=>final.sessions.some(current=>current.id===old.id))&&!chatLog.textContent.includes('旧任务后台完成'),'completed task was not persisted in original history only');
+ check(final.active===null,'new draft lost its empty session identity');check(!freshAborted,'background request aborted');check(completed?.turns[0].state==='done','background record state '+JSON.stringify(completed?.turns[0]));check(completed.turns[0].answer.includes('旧任务后台完成'),'background answer missing '+JSON.stringify(completed.turns[0]));check(final.sessions.length===priorSessions.length+1&&priorSessions.every(old=>final.sessions.some(current=>current.id===old.id)),'older histories were altered');check(!chatLog.textContent.includes('旧任务后台完成'),'new session displayed original answer');
  input.value='下一轮草稿';input.dispatchEvent(new Event('input'));check(!send.disabled,'new conversation still cannot send after old task completed');
  window.fetch=abortFetch;
  document.body.dataset.result='pass';
