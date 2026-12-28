@@ -1,7 +1,7 @@
 name: Study Hub Knowledge Notes QA
 on:
   push:
-    branches: [feature/knowledge-notes, feature/notes-fmv-polish, feature/agent-plus-notes-rich, feature/knowledge-notes-notebook-v2]
+    branches: [feature/knowledge-notes, feature/notes-fmv-polish, feature/agent-plus-notes-rich, feature/knowledge-notes-notebook-v2, feature/ai-precise-quote]
 permissions:
   contents: read
 jobs:
@@ -42,6 +42,9 @@ jobs:
         run: |
           python -m pip install playwright
           python tools/validate-history-jump-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/jump-shot
+      - name: Verify precise reply selection and quoted-note provenance
+        run: |
+          python tools/validate-ai-quote-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures "${{ runner.temp }}/studyhub-note-evidence/quote"
       - uses: actions/upload-artifact@v4
         with:
           name: studyhub-knowledge-notes-chromium

@@ -15,6 +15,11 @@
 body.dark .chat-action-menu,body.hub-dark .chat-action-menu,.chat-action-menu.is-dark{color:#f1f3fa}
 body.dark .chat-action-menu button,body.hub-dark .chat-action-menu button,.chat-action-menu.is-dark button{background:linear-gradient(135deg,#414b5c,#293244);box-shadow:0 2px 9px #0003,0 4px 15px #0002}
 .chat-action-notice{position:fixed;bottom:18%;left:50%;transform:translateX(-50%);padding:9px 16px;border-radius:14px;background:#293244;color:#fff;font-size:12px;z-index:10000;pointer-events:none}
-#ai-chat-msgs .ai-msg,.map-agent-log .map-agent-msg{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.map-agent-log .map-agent-copy{user-select:none;-webkit-user-select:none}
+#ai-chat-msgs .ai-msg,.map-agent-log .map-agent-msg.is-user{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.map-agent-log .map-agent-msg.is-user .map-agent-copy{user-select:none;-webkit-user-select:none}
 @media(prefers-reduced-motion:reduce){.chat-action-menu button{transition:none!important}}
+
+/* Completed AI prose is real native-selectable text. Keep buttons and interactive outputs separate. */
+.map-agent-log .map-agent-msg.is-ai, .map-agent-log .map-agent-msg.is-ai>.map-agent-copy,.map-agent-log .map-agent-msg.is-ai>.map-agent-copy :is(p,li,span,strong,em,a,code,pre,blockquote,h1,h2,h3,h4,th,td){user-select:text!important;-webkit-user-select:text!important;-webkit-touch-callout:default}
+.map-agent-log .map-agent-msg.is-ai>.map-agent-copy :is(button,svg,.agent-rich-artifact){user-select:none!important;-webkit-user-select:none!important}
+.map-agent-log .map-agent-msg.is-ai>.map-agent-copy::selection,.map-agent-log .map-agent-msg.is-ai>.map-agent-copy *::selection{background:#85b7fa80;color:inherit}

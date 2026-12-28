@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""Actual rendered browser selection; touch long hold where available, actual mouse drag fallback."""
+import argparse,http.server,threading,pathlib,json,time
+from urllib.parse import urlsplit,unquote
+from playwright.sync_api import sync_playwright
+ap=argparse.ArgumentParser();ap.add_argument('--chrome',required=True);ap.add_argument('--tailwind',required=True);ap.add_argument('--captures',required=True);args=ap.parse_args()
+root=pathlib.Path(__file__).resolve().parents[1];out=pathlib.Path(args.captures);out.mkdir(parents=True,exist_ok=True)
+class Handler(http.server.SimpleHTTPRequestHandler):
+ def translate_path(self,path):
+  p=unquote(urlsplit(path).path);return str(root/(p[len('/study-hub/'):] if p.startswith('/study-hub/') else p.lstrip('/')))
+ def log_message(self,*a):pass
+server=http.server.ThreadingHTTPServer(('127.0.0.1',0),Handler);threading.Thread(target=server.serve_forever,daemon=True).start()
+url=f'http://127.0.0.1:{server.server_port}/study-hub/'
+mgmt=json.loads((root/'v1.2/data/管理学.json').read_text());crime=json.loads((root/'v1.2/data/刑事诉讼法学.json').read_text());mid=mgmt[4]['id'];cid=crime[2]['id']
+first='预备内容不要收录。\n\n**级别管辖**：法院层级。\n\n地域管辖：案件地点。\n\n此段不要收录。'
+turns=[{'id':'original-reply','question':'历史刑诉题','answer':first,'state':'done','context':{'kind':'quiz','label':'刑事诉讼法学 · 历史题','id':'quiz:刑事诉讼法学:'+cid,'questionId':cid,'subject':'刑事诉讼法学'}},{'id':'second-reply','question':'普通管理题','answer':'管理学回复：此处不应串入引用。','state':'done','context':{'kind':'quiz','label':'管理学 · 历史题','id':'quiz:管理学:'+mid,'questionId':mid,'subject':'管理学'}}]
+seed={'version':1,'active':'fixture','importedLegacy':True,'sessions':[{'id':'fixture','title':'精准引用测试','updated':int(time.time()*1000),'turns':turns}]}
+with sync_playwright() as pw:
+ browser=pw.chromium.launch(executable_path=args.chrome,headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
+ for width,theme in [(390,'light'),(320,'dark')]:
+  context=browser.new_context(viewport={'width':width,'height':844},device_scale_factor=1,is_mobile=True,has_touch=True,reduced_motion='reduce',permissions=['clipboard-read','clipboard-write'])
+  page=context.new_page();page.set_default_timeout(12000);errors=[];page.on('pageerror',lambda err:errors.append(str(err)))
+  page.route('https://cdn.tailwindcss.com/**',lambda r:r.fulfill(path=args.tailwind,content_type='application/javascript'))
+  page.route('https://**',lambda r:r.abort() if 'cdn.tailwindcss.com' not in r.request.url else r.fallback())
+  page.add_init_script('if(!localStorage.getItem("quote_fixture_seed")){localStorage.setItem("quote_fixture_seed","1");localStorage.setItem("studyhub_last_subject","管理学");localStorage.setItem("studyhub_agent_workspace_v1",'+json.dumps(json.dumps(seed,ensure_ascii=False))+');}')
+  page.goto(url,wait_until='domcontentloaded');page.wait_for_function("currentSubject==='管理学'&&ALL_QUESTIONS.length===425&&currentView==='home'&&!requestedSubject")
+  page.evaluate("startPractice({redo:true})")
+  page.locator('#quiz-c-dock .quiz-c-ai').click();page.wait_for_function("window.StudyHubMapAgentUI.isOpen()")
+  page.wait_for_timeout(600)
+  if theme=='dark':page.locator('.map-agent-host').evaluate("e=>e.classList.add('agent-dark')")
+  toolbar=page.locator('.agent-selection-toolbar');quote=page.locator('.agent-quote-row');firstmsg=page.locator('.map-agent-msg.is-ai > .map-agent-copy').nth(0)
+  firstmsg.scroll_into_view_if_needed();p1=firstmsg.locator('p').nth(1);p2=firstmsg.locator('p').nth(2)
+  p1.scroll_into_view_if_needed()
+  x=p1.bounding_box();dy=x['y']+x['height']/2;dx=x['x']+20
+  cdp=context.new_cdp_session(page)
+  cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':dx,'y':dy}]});page.wait_for_timeout(750);cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});page.wait_for_timeout(450)
+  touch_selected=page.evaluate("String(getSelection())")
+  print(f'{width}px native touch long hold selected: {touch_selected!r}',flush=True)
+  assert not page.locator('.chat-action-layer.shown').count(),'old whole-answer capsule intercepted hold'
+  # Real mouse pointer drag in Chromium; range geometry is used only for coordinates,
+  # nothing calls addRange/setBaseAndExtent to manufacture the test selection.
+  page.evaluate("getSelection().removeAllRanges()")
+  def glyph(el,where):
+   return el.evaluate("""(e,where)=>{const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let nodes=[];while(w.nextNode())nodes.push(w.currentNode);const n=nodes[where==='first'?0:nodes.length-1],r=document.createRange(),i=where==='first'?0:n.length-1;r.setStart(n,i);r.setEnd(n,i+1);const b=r.getBoundingClientRect();return {x:where==='first'?b.left+.3:b.right-.2,y:b.top+b.height/2}}""",where)
+  start=glyph(p1,'first');end=glyph(p2,'last')
+  print(f'{width} drag coords {start} {end}',flush=True)
+  page.mouse.move(start['x'],start['y']);page.mouse.down();page.mouse.move(end['x'],end['y'],steps=15);page.mouse.up()
+  toolbar.wait_for(state='visible');selected=page.evaluate("String(getSelection())");print(f'{width} drag selection: {selected!r}',flush=True)
+  assert '级别管辖' in selected and '地域管辖' in selected and '不要收录' not in selected,selected
+  page.screenshot(path=str(out/f'{width}-precise-selection.png'))
+  toolbar.get_by_role('button',name='复制选中文字').click();page.wait_for_timeout(200);assert page.evaluate('navigator.clipboard.readText()')==selected
+  # Selection across full answer boundary must stay within the reply.
+  page.evaluate("getSelection().removeAllRanges()")
+  other=page.locator('.map-agent-msg.is-ai > .map-agent-copy').nth(1).locator('p').first
+  other.scroll_into_view_if_needed();start=glyph(p1,'first');end=glyph(other,'last')
+  page.mouse.move(start['x'],start['y']);page.mouse.down();page.mouse.move(end['x'],end['y'],steps=20);page.mouse.up()
+  toolbar.wait_for(state='visible');cross=page.evaluate("String(getSelection())")
+  assert '管理学回复' not in cross,cross
+  toolbar.get_by_role('button',name='全选此条回复').click();alltext=page.evaluate("String(getSelection())")
+  assert '预备内容不要收录' in alltext and '此段不要收录' in alltext and '管理学回复' not in alltext,alltext
+  page.evaluate("getSelection().removeAllRanges()");toolbar.wait_for(state='hidden')
+  # Repeat actual partial drag then reference. Exact substring and original question are immutable.
+  firstmsg.scroll_into_view_if_needed();start=glyph(p1,'first');end=glyph(p2,'last')
+  page.mouse.move(start['x'],start['y']);page.mouse.down();page.mouse.move(end['x'],end['y'],steps=12);page.mouse.up()
+  toolbar.wait_for(state='visible');selected=page.evaluate("String(getSelection())")
+  toolbar.get_by_role('button',name='引用',exact=True).click();quote.wait_for(state='visible')
+  assert quote.locator('p').text_content()==selected
+  page.screenshot(path=str(out/f'{width}-quote-chip.png'))
+  # Class transport stays fixture-only. Verify both request payloads and final persisted source.
+  page.evaluate("""()=>{window.quoteRequests=[];const f=window.fetch.bind(window);window.fetch=async(url,init)=>{if(!String(url).includes('/chat/completions'))return f(url,init);const body=JSON.parse(init.body);window.quoteRequests.push(body.messages);let result;
+   if(body.messages[0].content.includes('你是 Study Hub 的复习编辑'))result=JSON.stringify({name:'propose_knowledge_note',arguments:{title:'审判管辖区分',points:['级别管辖：法院层级。','地域管辖：案件地点。'],pitfalls:[]}});
+   else result=JSON.stringify({tool_calls:[{name:'prepare_knowledge_note',arguments:{}}]});
+   return new Response('data: '+JSON.stringify({choices:[{delta:{content:result}}]})+'\\n\\ndata: [DONE]\\n\\n',{headers:{'content-type':'text/event-stream'}})}}""")
+  page.locator('.map-agent-input').fill('将引用内容整理到知识笔记');page.get_by_role('button',name='发送',exact=True).click()
+  page.locator('[data-note-preview]').wait_for();req=page.evaluate('window.quoteRequests');assert len(req)==2,req
+  assert selected in json.loads(req[0][-1]['content'].split('【本轮精准引用的 AI 文本资料】\n')[1])['text']
+  draft=json.loads(req[1][-1]['content']);assert draft['focusExcerpt']==selected and draft['followUps']==[] and draft['currentQuestion']['subject']=='刑事诉讼法学',draft
+  assert '不要收录' not in json.dumps(draft,ensure_ascii=False)
+  assert 'question' not in draft['currentQuestion'] and 'answer' not in draft['currentQuestion']
+  page.screenshot(path=str(out/f'{width}-quote-note.png'))
+  page.get_by_role('button',name='保存到知识笔记').click();page.wait_for_function("window.StudyHubKnowledgeNotes.list().then(n=>n.length===1)")
+  notes=page.evaluate("window.StudyHubKnowledgeNotes.list()");assert notes[0]['source']['questionId']==cid and notes[0]['source']['subject']=='刑事诉讼法学' and notes[0]['followUps'][0]['answer']==selected
+  assert page.evaluate("currentSubject")=='管理学'
+  # User action remains intact; quote is cleared after send.
+  assert not quote.is_visible()
+  old=page.locator('.map-agent-msg.is-user').filter(has_text='普通管理题');old.scroll_into_view_if_needed();old.click(button='right')
+  menu=page.locator('.chat-action-layer.shown .chat-action-menu');menu.wait_for();assert menu.locator('button').all_inner_texts()==['跳转','复制','编辑']
+  assert not errors,errors
+  print(f'{width}px: real pointer drag, cross-reply clamp, selected copy/all, quote draft exact source and IndexedDB, user menu PASS',flush=True)
+  context.close()
+ browser.close()

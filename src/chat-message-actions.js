@@ -29,10 +29,10 @@ function open(bubble,opts){
  // Avoid relying on a second animation frame (which a background WebView may throttle).
  void box.offsetWidth;layer.classList.add('shown');
 }
-function bind(container,{selector,resolve,onEdit,onJump}){
+function bind(container,{selector,resolve,onEdit,onJump,allowNativeSelection=false}){
  if(!container||container.dataset.chatActionsBound)return;container.dataset.chatActionsBound='1';let hold=null,timer=0,fired=false;
  const stop=()=>{clearTimeout(timer);timer=0;hold=null};
- const find=e=>{const b=e.target.closest?.(selector);return b&&container.contains(b)&&!escape(e.target)?b:null};
+ const find=e=>{const b=e.target.closest?.(selector);return b&&container.contains(b)&&!escape(e.target)&&!(allowNativeSelection&&e.target.closest('.map-agent-msg.is-ai > .map-agent-copy'))?b:null};
  function invoke(b){const v=resolve(b);if(!v||!v.text)return;open(b,{text:v.text,edit:v.role==='user'&&onEdit?text=>onEdit(text,b):null,jump:v.role==='user'&&v.canJump&&onJump?()=>onJump(v.context,b):null});fired=true}
  container.addEventListener('pointerdown',e=>{if(e.button!==0||!e.isPrimary){stop();return}stop();fired=false;const b=find(e);if(!b)return;hold={id:e.pointerId,x:e.clientX,y:e.clientY,b};timer=setTimeout(()=>{if(hold&&hold.b.isConnected){invoke(hold.b);stop()}},500)});
  container.addEventListener('pointermove',e=>{if(hold&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>8)stop()});
@@ -41,7 +41,51 @@ function bind(container,{selector,resolve,onEdit,onJump}){
  container.addEventListener('click',e=>{if(fired){e.preventDefault();e.stopImmediatePropagation();fired=false}},true);
  container.addEventListener('keydown',e=>{if(e.key==='Escape'){close();return}if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10')){const b=find(e);if(b){e.preventDefault();invoke(b)}}});
 }
-root.StudyHubChatActions=Object.freeze({bind,close});
+// Native browser selection belongs to exactly one completed reply. Actions never intercept the selection gesture.
+function bindSelection(container,{toolbar,buttonCopy,buttonQuote,buttonAll,resolve,onQuote,enabled}){
+ let current=null,source=null,adjusting=false;const sel=()=>root.getSelection?.();
+ const body=n=>{const e=n?.nodeType===1?n:n?.parentElement;const b=e?.closest('.map-agent-msg.is-ai > .map-agent-copy');return b&&container.contains(b)&&resolve(b)?b:null};
+ function clear(remove=false){
+  current=null;source=null;toolbar.hidden=true;
+  if(remove){const s=sel();if(s&&body(s.anchorNode))s.removeAllRanges()}
+ }
+ function update(){
+  if(adjusting)return;const s=sel();
+  if(!enabled()||!s?.rangeCount||s.isCollapsed){clear();return}
+  const a=body(s.anchorNode),f=body(s.focusNode);
+  // Anchor defines scope. Dragging through adjacent replies or system select-all may not leak other messages.
+  const b=a||source;if(!b||!b.isConnected||!resolve(b)){clear();return}
+  if(a!==b||f!==b){
+   const r=document.createRange();r.selectNodeContents(b);const first=r.startContainer,last=r.endContainer;
+   const anchorInside=a===b,focusInside=f===b;
+   let before=false;
+   if(s.focusNode){try{before=!!(b.compareDocumentPosition(s.focusNode)&Node.DOCUMENT_POSITION_PRECEDING)}catch(_){}}
+   adjusting=true;
+   try{
+    if(anchorInside&&!focusInside)s.setBaseAndExtent(s.anchorNode,s.anchorOffset,b,before?0:b.childNodes.length);
+    else if(focusInside&&!anchorInside)s.setBaseAndExtent(b,before?b.childNodes.length:0,s.focusNode,s.focusOffset);
+    else s.selectAllChildren(b);
+   }catch(_){s.removeAllRanges();clear()}
+   adjusting=false;
+   if(!s.rangeCount||s.isCollapsed){clear();return}
+  }
+  const selected=s.toString();if(!selected.trim()){clear();return}
+  source=b;current={body:b,text:selected,origin:resolve(b)};
+  toolbar.hidden=false;
+ }
+ document.addEventListener('selectionchange',update);
+ container.addEventListener('contextmenu',e=>{if(body(e.target))source=body(e.target)},{passive:true});
+ container.addEventListener('pointerdown',e=>{const b=body(e.target);if(b&&(!sel()?.toString()||!source))source=b},{passive:true});
+ // Prevent a toolbar press from moving focus or collapsing the system selection before click.
+ toolbar.addEventListener('pointerdown',e=>e.preventDefault());
+ buttonCopy.onclick=async()=>{const value=current;if(!value)return;const ok=await copy(value.text);clear(true);notice(ok?'已复制':'复制失败，请检查浏览器权限')};
+ buttonAll.onclick=()=>{const b=current?.body;if(!b)return;sel()?.selectAllChildren(b);update()};
+ buttonQuote.onclick=()=>{const value=current;if(!value)return;if(value.text.length>6000){notice('请选择不超过 6000 字的片段');return}onQuote({text:value.text,origin:value.origin});clear(true)};
+ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'&&current&&enabled()&&!e.target.closest?.('input,textarea,[contenteditable]')){e.preventDefault();buttonAll.click()}},true);
+ // No pointer capture and no preventDefault on content itself: touch handles, links and scroll remain browser-owned.
+ return {clear:()=>clear(true),hasSelection:()=>!!current};
+}
+root.StudyHubChatActions=Object.freeze({bind,close,bindSelection});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&activeMenu){e.preventDefault();e.stopImmediatePropagation();close()}},true);
 let viewport=[root.innerWidth,root.innerHeight,root.visualViewport?.width,root.visualViewport?.height];
 function viewportChanged(){const next=[root.innerWidth,root.innerHeight,root.visualViewport?.width,root.visualViewport?.height];if(next.some((v,i)=>v!==viewport[i])){viewport=next;close()}}

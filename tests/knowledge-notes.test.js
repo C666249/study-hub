@@ -111,3 +111,22 @@ test('historical note selection uses stable recorded subject and question ID onl
  assert.equal(notes.requestedContext([{...turns[0],context:{label:previous.label}}],'quiz:行政法:current','只保存总结'),null);
  assert.equal(notes.requestedContext(turns,previous.id,'只保存总结'),null);
 });
+
+test('precise reply quote is the only content supplied to the note draft, verified original question stays separate',async()=>{
+ const quote={text:'正确选段甲\n精炼乙',context:sceneMeta,sessionId:'fixture',replyId:'reply-1'};
+ const request='把引用详细整理成知识笔记';
+ const payload=JSON.parse(notes.messagesFor(source,[{question:'不可混入',answer:'无关全文'}],true,request,null,quote)[1].content);
+ assert.equal(payload.focusExcerpt,quote.text);
+ assert.deepEqual(payload.followUps,[]);
+ assert.equal(payload.currentQuestion.question,undefined);
+ assert.equal(payload.currentQuestion.answer,undefined);
+ assert.equal(payload.currentQuestion.explanation,undefined);
+ assert.equal(payload.currentQuestion.subject,source.subject);
+ assert.doesNotMatch(JSON.stringify(payload),/不可混入|无关全文/);
+ const tools={...agent.createTools({title:'其他题',subject:'管理',data:{t:'管理',d:'其他题不应该混入',c:[]}}),noteSource:source};
+ let supplied;
+ await agent.run({tools,question:request,quote,ask:async messages=>{supplied=messages;return JSON.stringify({tool_calls:[{name:'prepare_knowledge_note',arguments:{}}]})}});
+ assert.doesNotMatch(supplied[0].content,/其他题不应该混入/);
+ assert.equal(JSON.parse(supplied.at(-1).content.split('【本轮精准引用的 AI 文本资料】\n')[1]).text,quote.text);
+ assert.deepEqual(notes.prepare(source,args,[{question:'引用 AI 回答',answer:quote.text}],'ai').source,source);
+});
