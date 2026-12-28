@@ -136,7 +136,14 @@ function bindSelection(container,{toolbar,buttonCopy,buttonQuote,resolve,onQuote
    const shown=rect&&rect.height&&rect.top>=clip.top-1&&rect.bottom<=clip.bottom+1&&rect.left>=clip.left-1&&rect.left<=clip.right+1;
    // During drag keep the captured DOM button mounted even when endpoint leaves view.
    e.hidden=!shown&&drag?.element!==e;
-   if(rect){e.style.left=Math.max(clip.left,Math.min(clip.right,rect.left))+'px';e.style.top=Math.max(clip.top,Math.min(clip.bottom,rect.bottom))+'px'}
+   if(rect){
+    const flip=rect.bottom+34>clip.bottom-2;
+    e.classList.toggle('is-flipped',flip);
+    e.style.left=Math.max(clip.left,Math.min(clip.right,rect.left))+'px';
+    // Keep touchable handles inside the transcript rather than over composer actions.
+    const top=flip?rect.top-12:rect.bottom;
+    e.style.top=Math.max(clip.top,Math.min(clip.bottom-35,top))+'px'
+   }
   }
   toolbar.hidden=!!drag||!rects.length;
   if(!toolbar.hidden){
@@ -171,8 +178,8 @@ function bindSelection(container,{toolbar,buttonCopy,buttonQuote,resolve,onQuote
  for(const event of ['pointerup','pointercancel','pointerleave'])container.addEventListener(event,stopHold,{passive:true});
  container.addEventListener('contextmenu',e=>{if(body(e.target)){e.preventDefault()}});
  for(const e of [left,right]){
-  e.addEventListener('pointerdown',event=>{if(!current||!event.isPrimary)return;event.preventDefault();event.stopPropagation();stopHold();drag={id:event.pointerId,element:e,fixed:e===left?current.hi:current.lo};e.setPointerCapture(event.pointerId);last={x:event.clientX,y:event.clientY};toolbar.hidden=true});
-  e.addEventListener('pointermove',event=>{if(drag?.id!==event.pointerId)return;event.preventDefault();move(event.clientX,event.clientY-12)});
+  e.addEventListener('pointerdown',event=>{if(!current||!event.isPrimary)return;event.preventDefault();event.stopPropagation();stopHold();drag={id:event.pointerId,element:e,fixed:e===left?current.hi:current.lo,flipped:e.classList.contains('is-flipped')};e.setPointerCapture(event.pointerId);last={x:event.clientX,y:event.clientY};toolbar.hidden=true});
+  e.addEventListener('pointermove',event=>{if(drag?.id!==event.pointerId)return;event.preventDefault();move(event.clientX,event.clientY+(drag.flipped?12:-12))});
   for(const kind of ['pointerup','pointercancel','lostpointercapture'])e.addEventListener(kind,event=>{if(drag?.id!==event.pointerId)return;releaseDrag();paint()})
  }
  document.addEventListener('pointerdown',e=>{if(current&&!overlay.contains(e.target)&&!container.contains(e.target))clear()},{passive:true});

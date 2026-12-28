@@ -115,6 +115,8 @@ with sync_playwright() as pw:
   cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
   assert after_scroll>before_scroll+25,(before_scroll,after_scroll)
   assert page.evaluate('String(getSelection())')==''
+  for handle in page.locator('.agent-text-selection-handle:visible').all():
+   hb=handle.bounding_box();assert hb['y']+hb['height']<=bounds['y']+bounds['height']+1,(hb,bounds)
   page.locator('.map-agent-input').click();page.locator('.agent-text-selection-layer').wait_for(state='hidden')
   # User action remains intact; quote is cleared after send.
   assert not quote.is_visible()

@@ -43,3 +43,6 @@ body.dark .chat-action-menu button,body.hub-dark .chat-action-menu button,.chat-
 .agent-text-selection-handle.end{transform:translate(-8%,0)}
 .agent-text-selection-handle.start span{left:auto;right:0;transform:translate(1px,-4px)}
 .agent-text-selection-handle.end span{left:0;transform:translate(-1px,-4px)}
+
+.agent-text-selection-handle.is-flipped span{top:14px}
+.agent-text-selection-handle.is-flipped span:after{top:-8px}
