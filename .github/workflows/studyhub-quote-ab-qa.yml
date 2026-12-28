@@ -1,0 +1,31 @@
+name: Study Hub quote browser baseline A/B
+on:
+  push:
+    branches: ['test/studyhub-quote-baseline-ab']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [baseline, candidate]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: |
+          if ! fc-list :lang=zh | grep -q .; then sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk; fi
+          python -m pip install playwright
+          curl -L --retry 3 --fail --max-time 60 https://cdn.tailwindcss.com -o /tmp/tailwind.js
+          if [ "${{ matrix.variant }}" = baseline ]; then
+            git fetch --depth 1 origin ab0c8319dd32d933fb5ed8e7fc8c8d7c225c41f3
+            git show FETCH_HEAD:src/chat-message-actions.js > src/chat-message-actions.js
+          fi
+          python tools/validate-ai-quote-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/quote-browser
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quote-${{ matrix.variant }}
+          path: /tmp/quote-browser
