@@ -113,7 +113,7 @@ function bindSelection(container,{toolbar,buttonCopy,buttonQuote,resolve,onQuote
   overlay.hidden=false;paint()
  }
  function rectAt(c,offset,end=false){
-  let r=c.rows.find(r=>offset>=r.start&&offset<=r.end);
+  let r=c.rows.find(r=>end?offset>r.start&&offset<=r.end:offset>=r.start&&offset<r.end);
   if(!r)r=end?c.rows.slice().reverse().find(r=>r.end<=offset):c.rows.find(r=>r.start>=offset);
   if(!r)return null;
   const i=Math.max(0,Math.min(r.node.length,offset-r.start)),range=document.createRange();range.setStart(r.node,i);range.collapse(true);return range.getBoundingClientRect()

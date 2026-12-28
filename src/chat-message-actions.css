@@ -37,3 +37,9 @@ body.dark .chat-action-menu button,body.hub-dark .chat-action-menu button,.chat-
 .agent-text-selection-layer .agent-selection-action{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;padding:5px 12px;border:0;border-radius:999px;background:transparent;color:inherit;white-space:nowrap;cursor:pointer;font-size:12px;font-weight:600;touch-action:manipulation;user-select:none}
 .agent-text-selection-layer .agent-selection-action:active{background:var(--agent-tint)}
 .agent-text-selection-layer .agent-selection-action svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;fill:none}
+
+/* Split hit targets away from each other even for a selection of one character. */
+.agent-text-selection-handle.start{transform:translate(-92%,0)}
+.agent-text-selection-handle.end{transform:translate(-8%,0)}
+.agent-text-selection-handle.start span{left:auto;right:0;transform:translate(1px,-4px)}
+.agent-text-selection-handle.end span{left:0;transform:translate(-1px,-4px)}

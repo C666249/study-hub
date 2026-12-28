@@ -14,6 +14,7 @@ url=f'http://127.0.0.1:{server.server_port}/study-hub/'
 mgmt=json.loads((root/'v1.2/data/管理学.json').read_text());crime=json.loads((root/'v1.2/data/刑事诉讼法学.json').read_text());mid=mgmt[4]['id'];cid=crime[2]['id']
 first='预备内容不要收录。\n\n**级别管辖**：法院层级。\n\n地域管辖：案件地点。\n\n此段不要收录。'
 turns=[{'id':'original-reply','question':'历史刑诉题','answer':first,'state':'done','context':{'kind':'quiz','label':'刑事诉讼法学 · 历史题','id':'quiz:刑事诉讼法学:'+cid,'questionId':cid,'subject':'刑事诉讼法学'}},{'id':'second-reply','question':'普通管理题','answer':'管理学回复：此处不应串入引用。','state':'done','context':{'kind':'quiz','label':'管理学 · 历史题','id':'quiz:管理学:'+mid,'questionId':mid,'subject':'管理学'}}]
+turns.append({'id':'long-reply','question':'长文滚动测试','answer':'\n\n'.join(f'滚动段落 {i:02d}：用于测试手柄跨越视口滚动边缘且不进入另一条回复。' for i in range(1,30)),'state':'done','context':turns[0]['context']})
 seed={'version':1,'active':'fixture','importedLegacy':True,'sessions':[{'id':'fixture','title':'精准引用测试','updated':int(time.time()*1000),'turns':turns}]}
 with sync_playwright() as pw:
  browser=pw.chromium.launch(executable_path=args.chrome,headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
@@ -63,12 +64,16 @@ with sync_playwright() as pw:
   end=glyph(other,'last');drag('end',end)
   toolbar.get_by_role('button',name='复制选中文字').click();page.wait_for_timeout(250)
   cross=page.evaluate('navigator.clipboard.readText()');assert '管理学回复' not in cross and cross!=selected,cross
+  # Drag the starting handle past its fixed end: direction reverses without losing the selection.
+  p1.scroll_into_view_if_needed();hold(p1);drag('start',glyph(p2,'last'))
+  toolbar.get_by_role('button',name='复制选中文字').click();page.wait_for_timeout(250)
+  reversed_text=page.evaluate('navigator.clipboard.readText()');assert '地域管辖' in reversed_text and '不要收录' not in reversed_text,reversed_text
   # Quote action must not move focus or send anything until the user explicitly sends.
   select_exact();toolbar.get_by_role('button',name='引用',exact=True).click();quote.wait_for(state='visible')
   assert quote.locator('p').text_content()==selected
   quote.get_by_role('button',name='取消引用').click();quote.wait_for(state='hidden')
   select_exact();toolbar.get_by_role('button',name='引用',exact=True).click();quote.wait_for(state='visible')
-  page.screenshot(path=str(out/f'{width}-quote-chip.png'))
+  page.wait_for_timeout(230);page.screenshot(path=str(out/f'{width}-quote-chip.png'))
   # Edit transports exactly the selected text into the composer as a quoted prefix.
   quote.get_by_role('button',name='编辑引用').click();quote.wait_for(state='hidden')
   expected='「'+selected+'」\n';assert page.locator('.map-agent-input').input_value()==expected
@@ -98,6 +103,19 @@ with sync_playwright() as pw:
   page.get_by_role('button',name='保存到知识笔记').click();page.wait_for_function("window.StudyHubKnowledgeNotes.list().then(n=>n.length===1)")
   notes=page.evaluate("window.StudyHubKnowledgeNotes.list()");assert notes[0]['source']['questionId']==cid and notes[0]['source']['subject']=='刑事诉讼法学' and notes[0]['followUps'][0]['answer']==selected
   assert page.evaluate("currentSubject")=='管理学'
+  # Drag handle to lower edge and keep it there; our custom drag scrolls the real transcript.
+  long_msg=page.locator('.map-agent-msg.is-ai > .map-agent-copy').nth(2)
+  long_p=long_msg.locator('p').nth(0);long_p.scroll_into_view_if_needed();hold(long_p)
+  h=page.locator('.agent-text-selection-handle.end');b=h.bounding_box();x=b['x']+b['width']/2;y=b['y']+9
+  log=page.locator('.map-agent-log');bounds=log.bounding_box();endx=bounds['x']+bounds['width']/2;endy=bounds['y']+bounds['height']-4;before_scroll=log.evaluate('el=>el.scrollTop')
+  cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]})
+  for i in range(1,13):
+   f=i/12;cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x+(endx-x)*f,'y':y+(endy-y)*f}]});page.wait_for_timeout(10)
+  page.wait_for_timeout(750);after_scroll=log.evaluate('el=>el.scrollTop')
+  cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+  assert after_scroll>before_scroll+25,(before_scroll,after_scroll)
+  assert page.evaluate('String(getSelection())')==''
+  page.locator('.map-agent-input').click();page.locator('.agent-text-selection-layer').wait_for(state='hidden')
   # User action remains intact; quote is cleared after send.
   assert not quote.is_visible()
   old=page.locator('.map-agent-msg.is-user').filter(has_text='普通管理题');old.scroll_into_view_if_needed();old.click(button='right')

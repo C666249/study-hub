@@ -93,7 +93,7 @@ function clearQuote(){
 quoteRemove.onclick=clearQuote;
 function setQuote(value){
  const {text,origin}=value;if(!origin||origin.sessionId!==sessionId||!text.trim())return;
- clearQuote();selectedQuote={text,context:origin.context||null,sessionId:origin.sessionId,replyId:origin.replyId};
+ clearQuote();selectedQuote={text,context:origin.context||null,sessionId:origin.sessionId,replyId:origin.replyId,...(origin.edited?{edited:true,originalText:origin.originalText}:{})};
  quoteCaption.textContent='引用 AI 回答'+(origin.context?.label?' · '+origin.context.label:'');quoteText.textContent=text;quoteText.title=text;quoteRow.hidden=false;
 }
 quoteEdit.onclick=()=>{
@@ -1398,7 +1398,7 @@ form.onsubmit=e=>{e.preventDefault();submit(input.value)};input.onkeydown=e=>{if
 function captureJumpState(){
  const rows=[...log.querySelectorAll('.map-agent-msg')],top=log.getBoundingClientRect().top;
  const anchor=rows.findIndex(row=>row.getBoundingClientRect().bottom>top);
- return {sessionId,scrollTop:log.scrollTop,anchor,offset:anchor>=0?rows[anchor].getBoundingClientRect().top-top:0,followLatest,draft:input.value};
+ return {sessionId,scrollTop:log.scrollTop,anchor,offset:anchor>=0?rows[anchor].getBoundingClientRect().top-top:0,followLatest,draft:editedQuote?(parseEditedQuote(input.value)?.prompt||''):input.value};
 }
 function restoreJumpState(state){
  if(!state||!opened)return false;
