@@ -1,0 +1,21 @@
+name: Study Hub cache upgrade diagnostics
+on:
+  push:
+    branches: ['fix/studyhub-cache-diagnostic']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Real Chrome cache upgrade comparison and IndexedDB resilience
+        run: |
+          python -m pip install playwright
+          curl -L --retry 3 --fail https://cdn.tailwindcss.com -o /tmp/tailwind.js
+          python tools/diagnose-stable-cache-upgrade-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js
+          python tools/validate-builtin-cache-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js
