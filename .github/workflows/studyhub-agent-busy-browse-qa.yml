@@ -24,6 +24,7 @@ jobs:
           python-version: '3.12'
       - name: Real Chrome synthetic streaming and regression
         run: |
+          node tools/validate-agent-rich.js
           python -m pip install playwright
           if ! fc-list :lang=zh | grep -q .; then sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk || true; fi
           curl -L --retry 3 --fail https://cdn.tailwindcss.com -o /tmp/tailwind.js

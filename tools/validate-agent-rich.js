@@ -310,15 +310,20 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
  check(JSON.parse(localStorage.getItem(key)).active===null,'new session did not clear stored active ID');
  check(document.querySelector('.agent-session-wave-old')?.inert,'old transition frame is missing or interactive');
  await until(()=>!document.querySelector('.agent-session-wave-old'),'new-chat ripple did not clean up');
- let freshRequest;window.fetch=(_,o)=>{
+ let freshRequest,completeFresh,freshAborted=false;window.fetch=(_,o)=>{
    freshRequest=JSON.parse(o.body).messages;
-   return new Promise((resolve,reject)=>o.signal.addEventListener('abort',()=>reject(new DOMException('Aborted','AbortError')),{once:true}));
+   return new Promise((resolve,reject)=>{completeFresh=()=>resolve(new Response(JSON.stringify({choices:[{message:{content:'旧任务后台完成'}}]}),{headers:{'Content-Type':'application/json'}}));o.signal.addEventListener('abort',()=>{freshAborted=true;reject(new DOMException('Aborted','AbortError'))},{once:true})});
  };
  submit('新会话第一问');await until(()=>freshRequest,'new session never sent request');
  check(freshRequest.length===2&&freshRequest[1].content==='新会话第一问','old chat context leaked into new request');
- newChat.click();await until(()=>send.dataset.mode==='send','new-chat action did not retire old turn');
+ const ownedId=JSON.parse(localStorage.getItem(key)).active;
+ newChat.click();await until(()=>send.dataset.mode==='send','new-chat view did not release original stop control');
  const afterNew=JSON.parse(localStorage.getItem(key));
- check(afterNew.active===null&&afterNew.sessions[0].turns[0].state==='cancelled'&&afterNew.sessions.length===priorSessions.length+1&&priorSessions.every(old=>afterNew.sessions.some(current=>current.id===old.id)),'interrupted turn or older histories were not preserved');
+ check(afterNew.active===null&&workspace.isBusy()&&!freshAborted&&send.disabled&&afterNew.sessions.length===priorSessions.length+1&&priorSessions.every(old=>afterNew.sessions.some(current=>current.id===old.id)),'new-chat view interrupted the running turn or removed older histories');
+ check(!chatLog.querySelector('.map-agent-msg'),'new chat exposed original turn');
+ completeFresh();await until(()=>!workspace.isBusy(),'original task did not finish after switching to new chat');
+ const final=JSON.parse(localStorage.getItem(key)),completed=final.sessions.find(row=>row.id===ownedId);
+ check(final.active===null&&!freshAborted&&!send.disabled&&completed?.turns[0].state==='done'&&completed.turns[0].answer.includes('旧任务后台完成')&&final.sessions.length===priorSessions.length+1&&priorSessions.every(old=>final.sessions.some(current=>current.id===old.id))&&!chatLog.textContent.includes('旧任务后台完成'),'completed task was not persisted in original history only');
  window.fetch=abortFetch;
  document.body.dataset.result='pass';
 }catch(e){document.body.dataset.result='fail';document.body.dataset.error=e.message}})();
