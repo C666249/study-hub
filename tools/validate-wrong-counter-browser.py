@@ -31,7 +31,7 @@ with sync_playwright() as pw:
   page.evaluate("""()=>{window.rollEvidence=[];const old=rollWrongCount;rollWrongCount=function(a,b){old(a,b);const tracks=[...document.querySelectorAll('#quiz-wrong-count [data-previous]')];window.rollEvidence.push(tracks.map(t=>({old:t.dataset.previous,next:t.textContent,duration:getComputedStyle(t).animationDuration,easing:getComputedStyle(t).animationTimingFunction,animations:t.getAnimations().length})));}}""")
   wrong=next(i for i,x in enumerate(q['options']) if chr(65+i)!=q['answer'])
   page.locator('.option-btn').nth(wrong).click()
-  assert n.inner_text()=='1' and n.get_attribute('data-wrong-tone')=='1'
+  assert n.inner_text()=='1' and n.get_attribute('data-wrong-tone')=='3'
   observed=page.evaluate('rollEvidence[0]')
   if reduced=='reduce':assert observed==[]
   else:
@@ -55,8 +55,8 @@ with sync_playwright() as pw:
   assert n.get_attribute('aria-label').startswith('累计答错 10 次')
   page.wait_for_timeout(180)
   page.evaluate('()=>{render()}');assert n.text_content()=='10' and n.locator('[data-previous]').count()==0
-  # Every displayed tier clips a distinct two-tone gradient to the digit,
-  # including two-theme fallbacks and >4 saturation; count stays unchanged.
+  # Preserve the approved former palettes 0, 3 and 4: only the mapping
+  # changes, true cumulative count is never capped.
   colors=[]
   for dark in (False,True):
    page.evaluate("d=>{currentTheme=d?'dark':'ice';render()}",dark)
@@ -64,27 +64,28 @@ with sync_playwright() as pw:
    for count in range(6):
     page.evaluate("n=>{const q=questionList[currentQuestionIndex],c=readStudyMap(wrongAttemptKey());c[q.id]=n;localStorage.setItem(wrongAttemptKey(),JSON.stringify(c));render()}",count)
     ink=n.locator('.quiz-wrong-ink')
-    assert n.inner_text()==str(count) and n.get_attribute('data-wrong-tone')==str(min(4,count))
+    assert n.inner_text()==str(count) and n.get_attribute('data-wrong-tone')==str(0 if count==0 else 3 if count==1 else 4)
     g=ink.evaluate("e=>{const s=getComputedStyle(e);return [s.backgroundImage,s.backgroundClip,s.webkitTextFillColor]}")
     assert 'linear-gradient' in g[0] and g[1]=='text' and g[2]=='rgba(0, 0, 0, 0)',g
     gradients.append(g[0]);assert n.locator('[data-previous]').count()==0
     tag=f'{width}-{reduced}-{"dark" if dark else "light"}-{count}'
     png=ink.screenshot(path=str(captures/f'{tag}-glyph.png'),scale='device')
     # Actual rendered raster, not computed style alone. Exclude near-neutral
-    # background pixels and count green vs yellow chroma in the first mistake.
+    # background pixels and ensure the two nonzero tiers use actual warm/red ink.
     im=Image.open(io.BytesIO(png)).convert('RGB');rgb=list(im.getdata())
     if count==1:
-     green=sum(1 for r,g,b in rgb if g>95 and g>r*1.13 and g>b*1.08 and max(r,g,b)-min(r,g,b)>35)
-     gold=sum(1 for r,g,b in rgb if r>g*1.02 and g>95 and g>b*1.35 and r-b>45)
-     assert green>=5 and gold>=5,(tag,green,gold)
+     warm=sum(1 for r,g,b in rgb if r>g*1.12 and g>b*1.15 and r-b>45)
+     assert warm>=60,(tag,warm)
      saturated={ (r,g,b) for r,g,b in rgb if max(r,g,b)-min(r,g,b)>50 and min(r,g,b)<210 }
      assert len(saturated)>65,(tag,len(saturated))
-     print(f'{tag}: real glyph pixels green={green}, gold={gold}, continuous shades={len(saturated)}',flush=True)
+     print(f'{tag}: former-orange-red palette pixels={warm}, continuous shades={len(saturated)}',flush=True)
      page.screenshot(path=str(captures/f'{tag}-full.png'),scale='device')
-   assert len(set(gradients[:5]))==5 and gradients[4]==gradients[5],gradients
+   assert len(set(gradients[:3]))==3 and len(set(gradients[2:]))==1,gradients
+   expected=(['rgb(87, 212, 147)','rgb(251, 178, 75)','rgb(255, 123, 128)'] if not dark else ['rgb(140, 232, 168)','rgb(255, 209, 108)','rgb(255, 146, 149)'])
+   assert all(c in g for c,g in zip(expected,gradients[:3])),gradients
    colors.append(gradients)
   assert colors[0]!=colors[1]
-  print(f'{width}px {reduced}: 0 green → 1 green-yellow; 9→10 two reels, 150ms ease-in-out; history, restore and reduced motion passed',flush=True)
+  print(f'{width}px {reduced}: 0 green → 1 orange-red; 2+ red (uncapped count); 9→10 two reels, 150ms ease-in-out; history, restore and reduced motion passed',flush=True)
   page.close()
  browser.close()
 
