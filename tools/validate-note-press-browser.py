@@ -34,7 +34,7 @@ with sync_playwright() as pw:
   p=context.new_page();p.set_default_timeout(15000);errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
   p.route('https://cdn.tailwindcss.com/**',lambda r:r.fulfill(path=args.tailwind,content_type='application/javascript'))
   p.route('https://**',lambda r:r.abort() if 'cdn.tailwindcss.com' not in r.request.url else r.fallback())
-  p.add_init_script(fixture+';if(!localStorage.getItem("busy_seed")){localStorage.setItem("busy_seed","1");localStorage.setItem("studyhub_last_subject","管理学");localStorage.setItem("studyhub_agent_workspace_v1",'+json.dumps(json.dumps(seed,ensure_ascii=False))+');localStorage.setItem("studyhub_agnes_key_cn","synthetic-only");localStorage.setItem("studyhub_deepseek_key","synthetic-only");localStorage.setItem("studyhub_agnes_region","china");localStorage.setItem("studyhub_agnes_model","agnes-3.0-flash");localStorage.setItem("studyhub_ai_tokens","600");localStorage.setItem("studyhub_ai_provider","agnes");}')
+  p.add_init_script(fixture+';if(!localStorage.getItem("busy_seed")){localStorage.setItem("busy_seed","1");localStorage.setItem("studyhub_last_subject","管理学");localStorage.setItem("studyhub_agent_workspace_v1",'+json.dumps(json.dumps(seed,ensure_ascii=False))+');localStorage.setItem("studyhub_agnes_key_cn","synthetic-only");localStorage.setItem("studyhub_deepseek_key","synthetic-only");localStorage.setItem("studyhub_agnes_region","china");localStorage.setItem("studyhub_agnes_model","agnes-3.0-flash");localStorage.setItem("studyhub_ai_tokens","600");localStorage.setItem("studyhub_ai_provider","deepseek");localStorage.setItem("studyhub_deepseek_model","deepseek-reasoner");}')
   p.goto(url,wait_until='domcontentloaded');p.wait_for_function("currentSubject==='管理学'&&ALL_QUESTIONS.length===425&&currentView==='home'")
   p.evaluate("startPractice({redo:true})");source=p.evaluate("questionList[currentQuestionIndex].id")
   def open_agent():
@@ -57,7 +57,10 @@ with sync_playwright() as pw:
   p.wait_for_function('qaRequests.length===2')
   draft={'name':'propose_knowledge_note','arguments':{'title':'真实按压保存','points':['只记录真实知识点']}}
   p.evaluate("s=>{qaStreams[1].push(s);qaStreams[1].finish()}",json.dumps(draft,ensure_ascii=False))
-  btn=p.get_by_role('button',name='保存到知识笔记',exact=True);btn.wait_for()
+  btn=p.get_by_role('button',name='保存到知识笔记',exact=True)
+  try: btn.wait_for()
+  except Exception:
+   print('NOTE_DRAFT_FAILURE',log.inner_text(),p.evaluate('qaRequests.map(x=>x.model)'),errors,flush=True);raise
   p.wait_for_function("!window.StudyHubMapAgentUI.isBusy()")
   # Instrument only events. No synthetic click, no application test hooks.
   p.evaluate("""()=>{window.pressEvents=[];for(const event of ['pointerdown','pointerup','click'])document.addEventListener(event,e=>{const b=e.target.closest?.('button');if(b||e.target.closest?.('.sh-note-preview,.map-agent-msg'))pressEvents.push({type:e.type,text:b?.textContent?.trim()||'',trusted:e.isTrusted})},true)}""")
