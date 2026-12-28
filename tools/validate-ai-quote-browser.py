@@ -26,6 +26,7 @@ with sync_playwright() as pw:
   page.route('https://cdn.tailwindcss.com/**',lambda r:r.fulfill(path=args.tailwind,content_type='application/javascript'))
   page.route('https://**',lambda r:r.abort() if 'cdn.tailwindcss.com' not in r.request.url else r.fallback())
   page.add_init_script('if(!localStorage.getItem("quote_fixture_seed")){localStorage.setItem("quote_fixture_seed","1");localStorage.setItem("studyhub_last_subject","管理学");localStorage.setItem("studyhub_theme",'+json.dumps('dark' if theme=='dark' else 'ice')+');localStorage.setItem("studyhub_agent_workspace_v1",'+json.dumps(json.dumps(seed,ensure_ascii=False))+');}')
+  page.add_init_script("""window.noteClickTelemetry=[];for(const type of ['pointerdown','pointerup','click'])document.addEventListener(type,e=>{if(!document.querySelector('.sh-note-preview[data-note-preview]'))return;if(window.noteClickTelemetry.length>=50)window.noteClickTelemetry.shift();window.noteClickTelemetry.push({type,target:e.target?.closest?.('button')?.textContent||e.target?.tagName,x:e.clientX,y:e.clientY,prevented:e.defaultPrevented,scroll:document.querySelector('.map-agent-log')?.scrollTop})},true)""")
   page.goto(url,wait_until='domcontentloaded');page.wait_for_function("currentSubject==='管理学'&&ALL_QUESTIONS.length===425&&currentView==='home'&&!requestedSubject")
   page.evaluate("startPractice({redo:true})")
   page.locator('#quiz-c-dock .quiz-c-ai').click();page.wait_for_function("window.StudyHubMapAgentUI.isOpen()")
@@ -128,7 +129,6 @@ with sync_playwright() as pw:
   assert '不要收录' not in json.dumps(draft,ensure_ascii=False)
   assert 'question' not in draft['currentQuestion'] and 'answer' not in draft['currentQuestion']
   page.screenshot(path=str(out/f'{width}-quote-note.png'))
-  page.evaluate("""()=>{window.noteClickTelemetry=[];for(const type of ['pointerdown','pointerup','click'])document.addEventListener(type,e=>{if(window.noteClickTelemetry.length>25)return;window.noteClickTelemetry.push({type,target:e.target?.closest?.('button')?.textContent||e.target?.tagName,x:e.clientX,y:e.clientY,prevented:e.defaultPrevented,scroll:document.querySelector('.map-agent-log')?.scrollTop})},true)}""")
   page.get_by_role('button',name='保存到知识笔记').click()
   try:page.locator('.sh-note-preview[data-note-saved="true"]').wait_for(state='visible')
   except Exception:

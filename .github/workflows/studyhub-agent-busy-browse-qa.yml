@@ -33,7 +33,7 @@ jobs:
       - name: Real Chrome synthetic streaming and regression
         run: |
           failure=0
-          for trial in 1 2 3; do python tools/validate-ai-quote-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/busy-shot/trial-$trial || failure=1; done
+          for trial in 1 2 3 4 5; do python tools/validate-ai-quote-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/busy-shot/trial-$trial || failure=1; done
           exit "$failure"
       - uses: actions/upload-artifact@v4
         if: always()
