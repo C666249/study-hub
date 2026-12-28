@@ -76,8 +76,10 @@ with sync_playwright() as pw:
     if count==1:
      green=sum(1 for r,g,b in rgb if g>95 and g>r*1.13 and g>b*1.08 and max(r,g,b)-min(r,g,b)>35)
      gold=sum(1 for r,g,b in rgb if r>g*1.02 and g>95 and g>b*1.35 and r-b>45)
-     assert green>=5 and gold>=green*1.3,(tag,green,gold)
-     print(f'{tag}: real glyph pixels green={green}, gold={gold}',flush=True)
+     assert green>=5 and gold>=5,(tag,green,gold)
+     saturated={ (r,g,b) for r,g,b in rgb if max(r,g,b)-min(r,g,b)>50 and min(r,g,b)<210 }
+     assert len(saturated)>65,(tag,len(saturated))
+     print(f'{tag}: real glyph pixels green={green}, gold={gold}, continuous shades={len(saturated)}',flush=True)
      page.screenshot(path=str(captures/f'{tag}-full.png'),scale='device')
    assert len(set(gradients[:5]))==5 and gradients[4]==gradients[5],gradients
    colors.append(gradients)

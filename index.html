@@ -940,24 +940,25 @@ html.quiz-answer-in-place{overflow-anchor:none}
 .quiz-wrong-digit-track{position:relative;display:block;height:100%;line-height:1.2}
 .quiz-wrong-digit-track[data-previous]{animation:quizWrongDigitRoll 150ms cubic-bezier(.42,0,.58,1) both}
 .quiz-wrong-digit-track[data-previous]::before{content:attr(data-previous);position:absolute;inset:auto 0 100%;line-height:1.2}
-/* Each glyph owns its small paint box: a narrow '1' must show the gradient
-   from its cap to its foot, not inherit a parent-width background. The old
-   digit uses the identical palette while it scrolls out. */
+/* FMV continuous material palette: the gallery's softly interpolated multi-
+   stop gradients are applied inside each glyph, not to the whole count hit
+   area. Every adjacent stop flows across distance, with no plateau or hard
+   colour boundary. The moving old digit keeps its own original palette. */
 .quiz-wrong-ink{display:inline-block;min-width:1ch;height:1.2em;line-height:1.2;vertical-align:top}
-.quiz-wrong-ink,.quiz-wrong-digit-track::before{--ink-a:#f95b64;--ink-b:#e62f41;--ink-c:#ca1330;--ink-stop:48%;--ink-accent:30%;--ink-edge:#a7152b;color:var(--ink-c)}
-.quiz-wrong-ink[data-tone="0"],.quiz-wrong-digit-track[data-previous-tone="0"]::before{--ink-a:#30d27b;--ink-b:#09aa61;--ink-c:#087746;--ink-stop:52%;--ink-edge:#077645}
-.quiz-wrong-ink[data-tone="1"],.quiz-wrong-digit-track[data-previous-tone="1"]::before{--ink-a:#20bd63;--ink-b:#efc91a;--ink-c:#bb8200;--ink-accent:27%;--ink-stop:35%;--ink-edge:#886007}
-.quiz-wrong-ink[data-tone="2"],.quiz-wrong-digit-track[data-previous-tone="2"]::before{--ink-a:#f3d74b;--ink-b:#edb715;--ink-c:#ce8709;--ink-stop:55%;--ink-edge:#94620a}
-.quiz-wrong-ink[data-tone="3"],.quiz-wrong-digit-track[data-previous-tone="3"]::before{--ink-a:#ffb022;--ink-b:#f5801a;--ink-c:#e14a22;--ink-stop:50%;--ink-edge:#963814}
-.hub-dark .quiz-wrong-ink,.hub-dark .quiz-wrong-digit-track::before{--ink-a:#ff8b91;--ink-b:#ff525b;--ink-c:#ff424e;--ink-edge:#ff8585}
-.hub-dark .quiz-wrong-ink[data-tone="0"],.hub-dark .quiz-wrong-digit-track[data-previous-tone="0"]::before{--ink-a:#70eb97;--ink-b:#31d67c;--ink-c:#24b867;--ink-edge:#75f19f}
-.hub-dark .quiz-wrong-ink[data-tone="1"],.hub-dark .quiz-wrong-digit-track[data-previous-tone="1"]::before{--ink-a:#51de80;--ink-b:#ffe14b;--ink-c:#efbb20;--ink-edge:#e9c979}
-.hub-dark .quiz-wrong-ink[data-tone="2"],.hub-dark .quiz-wrong-digit-track[data-previous-tone="2"]::before{--ink-a:#ffe369;--ink-b:#ffca27;--ink-c:#f1a517;--ink-edge:#ffe3a1}
-.hub-dark .quiz-wrong-ink[data-tone="3"],.hub-dark .quiz-wrong-digit-track[data-previous-tone="3"]::before{--ink-a:#ffd15b;--ink-b:#ff9e31;--ink-c:#ff693d;--ink-edge:#ffc47f}
+.quiz-wrong-ink,.quiz-wrong-digit-track::before{--ink-a:#ff7b80;--ink-b:#f64d5d;--ink-c:#e42e48;--ink-d:#c92240;color:var(--ink-d)}
+.quiz-wrong-ink[data-tone="0"],.quiz-wrong-digit-track[data-previous-tone="0"]::before{--ink-a:#57d493;--ink-b:#38bd79;--ink-c:#19a466;--ink-d:#087c4d}
+.quiz-wrong-ink[data-tone="1"],.quiz-wrong-digit-track[data-previous-tone="1"]::before{--ink-a:#56c36b;--ink-b:#a0c74c;--ink-c:#dec12a;--ink-d:#c59212}
+.quiz-wrong-ink[data-tone="2"],.quiz-wrong-digit-track[data-previous-tone="2"]::before{--ink-a:#f1d34b;--ink-b:#efbb2f;--ink-c:#eb9a23;--ink-d:#dc643c}
+.quiz-wrong-ink[data-tone="3"],.quiz-wrong-digit-track[data-previous-tone="3"]::before{--ink-a:#fbb24b;--ink-b:#f48b36;--ink-c:#ed603b;--ink-d:#d4383a}
+.hub-dark .quiz-wrong-ink,.hub-dark .quiz-wrong-digit-track::before{--ink-a:#ff9295;--ink-b:#ff6c76;--ink-c:#ff4e67;--ink-d:#f33552}
+.hub-dark .quiz-wrong-ink[data-tone="0"],.hub-dark .quiz-wrong-digit-track[data-previous-tone="0"]::before{--ink-a:#8ce8a8;--ink-b:#62dd94;--ink-c:#36ce7e;--ink-d:#26af69}
+.hub-dark .quiz-wrong-ink[data-tone="1"],.hub-dark .quiz-wrong-digit-track[data-previous-tone="1"]::before{--ink-a:#7de195;--ink-b:#b5df63;--ink-c:#ebd34e;--ink-d:#efb638}
+.hub-dark .quiz-wrong-ink[data-tone="2"],.hub-dark .quiz-wrong-digit-track[data-previous-tone="2"]::before{--ink-a:#ffe578;--ink-b:#ffd05b;--ink-c:#ffaa39;--ink-d:#f07e50}
+.hub-dark .quiz-wrong-ink[data-tone="3"],.hub-dark .quiz-wrong-digit-track[data-previous-tone="3"]::before{--ink-a:#ffd16c;--ink-b:#ffad49;--ink-c:#ff834d;--ink-d:#f6504c}
 @supports ((background-clip:text) or (-webkit-background-clip:text)){
- .quiz-wrong-ink,.quiz-wrong-digit-track[data-previous]::before{background-image:linear-gradient(172deg,var(--ink-a) var(--ink-accent),var(--ink-b) var(--ink-stop),var(--ink-b) 64%,var(--ink-c) 100%);background-size:100% 100%;background-repeat:no-repeat;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;-webkit-text-stroke:.18px var(--ink-edge)}
+ .quiz-wrong-ink,.quiz-wrong-digit-track[data-previous]::before{background-image:linear-gradient(165deg,var(--ink-a) 0%,var(--ink-b) 33%,var(--ink-c) 67%,var(--ink-d) 100%);background-size:100% 100%;background-repeat:no-repeat;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
 }
-@media(forced-colors:active){.quiz-wrong-ink,.quiz-wrong-digit-track[data-previous]::before{background:none;-webkit-text-fill-color:ButtonText;color:ButtonText;-webkit-text-stroke:0}}
+@media(forced-colors:active){.quiz-wrong-ink,.quiz-wrong-digit-track[data-previous]::before{background:none;-webkit-text-fill-color:ButtonText;color:ButtonText}}
 
 @keyframes quizWrongDigitRoll{from{transform:translateY(100%)}to{transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.quiz-wrong-digit-track[data-previous]{animation:none}}
