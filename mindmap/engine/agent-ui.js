@@ -137,7 +137,61 @@ const rich=window.StudyHubAgentRich,traceUI=window.StudyHubAgentTrace;
 if(!rich||!traceUI)return;
 const jump=el('button','map-agent-jump','↓');jump.type='button';jump.setAttribute('aria-label','跳到最新消息');jump.hidden=true;panel.insertBefore(jump,shortcuts);
 function distance(){return log.scrollHeight-log.scrollTop-log.clientHeight}
-log.addEventListener('scroll',()=>{followLatest=distance()<22;jump.hidden=followLatest},{passive:true});
+// A real pointer owns an already-visible note control until its trusted click.
+// Don't let automatic following, focus scrolling or in-flight layout animation
+// relocate the target during the press. This never synthesizes a click or blocks
+// native pan: a drag/cancel releases the lease and hands scrolling back.
+let notePress=null;
+function endNotePress(resume=true){
+ const p=notePress;if(!p)return;notePress=null;clearTimeout(p.timer);cancelAnimationFrame(p.frame);
+ log.style.overflowAnchor=p.anchor;
+ for(const a of p.paused)if(a.playState==='paused')try{a.play()}catch(_){}
+ if(!resume||!p.button.isConnected||!opened)return;
+ if(p.deferredViewport)scheduleViewport();
+ if(p.deferredComposer)layoutComposer();
+ if(p.follow)scroll();else{followLatest=distance()<22;jump.hidden=followLatest}
+}
+function notePressStart(e){
+ if(e.button!==0||!e.isPrimary)return;
+ const button=e.target.closest?.('.sh-note-preview button:not(:disabled)');
+ if(!button||!log.contains(button))return;
+ endNotePress(false);
+ const r=button.getBoundingClientRect();if(!r.width||!r.height)return;
+ const p={id:e.pointerId,button,x:e.clientX,y:e.clientY,top:r.top,follow:followLatest,anchor:log.style.overflowAnchor,paused:[],frame:0,timer:0};notePress=p;
+ // Stop any smooth jump at its current position; disable scroll anchoring so
+ // late content reflow has just one scroll owner.
+ try{log.scrollTo({top:log.scrollTop,behavior:'instant'})}catch(_){log.scrollTop=log.scrollTop}log.style.overflowAnchor='none';
+ const candidates=new Set();
+ for(let n=button.parentElement;n&&n!==host.parentElement;n=n.parentElement)for(const a of n.getAnimations?.()||[])candidates.add(a);
+ for(const a of log.getAnimations?.({subtree:true})||[])candidates.add(a);
+ for(const a of candidates){
+  if(a.playState!=='running')continue;
+  const target=a.effect?.target;if(!target||target===button)continue;
+  const frames=a.effect?.getKeyframes?.()||[];
+  const geometry=frames.some(k=>Object.keys(k).some(name=>/^(?:height|minHeight|maxHeight|width|minWidth|maxWidth|padding.*|margin.*|top|bottom|left|right|flexBasis|gridTemplate.*)$/.test(name)||
+    (target.contains?.(button)&&/^(?:transform|translate|scale)$/.test(name))));
+  if(geometry){try{a.pause();p.paused.push(a)}catch(_){}}
+ }
+ const settle=()=>{
+  if(notePress!==p)return;
+  if(!button.isConnected||!opened){endNotePress(false);return;}
+  const delta=button.getBoundingClientRect().top-p.top;
+  if(Math.abs(delta)>.5)log.scrollTop+=delta;
+  p.frame=requestAnimationFrame(settle);
+ };
+ settle();
+}
+log.addEventListener('pointerdown',notePressStart,true);
+// Prevent the browser's implicit mouse focus scroll for an already pressed
+// button; keyboard users and programmatic/native clicks keep their own focus.
+log.addEventListener('mousedown',e=>{if(notePress?.button.contains(e.target))e.preventDefault()},true);
+window.addEventListener('pointermove',e=>{const p=notePress;if(p&&e.pointerId===p.id&&Math.hypot(e.clientX-p.x,e.clientY-p.y)>10){p.follow=false;followLatest=false;endNotePress()}},{capture:true,passive:true});
+window.addEventListener('pointercancel',e=>{if(notePress?.id===e.pointerId){notePress.follow=false;followLatest=false;endNotePress()}},true);
+window.addEventListener('pointerup',e=>{const p=notePress;if(p&&e.pointerId===p.id){p.timer=setTimeout(()=>{if(notePress===p)endNotePress()},320)}},true);
+window.addEventListener('click',e=>{const p=notePress;if(p&&p.button.contains(e.target)){clearTimeout(p.timer);p.timer=setTimeout(()=>{if(notePress===p)endNotePress()},0)}},true);
+window.addEventListener('blur',()=>endNotePress(false));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)endNotePress(false)});
+log.addEventListener('scroll',()=>{if(notePress)return;followLatest=distance()<22;jump.hidden=followLatest},{passive:true});
 jump.onclick=()=>{followLatest=true;log.scrollTo({top:log.scrollHeight,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 function storageGet(k){try{return localStorage.getItem(k)||''}catch(_){return ''}}
 function storageSet(k,v){if(v)localStorage.setItem(k,v);else localStorage.removeItem(k)}
@@ -305,6 +359,7 @@ function appendSavedReceipt(record,parent){
  (parent||log).append(notesUI.savedReceipt(record,openSavedNote));
 }
 function restoreSession(){
+ endNotePress(false);
  clearAttachment();clearQuote();retireNoteDraft();
  const session=currentSession();history=[];followLatest=true;log.replaceChildren();
  const receipts=receiptRows(session);
@@ -761,6 +816,7 @@ function refresh(){provider.textContent=config().provider==='agnes'?'Agnes AI':'
 let viewportBase=0,viewportWidth=0,viewportFrame=0,viewportSettle=0;
 let nativeImeKnown=false,nativeImeMoving=false,nativeImeVisibleBottom=0,nativeImeActive=false,nativeImeWasVisible=false,nativeImeViewportOwned=false;
 function viewport(){
+ if(notePress){notePress.deferredViewport=true;return;}
  const vv=window.visualViewport;if(vv&&Math.abs(vv.scale-1)>.025&&!nativeImeKnown)return;
  const rect=host.getBoundingClientRect(),visible=vv?.height||innerHeight,offset=Math.max(0,vv?.offsetTop||0),width=innerWidth;
  if(!rect.height||!visible)return;
@@ -847,6 +903,7 @@ composerMeasure.setAttribute('aria-hidden','true');composerMeasure.tabIndex=-1;c
 document.body.append(composerMeasure);
 let composerLayout={height:48,editor:36,left:82,right:45},composerWidth=0;
 function layoutComposer(){
+ if(notePress){notePress.deferredComposer=true;return;}
  const width=capsule.clientWidth;if(width<100)return;
  composerWidth=width;
  const style=getComputedStyle(input),line=parseFloat(style.lineHeight)||20.72,pad=parseFloat(style.paddingTop)+parseFloat(style.paddingBottom);
@@ -1307,9 +1364,9 @@ function retractQuizHero(){
 }
 window.addEventListener('resize',()=>{settleInterruptedQuizHero();stopSessionWave()},{passive:true});
 quizHeroMotion.addEventListener?.('change',settleInterruptedQuizHero);
-function hide(fromRoute=false){if(!opened)return;finishHistoryDissolve();closePhotoSheet(true,true);clearAttachment();clearQuote();retireNoteDraft();stopSessionWave();pendingContext=null;window.StudyHubChatActions?.close();closeReader();opened=false;closeEffort(true);toggleShortcuts(false,true);hideHistory(true);dismissSettings();input.blur();panel.inert=true;retractQuizHero();launch.setAttribute('aria-expanded','false');if(!fromRoute)adapter?.onClose?.()}
+function hide(fromRoute=false){if(!opened)return;endNotePress(false);finishHistoryDissolve();closePhotoSheet(true,true);clearAttachment();clearQuote();retireNoteDraft();stopSessionWave();pendingContext=null;window.StudyHubChatActions?.close();closeReader();opened=false;closeEffort(true);toggleShortcuts(false,true);hideHistory(true);dismissSettings();input.blur();panel.inert=true;retractQuizHero();launch.setAttribute('aria-expanded','false');if(!fromRoute)adapter?.onClose?.()}
 function locate(id){if(!tools?.get(id))return false;const ref=makeRef(id);return openRef(ref)}
-function scroll(){if(followLatest){log.scrollTop=log.scrollHeight;jump.hidden=true}else jump.hidden=distance()<22}
+function scroll(){if(notePress)return;if(followLatest){log.scrollTop=log.scrollHeight;jump.hidden=true}else jump.hidden=distance()<22}
 function appendMessage(text,user,context){const b=el('div','map-agent-msg '+(user?'is-user':'is-ai'));if(user&&context)messageContexts.set(b,context);b.append(el('div','map-agent-copy',text));log.append(b);scroll();return b}
 function retireNoteDraft(){
  noteViewEpoch++;
