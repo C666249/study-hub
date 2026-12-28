@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Verify the real quiz count, digit reel, history, and no-motion paths."""
-import argparse,http.server,threading,pathlib
+import argparse,http.server,threading,pathlib,io
+from PIL import Image
 from urllib.parse import urlsplit,unquote
 from playwright.sync_api import sync_playwright
-ap=argparse.ArgumentParser();ap.add_argument('--chrome',required=True);ap.add_argument('--tailwind',required=True);args=ap.parse_args()
+ap=argparse.ArgumentParser();ap.add_argument('--chrome',required=True);ap.add_argument('--tailwind',required=True);ap.add_argument('--captures',default='/tmp/wrong-count-shot');args=ap.parse_args();captures=pathlib.Path(args.captures);captures.mkdir(parents=True,exist_ok=True)
 root=pathlib.Path(__file__).resolve().parents[1]
 class Handler(http.server.SimpleHTTPRequestHandler):
  def translate_path(self,path):
@@ -15,7 +16,7 @@ url=f'http://127.0.0.1:{server.server_port}/study-hub/'
 with sync_playwright() as pw:
  browser=pw.chromium.launch(executable_path=args.chrome,headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
  for width,reduced in [(390,'no-preference'),(320,'no-preference'),(390,'reduce')]:
-  page=browser.new_page(viewport={'width':width,'height':844},is_mobile=True,has_touch=True,reduced_motion=reduced)
+  page=browser.new_page(viewport={'width':width,'height':844},device_scale_factor=3,is_mobile=True,has_touch=True,reduced_motion=reduced)
   page.route('https://cdn.tailwindcss.com/**',lambda r:r.fulfill(path=args.tailwind,content_type='application/javascript'))
   page.route('https://**',lambda r:r.abort() if 'cdn.tailwindcss.com' not in r.request.url else r.fallback())
   page.add_init_script("""localStorage.setItem('studyhub_last_subject','管理学');""")
@@ -67,6 +68,17 @@ with sync_playwright() as pw:
     g=ink.evaluate("e=>{const s=getComputedStyle(e);return [s.backgroundImage,s.backgroundClip,s.webkitTextFillColor]}")
     assert 'linear-gradient' in g[0] and g[1]=='text' and g[2]=='rgba(0, 0, 0, 0)',g
     gradients.append(g[0]);assert n.locator('[data-previous]').count()==0
+    tag=f'{width}-{reduced}-{"dark" if dark else "light"}-{count}'
+    png=ink.screenshot(path=str(captures/f'{tag}-glyph.png'),scale='device')
+    # Actual rendered raster, not computed style alone. Exclude near-neutral
+    # background pixels and count green vs yellow chroma in the first mistake.
+    im=Image.open(io.BytesIO(png)).convert('RGB');rgb=list(im.getdata())
+    if count==1:
+     green=sum(1 for r,g,b in rgb if g>95 and g>r*1.13 and g>b*1.08 and max(r,g,b)-min(r,g,b)>35)
+     gold=sum(1 for r,g,b in rgb if r>g*1.02 and g>95 and g>b*1.35 and r-b>45)
+     assert green>=5 and gold>=green*1.3,(tag,green,gold)
+     print(f'{tag}: real glyph pixels green={green}, gold={gold}',flush=True)
+     page.screenshot(path=str(captures/f'{tag}-full.png'),scale='device')
    assert len(set(gradients[:5]))==5 and gradients[4]==gradients[5],gradients
    colors.append(gradients)
   assert colors[0]!=colors[1]

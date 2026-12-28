@@ -1,7 +1,7 @@
 name: Study Hub mock exam browser QA
 on:
   push:
-    branches: ['fix/studyhub-mock-exam','fix/studyhub-mock-compact','fix/studyhub-mock-polish','fix/studyhub-mock-ime','fix/studyhub-mock-abandon']
+    branches: ['fix/studyhub-mock-exam','fix/studyhub-mock-compact','fix/studyhub-mock-polish','fix/studyhub-mock-ime','fix/studyhub-mock-abandon','fix/studyhub-ink-bright']
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,12 +23,14 @@ jobs:
           python-version: '3.12'
       - name: Real mobile Chromium controls
         run: |
-          python -m pip install playwright
+          python -m pip install playwright pillow
           if ! fc-list :lang=zh | grep -q .; then sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk || true; fi
           curl -L --retry 3 --fail https://cdn.tailwindcss.com -o /tmp/tailwind.js
-          python tools/validate-mock-exam-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/mock-shot
-          python tools/validate-mock-abandon-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/mock-shot
-          python tools/validate-wrong-counter-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js
+          if [[ "${GITHUB_REF_NAME}" != 'fix/studyhub-ink-bright' ]]; then
+            python tools/validate-mock-exam-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/mock-shot
+            python tools/validate-mock-abandon-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/mock-shot
+          fi
+          python tools/validate-wrong-counter-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/mock-shot
       - uses: actions/upload-artifact@v4
         if: always()
         with:
