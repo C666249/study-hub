@@ -254,8 +254,16 @@ def run():
         assert js("[...document.querySelectorAll('.agent-selection-toolbar button')].map(b=>b.textContent.trim())")==['引用','复制']
     hold(glyph(0))
     shot('01-long-press-toolbar')
+    # Extend the same range with a real touch drag across paragraphs.
+    target=glyph(1,'👩‍💻')
+    h=js("""(()=>{let e=document.querySelector('.agent-text-selection-handle.end'),r=e.getBoundingClientRect(),s=e.querySelector('span').getBoundingClientRect();return {x:s.left+s.width/2,y:s.top+s.height/2,flipped:e.classList.contains('is-flipped')}})()""")
+    x,y=to_device(h);target['y']+=(-12 if h['flipped'] else 12)
+    xx,yy=to_device(target)
+    adb('shell','input','swipe',str(x),str(y),str(xx),str(yy),'700')
+    wait(lambda:js("!document.querySelector('.agent-selection-toolbar').hidden&&document.querySelectorAll('.agent-text-selection-mark').length>=2"),'real drag across paragraphs',8)
+    shot('01b-cross-paragraph-drag')
     physical_tap('.agent-selection-toolbar button:nth-child(2)')
-    wait(lambda:js("!!document.querySelector('.chat-action-notice')&&document.querySelector('.agent-text-selection-layer').hidden"),'physical copy closes selection')
+    wait(lambda:js("document.querySelector('.chat-action-notice')?.textContent==='已复制'&&document.querySelector('.agent-text-selection-layer').hidden"),'physical copy closes selection')
     hold(glyph(1,'👩‍💻'))
     shot('02-emoji-selection')
     physical_tap('.agent-selection-toolbar button:first-child')
@@ -271,7 +279,7 @@ def run():
     wait(lambda:js("document.querySelector('.map-agent-input').value.includes('👩‍💻')"),'edit quote handoff')
     wait(keyboard_shown,'system IME after edit',30)
     shot('04-edit-ime')
-    print('PASS physical Android WebView touch long press, quote and copy, emoji boundary and IME',flush=True)
+    print('PASS physical Android WebView touch long press, cross-paragraph drag, quote and copy, emoji boundary and IME',flush=True)
 
 try:
     run()
