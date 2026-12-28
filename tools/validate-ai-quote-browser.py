@@ -33,6 +33,31 @@ with sync_playwright() as pw:
   firstmsg.scroll_into_view_if_needed();p1=firstmsg.locator('p').nth(1);p2=firstmsg.locator('p').nth(2)
   p1.scroll_into_view_if_needed()
   cdp=context.new_cdp_session(page)
+  def composer():
+   return page.evaluate("""()=>{const c=document.querySelector('.agent-composer-capsule'),i=c.querySelector('textarea'),p=c.querySelector('.agent-composer-plus'),e=c.querySelector('.agent-effort-trigger'),b=c.querySelector('.map-agent-send'),rect=x=>{const r=x.getBoundingClientRect();return{l:r.left,r:r.right,t:r.top,b:r.bottom,w:r.width,h:r.height}};return {capsule:rect(c),input:rect(i),plus:rect(p),effort:rect(e),send:rect(b),expanded:c.classList.contains('is-expanded'),line:parseFloat(getComputedStyle(i).lineHeight),pad:parseFloat(getComputedStyle(i).paddingTop)+parseFloat(getComputedStyle(i).paddingBottom),scroll:i.scrollHeight,client:i.clientHeight,focus:document.activeElement===i}}""")
+  composer_input=page.locator('.map-agent-input');composer_input.tap();composer_input.fill('测试')
+  page.wait_for_timeout(260);compact=composer()
+  assert not compact['expanded'] and compact['input']['l']>=compact['effort']['r']-2 and compact['focus'],compact
+  page.screenshot(path=str(out/f'{width}-composer-compact.png'))
+  large='这是一段需要在输入框完整显示的引用正文，后面还能继续添加自己的提问。'*7
+  composer_input.fill(large);page.wait_for_timeout(260);expanded=composer()
+  assert expanded['expanded'] and expanded['input']['w']>expanded['capsule']['w']*.88,expanded
+  assert expanded['input']['b']<=expanded['plus']['t']+2 and abs(expanded['plus']['b']-expanded['send']['b'])<1,expanded
+  assert abs(expanded['capsule']['b']-compact['capsule']['b'])<2 and expanded['focus'],(compact,expanded)
+  assert expanded['input']['h']<=expanded['line']*5+expanded['pad']+2 and expanded['scroll']>expanded['client']+5,expanded
+  page.screenshot(path=str(out/f'{width}-composer-expanded.png'))
+  # Real mobile content viewport resize while editing; the existing IME ownership tests also run separately.
+  page.set_viewport_size({'width':width,'height':580});page.wait_for_timeout(260);ime=composer()
+  assert ime['focus'] and ime['expanded'] and ime['capsule']['b']<=580 and ime['input']['b']<=ime['plus']['t']+2,ime
+  page.set_viewport_size({'width':width,'height':844});page.wait_for_timeout(140)
+  composer_input.fill('短');page.wait_for_timeout(250);short=composer()
+  assert not short['expanded'] and abs(short['capsule']['h']-compact['capsule']['h'])<2 and abs(short['capsule']['b']-compact['capsule']['b'])<2,short
+  # Sample consecutive frames during rapid reversal. The capsule grows upward; bottom stays fixed.
+  samples=page.evaluate("""async()=>{const i=document.querySelector('.map-agent-input'),c=document.querySelector('.agent-composer-capsule');i.value='连续生长'.repeat(40);i.dispatchEvent(new Event('input'));const a=[];let n=0;return await new Promise(resolve=>{const tick=()=>{const r=c.getBoundingClientRect();a.push({h:r.height,b:r.bottom});if(++n===5){i.value='短';i.dispatchEvent(new Event('input'))}if(n<24)requestAnimationFrame(tick);else resolve(a)};requestAnimationFrame(tick)})}""")
+  assert max(x['b'] for x in samples)-min(x['b'] for x in samples)<2.5,samples
+  assert abs(samples[-1]['h']-compact['capsule']['h'])<3,samples
+  composer_input.fill('');composer_input.blur();page.wait_for_timeout(220)
+  firstmsg.scroll_into_view_if_needed();p1.scroll_into_view_if_needed()
   def hold(locator):
    xy=locator.bounding_box();x=xy['x']+20;y=xy['y']+xy['height']/2
    cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]});page.wait_for_timeout(650);cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
@@ -81,6 +106,7 @@ with sync_playwright() as pw:
   if width==390:assert page.locator('.agent-quote-flight').count()>=1
   page.wait_for_timeout(360);assert page.locator('.agent-quote-flight').count()==0
   assert page.locator('.map-agent-input').input_value().count(expected)==1
+  quoted=composer();assert quoted['expanded'] and quoted['input']['w']>quoted['capsule']['w']*.88 and quoted['input']['b']<=quoted['plus']['t']+2,quoted
   page.screenshot(path=str(out/f'{width}-quote-edit.png'))
   # Closing the assistant drops unsent quote and pending edited prefix.
   page.get_by_role('button',name='关闭助手').click();page.wait_for_function("!window.StudyHubMapAgentUI.isOpen()")
@@ -106,6 +132,15 @@ with sync_playwright() as pw:
   # Drag handle to lower edge and keep it there; our custom drag scrolls the real transcript.
   long_msg=page.locator('.map-agent-msg.is-ai > .map-agent-copy').nth(2)
   long_p=long_msg.locator('p').nth(0);long_p.scroll_into_view_if_needed();hold(long_p)
+  drag('start',glyph(long_p,'first'));drag('end',glyph(long_p,'last'))
+  marks=page.evaluate("""()=>Array.from(document.querySelectorAll('.agent-text-selection-mark')).map(e=>{const b=e.getBoundingClientRect();return {t:b.top,b:b.bottom,w:b.width}}).sort((a,b)=>a.t-b.t)""")
+  assert len(marks)>=2 and any(abs(marks[i+1]['t']-marks[i]['b'])<1.2 for i in range(len(marks)-1)),marks
+  handles=page.evaluate("""()=>Array.from(document.querySelectorAll('.agent-text-selection-handle span')).map(x=>({size:x.getBoundingClientRect().width,shape:getComputedStyle(x).borderRadius,stem:getComputedStyle(x,'::after').content}))""")
+  assert all(h['size']>=16 and h['stem']=='none' for h in handles) and handles[0]['shape']!=handles[1]['shape'],handles
+  page.screenshot(path=str(out/f'{width}-continuous-highlight.png'))
+  toolbar.get_by_role('button',name='复制选中文字').click();page.wait_for_timeout(250)
+  assert page.evaluate('navigator.clipboard.readText()')==long_p.text_content()
+  long_p.scroll_into_view_if_needed();hold(long_p)
   h=page.locator('.agent-text-selection-handle.end');b=h.bounding_box();x=b['x']+b['width']/2;y=b['y']+9
   log=page.locator('.map-agent-log');bounds=log.bounding_box();endx=bounds['x']+bounds['width']/2;endy=bounds['y']+bounds['height']-4;before_scroll=log.evaluate('el=>el.scrollTop')
   cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]})

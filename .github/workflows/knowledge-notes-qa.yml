@@ -1,7 +1,7 @@
 name: Study Hub Knowledge Notes QA
 on:
   push:
-    branches: [feature/knowledge-notes, feature/notes-fmv-polish, feature/agent-plus-notes-rich, feature/knowledge-notes-notebook-v2, feature/ai-precise-quote]
+    branches: [feature/knowledge-notes, feature/notes-fmv-polish, feature/agent-plus-notes-rich, feature/knowledge-notes-notebook-v2, feature/ai-precise-quote, feature/ai-quote-polish]
 permissions:
   contents: read
 jobs:
@@ -35,6 +35,11 @@ jobs:
         run: |
           mkdir -p "$NOTE_EVIDENCE_DIR"
           node tools/validate-knowledge-notes.js
+      - name: Verify existing Agent streaming, controls and IME models
+        if: github.ref_name == 'feature/ai-quote-polish'
+        env:
+          CHROME_BIN: google-chrome
+        run: node tools/validate-agent-rich.js
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -47,7 +52,7 @@ jobs:
           name: studyhub-knowledge-notes-chromium
           path: ${{ runner.temp }}/studyhub-note-evidence/
   quote-selection:
-    if: github.ref_name == 'feature/ai-precise-quote'
+    if: github.ref_name == 'feature/ai-precise-quote' || github.ref_name == 'feature/ai-quote-polish'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

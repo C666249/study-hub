@@ -648,3 +648,16 @@ body.dark .map-agent-host,.map-agent-host.agent-dark{--agent-emphasis:#c4b5fd;--
 .map-agent-form .agent-quote-row{margin-bottom:2px;padding-block:5px;border-radius:12px 12px 7px 7px;gap:3px}
 
 .map-agent-host .map-agent-input.agent-quote-inflight {color:transparent!important;caret-color:var(--agent-ink)}
+
+/* Adaptive composer: expanded prose occupies its own full-width row. Controls
+   retain a single identity and bottom edge, leaving keyboard ownership unchanged. */
+.agent-composer-measure{position:fixed!important;left:-10000px!important;top:0!important;height:0!important;min-height:0!important;max-height:none!important;visibility:hidden!important;pointer-events:none!important;border:0!important;resize:none!important;overflow:hidden!important;white-space:pre-wrap!important;overflow-wrap:break-word!important}
+.map-agent-host .agent-composer-capsule{position:relative;display:block;height:var(--composer-height,48px);transition:height .2s cubic-bezier(.22,1,.36,1),box-shadow .24s ease,border-radius .2s cubic-bezier(.22,1,.36,1)}
+.map-agent-host .agent-composer-capsule.is-expanded{border-radius:24px}
+.map-agent-host .agent-composer-capsule .map-agent-input{position:absolute;left:var(--composer-compact-left,82px);right:45px;top:5px;width:calc(100% - var(--composer-compact-left,82px) - 45px);height:var(--composer-editor-height,36px);min-height:0;max-height:none;overflow-y:auto;transition:left .2s cubic-bezier(.22,1,.36,1),right .2s cubic-bezier(.22,1,.36,1),width .2s cubic-bezier(.22,1,.36,1),height .2s cubic-bezier(.22,1,.36,1)}
+.map-agent-host .agent-composer-capsule.is-expanded .map-agent-input{left:10px;right:10px;width:calc(100% - 20px)}
+.map-agent-host .agent-composer-capsule .agent-composer-plus,.map-agent-host .agent-composer-capsule .agent-effort-trigger,.map-agent-host .agent-composer-capsule .map-agent-send{position:absolute;bottom:5px}
+.map-agent-host .agent-composer-capsule .agent-composer-plus{left:5px}
+.map-agent-host .agent-composer-capsule .agent-effort-trigger{left:45px}
+.map-agent-host .agent-composer-capsule .map-agent-send{right:5px}
+@media(prefers-reduced-motion:reduce){.map-agent-host .agent-composer-capsule .map-agent-input{transition:none!important}}

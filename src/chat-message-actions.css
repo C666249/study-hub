@@ -26,13 +26,10 @@ body.dark .chat-action-menu button,body.hub-dark .chat-action-menu button,.chat-
 .agent-text-selection-layer[hidden],.agent-text-selection-layer [hidden]{display:none!important}
 .agent-text-selection-layer.is-dark{color:#90b9ff;--agent-ink:#eef2fb;--agent-tint:#35445b;--agent-surface:#283342}
 .agent-text-selection-ink{position:absolute;inset:0;pointer-events:none}
-.agent-text-selection-mark{position:fixed;display:block;background:#559aff43;border-radius:2px;pointer-events:none}
+.agent-text-selection-mark{position:fixed;display:block;background:#77aaf24d;border-radius:0;pointer-events:none}
 .agent-text-selection-handle{position:fixed;display:block;width:30px;height:34px;transform:translate(-50%,0);padding:0;border:0;background:transparent;pointer-events:auto;touch-action:none;cursor:grab;color:inherit;outline:0}
 .agent-text-selection-handle:active{cursor:grabbing}
-.agent-text-selection-handle span{position:absolute;left:12px;top:0;width:6px;height:12px;background:currentColor;border-radius:3px}
-.agent-text-selection-handle span:after{content:'';position:absolute;left:-3px;top:8px;width:12px;height:12px;border-radius:50%;background:currentColor;box-shadow:0 2px 7px #3278ce30}
-.agent-text-selection-handle.start span{transform:translate(-3px,-4px)}
-.agent-text-selection-handle.end span{transform:translate(3px,-4px)}
+.agent-text-selection-handle span{position:absolute;top:0;width:17px;height:18px;background:currentColor;box-shadow:none}
 .agent-text-selection-layer .agent-selection-toolbar{position:fixed;display:flex;align-items:center;gap:3px;padding:4px;border-radius:999px;background:var(--agent-surface);background:color-mix(in srgb,var(--agent-surface) 90%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 3px 13px #28344825,inset 0 1px 0 #fff7;color:var(--agent-ink);pointer-events:auto}
 .agent-text-selection-layer .agent-selection-action{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;padding:5px 12px;border:0;border-radius:999px;background:transparent;color:inherit;white-space:nowrap;cursor:pointer;font-size:12px;font-weight:600;touch-action:manipulation;user-select:none}
 .agent-text-selection-layer .agent-selection-action:active{background:var(--agent-tint)}
@@ -41,8 +38,9 @@ body.dark .chat-action-menu button,body.hub-dark .chat-action-menu button,.chat-
 /* Split hit targets away from each other even for a selection of one character. */
 .agent-text-selection-handle.start{transform:translate(-92%,0)}
 .agent-text-selection-handle.end{transform:translate(-8%,0)}
-.agent-text-selection-handle.start span{left:auto;right:0;transform:translate(1px,-4px)}
-.agent-text-selection-handle.end span{left:0;transform:translate(-1px,-4px)}
-
+.agent-text-selection-handle.start span{left:auto;right:2.4px;border-radius:11px 0 11px 11px}
+.agent-text-selection-handle.end span{left:2.4px;border-radius:0 11px 11px 11px}
 .agent-text-selection-handle.is-flipped span{top:14px}
-.agent-text-selection-handle.is-flipped span:after{top:-8px}
+.agent-text-selection-handle.start.is-flipped span{border-radius:11px 11px 0 11px}
+.agent-text-selection-handle.end.is-flipped span{border-radius:11px 11px 11px 0}
+.agent-text-selection-layer.is-dark .agent-text-selection-mark{background:#619cf061}

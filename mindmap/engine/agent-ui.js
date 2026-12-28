@@ -26,7 +26,7 @@ provider.type='button';head.append(title,historyButton,provider,settings,newChat
 const subtitle=el('div','map-agent-subtitle');
 const subtitleText=el('span','',tools?'当前章节 · '+tools.rows.length+' 个知识节点':'学习工作台');subtitle.append(subtitleText);
 const log=el('div','map-agent-log');log.setAttribute('role','log');log.setAttribute('aria-live','polite');log.append(el('p','map-agent-welcome','可问整章知识点、比较不同分支，或让我定位到具体知识点。'));
-const shortcuts=el('div','map-agent-shortcuts'),form=el('form','map-agent-form'),input=el('textarea','map-agent-input');input.rows=1;input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(80,input.scrollHeight)+'px'});input.placeholder='问知识点，或让我定位…';input.setAttribute('aria-label','向知图助手提问');
+const shortcuts=el('div','map-agent-shortcuts'),form=el('form','map-agent-form'),input=el('textarea','map-agent-input');input.rows=1;input.placeholder='问知识点，或让我定位…';input.setAttribute('aria-label','向知图助手提问');
 const send=el('button','map-agent-send');send.type='submit';send.setAttribute('aria-label','发送');send.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="agent-composer-ink"/></svg>';
 const plus=el('button','agent-composer-plus');plus.type='button';plus.setAttribute('aria-label','学习快捷操作');plus.setAttribute('aria-expanded','false');plus.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 const notesAPI=window.StudyHubKnowledgeNotes, notesUI=window.StudyHubKnowledgeNotesView;
@@ -103,7 +103,7 @@ quoteEdit.onclick=()=>{
  editedQuote={original:selectedQuote.text};quoteRow.hidden=true;input.value=prefix+prior;input.dispatchEvent(new Event('input'));
  input.focus({preventScroll:true});input.setSelectionRange(prefix.length,prefix.length);
  if(matchMedia('(prefers-reduced-motion:reduce)').matches||!input.animate)return;
- const to=input.getBoundingClientRect(),flight=el('div','agent-quote-flight','「'+selectedQuote.text+'」');
+ const to=targetComposerRect(),flight=el('div','agent-quote-flight','「'+selectedQuote.text+'」');
  flight.setAttribute('aria-hidden','true');Object.assign(flight.style,{left:from.left+'px',top:from.top+'px',width:from.width+'px',height:from.height+'px'});
  flight.style.setProperty('--quote-ink',getComputedStyle(input).color);document.body.append(flight);quoteFlight=flight;if(!prior.trim())input.classList.add('agent-quote-inflight');
  const anim=flight.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:'translate('+(to.left-from.left+5)+'px,'+(to.top-from.top+6)+'px) scale('+Math.min(1.15,(to.width-10)/Math.max(1,from.width))+',1)',opacity:1,offset:.65},{transform:'translate('+(to.left-from.left+5)+'px,'+(to.top-from.top+6)+'px)',opacity:0}],{duration:240,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});
@@ -313,7 +313,7 @@ function startNewSession(event,trigger){
  cancelTurnForNewChat?.();
  window.StudyHubChatActions?.close();closeEffort(true);toggleShortcuts(false);
  if(fromHistory)hideHistory(true);
- input.blur();input.value='';input.style.height='auto';
+ input.blur();input.value='';
  sessionId=null;saveSessions();restoreSession();syncComposer();
  if(!old)return;
  const x=(event?.detail?event.clientX:button.left+button.width/2)-rect.left;
@@ -339,7 +339,7 @@ function dissolveHistoryLog(){
  canvas.width=Math.ceil(w*scale);canvas.height=Math.ceil(h*scale);Object.assign(canvas.style,{left:(r.left-s.left)+'px',top:(r.top-s.top)+'px',width:w+'px',height:h+'px'});
  panel.append(canvas);const ctx=canvas.getContext('2d');
  if(!ctx){canvas.remove();restoreSession();return;}
- ctx.scale(scale,scale);log.inert=true;form.inert=true;input.blur();input.value='';input.style.height='auto';clearAttachment();
+ ctx.scale(scale,scale);log.inert=true;form.inert=true;input.blur();input.value='';clearAttachment();
  const oldMask=log.style.maskImage,oldWebkitMask=log.style.webkitMaskImage,oldOpacity=log.style.opacity,oldTranslate=log.style.translate;
  let frame=0,finished=false,timer=0;
  const finish=()=>{if(finished)return;finished=true;historyDissolve=null;clearTimeout(timer);cancelAnimationFrame(frame);canvas.remove();
@@ -772,9 +772,39 @@ function composerMorphPath(progress){
   const corners=points.map((v,i)=>({v:v.map(fmt),a:toward(v,points[(i+8)%9]),b:toward(v,points[(i+1)%9])}));
   return 'M'+corners[0].a.join(' ')+' '+corners.map(x=>'L'+x.a.join(' ')+' Q'+x.v.join(' ')+' '+x.b.join(' ')).join(' ')+' Z';
  }
+// Measure the same textarea at compact and full widths (no DOM text copy, no focus).
+// Controls remain bottom-anchored; the editor and real capsule grow upward.
+const composerMeasure=el('textarea','agent-composer-measure');
+composerMeasure.setAttribute('aria-hidden','true');composerMeasure.tabIndex=-1;composerMeasure.rows=1;
+document.body.append(composerMeasure);
+let composerLayout={height:48,editor:36,left:82,right:45},composerWidth=0;
+function layoutComposer(){
+ const width=capsule.clientWidth;if(width<100)return;
+ composerWidth=width;
+ const style=getComputedStyle(input),line=parseFloat(style.lineHeight)||20.72,pad=parseFloat(style.paddingTop)+parseFloat(style.paddingBottom);
+ const effortWidth=modeTrigger.offsetWidth||32,left=5+36+4+effortWidth+4,right=45,fullInset=10;
+ Object.assign(composerMeasure.style,{font:style.font,letterSpacing:style.letterSpacing,lineHeight:style.lineHeight,padding:style.padding,boxSizing:'border-box'});
+ composerMeasure.value=input.value;
+ const heightAt=w=>{composerMeasure.style.width=Math.max(40,w)+'px';return composerMeasure.scrollHeight};
+ const one=line+pad,compact=heightAt(width-left-right);
+ const expanded=input.value.includes('\n')||compact>one+2;
+ const editorHeight=expanded?Math.max(36,Math.min(Math.ceil(line*5+pad),heightAt(width-2*fullInset))):36;
+ const h=expanded?editorHeight+48:48;
+ composerLayout={height:h,editor:editorHeight,left:expanded?fullInset:left,right:expanded?fullInset:right};
+ capsule.classList.toggle('is-expanded',expanded);
+ capsule.style.setProperty('--composer-compact-left',left+'px');
+ capsule.style.setProperty('--composer-editor-height',editorHeight+'px');
+ capsule.style.setProperty('--composer-height',h+'px');
+}
+function targetComposerRect(){
+ layoutComposer();const r=capsule.getBoundingClientRect(),l=composerLayout;
+ return {left:r.left+l.left,top:r.bottom-l.height+5,width:r.width-l.left-l.right,height:l.editor}
+}
+if(typeof ResizeObserver==='function')new ResizeObserver(()=>{if(capsule.clientWidth>100&&capsule.clientWidth!==composerWidth)layoutComposer()}).observe(capsule);
 const ink=send.querySelector('path');let composerProgress=0,composerTarget=0,composerFrame=0,composerWatchdog=0;
 ink.setAttribute('d',composerMorphPath(0));
 function syncComposer(){
+ layoutComposer();
  const target=busy?1:0;send.dataset.mode=busy?'stop':'send';send.type=busy?'button':'submit';send.setAttribute('aria-label',busy?'停止生成':'发送');send.classList.toggle('agent-stop',busy);send.disabled=!busy&&(!input.value.trim()||!!attachmentRead||(selectedAttachment&&!attachmentEditor.value.trim()));plus.disabled=busy;noteButton.disabled=busy||!!noteTask;
  if(target===composerTarget)return;composerTarget=target;clearTimeout(composerWatchdog);if(composerFrame)cancelAnimationFrame(composerFrame);composerFrame=0;const from=composerProgress,started=performance.now(),duration=360*Math.max(.35,Math.abs(target-from));const paint=p=>{composerProgress=p;ink.setAttribute('d',composerMorphPath(p))};
  if(matchMedia('(prefers-reduced-motion:reduce)').matches){paint(target);return}
@@ -1189,7 +1219,7 @@ function show(origin){
    host.classList.remove('agent-map-arming');
   }
  }
- opened=true;panel.inert=false;host.classList.add('is-open');
+ opened=true;panel.inert=false;host.classList.add('is-open');layoutComposer();
  launch.setAttribute('aria-expanded','true');if(!mapMotion)viewport();refresh();scroll();
  if(initial?.width)runQuizHero(origin,initial);
 }
@@ -1294,7 +1324,7 @@ async function submit(question,useAttachment=true){
  const quote=useAttachment&&selectedQuote?.sessionId===sessionId&&(!editedQuote||editedPacket)?{...selectedQuote,...(editedPacket?{text:editedPacket.text,...(editedPacket.edited?{edited:true,originalText:selectedQuote.text}:{})}:{})}:null;
  if(quote&&attachment){const hint=el('p','agent-rich-note','请先移除附件或引用，本轮只处理一份明确的资料。');log.append(hint);setTimeout(()=>hint.remove(),3000);scroll();return}
  if(useAttachment){clearAttachment();clearQuote()}
- input.value='';input.style.height='auto';closeEffort(true);toggleShortcuts(false);followLatest=true;busy=true;paintMode();syncComposer();provider.disabled=true;settings.disabled=true;historyButton.disabled=true;controller=new AbortController();const signal=controller.signal,seq=++generation;
+ input.value='';closeEffort(true);toggleShortcuts(false);followLatest=true;busy=true;paintMode();syncComposer();provider.disabled=true;settings.disabled=true;historyButton.disabled=true;controller=new AbortController();const signal=controller.signal,seq=++generation;
  let noteSource=tools.noteSource;const notebookContext=scene?.id;
  const session=ensureSession(question),priorNoteTurns=session.turns.slice();let noteTurns=noteSource?notesAPI.scopedTurns(priorNoteTurns,notebookContext,noteSource.questionId,question):[];
  const quoteContext=quote?.context?.kind==='quiz'&&quote.context.questionId&&quote.context.subject?quote.context:null;

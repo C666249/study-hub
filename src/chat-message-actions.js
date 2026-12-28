@@ -58,7 +58,7 @@ function bindSelection(container,{toolbar,buttonCopy,buttonQuote,resolve,onQuote
    const node=w.currentNode;if(!node.length)continue;
    const block=node.parentElement.closest('p,li,blockquote,h1,h2,h3,h4,td,th,pre')||b;
    if(previous&&block!==previous)text+='\n';
-   rows.push({node,start:text.length,end:text.length+node.length});text+=node.data;previous=block;
+   rows.push({node,block,start:text.length,end:text.length+node.length});text+=node.data;previous=block;
   }
   return {rows,text}
  }
@@ -120,14 +120,33 @@ function bindSelection(container,{toolbar,buttonCopy,buttonQuote,resolve,onQuote
  }
  function paint(){
   const c=current;if(!c||!c.body.isConnected||!enabled()){clear();return}
-  const clip=container.getBoundingClientRect(),rects=[],range=document.createRange();
+  const clip=container.getBoundingClientRect(),rects=[],range=document.createRange(),lines=[];
+  const blockHeights=new Map();
   for(const r of c.rows){
    const a=Math.max(c.lo,r.start),z=Math.min(c.hi,r.end);if(a>=z)continue;
    range.setStart(r.node,a-r.start);range.setEnd(r.node,z-r.start);
+   let lh=blockHeights.get(r.block);if(!lh){const style=getComputedStyle(r.block);lh=parseFloat(style.lineHeight)||parseFloat(style.fontSize)*1.2;blockHeights.set(r.block,lh)}
    for(const rect of range.getClientRects()){
-    const l=Math.max(clip.left,rect.left),t=Math.max(clip.top,rect.top),rr=Math.min(clip.right,rect.right),bb=Math.min(clip.bottom,rect.bottom);
-    if(rr-l>.3&&bb-t>.3)rects.push({l,t,rr,bb})
+    if(rect.width<.3||rect.height<.3)continue;
+    const cy=(rect.top+rect.bottom)/2,half=Math.max(rect.height,lh)/2;
+    // Merge only fragments on the same visual line in the same semantic block.
+    let line=lines.find(x=>x.block===r.block&&Math.abs(x.cy-cy)<Math.max(3,lh*.34));
+    if(!line){line={block:r.block,cy,t:cy-half,bb:cy+half,spans:[]};lines.push(line)}
+    else {line.t=Math.min(line.t,cy-half);line.bb=Math.max(line.bb,cy+half)}
+    line.spans.push([rect.left,rect.right]);
    }
+  }
+  lines.sort((a,b)=>a.t-b.t);
+  // Two wrapped lines in a paragraph meet exactly at the visual line boundary.
+  // Distinct paragraphs remain separate and keep their normal vertical space.
+  for(let i=1;i<lines.length;i++){
+   const a=lines[i-1],b=lines[i];
+   if(a.block===b.block&&b.t-a.bb<3&&b.t-a.bb>-Math.max(5,(a.bb-a.t)*.4)){const seam=(a.bb+b.t)/2;a.bb=seam;b.t=seam}
+  }
+  for(const line of lines){
+   const spans=line.spans.sort((a,b)=>a[0]-b[0]),merged=[];
+   for(const span of spans){const last=merged.at(-1);if(last&&span[0]<=last[1]+.7)last[1]=Math.max(last[1],span[1]);else merged.push(span.slice())}
+   for(const [x,y] of merged){const l=Math.max(clip.left,x),t=Math.max(clip.top,line.t),rr=Math.min(clip.right,y),bb=Math.min(clip.bottom,line.bb);if(rr-l>.3&&bb-t>.3)rects.push({l,t,rr,bb})}
   }
   const fragment=document.createDocumentFragment();
   for(const r of rects){const e=document.createElement('i');e.className='agent-text-selection-mark';Object.assign(e.style,{left:r.l+'px',top:r.t+'px',width:r.rr-r.l+'px',height:r.bb-r.t+'px'});fragment.append(e)}
@@ -137,11 +156,12 @@ function bindSelection(container,{toolbar,buttonCopy,buttonQuote,resolve,onQuote
    // During drag keep the captured DOM button mounted even when endpoint leaves view.
    e.hidden=!shown&&drag?.element!==e;
    if(rect){
-    const flip=rect.bottom+34>clip.bottom-2;
+    const line=lines.find(x=>(rect.top+rect.bottom)/2>=x.t-.5&&(rect.top+rect.bottom)/2<=x.bb+.5),edge=line?.bb??rect.bottom;
+    const flip=edge+34>clip.bottom-2;
     e.classList.toggle('is-flipped',flip);
     e.style.left=Math.max(clip.left,Math.min(clip.right,rect.left))+'px';
     // Keep touchable handles inside the transcript rather than over composer actions.
-    const top=flip?rect.top-12:rect.bottom;
+    const top=flip?(line?.t??rect.top)-12:edge;
     e.style.top=Math.max(clip.top,Math.min(clip.bottom-35,top))+'px'
    }
   }
