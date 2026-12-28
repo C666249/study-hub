@@ -128,8 +128,15 @@ with sync_playwright() as pw:
   assert '不要收录' not in json.dumps(draft,ensure_ascii=False)
   assert 'question' not in draft['currentQuestion'] and 'answer' not in draft['currentQuestion']
   page.screenshot(path=str(out/f'{width}-quote-note.png'))
+  # The tool loop still owns the transcript while the preview first mounts.
+  # Wait for it to settle AND the actual button to stop moving before testing
+  # saving; diagnostics proved down/up landed on different elements otherwise.
+  page.wait_for_function("!window.StudyHubMapAgentUI.isBusy()")
+  save_target=page.get_by_role('button',name='保存到知识笔记')
+  save_target.scroll_into_view_if_needed()
+  page.wait_for_function("""()=>{const e=[...document.querySelectorAll('.sh-note-preview button')].find(b=>b.textContent==='保存到知识笔记');if(!e)return false;const r=e.getBoundingClientRect(),v=[r.x,r.y,r.width,r.height];const old=window.__noteStable;const stable=old&&v.every((x,i)=>Math.abs(x-old.v[i])<.25);window.__noteStable={v,n:stable?old.n+1:0};return window.__noteStable.n>=8&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===e}""",polling='raf')
   page.evaluate("""()=>{window.noteClickEvents=[];for(const type of ['pointerdown','pointerup','click'])document.addEventListener(type,e=>window.noteClickEvents.push({type,text:e.target.textContent?.slice(0,70),cls:e.target.className,defaultPrevented:e.defaultPrevented}),true)}""")
-  page.get_by_role('button',name='保存到知识笔记').click()
+  save_target.click()
   try:
    page.locator('.sh-note-preview[data-note-saved="true"]').wait_for(state='visible')
   except Exception:
