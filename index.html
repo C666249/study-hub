@@ -1675,7 +1675,7 @@ function loadStudyLocation(){
     return saved.version===1&&typeof saved.subject==='string'&&['home','knowledge','mine','notes','quiz','result'].includes(saved.view)?saved:null;
 }
 function persistStudyLocation(){
-    if(pendingStudyLocation||requestedSubject||!ALL_QUESTIONS.length)return;
+    if(currentAgentQuestionJump||pendingStudyLocation||requestedSubject||!ALL_QUESTIONS.length)return;
     const saved={version:1,subject:currentSubject,view:currentView};
     if(currentView==='quiz'||currentView==='result'){
         const q=questionList[currentQuestionIndex];
@@ -2529,7 +2529,7 @@ function startPractice(opts = {}, replaceLevel=false) {
     if(opts.topic!=null&&!spec)return;
     if(spec&&!ALL_QUESTIONS.some(matchesTopic))return;
     rememberRoute();
-    isExamMode = false;currentMockSession=null;
+    isExamMode = false;currentMockSession=null;currentAgentQuestionJump=false;
     sessionWrongIds = [];
     currentHomework = opts.hw || 'all';
     currentType = opts.type || 'all';
@@ -2607,7 +2607,7 @@ function startPractice(opts = {}, replaceLevel=false) {
 
 // Each exam owns an immutable sampled ID order and its own answers. The shared
 // wrong-attempt ledger is updated only through submitAnswer's existing grading path.
-let currentMockSession=null;
+let currentMockSession=null,currentAgentQuestionJump=false;
 const mockPaneOpen=new Set(),mockDrafts=new Map(),mockPaneMotion=new WeakMap();
 const mockScopeOpen=new Set(),mockScopeTab=new Map(),mockScopeMotion=new WeakMap(),mockScopeJellyMotion=new WeakMap();
 let mockLimitToast=null,mockLimitToastTimer=0;
@@ -3014,7 +3014,7 @@ function toggleMockExam(button){
     });
 }
 function launchMockRound(active,questions){
-    dismissMockLimitToast();rememberRoute();isExamMode=true;currentMockSession={id:active.id,subject:currentSubject};
+    dismissMockLimitToast();rememberRoute();currentAgentQuestionJump=false;isExamMode=true;currentMockSession={id:active.id,subject:currentSubject};
     currentHomework='all';currentType='all';currentTag=null;
     currentShuffleMode=true;currentWrongOnlyMode=false;currentFavoritesOnlyMode=false;currentFavReviewMode=false;
     currentRedoSession=null;currentIndependentDrill=true;seedWrongAttempts();
@@ -3175,6 +3175,7 @@ function toggleSection(id) {
 // Browser history stores real page levels; question sessions remain in memory and
 // durable answer data continues to use the existing localStorage keys.
 const routeSnapshots = new Map();
+const agentQuestionReturns=new Map();
 let routeSerial = 0, routeId = 0, routeDepth = 0;
 let searchRouteActive=false,pendingSearchSubject=null,pendingClearSearch=false;
 let routeBackPending=false, routeBackTimer=0, pendingDrillRetry=null;
@@ -3191,7 +3192,7 @@ function requestRouteBack(steps=1){
 }
 const routeToken = 'studyhub-v12-' + Date.now() + '-' + Math.random().toString(36).slice(2);
 function snapshotRoute(){
-    return {view:currentView,subject:currentSubject,bankQuestions:[...ALL_QUESTIONS],bankMedia:activeBankMedia,questionList,userAnswers,currentQuestionIndex,currentHomework,currentType,currentTag,currentShuffleMode,currentWrongOnlyMode,currentFavoritesOnlyMode,currentFavReviewMode,currentRedoSession,currentIndependentDrill,isExamMode,currentMockSession,sessionWrongIds,currentMultipleSelections,searchQuery,savedScrollY,collapsed:[...collapsedSections],scroll:window.scrollY};
+    return {view:currentView,subject:currentSubject,bankQuestions:[...ALL_QUESTIONS],bankMedia:activeBankMedia,questionList,userAnswers,currentQuestionIndex,currentHomework,currentType,currentTag,currentShuffleMode,currentWrongOnlyMode,currentFavoritesOnlyMode,currentFavReviewMode,currentRedoSession,currentIndependentDrill,isExamMode,currentMockSession,currentAgentQuestionJump,sessionWrongIds,currentMultipleSelections,searchQuery,savedScrollY,collapsed:[...collapsedSections],scroll:window.scrollY};
 }
 function rememberRoute(){routeSnapshots.set(routeId,snapshotRoute());}
 function routeState(modal){return {studyHub:routeToken,id:routeId,depth:routeDepth,view:currentView,searchResults:currentView==='home'&&searchRouteActive,modal:modal||null};}
@@ -3210,6 +3211,7 @@ function enterRoute(view, remember=true, replaceLevel=false){
 function restoreRoute(s){
     if(!s||s.studyHub!==routeToken)return;
     const oldId=routeId;
+    const agentReturn=oldId!==s.id&&currentAgentQuestionJump&&s.modal==='ai'?agentQuestionReturns.get(s.id):null;
     if(oldId===s.id&&window.StudyHubKnowledgeNotesView?.restoreLayer?.(s.modal))return;
     if(oldId===s.id&&window.StudyHubUnifiedAgent?.restoreParentLayer?.(s.modal))return;
     if(oldId===s.id&&s.modal==='knowledge'&&window.StudyHubUnifiedAgent?.isMapOpen()){window.StudyHubUnifiedAgent.routeClosed();return;}
@@ -3227,7 +3229,7 @@ function restoreRoute(s){
                 ALL_QUESTIONS.splice(0,ALL_QUESTIONS.length,...snap.bankQuestions);activeBankMedia=snap.bankMedia;
                 localStorage.setItem("studyhub_last_subject",currentSubject);
             }
-            ({view:currentView,questionList,userAnswers,currentQuestionIndex,currentHomework,currentType,currentTag,currentShuffleMode,currentWrongOnlyMode,currentFavoritesOnlyMode,currentFavReviewMode,currentRedoSession,currentIndependentDrill,isExamMode,currentMockSession,sessionWrongIds,currentMultipleSelections,searchQuery,savedScrollY}=snap);
+            ({view:currentView,questionList,userAnswers,currentQuestionIndex,currentHomework,currentType,currentTag,currentShuffleMode,currentWrongOnlyMode,currentFavoritesOnlyMode,currentFavReviewMode,currentRedoSession,currentIndependentDrill,isExamMode,currentMockSession,currentAgentQuestionJump,sessionWrongIds,currentMultipleSelections,searchQuery,savedScrollY}=snap);
             // A stale browser-forward entry must never resurrect an abandoned
             // mock as a generic practice session or allow a second submission.
             if(currentMockSession&&mockData().active?.id!==currentMockSession.id){
@@ -3241,8 +3243,32 @@ function restoreRoute(s){
         render();
         if(currentView!=='home')window.scrollTo(0,snap?.scroll||0);
     }
+    // This specific quiz excursion intentionally returns to the original AI
+    // modal entry; ordinary stale transient dialogs still must not reopen.
+    if(agentReturn&&currentView==='quiz'&&currentSubject===agentReturn.subject&&questionList[currentQuestionIndex]?.id===agentReturn.questionId&&window.StudyHubUnifiedAgent?.restoreQuestionJump?.(agentReturn.state))return;
     // Forward navigation must not recreate stale transient dialogs.
     if(s.modal)history.replaceState(routeState(),'');
+}
+// A history-message excursion is one independent, nested quiz route. It
+// keeps the original real practice order, cursor, draft and saved location.
+function openAgentHistoryQuestion(subject,bank,media,id,state){
+    if(currentView!=='quiz'||history.state?.modal!=='ai'||routeBackPending||requestedSubject)return false;
+    const q=bank.find(item=>item.id===id);if(!q)return false;
+    const sourceQuestion=questionList[currentQuestionIndex];if(!sourceQuestion)return false;
+    const sourceAnswer=subject===currentSubject?userAnswers[id]:null;
+    const oldAnswer=sourceAnswer||readStudyMap('studyhub_progress_'+subject)[id]||readStudyMap('studyhub_latest_wrong_'+subject)[id]||null;
+    rememberRoute();
+    agentQuestionReturns.set(routeId,{subject:currentSubject,questionId:sourceQuestion.id,state});
+    clearRouteOverlays(true);
+    currentSubject=subject;STORAGE_KEY='studyhub_progress_'+subject;WRONG_KEY='studyhub_wrong_'+subject;FAVORITES_KEY='studyhub_fav_'+subject;
+    ALL_QUESTIONS.splice(0,ALL_QUESTIONS.length,...bank);activeBankMedia=media;
+    isExamMode=false;currentMockSession=null;currentRedoSession=null;currentIndependentDrill=true;currentAgentQuestionJump=true;
+    currentHomework='all';currentType='all';currentTag=null;currentShuffleMode=false;currentWrongOnlyMode=false;currentFavoritesOnlyMode=false;currentFavReviewMode=false;
+    questionList=[q];userAnswers={[id]:typeof oldAnswer==='string'?oldAnswer:null};currentQuestionIndex=0;currentMultipleSelections={};
+    sessionWrongIds=practiceWrongIds();
+    enterRoute('quiz',false);render();
+    if(!hubMotionReduced.matches){const card=document.getElementById('quiz-question-card');if(card)prepareQuizReadingCascade(card);}
+    return true;
 }
 function clearRouteOverlays(instant=false){
     dismissQuizDisputeToast();
@@ -3273,7 +3299,7 @@ function goBack(){
 }
 function goHome(){
     if(routeDepth>0){requestRouteBack(routeDepth+(history.state?.modal?1:0));return;}
-    currentView='home';isExamMode=false;currentMockSession=null;render();
+    currentView='home';isExamMode=false;currentMockSession=null;currentAgentQuestionJump=false;render();
 }
 window.addEventListener('popstate',e=>{
     unlockRouteBack();

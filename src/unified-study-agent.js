@@ -2,7 +2,7 @@
 (()=>{
 'use strict';
 const api=window.StudyHubMapAgent;
-let modal=null,agentLayer=null,quizOpenEpoch=0,quizChapterRequest=null,reopening=false;
+let modal=null,agentLayer=null,quizOpenEpoch=0,quizChapterRequest=null,reopening=false,jumpPending=false;
 const chapterCache=new Map();
 const ui=()=>window.StudyHubMapAgentUI;
 const links=()=>window.StudyHubKnowledgeLinks||{};
@@ -79,7 +79,7 @@ function onClose(){
  else if(kind&&history.state?.modal==='agent-child')backAgent(2);
  else modal=null;
 }
-function openScene(scene,chapter,q,origin){
+function openScene(scene,chapter,q,origin,restore=false){
  if(!ui()||modal)return false;
  // Resume the running turn without replacing its scene or conversation.
  if(!ui().isBusy()&&!ui().setContext(scene,makeTools(chapter,scene,q)))return false;
@@ -87,8 +87,8 @@ function openScene(scene,chapter,q,origin){
   if(history.state?.modal!=='knowledge')return false;
   history.pushState(routeState('agent-map'),'');modal='agent-map';
  }else{
-  if(history.state?.modal)return false;
-  openRouteOverlay('ai');modal='ai';
+  if(restore){if(history.state?.modal!=='ai')return false;modal='ai';}
+  else{if(history.state?.modal)return false;openRouteOverlay('ai');modal='ai';}
  }
  aiChatOpen=true;
  const host=document.querySelector('.is-hub-workspace');
@@ -101,7 +101,7 @@ function openScene(scene,chapter,q,origin){
  if(q&&ui().isBusy())ui().offerContext(scene,makeTools(chapter,scene,q),true);
  return true;
 }
-function toggleQuiz(origin){
+function toggleQuiz(origin,restore=false){
  if(ui()?.isOpen()){ui().close();return}
  const q=question();if(!q)return;
  if(modal==='ai'&&routeBackPending){
@@ -115,13 +115,13 @@ function toggleQuiz(origin){
   window.addEventListener('popstate',reopen,{once:true});
   return;
  }
- if(modal||history.state?.modal)return;
+ if(modal||(restore?history.state?.modal!=='ai':!!history.state?.modal))return false;
  const subject=currentSubject,qid=q.id,link=links()[qid],generation=++quizOpenEpoch;
  const fallback={id:'quiz/'+subject+'/'+qid,title:'当前题目',subject,data:{t:'当前题目',d:text(q.question)+'\n'+text(q.explanation)+'\n'+text(q.detail),c:[]}};
  const scene={kind:'quiz',id:'quiz:'+subject+':'+qid,questionId:qid,subject,chapterId:null,label:subject+' · 第 '+(currentQuestionIndex+1)+' 题'};
  // Opening the UI needs only the already loaded question; chapter data is optional.
- if(!openScene(scene,fallback,q,origin))return;
- if(!link)return;
+ if(!openScene(scene,fallback,q,origin,restore))return false;
+ if(!link)return true;
  const request=new AbortController();quizChapterRequest=request;
  const limit=setTimeout(()=>request.abort(),5000);
  loadChapter(link,request.signal).then(chapter=>{
@@ -131,6 +131,7 @@ function toggleQuiz(origin){
  }).catch(()=>{/* Keep the loaded question usable even when enrichment fails. */}).finally(()=>{
   clearTimeout(limit);if(quizChapterRequest===request)quizChapterRequest=null;
  });
+ return true;
 }
 function openMap(source){
  if(!knowledgeOverlay||knowledgeOverlay.frame.contentWindow!==source||!ui())return false;
@@ -147,6 +148,36 @@ function openMap(source){
 function afterClose(action){
  if(modal&&history.state?.modal===modal){window.addEventListener('popstate',()=>action(),{once:true});return true}
  action();return true;
+}
+// Only stable subject/question IDs from the historical turn can be used.
+async function jumpQuestion(context,state){
+ if(!context||context.kind!=='quiz'||typeof context.subject!=='string'||!context.subject||typeof context.questionId!=='string'||!context.questionId)return '本条历史没有可用的题目定位信息';
+ if(jumpPending)return '正在读取目标题目';
+ if(modal!=='ai'||history.state?.modal!=='ai'||!ui()?.isOpen()||!question()||ui()?.isBusy())return '请先完成当前答疑，再尝试跳转';
+ const sourceRoute=routeId,sourceSubject=currentSubject,sourceId=question().id,subject=context.subject,id=context.questionId;
+ const valid=()=>routeId===sourceRoute&&currentSubject===sourceSubject&&question()?.id===sourceId&&modal==='ai'&&history.state?.modal==='ai'&&ui()?.isOpen()&&!ui()?.isBusy()&&ui()?.captureJumpState()?.sessionId===state?.sessionId;
+ jumpPending=true;
+ try{
+  let bank,media=emptyMedia;
+  if(subject===currentSubject){bank=[...ALL_QUESTIONS];media=activeBankMedia;}
+  else if(SUBJECT_LIST.includes(subject)){
+   bank=await loadBuiltInQuestions(subject);
+   if(SUBJECT_DATA[subject])bank=SUBJECT_DATA[subject];
+   if(subject==='行测'){if(!personalFigureLoaded){try{await loadPersonalFigureBank()}catch(_){}}bank=mergePersonalFigureBank(bank);}
+  }else if(localBankCatalog.has(subject)){
+   const local=await QuestionBank.get(localBankCatalog.get(subject).id);bank=local?.questions;media=local?.media||emptyMedia;
+  }else return '原科目暂不可用，未执行跳转';
+  if(!valid())return '当前页面已变化，未执行跳转';
+  if(!Array.isArray(bank)||!bank.some(q=>q.id===id))return '原题目已不在题库中，未执行跳转';
+  return openAgentHistoryQuestion(subject,bank,media,id,state)||'暂时无法定位此题';
+ }catch(_){return '目标题库暂未加载成功，请稍后重试'}
+ finally{jumpPending=false}
+}
+function restoreQuestionJump(state){
+ if(modal||history.state?.modal!=='ai'||currentView!=='quiz'||ui()?.isBusy())return false;
+ if(!toggleQuiz(document.querySelector('.quiz-c-ai svg text'),true))return false;
+ ui()?.restoreJumpState(state);
+ return true;
 }
 function openReference(ref){
  if(!ref?.context||typeof ref.id!=='string'||typeof ref.title!=='string')return false;
@@ -169,6 +200,6 @@ function openReference(ref){
  }
  return afterClose(()=>openKnowledgeMap(entry,{node:ref.id,title:ref.title}));
 }
-window.StudyHubAgentHost=Object.freeze({onClose,openReference,onLayerOpen,onLayerClose});
-window.StudyHubUnifiedAgent=Object.freeze({toggleQuiz,openMap,routeClosed,restoreParentLayer,isMapOpen:()=>modal==='agent-map'});
+window.StudyHubAgentHost=Object.freeze({onClose,openReference,jumpQuestion,onLayerOpen,onLayerClose});
+window.StudyHubUnifiedAgent=Object.freeze({toggleQuiz,openMap,routeClosed,restoreParentLayer,restoreQuestionJump,isMapOpen:()=>modal==='agent-map'});
 })();

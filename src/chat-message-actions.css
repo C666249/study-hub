@@ -4,6 +4,10 @@
 .chat-action-menu button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;min-width:66px;padding:10px 14px;border:0;border-radius:999px;background:linear-gradient(135deg,#fff 22%,#edf1f6 100%);color:inherit;box-shadow:0 2px 9px #28344815,0 4px 15px #2834480d;font:600 13px system-ui,sans-serif;white-space:nowrap;cursor:pointer;opacity:0;transform:translateY(var(--chat-action-rise)) scale(.8);transform-origin:center var(--chat-action-origin,bottom);transition:transform 230ms cubic-bezier(.18,.78,.24,1),opacity 170ms ease;-webkit-tap-highlight-color:transparent}
 .chat-action-layer.shown .chat-action-menu button{opacity:1;transform:translateY(0) scale(1);transition-duration:260ms,190ms;transition-delay:0ms}
 .chat-action-layer.shown .chat-action-menu button:nth-child(2){transition-delay:70ms}
+.chat-action-layer.has-jump.shown .chat-action-menu button:nth-child(3){transition-delay:120ms}
+.chat-action-layer.has-jump:not(.shown) .chat-action-menu button:first-child{transition-delay:100ms}
+.chat-action-layer.has-jump:not(.shown) .chat-action-menu button:nth-child(2){transition-delay:50ms}
+@media(max-width:360px){.chat-action-layer.has-jump .chat-action-menu{gap:6px}.chat-action-layer.has-jump .chat-action-menu button{padding:10px 11px;gap:5px}}
 .chat-action-layer:not(.shown) .chat-action-menu button:first-child:not(:only-child){transition-delay:50ms}
 .chat-action-menu button:active{background:linear-gradient(135deg,#f8faff,#e2e8f1)}
 .chat-action-menu button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
