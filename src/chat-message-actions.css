@@ -19,7 +19,21 @@ body.dark .chat-action-menu button,body.hub-dark .chat-action-menu button,.chat-
 .map-agent-log .map-agent-msg.is-user .map-agent-copy{user-select:none;-webkit-user-select:none}
 @media(prefers-reduced-motion:reduce){.chat-action-menu button{transition:none!important}}
 
-/* Completed AI prose is real native-selectable text. Keep buttons and interactive outputs separate. */
-.map-agent-log .map-agent-msg.is-ai, .map-agent-log .map-agent-msg.is-ai>.map-agent-copy,.map-agent-log .map-agent-msg.is-ai>.map-agent-copy :is(p,li,span,strong,em,a,code,pre,blockquote,h1,h2,h3,h4,th,td){user-select:text!important;-webkit-user-select:text!important;-webkit-touch-callout:default}
-.map-agent-log .map-agent-msg.is-ai>.map-agent-copy :is(button,svg,.agent-rich-artifact){user-select:none!important;-webkit-user-select:none!important}
-.map-agent-log .map-agent-msg.is-ai>.map-agent-copy::selection,.map-agent-log .map-agent-msg.is-ai>.map-agent-copy *::selection{background:#85b7fa80;color:inherit}
+
+/* Custom selection owns AI prose. No platform ActionMode or whole-response browser selection. */
+.map-agent-log .map-agent-msg.is-ai,.map-agent-log .map-agent-msg.is-ai>.map-agent-copy,.map-agent-log .map-agent-msg.is-ai>.map-agent-copy * {user-select:none!important;-webkit-user-select:none!important;-webkit-touch-callout:none}
+.agent-text-selection-layer{position:fixed;inset:0;pointer-events:none;z-index:10001;color:#1d6ce4;--agent-ink:#3d4858;--agent-tint:#edf2fa;--agent-surface:#fff}
+.agent-text-selection-layer[hidden],.agent-text-selection-layer [hidden]{display:none!important}
+.agent-text-selection-layer.is-dark{color:#90b9ff;--agent-ink:#eef2fb;--agent-tint:#35445b;--agent-surface:#283342}
+.agent-text-selection-ink{position:absolute;inset:0;pointer-events:none}
+.agent-text-selection-mark{position:fixed;display:block;background:#559aff43;border-radius:2px;pointer-events:none}
+.agent-text-selection-handle{position:fixed;display:block;width:30px;height:34px;transform:translate(-50%,0);padding:0;border:0;background:transparent;pointer-events:auto;touch-action:none;cursor:grab;color:inherit;outline:0}
+.agent-text-selection-handle:active{cursor:grabbing}
+.agent-text-selection-handle span{position:absolute;left:12px;top:0;width:6px;height:12px;background:currentColor;border-radius:3px}
+.agent-text-selection-handle span:after{content:'';position:absolute;left:-3px;top:8px;width:12px;height:12px;border-radius:50%;background:currentColor;box-shadow:0 2px 7px #3278ce30}
+.agent-text-selection-handle.start span{transform:translate(-3px,-4px)}
+.agent-text-selection-handle.end span{transform:translate(3px,-4px)}
+.agent-text-selection-layer .agent-selection-toolbar{position:fixed;display:flex;align-items:center;gap:3px;padding:4px;border-radius:999px;background:var(--agent-surface);background:color-mix(in srgb,var(--agent-surface) 90%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 3px 13px #28344825,inset 0 1px 0 #fff7;color:var(--agent-ink);pointer-events:auto}
+.agent-text-selection-layer .agent-selection-action{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;padding:5px 12px;border:0;border-radius:999px;background:transparent;color:inherit;white-space:nowrap;cursor:pointer;font-size:12px;font-weight:600;touch-action:manipulation;user-select:none}
+.agent-text-selection-layer .agent-selection-action:active{background:var(--agent-tint)}
+.agent-text-selection-layer .agent-selection-action svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;fill:none}

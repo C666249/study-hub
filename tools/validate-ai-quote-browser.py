@@ -31,47 +31,55 @@ with sync_playwright() as pw:
   toolbar=page.locator('.agent-selection-toolbar');quote=page.locator('.agent-quote-row');firstmsg=page.locator('.map-agent-msg.is-ai > .map-agent-copy').nth(0)
   firstmsg.scroll_into_view_if_needed();p1=firstmsg.locator('p').nth(1);p2=firstmsg.locator('p').nth(2)
   p1.scroll_into_view_if_needed()
-  x=p1.bounding_box();dy=x['y']+x['height']/2;dx=x['x']+20
   cdp=context.new_cdp_session(page)
-  cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':dx,'y':dy}]});page.wait_for_timeout(750);cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});page.wait_for_timeout(450)
-  touch_selected=page.evaluate("String(getSelection())")
-  print(f'{width}px native touch long hold selected: {touch_selected!r}',flush=True)
-  assert not page.locator('.chat-action-layer.shown').count(),'old whole-answer capsule intercepted hold'
-  # Real mouse pointer drag in Chromium; range geometry is used only for coordinates,
-  # nothing calls addRange/setBaseAndExtent to manufacture the test selection.
-  page.evaluate("getSelection().removeAllRanges()")
+  def hold(locator):
+   xy=locator.bounding_box();x=xy['x']+20;y=xy['y']+xy['height']/2
+   cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]});page.wait_for_timeout(650);cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+   toolbar.wait_for(state='visible')
+   assert page.evaluate('String(getSelection())')=='' and not page.locator('.chat-action-layer.shown').count(),'native or whole-answer selection was invoked'
+   assert toolbar.locator('button').all_inner_texts()==['引用','复制']
+   assert page.locator('.agent-text-selection-mark').count()>0
   def glyph(el,where):
-   return el.evaluate("""(e,where)=>{const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let nodes=[];while(w.nextNode())nodes.push(w.currentNode);const n=nodes[where==='first'?0:nodes.length-1],r=document.createRange(),i=where==='first'?0:n.length-1;r.setStart(n,i);r.setEnd(n,i+1);const b=r.getBoundingClientRect();return {x:where==='first'?b.left+.3:b.right-.2,y:b.top+b.height/2}}""",where)
-  start=glyph(p1,'first');end=glyph(p2,'last')
-  print(f'{width} drag coords {start} {end}',flush=True)
-  page.mouse.move(start['x'],start['y']);page.mouse.down();page.mouse.move(end['x'],end['y'],steps=15);page.mouse.up()
-  toolbar.wait_for(state='visible');selected=page.evaluate("String(getSelection())");print(f'{width} drag selection: {selected!r}',flush=True)
+   return el.evaluate("""(e,where)=>{const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);let nodes=[];while(w.nextNode())nodes.push(w.currentNode);const n=nodes[where==='first'?0:nodes.length-1],r=document.createRange(),i=where==='first'?0:n.length-1;r.setStart(n,i);r.setEnd(n,i+1);const b=r.getBoundingClientRect();return {x:where==='first'?b.left+.1:b.right-.1,y:b.top+b.height/2}}""",where)
+  def drag(which,target):
+   h=page.locator('.agent-text-selection-handle.'+which);h.wait_for(state='visible');box=h.bounding_box();x=box['x']+box['width']/2;y=box['y']+9
+   cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y}]})
+   for i in range(1,13):
+    fraction=i/12
+    cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x+(target['x']-x)*fraction,'y':y+(target['y']+12-y)*fraction}]});page.wait_for_timeout(10)
+   cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});toolbar.wait_for(state='visible')
+   assert page.evaluate('String(getSelection())')==''
+  def select_exact():
+   p1.scroll_into_view_if_needed();hold(p1)
+   drag('start',glyph(p1,'first'));drag('end',glyph(p2,'last'))
+  select_exact();page.screenshot(path=str(out/f'{width}-precise-selection.png'))
+  toolbar.get_by_role('button',name='复制选中文字').click();page.wait_for_timeout(250)
+  selected=page.evaluate('navigator.clipboard.readText()')
+  print(f'{width}px actual touch handles selected {selected!r}',flush=True)
   assert '级别管辖' in selected and '地域管辖' in selected and '不要收录' not in selected,selected
-  page.screenshot(path=str(out/f'{width}-precise-selection.png'))
-  toolbar.get_by_role('button',name='复制选中文字').click();page.wait_for_timeout(200);assert page.evaluate('navigator.clipboard.readText()')==selected
-  # Selection across full answer boundary must stay within the reply.
-  page.evaluate("getSelection().removeAllRanges()")
+  # Drag the end to another reply: scope is clamped to the original reply.
+  p1.scroll_into_view_if_needed();hold(p1)
   other=page.locator('.map-agent-msg.is-ai > .map-agent-copy').nth(1).locator('p').first
-  other.scroll_into_view_if_needed();start=glyph(p1,'first');end=glyph(other,'last')
-  page.mouse.move(start['x'],start['y']);page.mouse.down();page.mouse.move(end['x'],end['y'],steps=20);page.mouse.up()
-  toolbar.wait_for(state='visible');cross=page.evaluate("String(getSelection())")
-  assert '管理学回复' not in cross,cross
-  toolbar.get_by_role('button',name='全选此条回复').click();alltext=page.evaluate("String(getSelection())")
-  assert '预备内容不要收录' in alltext and '此段不要收录' in alltext and '管理学回复' not in alltext,alltext
-  page.evaluate("getSelection().removeAllRanges()");toolbar.wait_for(state='hidden')
-  # Repeat actual partial drag then reference. Exact substring and original question are immutable.
-  firstmsg.scroll_into_view_if_needed();start=glyph(p1,'first');end=glyph(p2,'last')
-  page.mouse.move(start['x'],start['y']);page.mouse.down();page.mouse.move(end['x'],end['y'],steps=12);page.mouse.up()
-  toolbar.wait_for(state='visible');selected=page.evaluate("String(getSelection())")
-  toolbar.get_by_role('button',name='引用',exact=True).click();quote.wait_for(state='visible')
+  end=glyph(other,'last');drag('end',end)
+  toolbar.get_by_role('button',name='复制选中文字').click();page.wait_for_timeout(250)
+  cross=page.evaluate('navigator.clipboard.readText()');assert '管理学回复' not in cross and cross!=selected,cross
+  # Quote action must not move focus or send anything until the user explicitly sends.
+  select_exact();toolbar.get_by_role('button',name='引用',exact=True).click();quote.wait_for(state='visible')
   assert quote.locator('p').text_content()==selected
+  quote.get_by_role('button',name='取消引用').click();quote.wait_for(state='hidden')
+  select_exact();toolbar.get_by_role('button',name='引用',exact=True).click();quote.wait_for(state='visible')
   page.screenshot(path=str(out/f'{width}-quote-chip.png'))
+  # Edit transports exactly the selected text into the composer as a quoted prefix.
+  quote.get_by_role('button',name='编辑引用').click();quote.wait_for(state='hidden')
+  expected='「'+selected+'」\n';assert page.locator('.map-agent-input').input_value()==expected
+  assert page.locator('.map-agent-input').evaluate('e=>e.selectionStart')==len(expected)
+  page.screenshot(path=str(out/f'{width}-quote-edit.png'))
   # Class transport stays fixture-only. Verify both request payloads and final persisted source.
   page.evaluate("""()=>{window.quoteRequests=[];const f=window.fetch.bind(window);window.fetch=async(url,init)=>{if(!String(url).includes('/chat/completions'))return f(url,init);const body=JSON.parse(init.body);window.quoteRequests.push(body.messages);let result;
    if(body.messages[0].content.includes('你是 Study Hub 的复习编辑'))result=JSON.stringify({name:'propose_knowledge_note',arguments:{title:'审判管辖区分',points:['级别管辖：法院层级。','地域管辖：案件地点。'],pitfalls:[]}});
    else result=JSON.stringify({tool_calls:[{name:'prepare_knowledge_note',arguments:{}}]});
    return new Response('data: '+JSON.stringify({choices:[{delta:{content:result}}]})+'\\n\\ndata: [DONE]\\n\\n',{headers:{'content-type':'text/event-stream'}})}}""")
-  page.locator('.map-agent-input').fill('将引用内容整理到知识笔记');page.get_by_role('button',name='发送',exact=True).click()
+  page.locator('.map-agent-input').fill(expected+'将引用内容整理到知识笔记');page.get_by_role('button',name='发送',exact=True).click()
   page.locator('[data-note-preview]').wait_for();req=page.evaluate('window.quoteRequests');assert len(req)==2,req
   assert selected in json.loads(req[0][-1]['content'].split('【本轮精准引用的 AI 文本资料】\n')[1])['text']
   draft=json.loads(req[1][-1]['content']);assert draft['focusExcerpt']==selected and draft['followUps']==[] and draft['currentQuestion']['subject']=='刑事诉讼法学',draft
@@ -86,6 +94,6 @@ with sync_playwright() as pw:
   old=page.locator('.map-agent-msg.is-user').filter(has_text='普通管理题');old.scroll_into_view_if_needed();old.click(button='right')
   menu=page.locator('.chat-action-layer.shown .chat-action-menu');menu.wait_for();assert menu.locator('button').all_inner_texts()==['跳转','复制','编辑']
   assert not errors,errors
-  print(f'{width}px: real pointer drag, cross-reply clamp, selected copy/all, quote draft exact source and IndexedDB, user menu PASS',flush=True)
+  print(f'{width}px: real touch hold and both custom handles, cross-reply clamp, selected copy/edit, quote draft exact source and IndexedDB, user menu PASS',flush=True)
   context.close()
  browser.close()

@@ -60,26 +60,55 @@ const capsule=el('div','agent-composer-capsule');capsule.append(plus,input,send)
 panel.append(head,subtitle,log,shortcuts,form);const shade=el('div','agent-workspace-shade');shade.setAttribute('aria-hidden','true');const imeDock=el('div','agent-ime-dock');imeDock.setAttribute('aria-hidden','true');host.append(launch,shade,imeDock,panel);document.body.append(host);if(adapter){host.classList.add('is-hub-workspace');launch.hidden=true;}else host.classList.add('agent-map-mode');
 let opened=false,busy=false,generation=0,history=[],settingsSheet=null,followLatest=true,activeTrace=null;
 const messageContexts=new WeakMap(),replyOrigins=new WeakMap();
-let selectedQuote=null,selectionUI=null;
+let selectedQuote=null,selectionUI=null,editedQuote=null,quoteFlight=null;
 let pendingContext=null,cancelTurnForNewChat=null,sessionWave=null,noteTask=null,noteViewEpoch=0;
 let selectedAttachment=null,attachmentRead=null,pickOwner=null,shortcutsOpen=false,trayMotion=[],trayEpoch=0;
 const quoteToolbar=el('div','agent-selection-toolbar');quoteToolbar.hidden=true;quoteToolbar.setAttribute('role','group');quoteToolbar.setAttribute('aria-label','选中文字操作');
 const quoteChoice=inkIcon('agent-selection-action','引用','<path d="M7.8 11c-2 .4-2.7 2.3-1.4 3.8 1.4 1.6 4.4.8 4.4-2V6.8Q6.1 7.2 5 11m12.6 0c-2 .4-2.7 2.3-1.4 3.8 1.4 1.6 4.4.8 4.4-2V6.8Q15.9 7.2 14.8 11"/>');
 quoteChoice.append(el('span','','引用'));
 const quoteCopy=inkIcon('agent-selection-action','复制选中文字','<path d="M8 8h12v12H8z M16 8V4H4v12h4"/>');quoteCopy.append(el('span','','复制'));
-const quoteAll=inkIcon('agent-selection-action','全选此条回复','<path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5M8 8h8v8H8Z"/>');quoteAll.append(el('span','','全选'));
-quoteToolbar.append(quoteChoice,quoteCopy,quoteAll);form.append(quoteToolbar);
+quoteToolbar.append(quoteChoice,quoteCopy);form.append(quoteToolbar);
 const quoteRow=el('div','agent-quote-row');quoteRow.hidden=true;
 const quotePreview=el('div','agent-quote-preview'),quoteCaption=el('strong','','引用 AI 回答'),quoteText=el('p','');
 quotePreview.append(quoteCaption,quoteText);
-const quoteRemove=inkIcon('agent-quote-remove','取消引用','<path d="m7 7 10 10m0-10L7 17"/>');quoteRow.append(quotePreview,quoteRemove);capsule.before(quoteRow);
-function clearQuote(){selectedQuote=null;quoteRow.hidden=true;quoteText.textContent='';selectionUI?.clear()}
+const quoteEdit=inkIcon('agent-quote-edit','编辑引用','<path d="M5 19.2h4L20 8.1l-4.1-4.2L5 15zM13.7 6l4.2 4.2"/>');
+const quoteRemove=inkIcon('agent-quote-remove','取消引用','<path d="m7 7 10 10m0-10L7 17"/>');quoteRow.append(quotePreview,quoteEdit,quoteRemove);capsule.before(quoteRow);
+function parseEditedQuote(value){
+ if(!editedQuote||!selectedQuote)return null;
+ const original='「'+editedQuote.original+'」\n';
+ if(value.startsWith(original))return {text:editedQuote.original,prompt:value.slice(original.length).trim(),edited:false,prefix:original};
+ // An edited boundary is accepted only if there is exactly one closing marker.
+ // If removed/ambiguous, no source may be attributed to the new text.
+ if(!value.startsWith('「'))return null;
+ const matches=[...value.matchAll(/」\n/g)];if(matches.length!==1)return null;
+ const i=matches[0].index,body=value.slice(1,i);if(!body.trim()||body.length>6000)return null;
+ return {text:body,prompt:value.slice(i+2).trim(),edited:true,prefix:value.slice(0,i+2)}
+}
+function finishQuoteFlight(){if(quoteFlight){quoteFlight.remove();quoteFlight=null}}
+function clearQuote(){
+ finishQuoteFlight();
+ if(editedQuote){const packet=parseEditedQuote(input.value);if(packet){input.value=input.value.slice(packet.prefix.length);input.dispatchEvent(new Event('input'))}}
+ editedQuote=null;selectedQuote=null;quoteRow.hidden=true;quoteText.textContent='';selectionUI?.clear()
+}
 quoteRemove.onclick=clearQuote;
 function setQuote(value){
  const {text,origin}=value;if(!origin||origin.sessionId!==sessionId||!text.trim())return;
- selectedQuote={text,context:origin.context||null,sessionId:origin.sessionId,replyId:origin.replyId};
+ clearQuote();selectedQuote={text,context:origin.context||null,sessionId:origin.sessionId,replyId:origin.replyId};
  quoteCaption.textContent='引用 AI 回答'+(origin.context?.label?' · '+origin.context.label:'');quoteText.textContent=text;quoteText.title=text;quoteRow.hidden=false;
 }
+quoteEdit.onclick=()=>{
+ if(!selectedQuote||quoteRow.hidden)return;
+ finishQuoteFlight();const from=quoteText.getBoundingClientRect(),prior=input.value;
+ const prefix='「'+selectedQuote.text+'」\n';
+ editedQuote={original:selectedQuote.text};quoteRow.hidden=true;input.value=prefix+prior;input.dispatchEvent(new Event('input'));
+ input.focus({preventScroll:true});input.setSelectionRange(prefix.length,prefix.length);
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches||!input.animate)return;
+ const to=input.getBoundingClientRect(),flight=el('div','agent-quote-flight','「'+selectedQuote.text+'」');
+ flight.setAttribute('aria-hidden','true');Object.assign(flight.style,{left:from.left+'px',top:from.top+'px',width:from.width+'px',height:from.height+'px'});
+ flight.style.setProperty('--quote-ink',getComputedStyle(input).color);document.body.append(flight);quoteFlight=flight;
+ const anim=flight.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:'translate('+(to.left-from.left+5)+'px,'+(to.top-from.top+6)+'px) scale('+Math.min(1.15,(to.width-10)/Math.max(1,from.width))+',1)',opacity:1,offset:.65},{transform:'translate('+(to.left-from.left+5)+'px,'+(to.top-from.top+6)+'px)',opacity:0}],{duration:240,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});
+ anim.onfinish=()=>{if(quoteFlight===flight)finishQuoteFlight()};setTimeout(()=>{if(quoteFlight===flight)finishQuoteFlight()},320)
+};
 function markReply(b,t,session,index){if(t.state!=='done'||!t.answer.trim())return;replyOrigins.set(b.firstChild,{context:t.context||null,sessionId:session.id,replyId:t.id||session.id+':'+index})}
 function showTurnQuote(b,t){if(t.quote?.text){const q=el('div','agent-message-quote');q.append(el('strong','','引用 AI 回答'),el('span','',t.quote.text));b.prepend(q)}}
 const rich=window.StudyHubAgentRich,traceUI=window.StudyHubAgentTrace;
@@ -336,6 +365,7 @@ function hideHistory(immediate=false){
  sheet._retire=setTimeout(done,350);
 }
 function showHistory(){
+ selectionUI?.clear();
  if(busy||historySheet||historyDissolve)return;stopSessionWave();closeEffort(true);toggleShortcuts(false);dismissSettings();input.blur();
  const reduceMotion=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
  const button=(label,action)=>{const b=el('button','',label);b.type='button';b.onclick=action;return b};
@@ -617,7 +647,7 @@ historyButton.onclick=()=>historySheet?hideHistory():showHistory();
 const HISTORY_SLOP=12,HISTORY_COMMIT=56,HISTORY_SLOPE=Math.tan(Math.PI/10);
 let historyGesture=null,suppressHistoryClick=0;
 const historyExcluded='input,textarea,[contenteditable],a,button,.agent-rich-table-scroll,.fmv-output-viewport,.agent-rich-code,pre,.agent-panel-grab,.map-agent-form,.agent-effort-popover,.agent-effort-trigger';
-function historySelection(){return String(window.getSelection?.()||'').trim()}
+function historySelection(){return selectionUI?.hasSelection()||String(window.getSelection?.()||'').trim()}
 panel.addEventListener('pointerdown',e=>{
  if(!e.isPrimary){historyGesture=null;return}
  suppressHistoryClick=0;historyGesture=null;
@@ -1196,7 +1226,7 @@ function insertNoteDraft(parent,source,args,followUps,origin='ai'){
 }
 noteButton.onclick=async()=>{
  toggleShortcuts(false);
- if(selectedQuote){await submit('将引用片段整理到知识笔记');return}
+ if(selectedQuote){if(editedQuote){const packet=parseEditedQuote(input.value);if(packet){input.value=packet.prefix+'将引用片段整理到知识笔记';input.dispatchEvent(new Event('input'));await submit(input.value);return}}else{await submit('将引用片段整理到知识笔记');return}}
  const source=tools?.noteSource,context=scene?.id;
  if(!source||!notesAPI||!notesUI||!opened||busy||noteTask)return;
  const turns=notesAPI.scopedTurns(currentSession()?.turns,context,source.questionId);
@@ -1228,6 +1258,7 @@ window.StudyHubArtifactPreview=openReader;
 
 function dismissSettings(){if(settingsSheet){adapter?.onLayerClose('settings');const layer=settingsSheet;settingsSheet=null;layer.inert=true;layer.classList.remove('is-open');const retire=()=>layer.remove();if(matchMedia('(prefers-reduced-motion:reduce)').matches)retire();else setTimeout(retire,250);log.inert=false;form.inert=false;shortcuts.inert=false;modeRow.inert=false}}
 function showSettings(){
+ selectionUI?.clear();
  if(busy)return;stopSessionWave();closeEffort(true);toggleShortcuts(false);hideHistory(true);dismissSettings();input.blur();const c=config(),layer=el('div','agent-config-layer'),sheet=el('section','map-agent-config');settingsSheet=layer;layer.setAttribute('role','dialog');layer.setAttribute('aria-label','连接设置');layer.setAttribute('aria-modal','true');const backdrop=el('div','agent-config-shade');backdrop.onclick=dismissSettings;layer.append(backdrop,sheet);
  const h=el('div','map-agent-config-head');h.append(el('strong','','连接设置'));const back=el('button','','返回');back.type='button';back.onclick=dismissSettings;h.append(back);sheet.append(h);
  function choice(label,options,value,change){const row=el('div','map-agent-field');row.append(el('span','',label));const opts=el('div','map-agent-options');let selected=value;const buttons=[];function paint(){buttons.forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.value===selected));b.classList.toggle('selected',b.dataset.value===selected)})}for(const [v,t] of options){const b=el('button','',t);b.type='button';b.dataset.value=v;b.onclick=()=>{selected=v;paint();change?.(v)};buttons.push(b);opts.append(b)}row.append(opts);sheet.append(row);paint();return {get value(){return selected},row}}
@@ -1256,10 +1287,11 @@ function showSettings(){
  log.inert=true;form.inert=true;shortcuts.inert=true;modeRow.inert=true;panel.append(layer);adapter?.onLayerOpen('settings');void layer.offsetWidth;if(settingsSheet===layer)layer.classList.add('is-open');
 }
 async function submit(question,useAttachment=true){
- question=String(question||'').trim();if(!question||busy||historyDissolve||!tools||useAttachment&&(attachmentRead||selectedAttachment&&!attachmentEditor.value.trim()))return;
- const cfg=config();if(!(client.canRequest?client.canRequest(cfg):cfg.apiKey)){input.value=question;input.dispatchEvent(new Event('input'));showSettings();return;}
+ const rawQuestion=String(question||'');const editedPacket=useAttachment?parseEditedQuote(rawQuestion):null;
+ question=editedPacket?editedPacket.prompt:rawQuestion.trim();if(!question||busy||historyDissolve||!tools||useAttachment&&(attachmentRead||selectedAttachment&&!attachmentEditor.value.trim()))return;
+ const cfg=config();if(!(client.canRequest?client.canRequest(cfg):cfg.apiKey)){input.value=rawQuestion;input.dispatchEvent(new Event('input'));showSettings();return;}
  const attachment=useAttachment&&selectedAttachment?.sceneId===scene?.id&&selectedAttachment.sessionId===sessionId?{kind:selectedAttachment.type==='image'?'图片识别转写':'文件文字',name:selectedAttachment.name,text:attachmentEditor.value.trim().slice(0,6000)}:null;
- const quote=useAttachment&&selectedQuote?.sessionId===sessionId?{...selectedQuote}:null;
+ const quote=useAttachment&&selectedQuote?.sessionId===sessionId&&(!editedQuote||editedPacket)?{...selectedQuote,...(editedPacket?{text:editedPacket.text,...(editedPacket.edited?{edited:true,originalText:selectedQuote.text}:{})}:{})}:null;
  if(quote&&attachment){const hint=el('p','agent-rich-note','请先移除附件或引用，本轮只处理一份明确的资料。');log.append(hint);setTimeout(()=>hint.remove(),3000);scroll();return}
  if(useAttachment){clearAttachment();clearQuote()}
  input.value='';input.style.height='auto';closeEffort(true);toggleShortcuts(false);followLatest=true;busy=true;paintMode();syncComposer();provider.disabled=true;settings.disabled=true;historyButton.disabled=true;controller=new AbortController();const signal=controller.signal,seq=++generation;
@@ -1390,7 +1422,7 @@ function restoreJumpState(state){
  paint();requestAnimationFrame(paint);return true;
 }
 window.StudyHubChatActions?.bind(log,{selector:'.map-agent-msg',allowNativeSelection:true,resolve:b=>busy&&b===log.lastElementChild&&!b.classList.contains('is-user')?null:({text:b.querySelector('.map-agent-copy')?.dataset.rawMessage||b.querySelector('.map-agent-copy')?.textContent||'',role:b.classList.contains('is-user')?'user':'assistant',context:messageContexts.get(b),canJump:scene?.kind==='quiz'&&!!adapter?.jumpQuestion}),onEdit:text=>{input.value=text;input.dispatchEvent(new Event('input'));input.focus();input.setSelectionRange(text.length,text.length)},onJump:context=>adapter?.jumpQuestion(context,captureJumpState())});
-selectionUI=window.StudyHubChatActions?.bindSelection(log,{toolbar:quoteToolbar,buttonQuote:quoteChoice,buttonCopy:quoteCopy,buttonAll:quoteAll,resolve:b=>replyOrigins.get(b),onQuote:setQuote,enabled:()=>opened&&!busy&&!historySheet&&!settingsSheet&&!readerSheet&&!photoSheet&&!effortOpen});
+selectionUI=window.StudyHubChatActions?.bindSelection(log,{toolbar:quoteToolbar,buttonQuote:quoteChoice,buttonCopy:quoteCopy,resolve:b=>replyOrigins.get(b),onQuote:setQuote,enabled:()=>opened&&!busy&&!historySheet&&!settingsSheet&&!readerSheet&&!photoSheet&&!effortOpen});
 launch.onclick=()=>{try{if(window.parent!==window&&window.parent.StudyHubUnifiedAgent){window.parent.StudyHubUnifiedAgent.openMap(window);return}}catch(_){}if(opened)hide();else show()};close.onclick=()=>closeLayer();shade.onclick=()=>closeLayer();settings.onclick=showSettings;
 const switchProvider=()=>{if(busy)return;try{storageSet('studyhub_ai_provider',config().provider==='agnes'?'deepseek':'agnes');refresh()}catch(_){}};
 if(window.StudyHubAiControls)window.StudyHubAiControls.bindProvider(provider,{tap:switchProvider,hold:showSettings});else provider.onclick=switchProvider;
