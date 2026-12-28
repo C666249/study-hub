@@ -22,6 +22,10 @@ jobs:
           node tools/validate-ai-client.js
           node tools/validate-map-agent.js
           node tools/validate-stable-pages.js
+      - name: Install Chinese UI screenshot font
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
       - name: Exercise real mobile-browser UI and OCR with synthetic inputs
         env:
           CHROME_BIN: google-chrome

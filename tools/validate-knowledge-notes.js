@@ -281,6 +281,7 @@ async function probe({width,height,image,capture,dark}){
  const summaryCard=await until(()=>find('.sh-note-preview'),'historical summary draft not generated');
  assert(summaryCard.querySelector('.sh-note-draft-content').textContent.includes('法院层级')&&summaryCard.querySelector('.sh-note-draft-content').textContent.includes('地点')&&!summaryCard.querySelector('.sh-note-draft-content').textContent.includes('例外'),'explicit summary included unrelated content');
  assert(summaryCard.querySelector('.sh-note-sources').textContent.includes('级别管辖')&&questionList[currentQuestionIndex].id===oldId,'summary did not retain correct scope without navigating');
+ await shot('12-summary-draft');
  byText(summaryCard,'取消').click();
  find('.map-agent-close').click();await until(()=>!history.state?.modal&&!find('.map-agent-host.is-open'),'close history summary failed');
  startPractice({searchIds:qid,startId:qid});find('.quiz-c-ai').click();
@@ -300,7 +301,7 @@ async function probe({width,height,image,capture,dark}){
  goBack();await until(()=>currentView==='home','could not return to the quiz home');
  const psChapter=window.StudyHubPublicSecurityChapters.chapters.find(c=>c.label.includes('户政'))||window.StudyHubPublicSecurityChapters.chapters[0];
  const legacySource=StudyHubKnowledgeNotes.sourceFrom({id:psChapter.questionIds[0],question:'合成原题',answer:'A',explanation:'合成原解析'},{subject:'治安管理学',chapterId:'unclassified',chapterTitle:'未分类'});
- const legacy=StudyHubKnowledgeNotes.prepare(legacySource,{title:'存量治安笔记',points:['**证件**：短知识点'],pitfalls:[]},[],'ai');await StudyHubKnowledgeNotes.save(legacy);
+ const legacy=StudyHubKnowledgeNotes.prepare(legacySource,{title:'存量治安笔记 · 居民身份证有效期',points:['**16—25 周岁**：10 年。','**26—45 周岁**：20 年。'],pitfalls:[]},[],'ai');await StudyHubKnowledgeNotes.save(legacy);
  find('#hub-mine').click();byText(document,'知识笔记把答疑和图片整理成可复习的知识点').click();
  const selectSubject=async subject=>{
   const b=await until(()=>[...document.querySelectorAll('.sh-note-subject-tab')].find(t=>t.dataset.subject===subject),'missing subject tab');
@@ -311,6 +312,10 @@ async function probe({width,height,image,capture,dark}){
  assert(legacyRow.textContent.includes('存量治安笔记')&&find('.sh-note-folder').textContent.includes(psChapter.label),'old uncategorized note did not project into verified chapter');
  assert((await StudyHubKnowledgeNotes.read(legacy.id)).source.chapterId==='unclassified','read projection rewrote the old note');
  assert(document.querySelectorAll('.sh-note-document').length===1&&getComputedStyle(legacyRow).backgroundColor==='rgba(0, 0, 0, 0)','notebook is not one continuous paper');
+ legacyRow.querySelector(':scope > summary').click();await wait(390);
+ assert(legacyRow.open&&!legacyRow.querySelector('.sh-note-sources').open&&legacyRow.querySelector('.sh-note-body strong').textContent.includes('16—25'),'concise Markdown or default collapsed source missing');
+ await shot('11-notebook-concise');
+
  const indicator=find('.sh-note-subject-underline');
  const previous=indicator.style.transform;const criminalTab=await selectSubject('刑事诉讼法学');
  if(!reduce){await wait(70);assert(indicator.style.transform!==previous,'underline did not move');await wait(450);}
