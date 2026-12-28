@@ -661,3 +661,7 @@ body.dark .map-agent-host,.map-agent-host.agent-dark{--agent-emphasis:#c4b5fd;--
 .map-agent-host .agent-composer-capsule .agent-effort-trigger{left:45px}
 .map-agent-host .agent-composer-capsule .map-agent-send{right:5px}
 @media(prefers-reduced-motion:reduce){.map-agent-host .agent-composer-capsule .map-agent-input{transition:none!important}}
+
+/* A single active background generation stays labelled in its own history row. */
+.nexa-agent-history-item .agent-session-running{flex:none;font-size:10px;line-height:16px;font-weight:650;color:#6483ac;white-space:nowrap;margin-left:5px}
+.agent-dark .nexa-agent-history-item .agent-session-running{color:#a6c5ee}
