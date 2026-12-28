@@ -97,7 +97,12 @@ function bindSelection(container,{toolbar,buttonCopy,buttonQuote,resolve,onQuote
  function releaseDrag(){drag=null;last=null;if(raf)cancelAnimationFrame(raf);raf=0}
  function clear(){stopHold();releaseDrag();current=null;overlay.hidden=true;ink.replaceChildren();left.hidden=right.hidden=true;toolbar.hidden=true}
  function words(c,i){
-  const right=Math.max(0,Math.min(c.text.length-1,i));let start=right,end=right+1;
+  let right=Math.max(0,Math.min(c.text.length-1,i));
+  // The map inserts a logical newline between DOM blocks; it has no glyph.
+  // A caret at the real end of a paragraph must select its last real grapheme,
+  // never that separator (old WebView reported offset 8 for the final glyph).
+  if(!c.rows.some(r=>right>=r.start&&right<r.end)){const preceding=c.rows.findLast?c.rows.findLast(r=>r.end<=right):c.rows.slice().reverse().find(r=>r.end<=right);const next=c.rows.find(r=>r.start>right);right=preceding?preceding.end-1:(next?.start??right)}
+  let start=right,end=right+1;
   if(typeof Intl.Segmenter==='function'){const segment=new Intl.Segmenter('zh',{granularity:'word'}).segment(c.text).containing(right);if(segment){start=segment.index;end=segment.index+segment.segment.length}}
   else {while(start>0&&/[A-Za-z0-9]/.test(c.text[start-1])&&/[A-Za-z0-9]/.test(c.text[start]))start--;while(end<c.text.length&&/[A-Za-z0-9]/.test(c.text[end])&&/[A-Za-z0-9]/.test(c.text[right]))end++}
   const edges=c.edges||(c.edges=boundaries(c.text));start=edges.filter(v=>v<=start).at(-1)??0;end=edges.find(v=>v>=end)??c.text.length;
