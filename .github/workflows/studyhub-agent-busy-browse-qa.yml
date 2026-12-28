@@ -22,12 +22,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Real Chrome synthetic streaming and regression
+      - name: Existing release rich output regression
+        run: node tools/validate-agent-rich.js
+      - name: Prepare browser fixtures
+        timeout-minutes: 3
         run: |
-          node tools/validate-agent-rich.js
           python -m pip install playwright
           if ! fc-list :lang=zh | grep -q .; then sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk || true; fi
-          curl -L --retry 3 --fail https://cdn.tailwindcss.com -o /tmp/tailwind.js
+          curl -L --retry 3 --fail --max-time 40 https://cdn.tailwindcss.com -o /tmp/tailwind.js
+      - name: Real Chrome synthetic streaming and regression
+        run: |
           python tools/validate-busy-browsing-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/busy-shot
           python tools/validate-history-sidebar-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/busy-shot
           python tools/validate-history-jump-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/busy-shot
