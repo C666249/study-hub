@@ -322,3 +322,8 @@ details[data-expanded=true]>.sh-note-disclosure-label>.sh-note-disclosure-chevro
  .sh-note-subject-tab{padding-inline:9px}
 }
 @media(prefers-reduced-motion:reduce){.sh-note-disclosure-chevron{transition:none!important}}
+
+/* The legacy dark root background was only applied to the home/map routes.
+   Give the notebook a real dark canvas as well; all other screens are untouched. */
+body:has(.sh-notebook){min-height:100dvh;background-repeat:no-repeat!important}
+body.hub-dark:has(.sh-notebook){background:#080c14!important;color-scheme:dark}

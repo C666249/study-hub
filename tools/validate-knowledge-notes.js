@@ -308,6 +308,13 @@ async function probe({width,height,image,capture,dark}){
   b.click();await until(()=>b.getAttribute('aria-selected')==='true','tab failed to select');return b;
  };
  const psTab=await selectSubject('治安管理学');
+ if(dark){
+  assert(getComputedStyle(document.body).backgroundColor==='rgb(8, 12, 20)','dark notebook canvas remains light');
+  const lum=rgb=>{const v=rgb.match(/[\d.]+/g).slice(0,3).map(Number).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return v[0]*.2126+v[1]*.7152+v[2]*.0722;};
+  const fg=lum(getComputedStyle(find('.sh-note-title-line h1')).color),bg=lum(getComputedStyle(document.body).backgroundColor);
+  assert((Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05)>=4.5,'dark note header has insufficient contrast');
+ }
+
  const legacyRow=await until(()=>find('.sh-note-record'),'legacy note not displayed');
  assert(legacyRow.textContent.includes('存量治安笔记')&&find('.sh-note-folder').textContent.includes(psChapter.label),'old uncategorized note did not project into verified chapter');
  assert((await StudyHubKnowledgeNotes.read(legacy.id)).source.chapterId==='unclassified','read projection rewrote the old note');
