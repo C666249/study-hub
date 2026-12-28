@@ -52,7 +52,7 @@ const load=(p,k)=>{const w={};new Function('window',fs.readFileSync(path.join(ro
  assert.equal(activeScene.kind,'quiz');assert.equal(activeScene.chapterId,null);assert.equal(JSON.parse(activeTools.context).currentQuestion.id,q.id);assert.ok(activeTools.get('question:'+q.id));
  assert.equal(chapterFetches,1);releaseChapter();await new Promise(setImmediate);
  assert.ok(activeTools.get(actualLinks[q.id].node));
- const retained=activeTools;busy=true;ctx.StudyHubMapAgentUI.close();ctx.history.state={modal:null};ctx.StudyHubUnifiedAgent.routeClosed();await ctx.StudyHubUnifiedAgent.toggleQuiz();assert.ok(shown,'busy quiz must reopen');assert.equal(activeTools,retained,'busy reopen replaced context');busy=false;
+ const retained=activeTools;busy=true;ctx.StudyHubMapAgentUI.close();ctx.history.state={modal:null};ctx.StudyHubUnifiedAgent.routeClosed();await ctx.StudyHubUnifiedAgent.toggleQuiz();assert.ok(shown,'busy quiz must reopen');assert.notEqual(activeTools,retained,'visible context must refresh while the request retains its own immutable tools');assert.equal(JSON.parse(activeTools.context).currentQuestion.id,q.id);busy=false;
  const realNode=activeTools.get(actualLinks[q.id].node);
  assert.ok(ctx.StudyHubAgentHost.openReference({id:realNode.id,title:realNode.title,context:{chapterId:actual.id,subject:'管理学'}}));
  ctx.StudyHubAgentHost.onClose();ctx.history.state={modal:null};ctx.StudyHubUnifiedAgent.routeClosed();listeners.splice(0).forEach(f=>f());assert.ok(calls.some(x=>Array.isArray(x)&&x[0]==='map'));
