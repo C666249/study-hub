@@ -310,9 +310,9 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
  check(JSON.parse(localStorage.getItem(key)).active===null,'new session did not clear stored active ID');
  check(document.querySelector('.agent-session-wave-old')?.inert,'old transition frame is missing or interactive');
  await until(()=>!document.querySelector('.agent-session-wave-old'),'new-chat ripple did not clean up');
- let freshRequest,completeFresh,freshAborted=false;window.fetch=(_,o)=>{
+ let freshRequest,completeFresh,freshAborted=false,freshSettled=false;window.fetch=(_,o)=>{
    freshRequest=JSON.parse(o.body).messages;
-   return new Promise((resolve,reject)=>{completeFresh=()=>resolve(new Response(JSON.stringify({choices:[{message:{content:'旧任务后台完成'}}]}),{headers:{'Content-Type':'application/json'}}));o.signal.addEventListener('abort',()=>{freshAborted=true;reject(new DOMException('Aborted','AbortError'))},{once:true})});
+   return new Promise((resolve,reject)=>{completeFresh=()=>{freshSettled=true;resolve(new Response(JSON.stringify({choices:[{message:{content:'旧任务后台完成'}}]}),{headers:{'Content-Type':'application/json'}}))};o.signal.addEventListener('abort',()=>{if(!freshSettled){freshAborted=true;reject(new DOMException('Aborted','AbortError'))}},{once:true})});
  };
  submit('新会话第一问');await until(()=>freshRequest,'new session never sent request');
  check(freshRequest.length===2&&freshRequest[1].content==='新会话第一问','old chat context leaked into new request');
