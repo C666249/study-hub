@@ -186,10 +186,33 @@ async function save(note){
  if(JSON.stringify(actual)!==JSON.stringify(note))throw Error('笔记保存后回读未核验，请到知识笔记查看');
  return actual;
 }
+// Manual edits are narrower than model proposals: the record identity and all
+// provenance stay immutable; only the verified draft is replaced in one transaction.
+function normalizeEdit(args){
+ if(!only(args,['title','points','pitfalls','bodyMarkdown'])||!Array.isArray(args.points))throw Error('笔记内容格式不正确');
+ if(args.points.length)return normalize(args);
+ if(typeof args.bodyMarkdown!=='string'||!args.bodyMarkdown.trim())throw Error('请至少保留一个知识点或正文');
+ const result=normalize({...args,points:['占位校验']});result.points=[];return result;
+}
+async function update(expected,args){
+ if(!expected?.id||expected.version!==1)throw Error('笔记来源失效');
+ const draft=normalizeEdit(args);
+ // IndexedDB serializes overlapping readwrite transactions. A stale tab cannot
+ // overwrite another tab's edit or recreate a deleted note.
+ const actual=await tx('readwrite',async s=>{
+  const current=await requestResult(s.get(expected.id));
+  if(!current||JSON.stringify(current)!==JSON.stringify(expected))throw Error('笔记已在其他页面更改或删除，请重新打开后编辑');
+  const next={...current,draft};await requestResult(s.put(next));
+  const checked=await requestResult(s.get(expected.id));
+  if(JSON.stringify(next)!==JSON.stringify(checked))throw Error('笔记更新核验失败');
+  return checked;
+ });
+ return actual;
+}
 async function remove(id){
  await tx('readwrite',s=>requestResult(s.delete(id)));
  if(await read(id))throw Error('笔记删除后回读未核验');
 }
-const api={NAME,MARKDOWN_MAX,sourceFrom,normalize,readDraftResponse,draftFromCall,scopedTurns,lengthIntent,requestedContext,summaryExcerpt,messagesFor,draft,prepare,save,read,list,group,remove};
+const api={NAME,MARKDOWN_MAX,sourceFrom,normalize,readDraftResponse,draftFromCall,scopedTurns,lengthIntent,requestedContext,summaryExcerpt,messagesFor,draft,prepare,save,update,normalizeEdit,read,list,group,remove};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.StudyHubKnowledgeNotes=Object.freeze(api);
 })(globalThis);

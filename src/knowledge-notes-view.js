@@ -285,6 +285,11 @@ function choiceDrawer(){
   dispose:()=>{++epoch;animations.forEach(a=>a.cancel());animations=[];}};
 }
 const iconPaths={
+ origin:'<path d="M10 7.1 5 12l5 4.9M5.3 12h9.5c2.7 0 4.3-1.4 4.3-4.1V5.6"/>',
+ edit:'<path d="m13.9 5.4 4.7 4.7M5.1 18.9l1-5.1L16 3.9q.9-.9 1.8 0l2.3 2.3q.9.9 0 1.8l-9.9 9.9-5.1 1Z"/><path d="M4.8 21h14.1"/>',
+ trash:'<path d="M4.6 6.6h14.8M9.1 6.4V4.5q0-1 1.2-1h3.4q1.2 0 1.2 1v1.9M6.4 6.8l.9 12q.1 1.4 1.5 1.4h6.4q1.4 0 1.5-1.4l.9-12M10 10.1v6.6m4-6.6v6.6"/>',
+ bold:'<path d="M7 4.5h6.8a3.8 3.8 0 0 1 0 7.6H7V4.5Zm0 7.6h7.6a3.9 3.9 0 0 1 0 7.8H7v-7.8Z"/>',
+ highlight:'<path d="m6 14 9.3-9.4q.8-.8 1.6 0l2.5 2.5q.7.8 0 1.6L10 18l-4-4Zm0 0-1.5 4.8 4.8-1.6M4 21h15.4"/>',
  close:'<path d="m6.3 6.5 11.1 11m.3-11L6.4 17.5"/>',
  photo:'<path d="M5.6 5.5h12.8q2 0 2 2v9q0 2-2 2H5.6q-2 0-2-2v-9q0-2 2-2Z"/><path d="m4.3 15 4-4 3.2 3.2 2.2-2.1 5.4 5.2"/><path d="M16.5 9.1h.1"/>',
  search:'<path d="M16.2 10.2a6 6 0 1 1-12 0 6 6 0 0 1 12 0Zm-1.6 4.5 4.7 4.8"/>',
@@ -640,20 +645,77 @@ function mount(app,{back,destinations,openSource,openLayer,closeLayer,focusId=nu
  function createRecord(n,focusId){
   const card=el('details','sh-note-record');card.dataset.noteId=n.id;
   const title=el('div','sh-note-record-title');title.append(el('strong','',n.draft.title));
-  const body=el('div','sh-note-body');
-  paintDraft(body,n.draft,n.source,n.origin);body.append(sourceDetails(n.source,n.followUps));
-  const actions=el('div','sh-note-actions'),feedback=statusNode();
+  const body=el('div','sh-note-body'),content=el('div','sh-note-record-content');
+  paintDraft(content,n.draft,n.source,n.origin);body.append(content,sourceDetails(n.source,n.followUps));
+  const actions=el('div','sh-note-actions sh-note-record-actions'),feedback=statusNode();
   if(n.source.questionId){
-   const origin=button('回到原题',async()=>{origin.disabled=true;try{if(!await openSource(n.source))feedback.textContent='原题可能已移除，仍可在笔记中查看题目来源。';}catch(_){feedback.textContent='暂时无法打开原题，请重试。';}finally{origin.disabled=false;}});
+   const origin=iconButton('origin','回到原题',async()=>{origin.disabled=true;try{if(!await openSource(n.source))feedback.textContent='原题可能已移除，仍可在笔记中查看题目来源。';}catch(_){feedback.textContent='暂时无法打开原题，请重试。';}finally{origin.disabled=false;}},'sh-note-action sh-note-record-icon');
    actions.append(origin);
   }
-  const remove=button('删除笔记',()=>{
+  let editing=false;
+  const edit=iconButton('edit','编辑笔记',async()=>{
+   if(editing)return;
+   edit.disabled=true;feedback.textContent='';
+   let baseline;
+   try{baseline=await notes.read(n.id);if(!baseline||JSON.stringify(baseline.draft)!==JSON.stringify(n.draft))throw Error('笔记已变更，请重新打开');}
+   catch(err){feedback.textContent=err.message;edit.disabled=false;return;}
+   if(!active()||!card.isConnected)return;
+   editing=true;actions.hidden=true;actions.querySelector('.sh-note-delete-dialog')?.remove();
+   const form=el('form','sh-note-inline-editor');
+   const name=fieldText('input',baseline.draft.title,64),points=fieldText('textarea',(baseline.draft.points||[]).join('\n'),2165),
+    markdown=fieldText('textarea',baseline.draft.bodyMarkdown|| (baseline.origin==='image'?baseline.source.question:''),notes.MARKDOWN_MAX);
+   name.setAttribute('aria-label','编辑笔记标题');points.setAttribute('aria-label','编辑知识点');markdown.setAttribute('aria-label','编辑 Markdown 正文');
+   points.rows=3;markdown.rows=5;points.placeholder='每行一个知识点';markdown.placeholder='正文、标题或 Markdown 表格';
+   const toolbar=el('div','sh-note-editor-tools');toolbar.setAttribute('role','toolbar');toolbar.setAttribute('aria-label','富文本格式');
+   let target=points;for(const f of [points,markdown])f.addEventListener('focus',()=>{target=f;});
+   function format(marker){
+    const t=target,a=t.selectionStart,b=t.selectionEnd,value=t.value,selected=value.slice(a,b),len=marker.length;
+    if(selected.startsWith(marker)&&selected.endsWith(marker)&&selected.length>=len*2){
+     t.setRangeText(selected.slice(len,-len),a,b,'select');
+    }else if(a>=len&&value.slice(a-len,a)===marker&&value.slice(b,b+len)===marker){
+     t.setRangeText(selected,a-len,b+len,'select');
+    }else{
+     if(value.length+2*len>t.maxLength){feedback.textContent='正文过长，请缩短后再标记。';return;}
+     t.setRangeText(marker+selected+marker,a,b,'select');t.setSelectionRange(a+len,b+len);
+    }
+    t.focus({preventScroll:true});t.dispatchEvent(new Event('input',{bubbles:true}));
+   }
+   const bold=iconButton('bold','紫色加粗',()=>format('**'),'sh-note-action sh-note-editor-bold'),
+    highlight=iconButton('highlight','蓝色高亮',()=>format('=='),'sh-note-action sh-note-editor-highlight');
+   for(const tool of [bold,highlight])tool.addEventListener('pointerdown',event=>event.preventDefault());
+   toolbar.append(bold,highlight,el('span','','选中文字后点击，可再次取消格式'));
+   const preview=el('div','sh-note-editor-preview'),previewBody=el('div','sh-note-rich');preview.append(el('small','','实时预览'),previewBody);
+   function values(){return {title:name.value,points:bits(points.value),bodyMarkdown:markdown.value,pitfalls:baseline.draft.pitfalls||[]};}
+   function paint(){const draft=values();richNote(previewBody,[draft.points.join('\n\n'),draft.bodyMarkdown].filter(Boolean).join('\n\n'));}
+   points.addEventListener('input',paint);markdown.addEventListener('input',paint);paint();
+   const controls=el('div','sh-note-editor-controls');
+   const cancel=button('取消编辑',()=>finish(false),'sh-note-action sh-note-subtle');
+   const save=button('保存修改',()=>{},'sh-note-action sh-note-primary');save.type='submit';
+   let writing=false;
+   function finish(success){
+    if(writing)return;editing=false;form.remove();content.hidden=false;actions.hidden=false;edit.disabled=false;
+    if(!success){feedback.textContent='';edit.focus({preventScroll:true});}
+   }
+   form.onsubmit=async event=>{
+    event.preventDefault();if(writing||!active()||!card.isConnected)return;
+    writing=true;save.disabled=cancel.disabled=true;
+    feedback.textContent='正在保存并核对…';
+    try{await notes.update(baseline,values());writing=false;
+     if(active()&&card.isConnected){finish(true);status.textContent='✓ 修改已保存';await refresh(n.id);}
+    }catch(err){writing=false;save.disabled=cancel.disabled=false;feedback.textContent=err.message;}
+   };
+   controls.append(cancel,save);form.append(field('笔记标题',name),toolbar,field('知识点（每行一条）',points),field('正文 · Markdown',markdown),preview,controls);
+   content.hidden=true;content.after(form);
+   if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&form.animate)form.animate([{opacity:0,transform:'translateY(-5px)'},{opacity:1,transform:'translateY(0)'}],{duration:200,easing:'cubic-bezier(.18,.86,.25,1)'});
+   name.focus({preventScroll:true});
+  },'sh-note-action sh-note-record-icon');
+  const remove=iconButton('trash','删除笔记',()=>{
    if(actions.querySelector('.sh-note-delete-dialog'))return;
    const confirm=el('div','sh-note-delete-dialog');confirm.append(el('span','','确定删除这则笔记？'),
     button('保留',()=>confirm.remove()),button('确认删除',async e=>{
-     e.currentTarget.disabled=true;try{await notes.remove(n.id);if(active()){status.textContent='已删除';await refresh();}}catch(err){feedback.textContent=err.message;}
+     e.currentTarget.disabled=true;try{await notes.remove(n.id);if(active()){status.textContent='已删除';await refresh();}}catch(err){feedback.textContent=err.message;e.currentTarget.disabled=false;}
     },'sh-note-action sh-note-danger'));actions.append(confirm);
-  },'sh-note-action sh-note-subtle');actions.append(remove);body.append(actions,feedback);
+  },'sh-note-action sh-note-record-icon sh-note-trash');actions.append(edit,remove);body.append(actions,feedback);
   disclosure(card,title,body,remembered(card,'note:'+n.id,n.id===focusId));return card;
  }
  function foundNotes(all,q){

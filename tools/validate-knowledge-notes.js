@@ -352,7 +352,7 @@ async function probe({width,height,image,capture,dark}){
  const tableWrap=rich.closest('.agent-rich-table-scroll');
  assert(tableWrap.getBoundingClientRect().right<=width+.5&&(width>400||tableWrap.scrollWidth>tableWrap.clientWidth)&&!book.querySelector('script,img')&&!window.noteInjected,'mobile table lost its scroll or activated untrusted content: '+JSON.stringify({visible:tableWrap.clientWidth,scroll:tableWrap.scrollWidth,right:tableWrap.getBoundingClientRect().right,width,html:!!book.querySelector('script,img'),injected:!!window.noteInjected}));
  await shot('08-notebook-rich-text');
- byText(book,'回到原题').click();await until(()=>currentView==='quiz','original question did not open');
+ book.querySelector('[aria-label="回到原题"]').click();await until(()=>currentView==='quiz','original question did not open');
  assert(questionList[currentQuestionIndex].id===qid,'reopened wrong quiz question');
  history.back();await until(()=>currentView==='notes'&&find('.sh-note-record'),'system back did not restore notes');
  const stored=(await StudyHubKnowledgeNotes.list()).find(n=>n.draft.title==='我自己的管辖笔记');

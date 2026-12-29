@@ -332,3 +332,23 @@ body.hub-dark:has(.sh-notebook){background:#080c14!important;color-scheme:dark}
 .sh-note-receipt-link{color:#2563eb;text-decoration:underline;text-underline-offset:3px;font-size:13px;line-height:1.55;cursor:pointer}
 .sh-note-receipt-link:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:3px}
 .agent-dark .sh-note-receipt-link,body.hub-dark .sh-note-receipt-link{color:#91baff}
+
+/* Quiet inline note editing and three individually accessible SVG actions. */
+.sh-note-record-actions[hidden],.sh-note-record-content[hidden]{display:none!important}
+.sh-note-document .sh-note-record-actions>.sh-note-record-icon{min-width:44px;min-height:44px;padding:10px;border-radius:13px;background:none}
+.sh-note-document .sh-note-record-actions>.sh-note-record-icon svg{width:23px;height:23px;stroke-width:1.75}
+.sh-note-record-actions>.sh-note-trash{margin-left:auto;color:#b82a39}
+.hub-dark .sh-note-record-actions>.sh-note-trash{color:#ff9ba9}
+.sh-note-inline-editor{min-width:0;display:grid;gap:4px;padding:4px 0 10px}
+.sh-note-inline-editor .sh-note-field,.sh-note-inline-editor .sh-note-well{min-width:0}
+.sh-note-inline-editor .sh-note-textarea{resize:vertical;min-height:68px}
+.sh-note-editor-tools,.sh-note-editor-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sh-note-editor-tools>span{font-size:11px;color:var(--note-muted);flex:1;min-width:90px}
+.sh-note-editor-tools .sh-note-action{min-width:44px;padding:8px}
+.sh-note-editor-tools .sh-note-editor-bold{color:#4338ca;background:#eee9ff}
+.sh-note-editor-tools .sh-note-editor-highlight{color:#175a9b;background:#e7f1ff}
+.hub-dark .sh-note-editor-tools .sh-note-editor-bold{color:#c4b5fd;background:#433b65}
+.hub-dark .sh-note-editor-tools .sh-note-editor-highlight{color:#afd7ff;background:#263f5b}
+.sh-note-editor-preview{min-width:0;padding:8px 0;border-top:1px solid var(--note-line)}
+.sh-note-editor-preview>small{color:var(--note-muted);font-size:11px}
+.sh-note-editor-controls{justify-content:flex-end}
