@@ -866,15 +866,22 @@ function viewport(){
  // padding or header transform switch at an arbitrary inset threshold.
  const gap=full||mobile?0:Math.max(0,10-Math.max(bottom,shrink));
  const height=Math.max(1,Math.min(viewportBase*heightRatio,usable-gap));
+ let geometryChanged=false;
  for(const [key,value] of [['--agent-keyboard',bottom],['--agent-dock-gap',gap],['--agent-visible-height',usable],['--agent-height',height]]){
-  const v=value.toFixed(2)+'px';if(host.style.getPropertyValue(key)!==v)host.style.setProperty(key,v)
+  // Snap layout geometry to a physical pixel; subpixel IME callback noise
+  // must not invalidate the composer's paint when the viewport is unchanged.
+  const dpr=Math.max(1,devicePixelRatio||1),v=(Math.round(value*dpr)/dpr).toFixed(3)+'px';
+  if(host.style.getPropertyValue(key)!==v){host.style.setProperty(key,v);geometryChanged=true}
  }
- if(followLatest&&opened)scroll()
+ if(geometryChanged&&followLatest&&opened)scroll()
 }
 function scheduleViewport(){
- host.classList.add('agent-ime-tracking');viewport();
+ // Focus, visualViewport.resize/scroll, and the native IME bridge frequently
+ // arrive in the same display frame. Commit only the latest geometry once,
+ // never synchronous + RAF writes to the same input surface.
+ if(!host.classList.contains('agent-ime-tracking'))host.classList.add('agent-ime-tracking');
  if(!viewportFrame)viewportFrame=requestAnimationFrame(()=>{viewportFrame=0;viewport()});
- clearTimeout(viewportSettle);viewportSettle=setTimeout(()=>{viewport();if(!nativeImeMoving)host.classList.remove('agent-ime-tracking')},160)
+ clearTimeout(viewportSettle);viewportSettle=setTimeout(()=>{if(!viewportFrame)viewportFrame=requestAnimationFrame(()=>{viewportFrame=0;viewport()});if(!nativeImeMoving)host.classList.remove('agent-ime-tracking')},180)
 }
 // Physical pixels relative to the WebView top. Never add the native inset
 // to visualViewport compensation, and discard duplicate offsets when the viewport has resized.
@@ -928,11 +935,9 @@ function layoutComposer(){
  const h=expanded?editorHeight+48:48;
  composerLayout={height:h,editor:editorHeight,left:expanded?expandedLeft:left,right:expanded?fullInset:right};
  capsule.classList.toggle('is-expanded',expanded);
- capsule.style.setProperty('--composer-compact-left',left+'px');
- capsule.style.setProperty('--composer-note-left',baseLeft+'px');
- capsule.style.setProperty('--composer-expanded-left',expandedLeft+'px');
- capsule.style.setProperty('--composer-editor-height',editorHeight+'px');
- capsule.style.setProperty('--composer-height',h+'px');
+ for(const [key,value] of [['--composer-compact-left',left],['--composer-note-left',baseLeft],['--composer-expanded-left',expandedLeft],['--composer-editor-height',editorHeight],['--composer-height',h]]){
+  const next=value+'px';if(capsule.style.getPropertyValue(key)!==next)capsule.style.setProperty(key,next);
+ }
 }
 function targetComposerRect(){
  layoutComposer();const r=capsule.getBoundingClientRect(),l=composerLayout;

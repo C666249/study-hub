@@ -24,8 +24,8 @@ jobs:
           node tools/validate-stable-pages.js
       - name: Install Chinese UI screenshot font
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq fonts-noto-cjk
+          sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 update -qq
+          sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 install -y -qq fonts-noto-cjk
           curl -L --retry 3 --fail https://cdn.tailwindcss.com -o /tmp/tailwind.js
       - name: Exercise real mobile-browser UI and OCR with synthetic inputs
         env:
@@ -61,13 +61,14 @@ jobs:
           python-version: '3.12'
       - name: Prepare UI and browser tools
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq fonts-noto-cjk
+          sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 update -qq
+          sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 install -y -qq fonts-noto-cjk
           curl -L --retry 3 --fail https://cdn.tailwindcss.com -o /tmp/tailwind.js
           python -m pip install playwright
       - name: Verify precise reply selection and quoted-note provenance
         run: |
           python tools/validate-ai-quote-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures "${{ runner.temp }}/studyhub-quote-evidence"
+          python tools/validate-quiz-agent-ime-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js
       - uses: actions/upload-artifact@v4
         if: always()
         with:
