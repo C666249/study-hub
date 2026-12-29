@@ -723,3 +723,12 @@ body.dark :is(.map-agent-host,.sh-note-rich),body.hub-dark :is(.map-agent-host,.
 .map-agent-host .agent-note-mode-cancel svg{width:13px;height:13px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;fill:none}
 @keyframes agent-note-chip-in{from{opacity:0;transform:translateX(-5px) scale(.95)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.map-agent-host .agent-note-mode-chip{animation:none;transition:none}}
+
+/* Resize-safe chat edge fade: two 22px paint strips rather than a mask on
+   the entire dynamically resizing scroll texture. Keep scroll/selection intact. */
+.map-agent-host .agent-log-shell{position:relative;min-height:0;flex:1;display:flex;isolation:isolate}
+.map-agent-host .agent-log-shell>.map-agent-log{min-width:0;flex:1;mask-image:none;-webkit-mask-image:none}
+.map-agent-host .agent-log-shell::before,.map-agent-host .agent-log-shell::after{content:"";position:absolute;left:0;right:0;height:22px;z-index:3;pointer-events:none}
+.map-agent-host .agent-log-shell::before{top:0;background:linear-gradient(to bottom,var(--agent-surface),transparent)}
+.map-agent-host .agent-log-shell::after{bottom:0;background:linear-gradient(to top,var(--agent-surface),transparent)}
+.map-agent-host .agent-log-shell:focus-within::before,.map-agent-host .agent-log-shell:focus-within::after{visibility:hidden}

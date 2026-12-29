@@ -344,6 +344,19 @@ body:not(.hub-dark){
 }
 html.studyhub-native body:not(.hub-dark) #quiz-sticky-header{background:#fff;backdrop-filter:none}
 html.studyhub-native body.hub-dark #quiz-sticky-header{background:#080c14!important;backdrop-filter:none}
+/* Stable quiz background under the assistant. Preserve the document scroll and
+   paper height while the system keyboard changes the visible viewport. */
+html.quiz-agent-backdrop,html.quiz-agent-backdrop body{overflow-anchor:none;overscroll-behavior:contain}
+html.quiz-agent-backdrop #quiz-screen{min-height:max(100dvh,var(--quiz-agent-background-min,0px))}
+@media(pointer:coarse){
+  html.quiz-agent-backdrop{overflow-y:hidden}
+  /* The static material is chosen from the first painted quiz frame. No
+     full-width live background sampling during native WebView relayout. */
+  #quiz-screen #quiz-sticky-header,#quiz-screen .quiz-dock-shell{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#fff}
+  body.hub-dark #quiz-screen #quiz-sticky-header,body.hub-dark #quiz-screen .quiz-dock-shell{background:#080c14!important}
+  #quiz-screen #quiz-c-dock .quiz-annotation-eye{backdrop-filter:none;-webkit-backdrop-filter:none}
+}
+
 
 #subject-rail { position:relative; isolation:isolate; padding:3px; border-radius:23px; background:rgba(255,255,255,.72); min-width:0; }
 .subject-scroll { overflow-x:auto; overflow-y:hidden; scrollbar-width:none; scroll-snap-type:x mandatory; overscroll-behavior-x:contain; border-radius:20px; }
@@ -4898,6 +4911,7 @@ function layoutQuizAnnotationCircles(animated=false){
     if(animated)fadeNewQuizInk(inkCard);
 }
 let quizAnnotationLayoutFrame=0,quizAnnotationSettleTimer=0,quizAnnotationFontPromise=null,quizInkFontFailed=false,quizInkLayoutEpoch=0;
+let quizInkResizeWidth=0,quizInkResizeFrame=0;
 function warmQuizInkFont(){
     if(!document.fonts||document.fonts.check('15px "StudyHub Brush"'))return Promise.resolve(true);
     if(quizInkFontFailed)return Promise.resolve(false);
@@ -4908,6 +4922,7 @@ function warmQuizInkFont(){
 }
 function refreshQuizAnnotationLayout(mode='restore'){
     const epoch=++quizInkLayoutEpoch,card=document.getElementById('quiz-question-card');
+    quizInkResizeWidth=card?.clientWidth||0;
     cancelAnimationFrame(quizAnnotationLayoutFrame);clearTimeout(quizAnnotationSettleTimer);
     cancelQuizInkProgressive(true);
     if(!card)return;
@@ -4930,7 +4945,17 @@ function refreshQuizAnnotationLayout(mode='restore'){
     if(animated)quizAnnotationLayoutFrame=requestAnimationFrame(finish);
     else finish();
 }
-window.addEventListener('resize',()=>refreshQuizAnnotationLayout('resize'));
+// An IME changes the viewport's height, not the wrapped question text.
+// Never cancel an in-flight ink placement or rebuild its DOM on those frames.
+window.addEventListener('resize',()=>{
+    const card=document.getElementById('quiz-question-card');
+    if(!card||Math.abs(card.clientWidth-quizInkResizeWidth)<1||quizInkResizeFrame)return;
+    quizInkResizeFrame=requestAnimationFrame(()=>{
+        quizInkResizeFrame=0;
+        const live=document.getElementById('quiz-question-card');
+        if(live===card&&Math.abs(live.clientWidth-quizInkResizeWidth)>=1)refreshQuizAnnotationLayout('resize');
+    });
+},{passive:true});
 
 let quizInkHideTimer=0;
 const quizInkCollapseAnimations=new WeakMap();

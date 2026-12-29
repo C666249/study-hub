@@ -66,7 +66,7 @@ noteModeChip.append(el('span','','整理笔记'));
 const noteModeCancel=inkIcon('agent-note-mode-cancel','取消整理笔记','<path d="m7 7 10 10m0-10L7 17"/>');
 noteModeChip.append(noteModeCancel);
 const capsule=el('div','agent-composer-capsule');capsule.append(plus,noteModeChip,input,send);form.append(filePicker,attachmentRow,capsule);shortcuts.hidden=true;
-panel.append(head,subtitle,log,shortcuts,form);const shade=el('div','agent-workspace-shade');shade.setAttribute('aria-hidden','true');const imeDock=el('div','agent-ime-dock');imeDock.setAttribute('aria-hidden','true');host.append(launch,shade,imeDock,panel);document.body.append(host);if(adapter){host.classList.add('is-hub-workspace');launch.hidden=true;}else host.classList.add('agent-map-mode');
+const logShell=el('div','agent-log-shell');logShell.append(log);panel.append(head,subtitle,logShell,shortcuts,form);const shade=el('div','agent-workspace-shade');shade.setAttribute('aria-hidden','true');const imeDock=el('div','agent-ime-dock');imeDock.setAttribute('aria-hidden','true');host.append(launch,shade,imeDock,panel);document.body.append(host);if(adapter){host.classList.add('is-hub-workspace');launch.hidden=true;}else host.classList.add('agent-map-mode');
 let opened=false,busy=false,generation=0,history=[],settingsSheet=null,followLatest=true,activeTrace=null;
 const messageContexts=new WeakMap(),replyOrigins=new WeakMap();
 let selectedQuote=null,selectionUI=null,editedQuote=null,quoteFlight=null;
@@ -824,7 +824,22 @@ function config(){
 function refresh(){const service=config().provider==='agnes'?'agnes':'deepseek';provider.dataset.provider=service;provider.setAttribute('aria-label',service==='agnes'?'Agnes AI':'DeepSeek');provider.title='单击切换 · 长按设置'}
 // Single viewport owner. Native animation samples bridge unresized frames;
 // measured live browser geometry wins once the WebView itself has resized.
-let viewportBase=0,viewportWidth=0,viewportFrame=0,viewportSettle=0;
+let viewportBase=0,viewportWidth=0,viewportFrame=0,viewportSettle=0,lastViewportIme=false;
+let quizBackdrop=null;
+function freezeQuizBackdrop(){
+ if(scene?.kind!=='quiz'||quizBackdrop)return;
+ const screen=document.getElementById('quiz-screen');if(!screen)return;
+ quizBackdrop={screen,width:innerWidth,scroll:window.scrollY};
+ screen.style.setProperty('--quiz-agent-background-min',document.documentElement.clientHeight+'px');
+ document.documentElement.classList.add('quiz-agent-backdrop');
+}
+function releaseQuizBackdrop(){
+ if(!quizBackdrop)return;const old=quizBackdrop;quizBackdrop=null;
+ old.screen.style.removeProperty('--quiz-agent-background-min');document.documentElement.classList.remove('quiz-agent-backdrop');
+ if(old.screen.isConnected&&Math.abs(window.scrollY-old.scroll)>1)window.scrollTo({top:old.scroll,behavior:'instant'});
+}
+function editableActive(){return !!document.activeElement?.closest?.('.map-agent-host textarea,.map-agent-host input:not([type=range]):not([type=file]),.map-agent-host [contenteditable=true]')}
+function holdImeTracking(){return opened&&(nativeImeMoving||nativeImeActive||lastViewportIme||editableActive())}
 let nativeImeKnown=false,nativeImeMoving=false,nativeImeVisibleBottom=0,nativeImeActive=false,nativeImeWasVisible=false,nativeImeViewportOwned=false;
 function viewport(){
  if(notePress){notePress.deferredViewport=true;return;}
@@ -860,7 +875,7 @@ function viewport(){
  const shrink=Math.max(0,viewportBase-usable);
  const ime=(nativeImeKnown&&(nativeImeActive||nativeImeMoving))||(!nativeOwnsIme&&Math.max(bottom,shrink)>48);
  if(!ime&&shrink<40)viewportBase=Math.max(rect.height,usable);
- host.classList.toggle('agent-ime',ime);
+ lastViewportIme=ime;host.classList.toggle('agent-ime',ime);
  const full=heightRatio>=.93,mobile=width<=480;panel.classList.toggle('is-full',full);
  // One bottom edge and one height calculation; no keyboard-triggered width,
  // padding or header transform switch at an arbitrary inset threshold.
@@ -879,9 +894,9 @@ function scheduleViewport(){
  // Focus, visualViewport.resize/scroll, and the native IME bridge frequently
  // arrive in the same display frame. Commit only the latest geometry once,
  // never synchronous + RAF writes to the same input surface.
- if(!host.classList.contains('agent-ime-tracking'))host.classList.add('agent-ime-tracking');
- if(!viewportFrame)viewportFrame=requestAnimationFrame(()=>{viewportFrame=0;viewport()});
- clearTimeout(viewportSettle);viewportSettle=setTimeout(()=>{if(!viewportFrame)viewportFrame=requestAnimationFrame(()=>{viewportFrame=0;viewport()});if(!nativeImeMoving)host.classList.remove('agent-ime-tracking')},180)
+ if(holdImeTracking()&&!host.classList.contains('agent-ime-tracking'))host.classList.add('agent-ime-tracking');
+ if(!viewportFrame)viewportFrame=requestAnimationFrame(()=>{viewportFrame=0;viewport();if(holdImeTracking())host.classList.add('agent-ime-tracking')});
+ clearTimeout(viewportSettle);viewportSettle=setTimeout(()=>{if(!viewportFrame)viewportFrame=requestAnimationFrame(()=>{viewportFrame=0;viewport();host.classList.toggle('agent-ime-tracking',holdImeTracking())})},180)
 }
 // Physical pixels relative to the WebView top. Never add the native inset
 // to visualViewport compensation, and discard duplicate offsets when the viewport has resized.
@@ -1314,6 +1329,7 @@ function finishQuizHero(record){
  record.to.removeAttribute('data-quiz-hero-hidden');
  record.glyph.remove();
  delete host.dataset.quizHero;
+ if(!opened)releaseQuizBackdrop();
  if(record.dockReceipt){window.StudyHubQuizAiStatus?.finish(record.dockReceipt,!opened);record.dockReceipt=null;}
 }
 function runQuizHero(from,initial,closing=false){
@@ -1356,6 +1372,7 @@ function show(origin){
   }
   finishQuizHero(quizHero);
  }
+ freezeQuizBackdrop();
  quizHeroOrigin?.removeAttribute('data-quiz-hero-hidden');quizHeroOrigin=origin;
  const initial=scene?.kind==='quiz'&&origin?.isConnected&&!quizHeroMotion.matches?origin.getBoundingClientRect():null;
  if(initial?.width){host.dataset.quizHero='';void panel.offsetWidth;}
@@ -1385,9 +1402,16 @@ function retractQuizHero(){
   host.dataset.quizHero='';void panel.offsetWidth;runQuizHero(from,initial,true);
   if(quizHero)return;
  }
- from?.removeAttribute('data-quiz-hero-hidden');host.classList.remove('is-open');
+ from?.removeAttribute('data-quiz-hero-hidden');host.classList.remove('is-open');releaseQuizBackdrop();
 }
-window.addEventListener('resize',()=>{settleInterruptedQuizHero();stopSessionWave()},{passive:true});
+let priorMotionWidth=innerWidth;
+window.addEventListener('resize',()=>{
+ // A height-only keyboard resize must not terminate a session transition.
+ // Settle the shared element only when it is actually in flight; a genuine
+ // width change is a different layout (rotation or desktop resizing).
+ if(quizHero)settleInterruptedQuizHero();
+ if(Math.abs(innerWidth-priorMotionWidth)>1){priorMotionWidth=innerWidth;stopSessionWave();if(quizBackdrop){quizBackdrop.width=innerWidth;quizBackdrop.screen.style.setProperty('--quiz-agent-background-min',document.documentElement.clientHeight+'px')}}
+},{passive:true});
 quizHeroMotion.addEventListener?.('change',settleInterruptedQuizHero);
 function hide(fromRoute=false){if(!opened)return;endNotePress(false);finishHistoryDissolve();closePhotoSheet(true,true);clearAttachment();clearQuote();retireNoteDraft();stopSessionWave();pendingContext=null;window.StudyHubChatActions?.close();closeReader();opened=false;closeEffort(true);toggleShortcuts(false,true);hideHistory(true);dismissSettings();input.blur();panel.inert=true;retractQuizHero();launch.setAttribute('aria-expanded','false');if(!fromRoute)adapter?.onClose?.()}
 function locate(id){if(!tools?.get(id))return false;const ref=makeRef(id);return openRef(ref)}
@@ -1590,7 +1614,7 @@ if(window.StudyHubAiControls)window.StudyHubAiControls.bindProvider(provider,{ta
 function closeLayer(fromRoute=false){if(!opened)return false;if(photoSheet)closePhotoSheet(fromRoute);else if(readerSheet)closeReader();else if(historySheet)hideHistory(fromRoute);else if(settingsSheet)dismissSettings();else if(effortOpen)closeEffort();else if(shortcutsOpen)toggleShortcuts(false);else hide(fromRoute);return true}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened){e.preventDefault();e.stopImmediatePropagation();if(selectionUI?.hasSelection())selectionUI.clear();else closeLayer()}},true);
 window.addEventListener('resize',scheduleViewport,{passive:true});window.visualViewport?.addEventListener('resize',scheduleViewport,{passive:true});window.visualViewport?.addEventListener('scroll',scheduleViewport,{passive:true});
-window.addEventListener('storage',refresh);window.addEventListener('pagehide',()=>{closePhotoSheet(true,true);clearAttachment();clearQuote();retireNoteDraft();if(activeRun){activeRun.turn.state='cancelled';activeRun.turn.failureMessage='已停止生成';persistOwnedRun(activeRun);activeRun.controller.abort();activeRun.trace?.dispose();window.StudyHubQuizAiStatus?.finish(activeRun.owner.turnId,false);activeRun=null;}generation++;busy=false;paintMode();syncComposer();provider.disabled=false;settings.disabled=false;historyButton.disabled=false});refresh();viewport();restoreSession();host.dataset.agentReady='true';
+window.addEventListener('storage',refresh);window.addEventListener('pagehide',()=>{releaseQuizBackdrop();closePhotoSheet(true,true);clearAttachment();clearQuote();retireNoteDraft();if(activeRun){activeRun.turn.state='cancelled';activeRun.turn.failureMessage='已停止生成';persistOwnedRun(activeRun);activeRun.controller.abort();activeRun.trace?.dispose();window.StudyHubQuizAiStatus?.finish(activeRun.owner.turnId,false);activeRun=null;}generation++;busy=false;paintMode();syncComposer();provider.disabled=false;settings.disabled=false;historyButton.disabled=false});refresh();viewport();restoreSession();host.dataset.agentReady='true';
 function closeOwnedLayer(kind){if(kind==='photos')closePhotoSheet(true);else if(kind==='reader')closeReader();else if(kind==='settings')dismissSettings();else if(kind==='history')hideHistory()}
 window.StudyHubMapAgentUI=Object.freeze({isOpen:()=>opened,close:closeLayer,hide:()=>hide(true),show,setContext,offerContext,closeOwnedLayer,captureJumpState,restoreJumpState,isBusy:()=>busy});
 })();
