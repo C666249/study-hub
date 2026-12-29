@@ -686,3 +686,29 @@ body.dark .map-agent-host,.map-agent-host.agent-dark{--agent-emphasis:#c4b5fd;--
 @keyframes agentRunInk{from{stroke-dashoffset:1;opacity:1}to{stroke-dashoffset:0;opacity:1}}
 @keyframes agentRunSlotRetire{from{width:20px;opacity:1}to{width:0;opacity:0}}
 @media(prefers-reduced-motion:reduce){.agent-session-running .agent-run-ring{animation:none}.agent-session-running.is-success,.agent-session-running.is-incomplete{animation:none}}
+
+/* Vertical box turnover: two fixed 90° faces, a stable measured window and a
+   single retargetable angle. Pointer/keyboard logic belongs to the button. */
+.map-agent-provider .agent-provider-window{
+ display:grid;overflow:hidden;perspective:90px;line-height:1.4em;height:1.4em;
+ pointer-events:none;-webkit-user-select:none;user-select:none
+}
+.agent-provider-cube{
+ display:grid;grid-template-areas:"label";height:100%;min-width:0;
+ transform-style:preserve-3d;transform:translateZ(-.7em) rotateX(0deg)
+}
+.map-agent-host.is-open .agent-provider-cube{
+ transition:transform 280ms cubic-bezier(.22,.72,.25,1)
+}
+.map-agent-provider[data-provider="deepseek"] .agent-provider-cube{
+ transform:translateZ(-.7em) rotateX(-90deg)
+}
+.agent-provider-face{
+ grid-area:label;display:grid;place-items:center;white-space:nowrap;
+ height:1.4em;line-height:1.4em;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+ transform:translateZ(.7em)
+}
+.agent-provider-face.is-deepseek{transform:rotateX(90deg) translateZ(.7em)}
+@media(prefers-reduced-motion:reduce){
+ .map-agent-host.is-open .agent-provider-cube{transition:none}
+}

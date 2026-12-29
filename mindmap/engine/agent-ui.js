@@ -22,7 +22,12 @@ const settings=inkIcon('map-agent-settings map-agent-icon','连接设置','<path
 settings.setAttribute('aria-haspopup','dialog');
 const newChat=inkIcon('map-agent-new map-agent-icon','新建会话','<path d="M13 5.1c-2.4-.1-5.3-.2-7.6.2C4 5.5 3.3 6.6 3.3 8v7.2c0 1.5 1.1 2.5 2.4 2.6h.9l-.2 3.1 4-3.1h6.4c1.4 0 2.5-1 2.5-2.4l.1-4.2"/><path d="M18.2 2.9c.1 2.2-.1 4.2 0 6.4M15 6.1c2.1.1 4.4-.1 6.5 0"/>');
 const close=inkIcon('map-agent-close','关闭助手','<path d="m6 6 12 12M18 6 6 18"/>');
-provider.type='button';head.append(title,historyButton,provider,settings,newChat,close);
+// The capsule stays put; only two perpendicular label faces rotate.
+const providerWindow=el('span','agent-provider-window'),providerCube=el('span','agent-provider-cube');
+providerWindow.setAttribute('aria-hidden','true');
+providerCube.append(el('span','agent-provider-face is-agnes','Agnes AI'),el('span','agent-provider-face is-deepseek','DeepSeek'));
+providerWindow.append(providerCube);
+provider.type='button';provider.append(providerWindow);head.append(title,historyButton,provider,settings,newChat,close);
 const subtitle=el('div','map-agent-subtitle');
 const subtitleText=el('span','',tools?'当前章节 · '+tools.rows.length+' 个知识节点':'学习工作台');subtitle.append(subtitleText);
 const log=el('div','map-agent-log');log.setAttribute('role','log');log.setAttribute('aria-live','polite');log.append(el('p','map-agent-welcome','可问整章知识点、比较不同分支，或让我定位到具体知识点。'));
@@ -810,7 +815,7 @@ function config(){
  const provider=storageGet('studyhub_ai_provider')==='deepseek'?'deepseek':'agnes',region=client.regionFor(storageGet('studyhub_agnes_region'));
  return {provider,region,route:storageGet('studyhub_agnes_route')||'auto',model:client.modelFor(provider,storageGet(provider==='agnes'?'studyhub_agnes_model':'studyhub_deepseek_model')),apiKey:storageGet(provider==='deepseek'?'studyhub_deepseek_key':region==='china'?'studyhub_agnes_key_cn':'studyhub_agnes_key')};
 }
-function refresh(){provider.textContent=config().provider==='agnes'?'Agnes AI':'DeepSeek';provider.title='单击切换 · 长按设置'}
+function refresh(){const service=config().provider==='agnes'?'agnes':'deepseek';provider.dataset.provider=service;provider.setAttribute('aria-label',service==='agnes'?'Agnes AI':'DeepSeek');provider.title='单击切换 · 长按设置'}
 // Single viewport owner. Native animation samples bridge unresized frames;
 // measured live browser geometry wins once the WebView itself has resized.
 let viewportBase=0,viewportWidth=0,viewportFrame=0,viewportSettle=0;

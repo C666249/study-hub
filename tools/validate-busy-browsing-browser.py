@@ -59,7 +59,7 @@ with sync_playwright() as pw:
   p.locator('.chat-action-notice').filter(has_text='下一轮对话生效').wait_for()
   assert p.evaluate("localStorage.getItem('studyhub_ai_tokens')==='1000'")
   p.locator('.agent-effort-trigger').click()
-  p.locator('.map-agent-provider').click();assert p.locator('.map-agent-provider').inner_text()=='DeepSeek'
+  p.locator('.map-agent-provider').click();assert p.locator('.map-agent-provider').get_attribute('aria-label')=='DeepSeek'
   p.locator('.map-agent-settings').click();p.wait_for_selector('.agent-config-layer.is-open')
   p.get_by_role('button',name='Reasoner',exact=True).click()
   assert p.evaluate("localStorage.getItem('studyhub_deepseek_model')==='deepseek-reasoner'")

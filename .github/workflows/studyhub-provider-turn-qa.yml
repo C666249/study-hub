@@ -1,0 +1,28 @@
+name: Study Hub vertical provider turn QA
+on:
+  push:
+    branches: ['fix/studyhub-provider-vertical-turn']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: |
+          node tools/validate-stable-pages.js
+          node tools/validate-map-agent.js
+          python -m pip install playwright
+          if ! fc-list :lang=zh | grep -q .; then sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk || true; fi
+          curl -L --retry 3 --fail --max-time 60 https://cdn.tailwindcss.com -o /tmp/tailwind.js
+      - run: |
+          python tools/validate-provider-turn-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/provider-turn
+          python tools/validate-busy-browsing-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/provider-turn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: studyhub-provider-turn, path: /tmp/provider-turn}
