@@ -786,6 +786,7 @@ body.hub-dark .criminal-topic-pools button:disabled{background:transparent;color
 <script src="/study-hub/src/ai-client-stable.js?v=class-ai-1"></script>
 <script src="/study-hub/src/knowledge-notes.js"></script>
 <script src="/study-hub/src/knowledge-notes-view.js"></script>
+<script src="/study-hub/src/knowledge-notes-float.js"></script>
 <link rel="stylesheet" href="/study-hub/src/knowledge-notes.css">
 <link rel="stylesheet" href="/study-hub/mindmap/engine/agent.css?v=quiz-liquid-lavender-13">
 <script src="/study-hub/mindmap/engine/agent-core.js"></script>
@@ -3211,6 +3212,13 @@ function enterRoute(view, remember=true, replaceLevel=false){
 function restoreRoute(s){
     if(!s||s.studyHub!==routeToken)return;
     const oldId=routeId;
+    if(oldId===s.id&&notesFloatController?.isAttached()){
+        if(s.modal==='notes-float-image'&&window.StudyHubKnowledgeNotesView?.restoreLayer('notes-image'))return;
+        if(s.modal==='notes-float-image-choice'&&window.StudyHubKnowledgeNotesView?.restoreLayer('notes-image-choice'))return;
+        if(s.modal==='notes-float'){window.StudyHubKnowledgeNotesView?.dismissImport(false);return;}
+        if(!s.modal){window.StudyHubKnowledgeNotesView?.dismissImport(true);notesFloatController.close(false);return;}
+    }
+    const floatReturn=oldId!==s.id&&s.modal==='notes-float'&&floatingNoteReturns.has(s.id);
     const noteReturn=oldId!==s.id&&s.modal==='ai'&&agentNoteTargets.has(oldId)?agentNoteReturns.get(s.id):null;
     const agentReturn=noteReturn||(oldId!==s.id&&currentAgentQuestionJump&&s.modal==='ai'?agentQuestionReturns.get(s.id):null);
     if(oldId===s.id&&window.StudyHubKnowledgeNotesView?.restoreLayer?.(s.modal))return;
@@ -3244,6 +3252,7 @@ function restoreRoute(s){
         render();
         if(currentView!=='home')window.scrollTo(0,snap?.scroll||0);
     }
+    if(floatReturn&&openNotesFloat({restore:true}))return;
     // This specific quiz excursion intentionally returns to the original AI
     // modal entry; ordinary stale transient dialogs still must not reopen.
     if(agentReturn&&currentView==='quiz'&&currentSubject===agentReturn.subject&&questionList[currentQuestionIndex]?.id===agentReturn.questionId&&window.StudyHubUnifiedAgent?.restoreQuestionJump?.(agentReturn.state))return;
@@ -3285,6 +3294,7 @@ function openAgentKnowledgeNote(noteId,state){
     return true;
 }
 function clearRouteOverlays(instant=false){
+    notesFloatController?.close(true);
     dismissQuizDisputeToast();
     dismissWrongHistory();
     dismissSubjectReset();
@@ -3594,6 +3604,72 @@ async function revisitNotebookQuestion(source){
     if(view!==routeId||currentView!=='notes'||currentSubject!==source.subject||!ALL_QUESTIONS.some(q=>q.id===source.questionId))return false;
     startPractice({searchIds:source.questionId,startId:source.questionId});return currentView==='quiz';
 }
+// One real notebook instance mounted in a non-navigating, right-side paper.
+const floatingNoteReturns=new Set();
+let floatJumpPending=false;
+function floatingNotesAllowed(){
+    return ['quiz','home','mine','knowledge','result'].includes(currentView)&&!routeBackPending&&!requestedSubject&&!history.state?.modal&&!aiChatOpen&&!knowledgeOverlay&&!quizTextbook&&!document.getElementById('image-viewer')&&!document.getElementById('qnav-overlay')&&!document.getElementById('quiz-wrong-history')&&!window.StudyHubUnifiedAgent?.isMapOpen?.()&&!window.StudyHubMapAgentUI?.isOpen?.()&&!document.querySelector('.sh-note-scrim.is-open');
+}
+function openNotesFloat(options={}){
+    if(notesFloatController.isOpen())return false;
+    if(options.restore){
+        if(history.state?.modal!=='notes-float'||currentView==='notes')return false;
+    }else{
+        if(!floatingNotesAllowed())return false;
+        openRouteOverlay('notes-float');
+        if(history.state?.modal!=='notes-float')return false;
+    }
+    quizSwipe=null;quizSwipeSuppress=performance.now()+450;
+    return notesFloatController.open(options);
+}
+function floatingOpenLayer(kind){
+    const active=history.state?.modal;
+    if(kind==='notes-image'&&active==='notes-float')history.pushState(routeState('notes-float-image'),'');
+    if(kind==='notes-image-choice'&&active==='notes-float-image')history.pushState(routeState('notes-float-image-choice'),'');
+}
+function floatingCloseLayer(kind){
+    const active=history.state?.modal;
+    if(kind==='notes-image'&&active==='notes-float-image-choice')return requestRouteBack(2);
+    if(active==='notes-float-'+kind.slice(6))return requestRouteBack();
+    return false;
+}
+function closeNotesFloat(){
+    const m=history.state?.modal;
+    if(m==='notes-float-image-choice')return requestRouteBack(3);
+    if(m==='notes-float-image')return requestRouteBack(2);
+    if(m==='notes-float')return requestRouteBack();
+    return notesFloatController.close(false);
+}
+async function revisitFloatingNotebookQuestion(source){
+    if(floatJumpPending||!notesFloatController.isOpen()||history.state?.modal!=='notes-float'||!source?.questionId)return false;
+    const owner=routeId,subject=source.subject,id=source.questionId;
+    floatJumpPending=true;
+    try{
+        let bank,media=emptyMedia;
+        if(subject===currentSubject){bank=[...ALL_QUESTIONS];media=activeBankMedia;}
+        else if(SUBJECT_LIST.includes(subject)){
+            bank=await loadBuiltInQuestions(subject);if(SUBJECT_DATA[subject])bank=SUBJECT_DATA[subject];
+            if(subject==='行测'){if(!personalFigureLoaded){try{await loadPersonalFigureBank();}catch(_){}}bank=mergePersonalFigureBank(bank);}
+        }else if(localBankCatalog.has(subject)){
+            const local=await QuestionBank.get(localBankCatalog.get(subject).id);bank=local?.questions;media=local?.media||emptyMedia;
+        }
+        if(routeId!==owner||!notesFloatController.isOpen()||history.state?.modal!=='notes-float')return false;
+        const q=bank?.find(item=>item.id===id);if(!q)return false;
+        const answer=(subject===currentSubject?userAnswers[id]:null)||readStudyMap('studyhub_progress_'+subject)[id]||readStudyMap('studyhub_latest_wrong_'+subject)[id]||null;
+        rememberRoute();floatingNoteReturns.add(routeId);notesFloatController.close(true);
+        currentSubject=subject;STORAGE_KEY='studyhub_progress_'+subject;WRONG_KEY='studyhub_wrong_'+subject;FAVORITES_KEY='studyhub_fav_'+subject;
+        ALL_QUESTIONS.splice(0,ALL_QUESTIONS.length,...bank);activeBankMedia=media;
+        isExamMode=false;currentMockSession=null;currentRedoSession=null;currentIndependentDrill=true;currentAgentQuestionJump=true;
+        currentHomework='all';currentType='all';currentTag=null;currentShuffleMode=false;currentWrongOnlyMode=false;currentFavoritesOnlyMode=false;currentFavReviewMode=false;
+        questionList=[q];userAnswers={[id]:typeof answer==='string'?answer:null};currentQuestionIndex=0;currentMultipleSelections={};sessionWrongIds=practiceWrongIds();
+        enterRoute('quiz',false);render();return true;
+    }catch(_){return false;}finally{floatJumpPending=false;}
+}
+const notesFloatController=window.StudyHubFloatingNotes.create({
+    canOpen:floatingNotesAllowed,requestOpen:openNotesFloat,requestClose:closeNotesFloat,
+    mount:(host)=>window.StudyHubKnowledgeNotesView.mount(host,{back:closeNotesFloat,destinations:knowledgeNoteDestinations(),openSource:revisitFloatingNotebookQuestion,openLayer:floatingOpenLayer,closeLayer:floatingCloseLayer,floating:true,initialSubject:currentSubject}),
+    unmount:()=>window.StudyHubKnowledgeNotesView.unmount()
+});
 function showResult() { if(currentView!=='result'){if(isExamMode&&currentMockSession)completeMockRound();enterRoute('result');render();} }
 // FMV-inspired stagger, biased toward a fast reading start. Durations overlap;
 // even a long option list has a bounded delay budget and no serial wait.
@@ -5619,7 +5695,7 @@ function escHtml(s) { if (!s) return ''; return s.replace(/&/g,'&amp;').replace(
 // ============================================================
 function render(options={}) {
     if(currentView!=='home'||currentSubject!=='行测')dismissPersonalFigurePicker(true);
-    if(currentView!=='notes')window.StudyHubKnowledgeNotesView?.unmount();
+    if(currentView!=='notes'&&!notesFloatController?.isAttached())window.StudyHubKnowledgeNotesView?.unmount();
     const app = document.getElementById('app');
     let previousSubjectContent;
     if(options.subjectMotion&&currentView==='home'&&!hubMotionReduced.matches&&!document.hidden){

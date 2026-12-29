@@ -601,12 +601,12 @@ function subjectUnderline(rail,track,marker){
  prefers.addEventListener?.('change',settle);
  return {select,dispose(){cancelAnimationFrame(frame);observer?.disconnect();prefers.removeEventListener?.('change',settle);}};
 }
-function mount(app,{back,destinations,openSource,openLayer,closeLayer,focusId=null,fromAgent=false}){
- unmount();let version=0,editor=null,disposed=false;
+function mount(app,{back,destinations,openSource,openLayer,closeLayer,focusId=null,fromAgent=false,floating=false,initialSubject=null}){
+ unmount();if(initialSubject&&destinations.has(initialSubject))notebookSubject=initialSubject;let version=0,editor=null,disposed=false;
  const main=el('main','sh-notebook');app.replaceChildren(main);
  const header=el('header','sh-notebook-header');
- const returnLabel=fromAgent?'返回答疑':'返回我的',returnButton=button(returnLabel,back,'sh-note-action sh-note-back');
- returnButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg><span>'+returnLabel+'</span>';
+ const returnLabel=floating?'关闭笔记':fromAgent?'返回答疑':'返回我的',returnButton=button(returnLabel,back,'sh-note-action sh-note-back');
+ returnButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(floating?'M6 6l12 12M18 6 6 18':'m14 6-6 6 6 6')+'"/></svg><span>'+returnLabel+'</span>';
  const title=el('h1','','知识笔记'),counter=el('span','sh-note-muted','仅在当前设备保存'),titleLine=el('div','sh-note-title-line');
  const navLine=el('div','sh-note-nav-line');navLine.append(returnButton,counter);titleLine.append(title);header.append(navLine,titleLine);
  const controls=el('div','sh-notebook-controls'),search=fieldText('input','',160);search.type='search';search.placeholder='搜索笔记';search.setAttribute('aria-label','搜索知识笔记');

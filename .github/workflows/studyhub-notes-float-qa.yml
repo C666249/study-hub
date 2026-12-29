@@ -1,0 +1,63 @@
+name: Study Hub floating notebook QA
+on:
+  push:
+    branches: ['feature/floating-knowledge-notebook']
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: |
+          node --test tests/knowledge-notes.test.js
+          node tools/validate-stable-pages.js
+          node tools/validate-map-agent.js
+          python -m pip install playwright
+          if ! fc-list :lang=zh | grep -q .; then sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk; fi
+          curl -L --retry 3 --fail --max-time 60 https://cdn.tailwindcss.com -o /tmp/tailwind.js
+      - run: python tools/validate-knowledge-notes-float-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/float-notes
+      - run: python tools/validate-note-inline-edit-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/note-edit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: float-notes, path: /tmp/float-notes}
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: |
+          python -m pip install websocket-client
+          mkdir -p android-ime-deps
+          curl -L --fail --retry 3 https://cdn.tailwindcss.com -o android-ime-deps/tailwind.js
+          curl -L --fail --retry 3 https://cdn.jsdelivr.net/npm/marked/marked.min.js -o android-ime-deps/marked.js
+          curl -L --fail --retry 3 https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js -o android-ime-deps/mermaid.js
+          cd android
+          bash gradlew :app:assembleDebug
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+            python tools/validate-android-notes-float.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: android-notes-float, path: android-ime-qa}
