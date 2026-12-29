@@ -1,0 +1,22 @@
+name: Study Hub Public Relations source QA
+on:
+  push:
+    branches: ['feature/public-relations-finals-20261229']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: |
+          node tools/validate-public-relations-source.js
+          node tools/validate-stable-pages.js
+          python -m pip install playwright
+          curl -L --retry 3 --fail --max-time 60 https://cdn.tailwindcss.com -o /tmp/tailwind.js
+          python tools/validate-public-relations-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js

@@ -13,6 +13,12 @@ window.StudyHubSubjectRail = function createSubjectRail({scroller,track,reduced,
     function mount(keys){
         let saved=[];
         try{const value=JSON.parse(localStorage.getItem(storageKey)||'[]');if(Array.isArray(value))saved=value;}catch{}
+        // Add the new Public Relations subject to the first four exactly once;
+        // thereafter the user's explicit drag order remains authoritative.
+        if(saved.length&&!saved.includes('公关')&&keys.includes('公关')){
+            saved=[...new Set(keys.slice(0,4).concat(saved.filter(key=>keys.includes(key)),keys))];
+            try{localStorage.setItem(storageKey,JSON.stringify(saved));}catch{}
+        }
         const next=[...new Set(saved.filter(key=>keys.includes(key)).concat(keys))];
         if(next.length===order.length&&next.every((key,i)=>key===order[i]))return false;
         order=next;

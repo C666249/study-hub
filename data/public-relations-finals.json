@@ -1,0 +1,3278 @@
+[
+  {
+    "id": "pr-2026-p1-single-01",
+    "type": "single",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "公共关系概念"
+    ],
+    "question": "警察公共关系是指（ ）。",
+    "options": {
+      "A": "警察与公众之间的相互关系",
+      "B": "警察与政府之间的相互关系",
+      "C": "警察与媒体之间的相互关系",
+      "D": "警察与法律之间的相互关系"
+    },
+    "answer": "A",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 1,
+    "sourceNote": "江西警察学院（A卷）·单选1；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：警察公共关系是警察与公众之间的相互关系。",
+    "detail": "**判分依据**：同学订正汇编 A。\n**解析**：警察公共关系是警察与公众之间的相互关系。",
+    "originalAnswer": "A"
+  },
+  {
+    "id": "pr-2026-p1-single-02",
+    "type": "single",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "形象、信任与满意度"
+    ],
+    "question": "警察公共关系的核心是（ ）。",
+    "options": {
+      "A": "信任",
+      "B": "沟通",
+      "C": "合作",
+      "D": "服务"
+    },
+    "answer": "A",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 2,
+    "sourceNote": "江西警察学院（A卷）·单选2；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：核心是信任。",
+    "detail": "**判分依据**：同学订正汇编 A。\n**解析**：核心是信任。",
+    "originalAnswer": "A"
+  },
+  {
+    "id": "pr-2026-p1-single-03",
+    "type": "single",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "职能、任务与发展"
+    ],
+    "question": "警察公共关系的目标是（ ）。",
+    "options": {
+      "A": "提高警察形象",
+      "B": "提高警察素质",
+      "C": "提高警察执法水平",
+      "D": "提高警察服务质量"
+    },
+    "answer": "A",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 3,
+    "sourceNote": "江西警察学院（A卷）·单选3；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：目标是提高警察形象。",
+    "detail": "**判分依据**：同学订正汇编 A。\n**解析**：目标是提高警察形象。",
+    "originalAnswer": "A"
+  },
+  {
+    "id": "pr-2026-p1-single-04",
+    "type": "single",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "基本原则"
+    ],
+    "question": "警察公共关系的基本原则是（ ）。",
+    "options": {
+      "A": "公平、公正、公开",
+      "B": "诚信、尊重、合作",
+      "C": "服务、效率、创新",
+      "D": "严谨、细致、周密"
+    },
+    "answer": "A",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 4,
+    "sourceNote": "江西警察学院（A卷）·单选4；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：基本原则为公平、公正、公开，与判断 4、简答 2 一致。",
+    "detail": "**判分依据**：同学订正汇编 A。 原卷标答 B，不用于本题判分。\n**解析**：基本原则为公平、公正、公开，与判断 4、简答 2 一致。",
+    "originalAnswer": "B",
+    "dispute": {
+      "headline": "有争议 · 按订正汇编判分",
+      "body": "汇编说明原卷单选与判断、简答口径不一；此处按订正汇编 A 判分，B 等也可能属于广义工作要求。",
+      "sources": []
+    }
+  },
+  {
+    "id": "pr-2026-p1-single-05",
+    "type": "single",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "主体、公众与要素"
+    ],
+    "question": "警察公共关系的主体是（ ）。",
+    "options": {
+      "A": "警察",
+      "B": "公众",
+      "C": "媒体",
+      "D": "政府"
+    },
+    "answer": "A",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 5,
+    "sourceNote": "江西警察学院（A卷）·单选5；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：主体是警察（警察机关）。",
+    "detail": "**判分依据**：同学订正汇编 A。\n**解析**：主体是警察（警察机关）。",
+    "originalAnswer": "A"
+  },
+  {
+    "id": "pr-2026-p1-single-06",
+    "type": "single",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "主体、公众与要素"
+    ],
+    "question": "警察公共关系的客体是（ ）。",
+    "options": {
+      "A": "警察",
+      "B": "公众",
+      "C": "媒体",
+      "D": "政府"
+    },
+    "answer": "B",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 6,
+    "sourceNote": "江西警察学院（A卷）·单选6；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：客体是公众。",
+    "detail": "**判分依据**：同学订正汇编 B。\n**解析**：客体是公众。",
+    "originalAnswer": "B"
+  },
+  {
+    "id": "pr-2026-p1-single-07",
+    "type": "single",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "沟通与活动"
+    ],
+    "question": "警察公共关系的主要手段是（ ）。",
+    "options": {
+      "A": "沟通",
+      "B": "活动",
+      "C": "宣传",
+      "D": "服务"
+    },
+    "answer": "A",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 7,
+    "sourceNote": "江西警察学院（A卷）·单选7；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：主要手段是沟通。",
+    "detail": "**判分依据**：同学订正汇编 A。\n**解析**：主要手段是沟通。",
+    "originalAnswer": "A"
+  },
+  {
+    "id": "pr-2026-p1-single-08",
+    "type": "single",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "职能、任务与发展"
+    ],
+    "question": "警察公共关系的目的是（ ）。",
+    "options": {
+      "A": "提高警察形象",
+      "B": "提高警察素质",
+      "C": "提高警察执法水平",
+      "D": "提高警察服务质量"
+    },
+    "answer": "A",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 8,
+    "sourceNote": "江西警察学院（A卷）·单选8；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：目的是提高警察形象。",
+    "detail": "**判分依据**：同学订正汇编 A。\n**解析**：目的是提高警察形象。",
+    "originalAnswer": "A"
+  },
+  {
+    "id": "pr-2026-p1-single-09",
+    "type": "single",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "职能、任务与发展"
+    ],
+    "question": "警察公共关系的特点是（ ）。",
+    "options": {
+      "A": "公开性、透明性、互动性",
+      "B": "服务性、效率性、创新性",
+      "C": "严谨性、细致性、周密性",
+      "D": "诚信性、尊重性、合作性"
+    },
+    "answer": "A",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 9,
+    "sourceNote": "江西警察学院（A卷）·单选9；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：特点是公开性、透明性、互动性。",
+    "detail": "**判分依据**：同学订正汇编 A。\n**解析**：特点是公开性、透明性、互动性。",
+    "originalAnswer": "A"
+  },
+  {
+    "id": "pr-2026-p1-single-10",
+    "type": "single",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "形象、信任与满意度"
+    ],
+    "question": "警察公共关系的核心价值是（ ）。",
+    "options": {
+      "A": "信任",
+      "B": "沟通",
+      "C": "合作",
+      "D": "服务"
+    },
+    "answer": "A",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 10,
+    "sourceNote": "江西警察学院（A卷）·单选10；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：核心价值是信任。",
+    "detail": "**判分依据**：同学订正汇编 A。\n**解析**：核心价值是信任。",
+    "originalAnswer": "A"
+  },
+  {
+    "id": "pr-2026-p1-single-11",
+    "type": "single",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "基本原则"
+    ],
+    "question": "警察公共关系的基本原则是（ ）。",
+    "options": {
+      "A": "公平、公正、公开",
+      "B": "诚信、尊重、合作",
+      "C": "服务、效率、创新",
+      "D": "严谨、细致、周密"
+    },
+    "answer": "A",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 11,
+    "sourceNote": "江西警察学院（A卷）·单选11；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：同第 4 题。",
+    "detail": "**判分依据**：同学订正汇编 A。 原卷标答 B，不用于本题判分。\n**解析**：同第 4 题。",
+    "originalAnswer": "B",
+    "dispute": {
+      "headline": "有争议 · 按订正汇编判分",
+      "body": "同单选第4题，汇编统一取 A；广义原则与工作要求的分类口径存在差异。",
+      "sources": []
+    }
+  },
+  {
+    "id": "pr-2026-p1-single-12",
+    "type": "single",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "主体、公众与要素"
+    ],
+    "question": "警察公共关系的主体是（ ）。",
+    "options": {
+      "A": "警察",
+      "B": "公众",
+      "C": "媒体",
+      "D": "政府"
+    },
+    "answer": "A",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 12,
+    "sourceNote": "江西警察学院（A卷）·单选12；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：主体是警察。",
+    "detail": "**判分依据**：同学订正汇编 A。\n**解析**：主体是警察。",
+    "originalAnswer": "A"
+  },
+  {
+    "id": "pr-2026-p1-single-13",
+    "type": "single",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "主体、公众与要素"
+    ],
+    "question": "警察公共关系的客体是（ ）。",
+    "options": {
+      "A": "警察",
+      "B": "公众",
+      "C": "媒体",
+      "D": "政府"
+    },
+    "answer": "B",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 13,
+    "sourceNote": "江西警察学院（A卷）·单选13；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：客体是公众。",
+    "detail": "**判分依据**：同学订正汇编 B。\n**解析**：客体是公众。",
+    "originalAnswer": "B"
+  },
+  {
+    "id": "pr-2026-p1-single-14",
+    "type": "single",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "沟通与活动"
+    ],
+    "question": "警察公共关系的主要手段是（ ）。",
+    "options": {
+      "A": "沟通",
+      "B": "活动",
+      "C": "宣传",
+      "D": "服务"
+    },
+    "answer": "A",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 14,
+    "sourceNote": "江西警察学院（A卷）·单选14；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：主要手段是沟通。",
+    "detail": "**判分依据**：同学订正汇编 A。\n**解析**：主要手段是沟通。",
+    "originalAnswer": "A"
+  },
+  {
+    "id": "pr-2026-p1-single-15",
+    "type": "single",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "职能、任务与发展"
+    ],
+    "question": "警察公共关系的目的是（ ）。",
+    "options": {
+      "A": "提高警察形象",
+      "B": "提高警察素质",
+      "C": "提高警察执法水平",
+      "D": "提高警察服务质量"
+    },
+    "answer": "A",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 15,
+    "sourceNote": "江西警察学院（A卷）·单选15；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：目的是提高警察形象。",
+    "detail": "**判分依据**：同学订正汇编 A。\n**解析**：目的是提高警察形象。",
+    "originalAnswer": "A"
+  },
+  {
+    "id": "pr-2026-p1-single-16",
+    "type": "single",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "职能、任务与发展"
+    ],
+    "question": "警察公共关系的特点是（ ）。",
+    "options": {
+      "A": "公开性、透明性、互动性",
+      "B": "服务性、效率性、创新性",
+      "C": "严谨性、细致性、周密性",
+      "D": "诚信性、尊重性、合作性"
+    },
+    "answer": "A",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 16,
+    "sourceNote": "江西警察学院（A卷）·单选16；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：特点是公开性、透明性、互动性。",
+    "detail": "**判分依据**：同学订正汇编 A。\n**解析**：特点是公开性、透明性、互动性。",
+    "originalAnswer": "A"
+  },
+  {
+    "id": "pr-2026-p1-single-17",
+    "type": "single",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "形象、信任与满意度"
+    ],
+    "question": "警察公共关系的核心价值是（ ）。",
+    "options": {
+      "A": "信任",
+      "B": "沟通",
+      "C": "合作",
+      "D": "服务"
+    },
+    "answer": "A",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 17,
+    "sourceNote": "江西警察学院（A卷）·单选17；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：核心价值是信任。",
+    "detail": "**判分依据**：同学订正汇编 A。\n**解析**：核心价值是信任。",
+    "originalAnswer": "A"
+  },
+  {
+    "id": "pr-2026-p1-single-18",
+    "type": "single",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "基本原则"
+    ],
+    "question": "警察公共关系的基本原则是（ ）。",
+    "options": {
+      "A": "公平、公正、公开",
+      "B": "诚信、尊重、合作",
+      "C": "服务、效率、创新",
+      "D": "严谨、细致、周密"
+    },
+    "answer": "A",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 18,
+    "sourceNote": "江西警察学院（A卷）·单选18；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：同第 4 题。",
+    "detail": "**判分依据**：同学订正汇编 A。 原卷标答 B，不用于本题判分。\n**解析**：同第 4 题。",
+    "originalAnswer": "B",
+    "dispute": {
+      "headline": "有争议 · 按订正汇编判分",
+      "body": "同单选第4题，汇编统一取 A；广义原则与工作要求的分类口径存在差异。",
+      "sources": []
+    }
+  },
+  {
+    "id": "pr-2026-p1-single-19",
+    "type": "single",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "主体、公众与要素"
+    ],
+    "question": "警察公共关系的主体是（ ）。",
+    "options": {
+      "A": "警察",
+      "B": "公众",
+      "C": "媒体",
+      "D": "政府"
+    },
+    "answer": "A",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 19,
+    "sourceNote": "江西警察学院（A卷）·单选19；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：主体是警察。",
+    "detail": "**判分依据**：同学订正汇编 A。\n**解析**：主体是警察。",
+    "originalAnswer": "A"
+  },
+  {
+    "id": "pr-2026-p1-single-20",
+    "type": "single",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "主体、公众与要素"
+    ],
+    "question": "警察公共关系的客体是（ ）。",
+    "options": {
+      "A": "警察",
+      "B": "公众",
+      "C": "媒体",
+      "D": "政府"
+    },
+    "answer": "B",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 20,
+    "sourceNote": "江西警察学院（A卷）·单选20；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：客体是公众。",
+    "detail": "**判分依据**：同学订正汇编 B。\n**解析**：客体是公众。",
+    "originalAnswer": "B"
+  },
+  {
+    "id": "pr-2026-p1-multiple-01",
+    "type": "multiple",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "职能、任务与发展"
+    ],
+    "question": "警察公共关系的作用包括（ ）。",
+    "options": {
+      "A": "提高警察形象",
+      "B": "提高警察素质",
+      "C": "提高警察执法水平",
+      "D": "提高警察服务质量"
+    },
+    "answer": "ABCD",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 1,
+    "sourceNote": "江西警察学院（A卷）·多选1；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：汇编按“包括”式广义列举范畴，四项均属本卷参考口径，与同卷简答题相对应。",
+    "detail": "**判分依据**：同学订正汇编 ABCD。\n**解析**：汇编按“包括”式广义列举范畴，四项均属本卷参考口径，与同卷简答题相对应。",
+    "originalAnswer": "ABCD"
+  },
+  {
+    "id": "pr-2026-p1-multiple-02",
+    "type": "multiple",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "基本原则"
+    ],
+    "question": "警察公共关系的原则包括（ ）。",
+    "options": {
+      "A": "公平、公正、公开",
+      "B": "诚信、尊重、合作",
+      "C": "服务、效率、创新",
+      "D": "严谨、细致、周密"
+    },
+    "answer": "ABCD",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 2,
+    "sourceNote": "江西警察学院（A卷）·多选2；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：汇编按“包括”式广义列举范畴，四项均属本卷参考口径，与同卷简答题相对应。",
+    "detail": "**判分依据**：同学订正汇编 ABCD。\n**解析**：汇编按“包括”式广义列举范畴，四项均属本卷参考口径，与同卷简答题相对应。",
+    "originalAnswer": "ABCD",
+    "dispute": {
+      "headline": "有争议 · 按订正汇编判分",
+      "body": "汇编按广义列举口径取 ABCD；与单选强调核心原则/特点的唯一性不同，宜以授课教材口径区分。",
+      "sources": []
+    }
+  },
+  {
+    "id": "pr-2026-p1-multiple-03",
+    "type": "multiple",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "沟通与活动"
+    ],
+    "question": "警察公共关系的手段包括（ ）。",
+    "options": {
+      "A": "沟通",
+      "B": "活动",
+      "C": "宣传",
+      "D": "服务"
+    },
+    "answer": "ABCD",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 3,
+    "sourceNote": "江西警察学院（A卷）·多选3；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：汇编按“包括”式广义列举范畴，四项均属本卷参考口径，与同卷简答题相对应。",
+    "detail": "**判分依据**：同学订正汇编 ABCD。\n**解析**：汇编按“包括”式广义列举范畴，四项均属本卷参考口径，与同卷简答题相对应。",
+    "originalAnswer": "ABCD"
+  },
+  {
+    "id": "pr-2026-p1-multiple-04",
+    "type": "multiple",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "职能、任务与发展"
+    ],
+    "question": "警察公共关系的特点包括（ ）。",
+    "options": {
+      "A": "公开性、透明性、互动性",
+      "B": "服务性、效率性、创新性",
+      "C": "严谨性、细致性、周密性",
+      "D": "诚信性、尊重性、合作性"
+    },
+    "answer": "ABCD",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 4,
+    "sourceNote": "江西警察学院（A卷）·多选4；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：汇编按“包括”式广义列举范畴，四项均属本卷参考口径，与同卷简答题相对应。",
+    "detail": "**判分依据**：同学订正汇编 ABCD。\n**解析**：汇编按“包括”式广义列举范畴，四项均属本卷参考口径，与同卷简答题相对应。",
+    "originalAnswer": "ABCD",
+    "dispute": {
+      "headline": "有争议 · 按订正汇编判分",
+      "body": "汇编按广义列举口径取 ABCD；与单选强调核心原则/特点的唯一性不同，宜以授课教材口径区分。",
+      "sources": []
+    }
+  },
+  {
+    "id": "pr-2026-p1-multiple-05",
+    "type": "multiple",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "形象、信任与满意度"
+    ],
+    "question": "警察公共关系的核心价值包括（ ）。",
+    "options": {
+      "A": "信任",
+      "B": "沟通",
+      "C": "合作",
+      "D": "服务"
+    },
+    "answer": "ABCD",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 5,
+    "sourceNote": "江西警察学院（A卷）·多选5；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：汇编按“包括”式广义列举范畴，四项均属本卷参考口径，与同卷简答题相对应。",
+    "detail": "**判分依据**：同学订正汇编 ABCD。\n**解析**：汇编按“包括”式广义列举范畴，四项均属本卷参考口径，与同卷简答题相对应。",
+    "originalAnswer": "ABCD"
+  },
+  {
+    "id": "pr-2026-p1-multiple-06",
+    "type": "multiple",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "基本原则"
+    ],
+    "question": "警察公共关系的原则包括（ ）。",
+    "options": {
+      "A": "公平、公正、公开",
+      "B": "诚信、尊重、合作",
+      "C": "服务、效率、创新",
+      "D": "严谨、细致、周密"
+    },
+    "answer": "ABCD",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 6,
+    "sourceNote": "江西警察学院（A卷）·多选6；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：汇编按“包括”式广义列举范畴，四项均属本卷参考口径，与同卷简答题相对应。",
+    "detail": "**判分依据**：同学订正汇编 ABCD。\n**解析**：汇编按“包括”式广义列举范畴，四项均属本卷参考口径，与同卷简答题相对应。",
+    "originalAnswer": "ABCD",
+    "dispute": {
+      "headline": "有争议 · 按订正汇编判分",
+      "body": "汇编按广义列举口径取 ABCD；与单选强调核心原则/特点的唯一性不同，宜以授课教材口径区分。",
+      "sources": []
+    }
+  },
+  {
+    "id": "pr-2026-p1-multiple-07",
+    "type": "multiple",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "沟通与活动"
+    ],
+    "question": "警察公共关系的手段包括（ ）。",
+    "options": {
+      "A": "沟通",
+      "B": "活动",
+      "C": "宣传",
+      "D": "服务"
+    },
+    "answer": "ABCD",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 7,
+    "sourceNote": "江西警察学院（A卷）·多选7；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：汇编按“包括”式广义列举范畴，四项均属本卷参考口径，与同卷简答题相对应。",
+    "detail": "**判分依据**：同学订正汇编 ABCD。\n**解析**：汇编按“包括”式广义列举范畴，四项均属本卷参考口径，与同卷简答题相对应。",
+    "originalAnswer": "ABCD"
+  },
+  {
+    "id": "pr-2026-p1-multiple-08",
+    "type": "multiple",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "职能、任务与发展"
+    ],
+    "question": "警察公共关系的特点包括（ ）。",
+    "options": {
+      "A": "公开性、透明性、互动性",
+      "B": "服务性、效率性、创新性",
+      "C": "严谨性、细致性、周密性",
+      "D": "诚信性、尊重性、合作性"
+    },
+    "answer": "ABCD",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 8,
+    "sourceNote": "江西警察学院（A卷）·多选8；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：汇编按“包括”式广义列举范畴，四项均属本卷参考口径，与同卷简答题相对应。",
+    "detail": "**判分依据**：同学订正汇编 ABCD。\n**解析**：汇编按“包括”式广义列举范畴，四项均属本卷参考口径，与同卷简答题相对应。",
+    "originalAnswer": "ABCD",
+    "dispute": {
+      "headline": "有争议 · 按订正汇编判分",
+      "body": "汇编按广义列举口径取 ABCD；与单选强调核心原则/特点的唯一性不同，宜以授课教材口径区分。",
+      "sources": []
+    }
+  },
+  {
+    "id": "pr-2026-p1-multiple-09",
+    "type": "multiple",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "形象、信任与满意度"
+    ],
+    "question": "警察公共关系的核心价值包括（ ）。",
+    "options": {
+      "A": "信任",
+      "B": "沟通",
+      "C": "合作",
+      "D": "服务"
+    },
+    "answer": "ABCD",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 9,
+    "sourceNote": "江西警察学院（A卷）·多选9；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：汇编按“包括”式广义列举范畴，四项均属本卷参考口径，与同卷简答题相对应。",
+    "detail": "**判分依据**：同学订正汇编 ABCD。\n**解析**：汇编按“包括”式广义列举范畴，四项均属本卷参考口径，与同卷简答题相对应。",
+    "originalAnswer": "ABCD"
+  },
+  {
+    "id": "pr-2026-p1-multiple-10",
+    "type": "multiple",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "基本原则"
+    ],
+    "question": "警察公共关系的原则包括（ ）。",
+    "options": {
+      "A": "公平、公正、公开",
+      "B": "诚信、尊重、合作",
+      "C": "服务、效率、创新",
+      "D": "严谨、细致、周密"
+    },
+    "answer": "ABCD",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 10,
+    "sourceNote": "江西警察学院（A卷）·多选10；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：汇编按“包括”式广义列举范畴，四项均属本卷参考口径，与同卷简答题相对应。",
+    "detail": "**判分依据**：同学订正汇编 ABCD。\n**解析**：汇编按“包括”式广义列举范畴，四项均属本卷参考口径，与同卷简答题相对应。",
+    "originalAnswer": "ABCD",
+    "dispute": {
+      "headline": "有争议 · 按订正汇编判分",
+      "body": "汇编按广义列举口径取 ABCD；与单选强调核心原则/特点的唯一性不同，宜以授课教材口径区分。",
+      "sources": []
+    }
+  },
+  {
+    "id": "pr-2026-p1-judge-01",
+    "type": "judge",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "公共关系概念"
+    ],
+    "question": "警察公共关系是指警察与公众之间的相互关系。",
+    "options": {},
+    "answer": "对",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 1,
+    "sourceNote": "江西警察学院（A卷）·判断1；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：汇编认定该陈述与本卷订正后的单选定义对应，判对。",
+    "detail": "**判分依据**：同学订正汇编 对。\n**解析**：汇编认定该陈述与本卷订正后的单选定义对应，判对。",
+    "originalAnswer": "对"
+  },
+  {
+    "id": "pr-2026-p1-judge-02",
+    "type": "judge",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "形象、信任与满意度"
+    ],
+    "question": "警察公共关系的核心是信任。",
+    "options": {},
+    "answer": "对",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 2,
+    "sourceNote": "江西警察学院（A卷）·判断2；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：汇编认定该陈述与本卷订正后的单选定义对应，判对。",
+    "detail": "**判分依据**：同学订正汇编 对。\n**解析**：汇编认定该陈述与本卷订正后的单选定义对应，判对。",
+    "originalAnswer": "对"
+  },
+  {
+    "id": "pr-2026-p1-judge-03",
+    "type": "judge",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "形象、信任与满意度"
+    ],
+    "question": "警察公共关系的目标是提高警察形象。",
+    "options": {},
+    "answer": "对",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 3,
+    "sourceNote": "江西警察学院（A卷）·判断3；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：汇编认定该陈述与本卷订正后的单选定义对应，判对。",
+    "detail": "**判分依据**：同学订正汇编 对。\n**解析**：汇编认定该陈述与本卷订正后的单选定义对应，判对。",
+    "originalAnswer": "对"
+  },
+  {
+    "id": "pr-2026-p1-judge-04",
+    "type": "judge",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "基本原则"
+    ],
+    "question": "警察公共关系的基本原则是公平、公正、公开。",
+    "options": {},
+    "answer": "对",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 4,
+    "sourceNote": "江西警察学院（A卷）·判断4；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：汇编认定该陈述与本卷订正后的单选定义对应，判对。",
+    "detail": "**判分依据**：同学订正汇编 对。\n**解析**：汇编认定该陈述与本卷订正后的单选定义对应，判对。",
+    "originalAnswer": "对",
+    "dispute": {
+      "headline": "有争议 · 按订正汇编判分",
+      "body": "基本原则分类与同卷其他题型口径不一，汇编仍判对。",
+      "sources": []
+    }
+  },
+  {
+    "id": "pr-2026-p1-judge-05",
+    "type": "judge",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "主体、公众与要素"
+    ],
+    "question": "警察公共关系的主体是警察。",
+    "options": {},
+    "answer": "对",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 5,
+    "sourceNote": "江西警察学院（A卷）·判断5；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：汇编认定该陈述与本卷订正后的单选定义对应，判对。",
+    "detail": "**判分依据**：同学订正汇编 对。\n**解析**：汇编认定该陈述与本卷订正后的单选定义对应，判对。",
+    "originalAnswer": "对"
+  },
+  {
+    "id": "pr-2026-p1-judge-06",
+    "type": "judge",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "主体、公众与要素"
+    ],
+    "question": "警察公共关系的客体是公众。",
+    "options": {},
+    "answer": "对",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 6,
+    "sourceNote": "江西警察学院（A卷）·判断6；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：汇编认定该陈述与本卷订正后的单选定义对应，判对。",
+    "detail": "**判分依据**：同学订正汇编 对。\n**解析**：汇编认定该陈述与本卷订正后的单选定义对应，判对。",
+    "originalAnswer": "对"
+  },
+  {
+    "id": "pr-2026-p1-judge-07",
+    "type": "judge",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "沟通与活动"
+    ],
+    "question": "警察公共关系的主要手段是沟通。",
+    "options": {},
+    "answer": "对",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 7,
+    "sourceNote": "江西警察学院（A卷）·判断7；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：汇编认定该陈述与本卷订正后的单选定义对应，判对。",
+    "detail": "**判分依据**：同学订正汇编 对。\n**解析**：汇编认定该陈述与本卷订正后的单选定义对应，判对。",
+    "originalAnswer": "对"
+  },
+  {
+    "id": "pr-2026-p1-judge-08",
+    "type": "judge",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "形象、信任与满意度"
+    ],
+    "question": "警察公共关系的目的是提高警察形象。",
+    "options": {},
+    "answer": "对",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 8,
+    "sourceNote": "江西警察学院（A卷）·判断8；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：汇编认定该陈述与本卷订正后的单选定义对应，判对。",
+    "detail": "**判分依据**：同学订正汇编 对。\n**解析**：汇编认定该陈述与本卷订正后的单选定义对应，判对。",
+    "originalAnswer": "对"
+  },
+  {
+    "id": "pr-2026-p1-judge-09",
+    "type": "judge",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "职能、任务与发展"
+    ],
+    "question": "警察公共关系的特点是公开性、透明性、互动性。",
+    "options": {},
+    "answer": "对",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 9,
+    "sourceNote": "江西警察学院（A卷）·判断9；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：汇编认定该陈述与本卷订正后的单选定义对应，判对。",
+    "detail": "**判分依据**：同学订正汇编 对。\n**解析**：汇编认定该陈述与本卷订正后的单选定义对应，判对。",
+    "originalAnswer": "对"
+  },
+  {
+    "id": "pr-2026-p1-judge-10",
+    "type": "judge",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "形象、信任与满意度"
+    ],
+    "question": "警察公共关系的核心价值是信任。",
+    "options": {},
+    "answer": "对",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 10,
+    "sourceNote": "江西警察学院（A卷）·判断10；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：汇编认定该陈述与本卷订正后的单选定义对应，判对。",
+    "detail": "**判分依据**：同学订正汇编 对。\n**解析**：汇编认定该陈述与本卷订正后的单选定义对应，判对。",
+    "originalAnswer": "对"
+  },
+  {
+    "id": "pr-2026-p1-short-01",
+    "type": "short",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "公共关系概念"
+    ],
+    "question": "警察公共关系",
+    "options": {},
+    "answer": "警察公共关系：警察机关为赢得公众理解、信任与支持，通过信息传播、双向沟通、协调互动与形象塑造，与公众之间建立的相互关系及所开展的组织管理活动。",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 1,
+    "sourceNote": "江西警察学院（A卷）·名词解释1；参考依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "本题只作主观复习，参考要点采用同学订正汇编，不计客观分。",
+    "detail": "**来源**：同学订正汇编（主观题仅自查，不计分）。",
+    "reviewOnly": true
+  },
+  {
+    "id": "pr-2026-p1-short-02",
+    "type": "short",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "公共关系概念"
+    ],
+    "question": "公众舆论",
+    "options": {},
+    "answer": "公众舆论：社会公众对特定事件、现象、组织或问题所表达的意见、态度与评价的总和，是警察公共关系监测与引导的重要对象。",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 2,
+    "sourceNote": "江西警察学院（A卷）·名词解释2；参考依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "本题只作主观复习，参考要点采用同学订正汇编，不计客观分。",
+    "detail": "**来源**：同学订正汇编（主观题仅自查，不计分）。",
+    "reviewOnly": true
+  },
+  {
+    "id": "pr-2026-p1-short-03",
+    "type": "short",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "传播与媒体"
+    ],
+    "question": "媒体关系",
+    "options": {},
+    "answer": "媒体关系：警察机关与新闻媒体之间基于信息发布、沟通合作与舆论引导形成的相互关系，是警察对外传播的重要渠道。",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 3,
+    "sourceNote": "江西警察学院（A卷）·名词解释3；参考依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "本题只作主观复习，参考要点采用同学订正汇编，不计客观分。",
+    "detail": "**来源**：同学订正汇编（主观题仅自查，不计分）。",
+    "reviewOnly": true
+  },
+  {
+    "id": "pr-2026-p1-short-04",
+    "type": "short",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "形象、信任与满意度"
+    ],
+    "question": "警察形象",
+    "options": {},
+    "answer": "警察形象：社会公众对警察队伍及其履职行为、作风纪律、业务素质与服务质量的总体印象和评价。",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 4,
+    "sourceNote": "江西警察学院（A卷）·名词解释4；参考依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "本题只作主观复习，参考要点采用同学订正汇编，不计客观分。",
+    "detail": "**来源**：同学订正汇编（主观题仅自查，不计分）。",
+    "reviewOnly": true
+  },
+  {
+    "id": "pr-2026-p1-short-05",
+    "type": "short",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "危机与事件处置"
+    ],
+    "question": "公共关系危机",
+    "options": {},
+    "answer": "公共关系危机：因执法不当、信息处置失当或突发事件引发，可能对警察形象和公信力造成严重损害的突发性舆论与信任危机。",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 5,
+    "sourceNote": "江西警察学院（A卷）·名词解释5；参考依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "本题只作主观复习，参考要点采用同学订正汇编，不计客观分。",
+    "detail": "**来源**：同学订正汇编（主观题仅自查，不计分）。",
+    "reviewOnly": true
+  },
+  {
+    "id": "pr-2026-p1-short-06",
+    "type": "short",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "职能、任务与发展"
+    ],
+    "question": "简述警察公共关系的作用。",
+    "options": {},
+    "answer": "警察公共关系的作用：塑造并维护良好警察形象；畅通警民沟通、增进相互理解与支持；促进规范公正执法、提升执法公信力；改进服务质量、满足公众需求；监测并化解公共关系危机，维护社会稳定。",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 1,
+    "sourceNote": "江西警察学院（A卷）·简答1；参考依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "本题只作主观复习，参考要点采用同学订正汇编，不计客观分。",
+    "detail": "**来源**：同学订正汇编（主观题仅自查，不计分）。",
+    "reviewOnly": true
+  },
+  {
+    "id": "pr-2026-p1-short-07",
+    "type": "short",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "基本原则"
+    ],
+    "question": "简述警察公共关系的基本原则。",
+    "options": {},
+    "answer": "警察公共关系的基本原则：以公平、公正、公开为基本准则（对应单选 4、11、18 与判断 4）；同时遵循诚信、尊重、合作，服务、效率、创新，严谨、细致、周密等工作要求（对应多选 2、6、10 与简答原答案）。",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 2,
+    "sourceNote": "江西警察学院（A卷）·简答2；参考依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "本题只作主观复习，参考要点采用同学订正汇编，不计客观分。",
+    "detail": "**来源**：同学订正汇编（主观题仅自查，不计分）。",
+    "reviewOnly": true
+  },
+  {
+    "id": "pr-2026-p1-short-08",
+    "type": "short",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "形象、信任与满意度"
+    ],
+    "question": "简述警察公共关系的核心价值。",
+    "options": {},
+    "answer": "警察公共关系的核心价值：以信任为核心，涵盖沟通、合作、服务四个维度（对应单选 2、10、17 与多选 5、9）。",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 3,
+    "sourceNote": "江西警察学院（A卷）·简答3；参考依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "本题只作主观复习，参考要点采用同学订正汇编，不计客观分。",
+    "detail": "**来源**：同学订正汇编（主观题仅自查，不计分）。",
+    "reviewOnly": true
+  },
+  {
+    "id": "pr-2026-p1-short-09",
+    "type": "short",
+    "homework": "江西警察学院（A卷）",
+    "tags": [
+      "危机与事件处置"
+    ],
+    "question": "某地发生一起重大交通事故，造成多人伤亡。事故发生后，当地警方高度重视，立即成立事故调查组，全力开展事故调查。同时，警方通过媒体向公众发布事故调查进展情况，并接受公众咨询和监督。请结合案例分析，谈谈如何做好警察公共关系工作。",
+    "options": {},
+    "answer": "评价：警方成立事故调查组、通过媒体持续发布进展、接受公众咨询与监督，体现了信息公开、主动沟通与接受监督的意识，做法总体得当。\n改进要点：（1）坚持第一时间权威发布，按\"黄金时间\"原则公布已知事实，后续滚动通报，消除谣言空间；（2）加强与媒体沟通，提供准确、可核实的信息，避免口径不一；（3）设立专门咨询与监督渠道，及时回应受害者家属及公众关切；（4）依法公正开展调查，落实执法全过程记录与内部监督，及时公布调查结论与责任处理；（5）做好善后安抚与帮扶，体现人文关怀；（6）开展舆情监测与舆论引导，事后复盘并完善突发事件公关预案与交通安全宣传。",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "江西警察学院（A卷）",
+    "sourceQuestionNumber": 1,
+    "sourceNote": "江西警察学院（A卷）·案例分析1；参考依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "本题只作主观复习，参考要点采用同学订正汇编，不计客观分。",
+    "detail": "**来源**：同学订正汇编（主观题仅自查，不计分）。",
+    "reviewOnly": true
+  },
+  {
+    "id": "pr-2026-p2-single-01",
+    "type": "single",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "公共关系概念"
+    ],
+    "question": "警察公共关系是指（ ）。",
+    "options": {
+      "A": "警察与公众之间的相互关系",
+      "B": "警察与政府之间的相互关系",
+      "C": "警察与社会组织之间的相互关系",
+      "D": "警察与企事业单位之间的相互关系"
+    },
+    "answer": "A",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 1,
+    "sourceNote": "中国人民公安大学（A卷）·单选1；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：定义：警察与公众之间的相互关系。",
+    "detail": "**判分依据**：同学订正汇编 A。\n**解析**：定义：警察与公众之间的相互关系。",
+    "originalAnswer": "A"
+  },
+  {
+    "id": "pr-2026-p2-single-02",
+    "type": "single",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "形象、信任与满意度"
+    ],
+    "question": "警察公共关系的核心是（ ）。",
+    "options": {
+      "A": "警察形象",
+      "B": "警察权威",
+      "C": "警察服务",
+      "D": "警察执法"
+    },
+    "answer": "A",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 2,
+    "sourceNote": "中国人民公安大学（A卷）·单选2；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：核心：警察形象（判断 2 为 √）。",
+    "detail": "**判分依据**：同学订正汇编 A。\n**解析**：核心：警察形象（判断 2 为 √）。",
+    "originalAnswer": "A"
+  },
+  {
+    "id": "pr-2026-p2-single-03",
+    "type": "single",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "基本原则"
+    ],
+    "question": "警察公共关系的基本原则是（ ）。",
+    "options": {
+      "A": "公平、公正、公开",
+      "B": "诚信、尊重、合作",
+      "C": "服务、奉献、创新",
+      "D": "效率、效益、效果"
+    },
+    "answer": "A",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 3,
+    "sourceNote": "中国人民公安大学（A卷）·单选3；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：基本原则为公平、公正、公开（判断 3 √、判断 10 × 排除 B）。",
+    "detail": "**判分依据**：同学订正汇编 A。 原卷标答 B，不用于本题判分。\n**解析**：基本原则为公平、公正、公开（判断 3 √、判断 10 × 排除 B）。",
+    "originalAnswer": "B",
+    "dispute": {
+      "headline": "有争议 · 按订正汇编判分",
+      "body": "原则分类并非只有 A，汇编按判断及单选命题口径取 A；多选同时包含 B。",
+      "sources": []
+    }
+  },
+  {
+    "id": "pr-2026-p2-single-04",
+    "type": "single",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "职能、任务与发展"
+    ],
+    "question": "警察公共关系的目的是（ ）。",
+    "options": {
+      "A": "提高警察形象",
+      "B": "提高警察权威",
+      "C": "提高警察服务",
+      "D": "提高警察执法"
+    },
+    "answer": "A",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 4,
+    "sourceNote": "中国人民公安大学（A卷）·单选4；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：目的：提高警察形象。",
+    "detail": "**判分依据**：同学订正汇编 A。\n**解析**：目的：提高警察形象。",
+    "originalAnswer": "A"
+  },
+  {
+    "id": "pr-2026-p2-single-05",
+    "type": "single",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "沟通与活动"
+    ],
+    "question": "警察公共关系的主要手段是（ ）。",
+    "options": {
+      "A": "新闻宣传",
+      "B": "公众沟通",
+      "C": "公共活动",
+      "D": "法律法规"
+    },
+    "answer": "A",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 5,
+    "sourceNote": "中国人民公安大学（A卷）·单选5；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：主要手段：新闻宣传（判断 5 √）。",
+    "detail": "**判分依据**：同学订正汇编 A。\n**解析**：主要手段：新闻宣传（判断 5 √）。",
+    "originalAnswer": "A",
+    "dispute": {
+      "headline": "有争议 · 按订正汇编判分",
+      "body": "B、C也是公关手段（见同卷多选）；单选按汇编 A。",
+      "sources": []
+    }
+  },
+  {
+    "id": "pr-2026-p2-single-06",
+    "type": "single",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "主体、公众与要素"
+    ],
+    "question": "警察公共关系的组织者是（ ）。",
+    "options": {
+      "A": "警察机关",
+      "B": "公众",
+      "C": "媒体",
+      "D": "社会组织"
+    },
+    "answer": "A",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 6,
+    "sourceNote": "中国人民公安大学（A卷）·单选6；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：组织者：警察机关。",
+    "detail": "**判分依据**：同学订正汇编 A。\n**解析**：组织者：警察机关。",
+    "originalAnswer": "A"
+  },
+  {
+    "id": "pr-2026-p2-single-07",
+    "type": "single",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "职能、任务与发展"
+    ],
+    "question": "警察公共关系的发展趋势是（ ）。",
+    "options": {
+      "A": "专业化",
+      "B": "信息化",
+      "C": "国际化",
+      "D": "综合化"
+    },
+    "answer": "A",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 7,
+    "sourceNote": "中国人民公安大学（A卷）·单选7；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：发展趋势取专业化，与判断 7 √ 一致（四项实皆为趋势，见命题瑕疵）。",
+    "detail": "**判分依据**：同学订正汇编 A。 原卷标答 C，不用于本题判分。\n**解析**：发展趋势取专业化，与判断 7 √ 一致（四项实皆为趋势，见命题瑕疵）。",
+    "originalAnswer": "C",
+    "dispute": {
+      "headline": "有争议 · 按订正汇编判分",
+      "body": "汇编明确指出专业化、信息化、国际化、综合化均为公认趋势，单选缺乏唯一性；按汇编 A 判分。",
+      "sources": []
+    }
+  },
+  {
+    "id": "pr-2026-p2-single-08",
+    "type": "single",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "主体、公众与要素"
+    ],
+    "question": "警察公共关系的基本要素包括（ ）。",
+    "options": {
+      "A": "警察、公众、媒体",
+      "B": "警察、政府、社会组织",
+      "C": "警察、企事业单位、群众团体",
+      "D": "警察、警察家属、朋友"
+    },
+    "answer": "A",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 8,
+    "sourceNote": "中国人民公安大学（A卷）·单选8；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：基本要素：警察、公众、媒体。",
+    "detail": "**判分依据**：同学订正汇编 A。\n**解析**：基本要素：警察、公众、媒体。",
+    "originalAnswer": "A"
+  },
+  {
+    "id": "pr-2026-p2-single-09",
+    "type": "single",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "职能、任务与发展"
+    ],
+    "question": "警察公共关系的核心任务是（ ）。",
+    "options": {
+      "A": "维护警察形象",
+      "B": "提高警察权威",
+      "C": "提高警察服务",
+      "D": "提高警察执法"
+    },
+    "answer": "A",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 9,
+    "sourceNote": "中国人民公安大学（A卷）·单选9；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：核心任务：维护警察形象。",
+    "detail": "**判分依据**：同学订正汇编 A。\n**解析**：核心任务：维护警察形象。",
+    "originalAnswer": "A"
+  },
+  {
+    "id": "pr-2026-p2-single-10",
+    "type": "single",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "基本原则"
+    ],
+    "question": "警察公共关系的基本原则是（ ）。",
+    "options": {
+      "A": "公平、公正、公开",
+      "B": "诚信、尊重、合作",
+      "C": "服务、奉献、创新",
+      "D": "效率、效益、效果"
+    },
+    "answer": "A",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 10,
+    "sourceNote": "中国人民公安大学（A卷）·单选10；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：基本原则：公平、公正、公开。",
+    "detail": "**判分依据**：同学订正汇编 A。\n**解析**：基本原则：公平、公正、公开。",
+    "originalAnswer": "A",
+    "dispute": {
+      "headline": "有争议 · 按订正汇编判分",
+      "body": "多选同时取诚信、尊重、合作，单选按汇编 A。",
+      "sources": []
+    }
+  },
+  {
+    "id": "pr-2026-p2-single-11",
+    "type": "single",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "职能、任务与发展"
+    ],
+    "question": "警察公共关系的目的是（ ）。",
+    "options": {
+      "A": "提高警察形象",
+      "B": "提高警察权威",
+      "C": "提高警察服务",
+      "D": "提高警察执法"
+    },
+    "answer": "A",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 11,
+    "sourceNote": "中国人民公安大学（A卷）·单选11；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：目的：提高警察形象。",
+    "detail": "**判分依据**：同学订正汇编 A。\n**解析**：目的：提高警察形象。",
+    "originalAnswer": "A"
+  },
+  {
+    "id": "pr-2026-p2-single-12",
+    "type": "single",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "沟通与活动"
+    ],
+    "question": "警察公共关系的主要手段是（ ）。",
+    "options": {
+      "A": "新闻宣传",
+      "B": "公众沟通",
+      "C": "公共活动",
+      "D": "法律法规"
+    },
+    "answer": "A",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 12,
+    "sourceNote": "中国人民公安大学（A卷）·单选12；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：主要手段：新闻宣传。",
+    "detail": "**判分依据**：同学订正汇编 A。\n**解析**：主要手段：新闻宣传。",
+    "originalAnswer": "A",
+    "dispute": {
+      "headline": "有争议 · 按订正汇编判分",
+      "body": "B、C也是公关手段（见同卷多选）；单选按汇编 A。",
+      "sources": []
+    }
+  },
+  {
+    "id": "pr-2026-p2-single-13",
+    "type": "single",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "主体、公众与要素"
+    ],
+    "question": "警察公共关系的组织者是（ ）。",
+    "options": {
+      "A": "警察机关",
+      "B": "公众",
+      "C": "媒体",
+      "D": "社会组织"
+    },
+    "answer": "A",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 13,
+    "sourceNote": "中国人民公安大学（A卷）·单选13；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：组织者：警察机关。",
+    "detail": "**判分依据**：同学订正汇编 A。\n**解析**：组织者：警察机关。",
+    "originalAnswer": "A"
+  },
+  {
+    "id": "pr-2026-p2-single-14",
+    "type": "single",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "职能、任务与发展"
+    ],
+    "question": "警察公共关系的发展趋势是（ ）。",
+    "options": {
+      "A": "专业化",
+      "B": "信息化",
+      "C": "国际化",
+      "D": "综合化"
+    },
+    "answer": "A",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 14,
+    "sourceNote": "中国人民公安大学（A卷）·单选14；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：同第 7 题。",
+    "detail": "**判分依据**：同学订正汇编 A。 原卷标答 C，不用于本题判分。\n**解析**：同第 7 题。",
+    "originalAnswer": "C",
+    "dispute": {
+      "headline": "有争议 · 按订正汇编判分",
+      "body": "汇编明确指出四项都属于趋势，单选缺乏唯一性；按汇编 A 判分。",
+      "sources": []
+    }
+  },
+  {
+    "id": "pr-2026-p2-single-15",
+    "type": "single",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "主体、公众与要素"
+    ],
+    "question": "警察公共关系的基本要素包括（ ）。",
+    "options": {
+      "A": "警察、公众、媒体",
+      "B": "警察、政府、社会组织",
+      "C": "警察、企事业单位、群众团体",
+      "D": "警察、警察家属、朋友"
+    },
+    "answer": "A",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 15,
+    "sourceNote": "中国人民公安大学（A卷）·单选15；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：基本要素：警察、公众、媒体。",
+    "detail": "**判分依据**：同学订正汇编 A。\n**解析**：基本要素：警察、公众、媒体。",
+    "originalAnswer": "A"
+  },
+  {
+    "id": "pr-2026-p2-single-16",
+    "type": "single",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "职能、任务与发展"
+    ],
+    "question": "警察公共关系的核心任务是（ ）。",
+    "options": {
+      "A": "维护警察形象",
+      "B": "提高警察权威",
+      "C": "提高警察服务",
+      "D": "提高警察执法"
+    },
+    "answer": "A",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 16,
+    "sourceNote": "中国人民公安大学（A卷）·单选16；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：核心任务：维护警察形象。",
+    "detail": "**判分依据**：同学订正汇编 A。\n**解析**：核心任务：维护警察形象。",
+    "originalAnswer": "A"
+  },
+  {
+    "id": "pr-2026-p2-single-17",
+    "type": "single",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "基本原则"
+    ],
+    "question": "警察公共关系的基本原则是（ ）。",
+    "options": {
+      "A": "公平、公正、公开",
+      "B": "诚信、尊重、合作",
+      "C": "服务、奉献、创新",
+      "D": "效率、效益、效果"
+    },
+    "answer": "A",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 17,
+    "sourceNote": "中国人民公安大学（A卷）·单选17；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：同第 3 题。",
+    "detail": "**判分依据**：同学订正汇编 A。 原卷标答 B，不用于本题判分。\n**解析**：同第 3 题。",
+    "originalAnswer": "B",
+    "dispute": {
+      "headline": "有争议 · 按订正汇编判分",
+      "body": "原则分类并非只有 A，汇编按判断及单选命题口径取 A；多选同时包含 B。",
+      "sources": []
+    }
+  },
+  {
+    "id": "pr-2026-p2-single-18",
+    "type": "single",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "职能、任务与发展"
+    ],
+    "question": "警察公共关系的目的是（ ）。",
+    "options": {
+      "A": "提高警察形象",
+      "B": "提高警察权威",
+      "C": "提高警察服务",
+      "D": "提高警察执法"
+    },
+    "answer": "A",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 18,
+    "sourceNote": "中国人民公安大学（A卷）·单选18；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：目的：提高警察形象。",
+    "detail": "**判分依据**：同学订正汇编 A。\n**解析**：目的：提高警察形象。",
+    "originalAnswer": "A"
+  },
+  {
+    "id": "pr-2026-p2-single-19",
+    "type": "single",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "沟通与活动"
+    ],
+    "question": "警察公共关系的主要手段是（ ）。",
+    "options": {
+      "A": "新闻宣传",
+      "B": "公众沟通",
+      "C": "公共活动",
+      "D": "法律法规"
+    },
+    "answer": "A",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 19,
+    "sourceNote": "中国人民公安大学（A卷）·单选19；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：主要手段：新闻宣传。",
+    "detail": "**判分依据**：同学订正汇编 A。\n**解析**：主要手段：新闻宣传。",
+    "originalAnswer": "A",
+    "dispute": {
+      "headline": "有争议 · 按订正汇编判分",
+      "body": "B、C也是公关手段（见同卷多选）；单选按汇编 A。",
+      "sources": []
+    }
+  },
+  {
+    "id": "pr-2026-p2-single-20",
+    "type": "single",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "主体、公众与要素"
+    ],
+    "question": "警察公共关系的组织者是（ ）。",
+    "options": {
+      "A": "警察机关",
+      "B": "公众",
+      "C": "媒体",
+      "D": "社会组织"
+    },
+    "answer": "A",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 20,
+    "sourceNote": "中国人民公安大学（A卷）·单选20；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：组织者：警察机关。",
+    "detail": "**判分依据**：同学订正汇编 A。\n**解析**：组织者：警察机关。",
+    "originalAnswer": "A"
+  },
+  {
+    "id": "pr-2026-p2-multiple-01",
+    "type": "multiple",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "基本原则"
+    ],
+    "question": "警察公共关系的基本原则包括（ ）。",
+    "options": {
+      "A": "公平、公正、公开",
+      "B": "诚信、尊重、合作",
+      "C": "服务、奉献、创新",
+      "D": "效率、效益、效果"
+    },
+    "answer": "AB",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 1,
+    "sourceNote": "中国人民公安大学（A卷）·多选1；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：汇编取公平、公正、公开与诚信、尊重、合作两组；不把奉献、创新及效率、效益、效果列为核心原则。",
+    "detail": "**判分依据**：同学订正汇编 AB。\n**解析**：汇编取公平、公正、公开与诚信、尊重、合作两组；不把奉献、创新及效率、效益、效果列为核心原则。",
+    "originalAnswer": "AB"
+  },
+  {
+    "id": "pr-2026-p2-multiple-02",
+    "type": "multiple",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "沟通与活动"
+    ],
+    "question": "警察公共关系的主要手段包括（ ）。",
+    "options": {
+      "A": "新闻宣传",
+      "B": "公众沟通",
+      "C": "公共活动",
+      "D": "法律法规"
+    },
+    "answer": "ABC",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 2,
+    "sourceNote": "中国人民公安大学（A卷）·多选2；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：新闻宣传、公众沟通、公共活动为本题所列手段；法律法规为执法依据。",
+    "detail": "**判分依据**：同学订正汇编 ABC。\n**解析**：新闻宣传、公众沟通、公共活动为本题所列手段；法律法规为执法依据。",
+    "originalAnswer": "ABC"
+  },
+  {
+    "id": "pr-2026-p2-multiple-03",
+    "type": "multiple",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "主体、公众与要素"
+    ],
+    "question": "警察公共关系的组织者包括（ ）。",
+    "options": {
+      "A": "警察机关",
+      "B": "公众",
+      "C": "媒体",
+      "D": "社会组织"
+    },
+    "answer": "AC",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 3,
+    "sourceNote": "中国人民公安大学（A卷）·多选3；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：按汇编选警察机关与媒体；严格组织者概念存在歧义。",
+    "detail": "**判分依据**：同学订正汇编 AC。\n**解析**：按汇编选警察机关与媒体；严格组织者概念存在歧义。",
+    "originalAnswer": "AC",
+    "dispute": {
+      "headline": "有争议 · 按订正汇编判分",
+      "body": "汇编指出严格的组织者为警察机关，媒体属传播媒介；题型要求至少两项，按汇编 AC。",
+      "sources": []
+    }
+  },
+  {
+    "id": "pr-2026-p2-multiple-04",
+    "type": "multiple",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "职能、任务与发展"
+    ],
+    "question": "警察公共关系的发展趋势包括（ ）。",
+    "options": {
+      "A": "专业化",
+      "B": "信息化",
+      "C": "国际化",
+      "D": "综合化"
+    },
+    "answer": "ABCD",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 4,
+    "sourceNote": "中国人民公安大学（A卷）·多选4；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：专业化、信息化、国际化、综合化均为发展趋势。",
+    "detail": "**判分依据**：同学订正汇编 ABCD。\n**解析**：专业化、信息化、国际化、综合化均为发展趋势。",
+    "originalAnswer": "ABCD"
+  },
+  {
+    "id": "pr-2026-p2-multiple-05",
+    "type": "multiple",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "主体、公众与要素"
+    ],
+    "question": "警察公共关系的基本要素包括（ ）。",
+    "options": {
+      "A": "警察、公众、媒体",
+      "B": "警察、政府、社会组织",
+      "C": "警察、企事业单位、群众团体",
+      "D": "警察、警察家属、朋友"
+    },
+    "answer": "ABC",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 5,
+    "sourceNote": "中国人民公安大学（A卷）·多选5；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：汇编取 A、B、C 所列警察与有关公众、媒体、组织的要素组合；不取以家属朋友为代表的一组。",
+    "detail": "**判分依据**：同学订正汇编 ABC。\n**解析**：汇编取 A、B、C 所列警察与有关公众、媒体、组织的要素组合；不取以家属朋友为代表的一组。",
+    "originalAnswer": "ABC",
+    "dispute": {
+      "headline": "有争议 · 按订正汇编判分",
+      "body": "此题多个选项是不同三要素组合，严格要素分类未必能支持三项；按汇编 ABC。",
+      "sources": []
+    }
+  },
+  {
+    "id": "pr-2026-p2-multiple-06",
+    "type": "multiple",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "职能、任务与发展"
+    ],
+    "question": "警察公共关系的核心任务包括（ ）。",
+    "options": {
+      "A": "维护警察形象",
+      "B": "提高警察权威",
+      "C": "提高警察服务",
+      "D": "提高警察执法"
+    },
+    "answer": "ABC",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 6,
+    "sourceNote": "中国人民公安大学（A卷）·多选6；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：按汇编取维护形象、提高权威及提高服务三项，不取提高执法。",
+    "detail": "**判分依据**：同学订正汇编 ABC。\n**解析**：按汇编取维护形象、提高权威及提高服务三项，不取提高执法。",
+    "originalAnswer": "ABC"
+  },
+  {
+    "id": "pr-2026-p2-multiple-07",
+    "type": "multiple",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "基本原则"
+    ],
+    "question": "警察公共关系的基本原则包括（ ）。",
+    "options": {
+      "A": "公平、公正、公开",
+      "B": "诚信、尊重、合作",
+      "C": "服务、奉献、创新",
+      "D": "效率、效益、效果"
+    },
+    "answer": "AB",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 7,
+    "sourceNote": "中国人民公安大学（A卷）·多选7；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：与多选第1题一致，按汇编取 AB。",
+    "detail": "**判分依据**：同学订正汇编 AB。\n**解析**：与多选第1题一致，按汇编取 AB。",
+    "originalAnswer": "AB"
+  },
+  {
+    "id": "pr-2026-p2-multiple-08",
+    "type": "multiple",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "沟通与活动"
+    ],
+    "question": "警察公共关系的主要手段包括（ ）。",
+    "options": {
+      "A": "新闻宣传",
+      "B": "公众沟通",
+      "C": "公共活动",
+      "D": "法律法规"
+    },
+    "answer": "ABC",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 8,
+    "sourceNote": "中国人民公安大学（A卷）·多选8；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：与多选第2题一致，按汇编取 ABC。",
+    "detail": "**判分依据**：同学订正汇编 ABC。\n**解析**：与多选第2题一致，按汇编取 ABC。",
+    "originalAnswer": "ABC"
+  },
+  {
+    "id": "pr-2026-p2-multiple-09",
+    "type": "multiple",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "主体、公众与要素"
+    ],
+    "question": "警察公共关系的组织者包括（ ）。",
+    "options": {
+      "A": "警察机关",
+      "B": "公众",
+      "C": "媒体",
+      "D": "社会组织"
+    },
+    "answer": "AC",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 9,
+    "sourceNote": "中国人民公安大学（A卷）·多选9；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：与多选第3题一致，按汇编取 AC，严格组织者概念存在歧义。",
+    "detail": "**判分依据**：同学订正汇编 AC。\n**解析**：与多选第3题一致，按汇编取 AC，严格组织者概念存在歧义。",
+    "originalAnswer": "AC",
+    "dispute": {
+      "headline": "有争议 · 按订正汇编判分",
+      "body": "与多选第3题相同，题型要求与严格定义冲突，按汇编 AC。",
+      "sources": []
+    }
+  },
+  {
+    "id": "pr-2026-p2-multiple-10",
+    "type": "multiple",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "职能、任务与发展"
+    ],
+    "question": "警察公共关系的发展趋势包括（ ）。",
+    "options": {
+      "A": "专业化",
+      "B": "信息化",
+      "C": "国际化",
+      "D": "综合化"
+    },
+    "answer": "ABCD",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 10,
+    "sourceNote": "中国人民公安大学（A卷）·多选10；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：与多选第4题一致，四项均选。",
+    "detail": "**判分依据**：同学订正汇编 ABCD。\n**解析**：与多选第4题一致，四项均选。",
+    "originalAnswer": "ABCD"
+  },
+  {
+    "id": "pr-2026-p2-judge-01",
+    "type": "judge",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "公共关系概念"
+    ],
+    "question": "警察公共关系是指警察与公众之间的相互关系。",
+    "options": {},
+    "answer": "对",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 1,
+    "sourceNote": "中国人民公安大学（A卷）·判断1；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：汇编认定该陈述与本卷对应单选 A 项一致，判对。",
+    "detail": "**判分依据**：同学订正汇编 对。\n**解析**：汇编认定该陈述与本卷对应单选 A 项一致，判对。",
+    "originalAnswer": "对"
+  },
+  {
+    "id": "pr-2026-p2-judge-02",
+    "type": "judge",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "形象、信任与满意度"
+    ],
+    "question": "警察公共关系的核心是警察形象。",
+    "options": {},
+    "answer": "对",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 2,
+    "sourceNote": "中国人民公安大学（A卷）·判断2；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：汇编认定该陈述与本卷对应单选 A 项一致，判对。",
+    "detail": "**判分依据**：同学订正汇编 对。\n**解析**：汇编认定该陈述与本卷对应单选 A 项一致，判对。",
+    "originalAnswer": "对"
+  },
+  {
+    "id": "pr-2026-p2-judge-03",
+    "type": "judge",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "基本原则"
+    ],
+    "question": "警察公共关系的基本原则是公平、公正、公开。",
+    "options": {},
+    "answer": "对",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 3,
+    "sourceNote": "中国人民公安大学（A卷）·判断3；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：汇编认定该陈述与本卷对应单选 A 项一致，判对。",
+    "detail": "**判分依据**：同学订正汇编 对。\n**解析**：汇编认定该陈述与本卷对应单选 A 项一致，判对。",
+    "originalAnswer": "对"
+  },
+  {
+    "id": "pr-2026-p2-judge-04",
+    "type": "judge",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "形象、信任与满意度"
+    ],
+    "question": "警察公共关系的目的是提高警察形象。",
+    "options": {},
+    "answer": "对",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 4,
+    "sourceNote": "中国人民公安大学（A卷）·判断4；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：汇编认定该陈述与本卷对应单选 A 项一致，判对。",
+    "detail": "**判分依据**：同学订正汇编 对。\n**解析**：汇编认定该陈述与本卷对应单选 A 项一致，判对。",
+    "originalAnswer": "对"
+  },
+  {
+    "id": "pr-2026-p2-judge-05",
+    "type": "judge",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "传播与媒体"
+    ],
+    "question": "警察公共关系的主要手段是新闻宣传。",
+    "options": {},
+    "answer": "对",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 5,
+    "sourceNote": "中国人民公安大学（A卷）·判断5；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：汇编认定该陈述与本卷对应单选 A 项一致，判对。",
+    "detail": "**判分依据**：同学订正汇编 对。\n**解析**：汇编认定该陈述与本卷对应单选 A 项一致，判对。",
+    "originalAnswer": "对"
+  },
+  {
+    "id": "pr-2026-p2-judge-06",
+    "type": "judge",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "主体、公众与要素"
+    ],
+    "question": "警察公共关系的组织者是警察机关。",
+    "options": {},
+    "answer": "对",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 6,
+    "sourceNote": "中国人民公安大学（A卷）·判断6；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：汇编认定该陈述与本卷对应单选 A 项一致，判对。",
+    "detail": "**判分依据**：同学订正汇编 对。\n**解析**：汇编认定该陈述与本卷对应单选 A 项一致，判对。",
+    "originalAnswer": "对"
+  },
+  {
+    "id": "pr-2026-p2-judge-07",
+    "type": "judge",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "职能、任务与发展"
+    ],
+    "question": "警察公共关系的发展趋势是专业化。",
+    "options": {},
+    "answer": "对",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 7,
+    "sourceNote": "中国人民公安大学（A卷）·判断7；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：汇编认定该陈述与本卷对应单选 A 项一致，判对。",
+    "detail": "**判分依据**：同学订正汇编 对。\n**解析**：汇编认定该陈述与本卷对应单选 A 项一致，判对。",
+    "originalAnswer": "对"
+  },
+  {
+    "id": "pr-2026-p2-judge-08",
+    "type": "judge",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "主体、公众与要素"
+    ],
+    "question": "警察公共关系的基本要素包括警察、公众、媒体。",
+    "options": {},
+    "answer": "对",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 8,
+    "sourceNote": "中国人民公安大学（A卷）·判断8；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：汇编认定该陈述与本卷对应单选 A 项一致，判对。",
+    "detail": "**判分依据**：同学订正汇编 对。\n**解析**：汇编认定该陈述与本卷对应单选 A 项一致，判对。",
+    "originalAnswer": "对"
+  },
+  {
+    "id": "pr-2026-p2-judge-09",
+    "type": "judge",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "形象、信任与满意度"
+    ],
+    "question": "警察公共关系的核心任务是维护警察形象。",
+    "options": {},
+    "answer": "对",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 9,
+    "sourceNote": "中国人民公安大学（A卷）·判断9；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：汇编认定该陈述与本卷对应单选 A 项一致，判对。",
+    "detail": "**判分依据**：同学订正汇编 对。\n**解析**：汇编认定该陈述与本卷对应单选 A 项一致，判对。",
+    "originalAnswer": "对"
+  },
+  {
+    "id": "pr-2026-p2-judge-10",
+    "type": "judge",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "基本原则"
+    ],
+    "question": "警察公共关系的基本原则是诚信、尊重、合作。",
+    "options": {},
+    "answer": "错",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 10,
+    "sourceNote": "中国人民公安大学（A卷）·判断10；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：汇编按本卷单选中的基本原则取公平、公正、公开，判错。",
+    "detail": "**判分依据**：同学订正汇编 错。\n**解析**：汇编按本卷单选中的基本原则取公平、公正、公开，判错。",
+    "originalAnswer": "错",
+    "dispute": {
+      "headline": "有争议 · 按订正汇编判分",
+      "body": "同卷多选第1、7题均把诚信、尊重、合作列为基本原则，判断题却按卷面单选口径判错；以汇编为准。",
+      "sources": []
+    }
+  },
+  {
+    "id": "pr-2026-p2-short-01",
+    "type": "short",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "公共关系概念"
+    ],
+    "question": "警察公共关系",
+    "options": {},
+    "answer": "警察公共关系：警察机关为争取公众理解、信任与支持，通过信息交流、双向沟通、形象塑造与关系协调，与公众建立的相互关系及管理活动。",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 1,
+    "sourceNote": "中国人民公安大学（A卷）·名词解释1；参考依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "本题只作主观复习，参考要点采用同学订正汇编，不计客观分。",
+    "detail": "**来源**：同学订正汇编（主观题仅自查，不计分）。",
+    "reviewOnly": true
+  },
+  {
+    "id": "pr-2026-p2-short-02",
+    "type": "short",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "形象、信任与满意度"
+    ],
+    "question": "警察形象",
+    "options": {},
+    "answer": "警察形象：社会公众对警察机关及民警的执法行为、作风纪律、业务素质与服务质量的总体印象和评价，是警察公共关系的核心资产。",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 2,
+    "sourceNote": "中国人民公安大学（A卷）·名词解释2；参考依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "本题只作主观复习，参考要点采用同学订正汇编，不计客观分。",
+    "detail": "**来源**：同学订正汇编（主观题仅自查，不计分）。",
+    "reviewOnly": true
+  },
+  {
+    "id": "pr-2026-p2-short-03",
+    "type": "short",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "沟通与活动"
+    ],
+    "question": "公众沟通",
+    "options": {},
+    "answer": "公众沟通：警察机关与公众之间开展的信息传递、意见倾听、解释说明与互动交流过程，旨在增进理解、信任与合作。",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 3,
+    "sourceNote": "中国人民公安大学（A卷）·名词解释3；参考依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "本题只作主观复习，参考要点采用同学订正汇编，不计客观分。",
+    "detail": "**来源**：同学订正汇编（主观题仅自查，不计分）。",
+    "reviewOnly": true
+  },
+  {
+    "id": "pr-2026-p2-short-04",
+    "type": "short",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "沟通与活动"
+    ],
+    "question": "公共活动",
+    "options": {},
+    "answer": "公共活动：警察机关组织或参与、面向公众开展的警民共建、法制宣传、安全防范、警营开放等活动，是密切警民关系的重要载体。",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 4,
+    "sourceNote": "中国人民公安大学（A卷）·名词解释4；参考依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "本题只作主观复习，参考要点采用同学订正汇编，不计客观分。",
+    "detail": "**来源**：同学订正汇编（主观题仅自查，不计分）。",
+    "reviewOnly": true
+  },
+  {
+    "id": "pr-2026-p2-short-05",
+    "type": "short",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "危机与事件处置"
+    ],
+    "question": "警察公共关系危机",
+    "options": {},
+    "answer": "警察公共关系危机：警察在履职或信息处置过程中，因言行不当、执法失范或突发事件引发公众负面评价，进而损害警察形象与公信力、形成社会舆论危机的情形。",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 5,
+    "sourceNote": "中国人民公安大学（A卷）·名词解释5；参考依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "本题只作主观复习，参考要点采用同学订正汇编，不计客观分。",
+    "detail": "**来源**：同学订正汇编（主观题仅自查，不计分）。",
+    "reviewOnly": true
+  },
+  {
+    "id": "pr-2026-p2-short-06",
+    "type": "short",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "基本原则"
+    ],
+    "question": "简述警察公共关系的基本原则。",
+    "options": {},
+    "answer": "简述警察公共关系的基本原则：以公平、公正、公开为基本准则（单选 3、10、17 与判断 3、10）；同时包括诚信、尊重、合作，以及服务公众、真实公开、依法依规等要求。原答案所列\"效率、效益、效果\"属行政管理效率指标，不是公共关系基本原则，应予删除；\"服务、奉献、创新\"中的\"奉献、创新\"亦非核心原则。",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 1,
+    "sourceNote": "中国人民公安大学（A卷）·简答1；参考依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "本题只作主观复习，参考要点采用同学订正汇编，不计客观分。",
+    "detail": "**来源**：同学订正汇编（主观题仅自查，不计分）。",
+    "reviewOnly": true
+  },
+  {
+    "id": "pr-2026-p2-short-07",
+    "type": "short",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "沟通与活动"
+    ],
+    "question": "简述警察公共关系的主要手段。",
+    "options": {},
+    "answer": "简述警察公共关系的主要手段：新闻宣传、公众沟通、公共活动（对应多选 2、8 的 ABC），并可辅以信息公开、权威发布、舆情引导与危机处置。原答案将\"法律法规\"列为公关手段有误——法律法规是公安执法依据而非公共关系手段。",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 2,
+    "sourceNote": "中国人民公安大学（A卷）·简答2；参考依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "本题只作主观复习，参考要点采用同学订正汇编，不计客观分。",
+    "detail": "**来源**：同学订正汇编（主观题仅自查，不计分）。",
+    "reviewOnly": true
+  },
+  {
+    "id": "pr-2026-p2-short-08",
+    "type": "short",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "危机与事件处置"
+    ],
+    "question": "简述警察公共关系危机的应对策略。",
+    "options": {},
+    "answer": "简述警察公共关系危机的应对策略：（1）快速核实并掌握危机信息，启动应急响应机制；（2）第一时间权威发布、如实通报，保障信息公开透明；（3）积极回应公众与当事人关切，做好沟通解释与善后安抚；（4）加强舆情监测与舆论引导，依法澄清谣言；（5）依法依规妥善处理事件、追究责任，事后复盘并完善制度与预案。",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 3,
+    "sourceNote": "中国人民公安大学（A卷）·简答3；参考依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "本题只作主观复习，参考要点采用同学订正汇编，不计客观分。",
+    "detail": "**来源**：同学订正汇编（主观题仅自查，不计分）。",
+    "reviewOnly": true
+  },
+  {
+    "id": "pr-2026-p2-short-09",
+    "type": "short",
+    "homework": "中国人民公安大学（A卷）",
+    "tags": [
+      "危机与事件处置"
+    ],
+    "question": "某市发生一起重大交通事故，造成多人伤亡。事故发生后，当地公安机关高度重视，立即成立事故调查组进行调查。同时，通过新闻媒体向社会公布事故调查进展情况，回应公众关切。请分析该案例中公安机关在警察公共关系方面的表现。",
+    "options": {},
+    "answer": "积极表现：公安机关高度重视、成立事故调查组，体现依法严肃处置的态度；通过新闻媒体向社会公布调查进展、回应公众关切，体现了公开透明与主动沟通意识，有利于维护警察形象与公众信任。\n存在的不足（原答案遗漏）：一是尚未体现\"第一时间\"权威发布与滚动通报机制，信息发布及时性有待加强；二是未涉及对受害者及家属的安抚帮扶与善后工作；三是缺少舆情监测、舆论引导与接受公众监督的具体安排；四是未提及事故原因深挖、责任追究与预防整改。\n改进建议：坚持依法公正调查并及时公布结论；畅通公众咨询与监督渠道；做好受害者救助与人文关怀；强化舆情监测与舆论引导；开展交通安全宣传与制度复盘，形成长效机制。",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民公安大学（A卷）",
+    "sourceQuestionNumber": 1,
+    "sourceNote": "中国人民公安大学（A卷）·案例分析1；参考依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "本题只作主观复习，参考要点采用同学订正汇编，不计客观分。",
+    "detail": "**来源**：同学订正汇编（主观题仅自查，不计分）。",
+    "reviewOnly": true
+  },
+  {
+    "id": "pr-2026-p3-single-01",
+    "type": "single",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "基本原则"
+    ],
+    "question": "下列哪项不是警察公共关系的基本原则？",
+    "options": {
+      "A": "公平原则",
+      "B": "真实原则",
+      "C": "公开原则",
+      "D": "保密原则"
+    },
+    "answer": "D",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 1,
+    "sourceNote": "中国人民警察大学·单选1；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：保密原则不是基本原则（与单选 10、多选 1 一致）。",
+    "detail": "**判分依据**：同学订正汇编 D。\n**解析**：保密原则不是基本原则（与单选 10、多选 1 一致）。",
+    "originalAnswer": "D"
+  },
+  {
+    "id": "pr-2026-p3-single-02",
+    "type": "single",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "职能、任务与发展"
+    ],
+    "question": "警察公共关系的主要职能不包括以下哪项？",
+    "options": {
+      "A": "沟通协调",
+      "B": "新闻发布",
+      "C": "法律咨询",
+      "D": "心理疏导"
+    },
+    "answer": "C",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 2,
+    "sourceNote": "中国人民警察大学·单选2；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：法律咨询属业务服务，非公关主要职能；据此多选 2 应为 ABD。",
+    "detail": "**判分依据**：同学订正汇编 C。\n**解析**：法律咨询属业务服务，非公关主要职能；据此多选 2 应为 ABD。",
+    "originalAnswer": "C"
+  },
+  {
+    "id": "pr-2026-p3-single-03",
+    "type": "single",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "公共关系概念"
+    ],
+    "question": "警察公共关系中的“公共”一词，指的是什么？",
+    "options": {
+      "A": "公共利益",
+      "B": "公共事业",
+      "C": "公共组织",
+      "D": "公共媒体"
+    },
+    "answer": "A",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 3,
+    "sourceNote": "中国人民警察大学·单选3；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：\"公共\"指向公共利益／社会公众，非\"公共组织\"（题干缺\"公众\"选项）。",
+    "detail": "**判分依据**：同学订正汇编 A。 原卷标答 C，不用于本题判分。\n**解析**：\"公共\"指向公共利益／社会公众，非\"公共组织\"（题干缺\"公众\"选项）。",
+    "originalAnswer": "C",
+    "dispute": {
+      "headline": "有争议 · 按订正汇编判分",
+      "body": "汇编指出缺少标准选项“公众”，仅取最接近的 A“公共利益”；不宜据此将“公共”一般定义为公共利益。",
+      "sources": []
+    }
+  },
+  {
+    "id": "pr-2026-p3-single-04",
+    "type": "single",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "职能、任务与发展"
+    ],
+    "question": "警察公共关系的主要目的是什么？",
+    "options": {
+      "A": "提高警察队伍的形象",
+      "B": "提高公众对警察工作的满意度",
+      "C": "增强警察队伍的凝聚力",
+      "D": "以上都是"
+    },
+    "answer": "D",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 4,
+    "sourceNote": "中国人民警察大学·单选4；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：以上都是（与单选 6、8、判断 7 一致）。",
+    "detail": "**判分依据**：同学订正汇编 D。\n**解析**：以上都是（与单选 6、8、判断 7 一致）。",
+    "originalAnswer": "D"
+  },
+  {
+    "id": "pr-2026-p3-single-05",
+    "type": "single",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "传播与媒体"
+    ],
+    "question": "下列哪项不是警察公共关系的传播媒介？",
+    "options": {
+      "A": "新闻媒体",
+      "B": "广播电视",
+      "C": "互联网",
+      "D": "警察内部刊物"
+    },
+    "answer": "D",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 5,
+    "sourceNote": "中国人民警察大学·单选5；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：内部刊物属内部沟通媒介，非对外传播媒介。",
+    "detail": "**判分依据**：同学订正汇编 D。\n**解析**：内部刊物属内部沟通媒介，非对外传播媒介。",
+    "originalAnswer": "D",
+    "dispute": {
+      "headline": "有争议 · 按订正汇编判分",
+      "body": "警察内部刊物也是内部公众沟通媒介；汇编按对外媒介口径排除，题干未明确。",
+      "sources": []
+    }
+  },
+  {
+    "id": "pr-2026-p3-single-06",
+    "type": "single",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "职能、任务与发展"
+    ],
+    "question": "警察公共关系的基本任务是：",
+    "options": {
+      "A": "塑造警察形象",
+      "B": "提高公众满意度",
+      "C": "增强警察队伍凝聚力",
+      "D": "以上都是"
+    },
+    "answer": "D",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 6,
+    "sourceNote": "中国人民警察大学·单选6；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：以上都是。",
+    "detail": "**判分依据**：同学订正汇编 D。\n**解析**：以上都是。",
+    "originalAnswer": "D"
+  },
+  {
+    "id": "pr-2026-p3-single-07",
+    "type": "single",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "传播与媒体"
+    ],
+    "question": "下列哪项不是警察公共关系的传播方式？",
+    "options": {
+      "A": "语言传播",
+      "B": "文字传播",
+      "C": "图像传播",
+      "D": "音频传播"
+    },
+    "answer": "D",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 7,
+    "sourceNote": "中国人民警察大学·单选7；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：按卷面三分法（语言、文字、图像），音频传播为干扰项。",
+    "detail": "**判分依据**：同学订正汇编 D。\n**解析**：按卷面三分法（语言、文字、图像），音频传播为干扰项。",
+    "originalAnswer": "D",
+    "dispute": {
+      "headline": "有争议 · 按订正汇编判分",
+      "body": "音频在现代传播学也是传播方式，按卷面语言／文字／图像三分法取 D。",
+      "sources": []
+    }
+  },
+  {
+    "id": "pr-2026-p3-single-08",
+    "type": "single",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "职能、任务与发展"
+    ],
+    "question": "警察公共关系的基本内容包括：",
+    "options": {
+      "A": "警察形象塑造",
+      "B": "公众沟通",
+      "C": "事件处理",
+      "D": "以上都是"
+    },
+    "answer": "D",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 8,
+    "sourceNote": "中国人民警察大学·单选8；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：以上都是（不含警察培训，据此多选 5 为 ABC）。",
+    "detail": "**判分依据**：同学订正汇编 D。\n**解析**：以上都是（不含警察培训，据此多选 5 为 ABC）。",
+    "originalAnswer": "D"
+  },
+  {
+    "id": "pr-2026-p3-single-09",
+    "type": "single",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "传播与媒体"
+    ],
+    "question": "下列哪项不是警察公共关系的传播特点？",
+    "options": {
+      "A": "广泛性",
+      "B": "真实性",
+      "C": "及时性",
+      "D": "独立性"
+    },
+    "answer": "D",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 9,
+    "sourceNote": "中国人民警察大学·单选9；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：独立性不是传播特点（据此多选 6 为 ABC）。",
+    "detail": "**判分依据**：同学订正汇编 D。\n**解析**：独立性不是传播特点（据此多选 6 为 ABC）。",
+    "originalAnswer": "D"
+  },
+  {
+    "id": "pr-2026-p3-single-10",
+    "type": "single",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "基本原则"
+    ],
+    "question": "警察公共关系的基本原则不包括以下哪项？",
+    "options": {
+      "A": "公平原则",
+      "B": "真实原则",
+      "C": "秘密原则",
+      "D": "公开原则"
+    },
+    "answer": "C",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 10,
+    "sourceNote": "中国人民警察大学·单选10；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：秘密原则不属于基本原则。",
+    "detail": "**判分依据**：同学订正汇编 C。\n**解析**：秘密原则不属于基本原则。",
+    "originalAnswer": "C"
+  },
+  {
+    "id": "pr-2026-p3-single-11",
+    "type": "single",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "主体、公众与要素"
+    ],
+    "question": "下列哪项不是警察公共关系的目标群体？",
+    "options": {
+      "A": "社会公众",
+      "B": "警察队伍",
+      "C": "新闻媒体",
+      "D": "政府机关"
+    },
+    "answer": "D",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 11,
+    "sourceNote": "中国人民警察大学·单选11；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：政府机关属支持与监督机关，非主要目标群体（据此多选 4 为 ABC）。",
+    "detail": "**判分依据**：同学订正汇编 D。\n**解析**：政府机关属支持与监督机关，非主要目标群体（据此多选 4 为 ABC）。",
+    "originalAnswer": "D",
+    "dispute": {
+      "headline": "有争议 · 按订正汇编判分",
+      "body": "广义公共关系包括政府关系，汇编依据卷内命题意图排除政府机关。",
+      "sources": []
+    }
+  },
+  {
+    "id": "pr-2026-p3-single-12",
+    "type": "single",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "传播与媒体"
+    ],
+    "question": "警察公共关系的传播媒介不包括以下哪项？",
+    "options": {
+      "A": "电视",
+      "B": "电台",
+      "C": "互联网",
+      "D": "警察手册"
+    },
+    "answer": "D",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 12,
+    "sourceNote": "中国人民警察大学·单选12；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：警察手册非大众传播媒介（与判断 9 一致）。",
+    "detail": "**判分依据**：同学订正汇编 D。\n**解析**：警察手册非大众传播媒介（与判断 9 一致）。",
+    "originalAnswer": "D"
+  },
+  {
+    "id": "pr-2026-p3-single-13",
+    "type": "single",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "职能、任务与发展"
+    ],
+    "question": "警察公共关系的基本任务不包括以下哪项？",
+    "options": {
+      "A": "提高警察队伍形象",
+      "B": "提高公众满意度",
+      "C": "增强警察队伍凝聚力",
+      "D": "提高政府满意度"
+    },
+    "answer": "D",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 13,
+    "sourceNote": "中国人民警察大学·单选13；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：提高政府满意度不属基本任务（据此多选 7 为 ABC）。",
+    "detail": "**判分依据**：同学订正汇编 D。\n**解析**：提高政府满意度不属基本任务（据此多选 7 为 ABC）。",
+    "originalAnswer": "D"
+  },
+  {
+    "id": "pr-2026-p3-single-14",
+    "type": "single",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "传播与媒体"
+    ],
+    "question": "下列哪项不是警察公共关系的传播方式？",
+    "options": {
+      "A": "语言传播",
+      "B": "文字传播",
+      "C": "图像传播",
+      "D": "视频传播"
+    },
+    "answer": "D",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 14,
+    "sourceNote": "中国人民警察大学·单选14；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：同第 7 题，视频传播为干扰项。",
+    "detail": "**判分依据**：同学订正汇编 D。\n**解析**：同第 7 题，视频传播为干扰项。",
+    "originalAnswer": "D",
+    "dispute": {
+      "headline": "有争议 · 按订正汇编判分",
+      "body": "视频在现代传播学也是传播方式，按卷面三分法取 D。",
+      "sources": []
+    }
+  },
+  {
+    "id": "pr-2026-p3-single-15",
+    "type": "single",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "职能、任务与发展"
+    ],
+    "question": "警察公共关系的基本内容包括：",
+    "options": {
+      "A": "警察形象塑造",
+      "B": "公众沟通",
+      "C": "事件处理",
+      "D": "警察培训"
+    },
+    "answer": "D",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 15,
+    "sourceNote": "中国人民警察大学·单选15；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：警察培训属内部建设，不是基本内容；题干疑为\"不包括\"之误。",
+    "detail": "**判分依据**：同学订正汇编 D。\n**解析**：警察培训属内部建设，不是基本内容；题干疑为\"不包括\"之误。",
+    "originalAnswer": "D",
+    "dispute": {
+      "headline": "有争议 · 按订正汇编判分",
+      "body": "题干写“包括”，汇编认为疑为“不包括”之误，仍按 D 判分；不改原题。",
+      "sources": []
+    }
+  },
+  {
+    "id": "pr-2026-p3-single-16",
+    "type": "single",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "传播与媒体"
+    ],
+    "question": "下列哪项不是警察公共关系的传播特点？",
+    "options": {
+      "A": "广泛性",
+      "B": "真实性",
+      "C": "及时性",
+      "D": "秘密性"
+    },
+    "answer": "D",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 16,
+    "sourceNote": "中国人民警察大学·单选16；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：秘密性不是传播特点。",
+    "detail": "**判分依据**：同学订正汇编 D。\n**解析**：秘密性不是传播特点。",
+    "originalAnswer": "D"
+  },
+  {
+    "id": "pr-2026-p3-single-17",
+    "type": "single",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "基本原则"
+    ],
+    "question": "警察公共关系的基本原则不包括以下哪项？",
+    "options": {
+      "A": "公平原则",
+      "B": "真实原则",
+      "C": "公开原则",
+      "D": "指令性原则"
+    },
+    "answer": "D",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 17,
+    "sourceNote": "中国人民警察大学·单选17；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：指令性原则不属于基本原则。",
+    "detail": "**判分依据**：同学订正汇编 D。\n**解析**：指令性原则不属于基本原则。",
+    "originalAnswer": "D"
+  },
+  {
+    "id": "pr-2026-p3-single-18",
+    "type": "single",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "主体、公众与要素"
+    ],
+    "question": "下列哪项不是警察公共关系的目标群体？",
+    "options": {
+      "A": "社会公众",
+      "B": "警察队伍",
+      "C": "新闻媒体",
+      "D": "政府机关"
+    },
+    "answer": "D",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 18,
+    "sourceNote": "中国人民警察大学·单选18；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：同第 11 题。",
+    "detail": "**判分依据**：同学订正汇编 D。\n**解析**：同第 11 题。",
+    "originalAnswer": "D",
+    "dispute": {
+      "headline": "有争议 · 按订正汇编判分",
+      "body": "广义公共关系包括政府关系，汇编按卷面命题意图排除政府机关。",
+      "sources": []
+    }
+  },
+  {
+    "id": "pr-2026-p3-single-19",
+    "type": "single",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "传播与媒体"
+    ],
+    "question": "警察公共关系的传播媒介不包括以下哪项？",
+    "options": {
+      "A": "电视",
+      "B": "电台",
+      "C": "互联网",
+      "D": "警察内部刊物"
+    },
+    "answer": "D",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 19,
+    "sourceNote": "中国人民警察大学·单选19；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：同第 5 题。",
+    "detail": "**判分依据**：同学订正汇编 D。\n**解析**：同第 5 题。",
+    "originalAnswer": "D",
+    "dispute": {
+      "headline": "有争议 · 按订正汇编判分",
+      "body": "内部刊物也可作为内部传播媒介；汇编按对外口径排除。",
+      "sources": []
+    }
+  },
+  {
+    "id": "pr-2026-p3-single-20",
+    "type": "single",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "职能、任务与发展"
+    ],
+    "question": "警察公共关系的基本任务不包括以下哪项？",
+    "options": {
+      "A": "提高警察队伍形象",
+      "B": "提高公众满意度",
+      "C": "增强警察队伍凝聚力",
+      "D": "提高政府满意度"
+    },
+    "answer": "D",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 20,
+    "sourceNote": "中国人民警察大学·单选20；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：同第 13 题。",
+    "detail": "**判分依据**：同学订正汇编 D。\n**解析**：同第 13 题。",
+    "originalAnswer": "D"
+  },
+  {
+    "id": "pr-2026-p3-multiple-01",
+    "type": "multiple",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "基本原则"
+    ],
+    "question": "警察公共关系的基本原则包括：",
+    "options": {
+      "A": "公平原则",
+      "B": "真实原则",
+      "C": "秘密原则",
+      "D": "公开原则"
+    },
+    "answer": "ABD",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 1,
+    "sourceNote": "中国人民警察大学·多选1；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：公平、真实、公开；排除 C 秘密原则。",
+    "detail": "**判分依据**：同学订正汇编 ABD。\n**解析**：公平、真实、公开；排除 C 秘密原则。",
+    "originalAnswer": "ABD"
+  },
+  {
+    "id": "pr-2026-p3-multiple-02",
+    "type": "multiple",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "职能、任务与发展"
+    ],
+    "question": "警察公共关系的主要职能包括：",
+    "options": {
+      "A": "沟通协调",
+      "B": "新闻发布",
+      "C": "法律咨询",
+      "D": "心理疏导"
+    },
+    "answer": "ABD",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 2,
+    "sourceNote": "中国人民警察大学·多选2；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：排除 C 法律咨询（与单选 2 一致）。",
+    "detail": "**判分依据**：同学订正汇编 ABD。 原卷标答 ABCD，不用于本题判分。\n**解析**：排除 C 法律咨询（与单选 2 一致）。",
+    "originalAnswer": "ABCD"
+  },
+  {
+    "id": "pr-2026-p3-multiple-03",
+    "type": "multiple",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "传播与媒体"
+    ],
+    "question": "警察公共关系的主要传播媒介包括：",
+    "options": {
+      "A": "新闻媒体",
+      "B": "广播电视",
+      "C": "互联网",
+      "D": "警察内部刊物"
+    },
+    "answer": "ABC",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 3,
+    "sourceNote": "中国人民警察大学·多选3；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：排除 D 内部刊物（与单选 5、19 一致）。",
+    "detail": "**判分依据**：同学订正汇编 ABC。 原卷标答 ABCD，不用于本题判分。\n**解析**：排除 D 内部刊物（与单选 5、19 一致）。",
+    "originalAnswer": "ABCD",
+    "dispute": {
+      "headline": "有争议 · 按订正汇编判分",
+      "body": "内刊也用于内部沟通，本题按汇编对外传播口径。",
+      "sources": []
+    }
+  },
+  {
+    "id": "pr-2026-p3-multiple-04",
+    "type": "multiple",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "主体、公众与要素"
+    ],
+    "question": "警察公共关系的目标群体包括：",
+    "options": {
+      "A": "社会公众",
+      "B": "警察队伍",
+      "C": "新闻媒体",
+      "D": "政府机关"
+    },
+    "answer": "ABC",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 4,
+    "sourceNote": "中国人民警察大学·多选4；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：排除 D 政府机关（与单选 11、18 一致）。",
+    "detail": "**判分依据**：同学订正汇编 ABC。 原卷标答 ABCD，不用于本题判分。\n**解析**：排除 D 政府机关（与单选 11、18 一致）。",
+    "originalAnswer": "ABCD",
+    "dispute": {
+      "headline": "有争议 · 按订正汇编判分",
+      "body": "广义公关含政府关系；本题按汇编排除 D。",
+      "sources": []
+    }
+  },
+  {
+    "id": "pr-2026-p3-multiple-05",
+    "type": "multiple",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "职能、任务与发展"
+    ],
+    "question": "警察公共关系的基本内容包括：",
+    "options": {
+      "A": "警察形象塑造",
+      "B": "公众沟通",
+      "C": "事件处理",
+      "D": "警察培训"
+    },
+    "answer": "ABC",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 5,
+    "sourceNote": "中国人民警察大学·多选5；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：排除 D 警察培训（与单选 8 一致）。",
+    "detail": "**判分依据**：同学订正汇编 ABC。 原卷标答 ABCD，不用于本题判分。\n**解析**：排除 D 警察培训（与单选 8 一致）。",
+    "originalAnswer": "ABCD"
+  },
+  {
+    "id": "pr-2026-p3-multiple-06",
+    "type": "multiple",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "传播与媒体"
+    ],
+    "question": "警察公共关系的传播特点包括：",
+    "options": {
+      "A": "广泛性",
+      "B": "真实性",
+      "C": "及时性",
+      "D": "独立性"
+    },
+    "answer": "ABC",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 6,
+    "sourceNote": "中国人民警察大学·多选6；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：排除 D 独立性（与单选 9、16 一致）。",
+    "detail": "**判分依据**：同学订正汇编 ABC。 原卷标答 ABCD，不用于本题判分。\n**解析**：排除 D 独立性（与单选 9、16 一致）。",
+    "originalAnswer": "ABCD"
+  },
+  {
+    "id": "pr-2026-p3-multiple-07",
+    "type": "multiple",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "职能、任务与发展"
+    ],
+    "question": "警察公共关系的基本任务包括：",
+    "options": {
+      "A": "提高警察队伍形象",
+      "B": "提高公众满意度",
+      "C": "增强警察队伍凝聚力",
+      "D": "提高政府满意度"
+    },
+    "answer": "ABC",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 7,
+    "sourceNote": "中国人民警察大学·多选7；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：排除 D 提高政府满意度（与单选 13、20 一致）。",
+    "detail": "**判分依据**：同学订正汇编 ABC。 原卷标答 ABCD，不用于本题判分。\n**解析**：排除 D 提高政府满意度（与单选 13、20 一致）。",
+    "originalAnswer": "ABCD"
+  },
+  {
+    "id": "pr-2026-p3-multiple-08",
+    "type": "multiple",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "传播与媒体"
+    ],
+    "question": "警察公共关系的传播方式包括：",
+    "options": {
+      "A": "语言传播",
+      "B": "文字传播",
+      "C": "图像传播",
+      "D": "音频传播"
+    },
+    "answer": "ABC",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 8,
+    "sourceNote": "中国人民警察大学·多选8；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：排除 D 音频传播（与单选 7 一致）。",
+    "detail": "**判分依据**：同学订正汇编 ABC。 原卷标答 ABCD，不用于本题判分。\n**解析**：排除 D 音频传播（与单选 7 一致）。",
+    "originalAnswer": "ABCD",
+    "dispute": {
+      "headline": "有争议 · 按订正汇编判分",
+      "body": "音频也属于现代传播方式，汇编按卷面三分法排除 D。",
+      "sources": []
+    }
+  },
+  {
+    "id": "pr-2026-p3-multiple-09",
+    "type": "multiple",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "传播与媒体"
+    ],
+    "question": "警察公共关系的传播媒介不包括以下哪项？",
+    "options": {
+      "A": "电视",
+      "B": "电台",
+      "C": "互联网",
+      "D": "警察手册"
+    },
+    "answer": "ABC",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 9,
+    "sourceNote": "中国人民警察大学·多选9；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：题干\"不包括\"疑为\"包括\"之误；按命题意图取电视、电台、互联网（见命题瑕疵）。",
+    "detail": "**判分依据**：同学订正汇编 ABC。 原卷标答 ABCD，不用于本题判分。\n**解析**：题干\"不包括\"疑为\"包括\"之误；按命题意图取电视、电台、互联网（见命题瑕疵）。",
+    "originalAnswer": "ABCD",
+    "dispute": {
+      "headline": "有争议 · 按订正汇编判分",
+      "body": "题干为“不包括”，若按字面且仅针对大众媒介通常仅 D；汇编按命题意图将“不包括”理解为“包括”，取 ABC。题型与原文冲突。",
+      "sources": []
+    }
+  },
+  {
+    "id": "pr-2026-p3-multiple-10",
+    "type": "multiple",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "基本原则"
+    ],
+    "question": "警察公共关系的基本原则不包括以下哪项？",
+    "options": {
+      "A": "公平原则",
+      "B": "真实原则",
+      "C": "秘密原则",
+      "D": "指令性原则"
+    },
+    "answer": "CD",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 10,
+    "sourceNote": "中国人民警察大学·多选10；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：题干问\"不包括\"：秘密原则、指令性原则均不属于，ABC 恰为\"包括\"项。",
+    "detail": "**判分依据**：同学订正汇编 CD。 原卷标答 ABC，不用于本题判分。\n**解析**：题干问\"不包括\"：秘密原则、指令性原则均不属于，ABC 恰为\"包括\"项。",
+    "originalAnswer": "ABC"
+  },
+  {
+    "id": "pr-2026-p3-judge-01",
+    "type": "judge",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "基本原则"
+    ],
+    "question": "警察公共关系的基本原则包括公平原则、真实原则、秘密原则、公开原则。",
+    "options": {},
+    "answer": "错",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 1,
+    "sourceNote": "中国人民警察大学·判断1；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：含秘密原则，与单选 1、10、多选 1 冲突。",
+    "detail": "**判分依据**：同学订正汇编 错。 原卷标答 对，不用于本题判分。\n**解析**：含秘密原则，与单选 1、10、多选 1 冲突。",
+    "originalAnswer": "对"
+  },
+  {
+    "id": "pr-2026-p3-judge-02",
+    "type": "judge",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "传播与媒体"
+    ],
+    "question": "警察公共关系的主要职能包括沟通协调、新闻发布、法律咨询、心理疏导。",
+    "options": {},
+    "answer": "错",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 2,
+    "sourceNote": "中国人民警察大学·判断2；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：含法律咨询，与单选 2、多选 2 冲突。",
+    "detail": "**判分依据**：同学订正汇编 错。 原卷标答 对，不用于本题判分。\n**解析**：含法律咨询，与单选 2、多选 2 冲突。",
+    "originalAnswer": "对"
+  },
+  {
+    "id": "pr-2026-p3-judge-03",
+    "type": "judge",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "传播与媒体"
+    ],
+    "question": "警察公共关系的主要传播媒介包括新闻媒体、广播电视、互联网、警察内部刊物。",
+    "options": {},
+    "answer": "错",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 3,
+    "sourceNote": "中国人民警察大学·判断3；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：含警察内部刊物，与单选 5、19、多选 3 冲突。",
+    "detail": "**判分依据**：同学订正汇编 错。 原卷标答 对，不用于本题判分。\n**解析**：含警察内部刊物，与单选 5、19、多选 3 冲突。",
+    "originalAnswer": "对",
+    "dispute": {
+      "headline": "有争议 · 按订正汇编判分",
+      "body": "内部刊物也是内部沟通载体；汇编按对外媒介口径判错。",
+      "sources": []
+    }
+  },
+  {
+    "id": "pr-2026-p3-judge-04",
+    "type": "judge",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "主体、公众与要素"
+    ],
+    "question": "警察公共关系的目标群体包括社会公众、警察队伍、新闻媒体、政府机关。",
+    "options": {},
+    "answer": "错",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 4,
+    "sourceNote": "中国人民警察大学·判断4；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：含政府机关，与单选 11、18、多选 4 冲突。",
+    "detail": "**判分依据**：同学订正汇编 错。 原卷标答 对，不用于本题判分。\n**解析**：含政府机关，与单选 11、18、多选 4 冲突。",
+    "originalAnswer": "对",
+    "dispute": {
+      "headline": "有争议 · 按订正汇编判分",
+      "body": "广义政府关系亦属于公关；本题按汇编卷内口径判错。",
+      "sources": []
+    }
+  },
+  {
+    "id": "pr-2026-p3-judge-05",
+    "type": "judge",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "危机与事件处置"
+    ],
+    "question": "警察公共关系的基本内容包括警察形象塑造、公众沟通、事件处理、警察培训。",
+    "options": {},
+    "answer": "错",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 5,
+    "sourceNote": "中国人民警察大学·判断5；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：含警察培训，与单选 8、多选 5 冲突。",
+    "detail": "**判分依据**：同学订正汇编 错。 原卷标答 对，不用于本题判分。\n**解析**：含警察培训，与单选 8、多选 5 冲突。",
+    "originalAnswer": "对"
+  },
+  {
+    "id": "pr-2026-p3-judge-06",
+    "type": "judge",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "传播与媒体"
+    ],
+    "question": "警察公共关系的传播特点包括广泛性、真实性、及时性、独立性。",
+    "options": {},
+    "answer": "错",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 6,
+    "sourceNote": "中国人民警察大学·判断6；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：含独立性，与单选 9、16、多选 6 冲突。",
+    "detail": "**判分依据**：同学订正汇编 错。 原卷标答 对，不用于本题判分。\n**解析**：含独立性，与单选 9、16、多选 6 冲突。",
+    "originalAnswer": "对"
+  },
+  {
+    "id": "pr-2026-p3-judge-07",
+    "type": "judge",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "形象、信任与满意度"
+    ],
+    "question": "警察公共关系的基本任务包括提高警察队伍形象、提高公众满意度、增强警察队伍凝聚力、提高政府满意度。",
+    "options": {},
+    "answer": "错",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 7,
+    "sourceNote": "中国人民警察大学·判断7；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：含提高政府满意度，与单选 13、20、多选 7 冲突。",
+    "detail": "**判分依据**：同学订正汇编 错。 原卷标答 对，不用于本题判分。\n**解析**：含提高政府满意度，与单选 13、20、多选 7 冲突。",
+    "originalAnswer": "对"
+  },
+  {
+    "id": "pr-2026-p3-judge-08",
+    "type": "judge",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "传播与媒体"
+    ],
+    "question": "警察公共关系的传播方式包括语言传播、文字传播、图像传播、音频传播。",
+    "options": {},
+    "answer": "错",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 8,
+    "sourceNote": "中国人民警察大学·判断8；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：含音频传播，与单选 7、多选 8 冲突。",
+    "detail": "**判分依据**：同学订正汇编 错。 原卷标答 对，不用于本题判分。\n**解析**：含音频传播，与单选 7、多选 8 冲突。",
+    "originalAnswer": "对",
+    "dispute": {
+      "headline": "有争议 · 按订正汇编判分",
+      "body": "音频在现代传播学属于传播方式，但本卷采用三分法，汇编判错。",
+      "sources": []
+    }
+  },
+  {
+    "id": "pr-2026-p3-judge-09",
+    "type": "judge",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "传播与媒体"
+    ],
+    "question": "警察公共关系的传播媒介不包括电视、电台、互联网、警察手册。",
+    "options": {},
+    "answer": "错",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 9,
+    "sourceNote": "中国人民警察大学·判断9；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：\"不包括电视、电台、互联网、警察手册\"错误，前三者均为媒介。",
+    "detail": "**判分依据**：同学订正汇编 错。\n**解析**：\"不包括电视、电台、互联网、警察手册\"错误，前三者均为媒介。",
+    "originalAnswer": "错"
+  },
+  {
+    "id": "pr-2026-p3-judge-10",
+    "type": "judge",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "基本原则"
+    ],
+    "question": "警察公共关系的基本原则不包括公平原则、真实原则、秘密原则、指令性原则。",
+    "options": {},
+    "answer": "错",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 10,
+    "sourceNote": "中国人民警察大学·判断10；唯一判分依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "汇编参考：公平、真实属基本原则，故\"不包括\"表述错误。",
+    "detail": "**判分依据**：同学订正汇编 错。\n**解析**：公平、真实属基本原则，故\"不包括\"表述错误。",
+    "originalAnswer": "错"
+  },
+  {
+    "id": "pr-2026-p3-short-01",
+    "type": "short",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "公共关系概念"
+    ],
+    "question": "公共关系",
+    "options": {},
+    "answer": "公共关系：组织为争取公众理解、信任与支持，通过信息传播、双向沟通与关系协调，与相关公众建立、维护和发展良性关系的管理职能与活动。",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 1,
+    "sourceNote": "中国人民警察大学·名词解释1；参考依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "本题只作主观复习，参考要点采用同学订正汇编，不计客观分。",
+    "detail": "**来源**：同学订正汇编（主观题仅自查，不计分）。",
+    "reviewOnly": true
+  },
+  {
+    "id": "pr-2026-p3-short-02",
+    "type": "short",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "形象、信任与满意度"
+    ],
+    "question": "警察形象",
+    "options": {},
+    "answer": "警察形象：社会公众对警察机关及民警的执法行为、作风纪律、业务素质与服务质量的总体印象和评价。",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 2,
+    "sourceNote": "中国人民警察大学·名词解释2；参考依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "本题只作主观复习，参考要点采用同学订正汇编，不计客观分。",
+    "detail": "**来源**：同学订正汇编（主观题仅自查，不计分）。",
+    "reviewOnly": true
+  },
+  {
+    "id": "pr-2026-p3-short-03",
+    "type": "short",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "形象、信任与满意度"
+    ],
+    "question": "公众满意度",
+    "options": {},
+    "answer": "公众满意度：公众对治安状况、执法办案、窗口服务等警察工作与服务质量的主观评价，是衡量警民关系与公关成效的重要指标。",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 3,
+    "sourceNote": "中国人民警察大学·名词解释3；参考依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "本题只作主观复习，参考要点采用同学订正汇编，不计客观分。",
+    "detail": "**来源**：同学订正汇编（主观题仅自查，不计分）。",
+    "reviewOnly": true
+  },
+  {
+    "id": "pr-2026-p3-short-04",
+    "type": "short",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "沟通与活动"
+    ],
+    "question": "沟通协调",
+    "options": {},
+    "answer": "沟通协调：警察机关与公众、媒体、政府及相关组织之间通过信息交流、意见倾听、矛盾调处与协作配合，增进理解、化解分歧的过程。",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 4,
+    "sourceNote": "中国人民警察大学·名词解释4；参考依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "本题只作主观复习，参考要点采用同学订正汇编，不计客观分。",
+    "detail": "**来源**：同学订正汇编（主观题仅自查，不计分）。",
+    "reviewOnly": true
+  },
+  {
+    "id": "pr-2026-p3-short-05",
+    "type": "short",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "危机与事件处置"
+    ],
+    "question": "事件处理",
+    "options": {},
+    "answer": "事件处理：警察机关对突发事件、事故或涉警舆情依法开展调查处置、信息发布、善后安抚与关系修复的系列活动。",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 5,
+    "sourceNote": "中国人民警察大学·名词解释5；参考依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "本题只作主观复习，参考要点采用同学订正汇编，不计客观分。",
+    "detail": "**来源**：同学订正汇编（主观题仅自查，不计分）。",
+    "reviewOnly": true
+  },
+  {
+    "id": "pr-2026-p3-short-06",
+    "type": "short",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "基本原则"
+    ],
+    "question": "简述警察公共关系的基本原则。",
+    "options": {},
+    "answer": "简述警察公共关系的基本原则：公平原则（公正对待、不偏私）、真实原则（信息真实、客观、准确）、公开原则（依法公开透明、接受公众监督），并遵循合法性、服务公众与双向沟通要求。原答案所列\"秘密原则\"应删除：依法保密（涉及国家秘密、侦查秘密、个人隐私）是公开原则的法定例外与警务纪律，不是公共关系的基本原则。",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 1,
+    "sourceNote": "中国人民警察大学·简答1；参考依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "本题只作主观复习，参考要点采用同学订正汇编，不计客观分。",
+    "detail": "**来源**：同学订正汇编（主观题仅自查，不计分）。",
+    "reviewOnly": true
+  },
+  {
+    "id": "pr-2026-p3-short-07",
+    "type": "short",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "主体、公众与要素"
+    ],
+    "question": "简述警察公共关系的目标群体。",
+    "options": {},
+    "answer": "简述警察公共关系的目标群体：社会公众（服务对象）、警察队伍（内部公众）、新闻媒体（传播与舆论伙伴）。原答案纳入的\"政府机关\"在本卷中被单选 11、18 明确排除（属工作支持者与监督机关，而非主要公关目标群体）；若按广义政府关系视角，可另作说明。",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 2,
+    "sourceNote": "中国人民警察大学·简答2；参考依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "本题只作主观复习，参考要点采用同学订正汇编，不计客观分。",
+    "detail": "**来源**：同学订正汇编（主观题仅自查，不计分）。",
+    "reviewOnly": true
+  },
+  {
+    "id": "pr-2026-p3-short-08",
+    "type": "short",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "传播与媒体"
+    ],
+    "question": "简述警察公共关系的传播媒介。",
+    "options": {},
+    "answer": "简述警察公共关系的传播媒介：新闻媒体、广播电视、互联网等面向社会公众的大众传播媒介。原答案所列\"警察内部刊物\"属内部信息交流载体，与单选 5、12、19 及多选 3 冲突，不计入对外传播媒介。",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 3,
+    "sourceNote": "中国人民警察大学·简答3；参考依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "本题只作主观复习，参考要点采用同学订正汇编，不计客观分。",
+    "detail": "**来源**：同学订正汇编（主观题仅自查，不计分）。",
+    "reviewOnly": true
+  },
+  {
+    "id": "pr-2026-p3-short-09",
+    "type": "short",
+    "homework": "中国人民警察大学",
+    "tags": [
+      "危机与事件处置"
+    ],
+    "question": "某市公安机关在春节期间开展了“平安出行”专项行动，期间发生了一起重大交通事故，造成多人伤亡。事故发生后，公安机关高度重视，立即成立事故调查组，对事故原因进行深入调查。同时，积极与媒体沟通，及时发布事故信息，回应社会关切。请结合案例分析以下问题：\n1. 在这起事故中，公安机关在警察公共关系方面做得如何？\n2. 针对这起事故，公安机关应采取哪些措施来维护公众利益和社会稳定？\n3. 从这起事故中，公安机关在警察公共关系方面可以吸取哪些教训？",
+    "options": {},
+    "answer": "1. 公安机关的表现：成立事故调查组深入调查，体现依法严肃处置与高度重视；积极与媒体沟通、及时发布事故信息、回应社会关切，体现了信息公开与主动沟通意识，总体表现积极，有利于维护警察形象和公众信任。不足之处在于未体现对受害者及家属的善后安抚、持续滚动通报、舆情监测与接受公众监督等机制。\n2. 维护公众利益与社会稳定的措施：依法查明事故原因并严肃追责，及时公布调查结论；第一时间权威发布并持续通报进展，澄清不实信息；做好伤亡人员救助、理赔与家属安抚帮扶；畅通公众咨询、投诉与监督渠道；加强交通安全宣传与源头治理；开展舆情监测与舆论引导，防范次生舆情。\n3. 可吸取的教训：必须坚持快速响应与信息公开，避免失语引发猜疑；坚持依法、客观、公正调查，确保结论经得起检验；强化媒体沟通与舆论引导能力，把回应关切贯穿处置全过程；完善突发事件公共关系预案与善后机制，将\"平安出行\"等专项行动与事故预防、警民沟通结合，变被动处置为主动预防。",
+    "answerSource": "peer-corrected-compilation",
+    "sourcePaper": "中国人民警察大学",
+    "sourceQuestionNumber": 1,
+    "sourceNote": "中国人民警察大学·案例分析1；参考依据为《警察公共关系》三套期末试卷参考答案订正汇编（2026-12-29，同学整理）。",
+    "explanation": "本题只作主观复习，参考要点采用同学订正汇编，不计客观分。",
+    "detail": "**来源**：同学订正汇编（主观题仅自查，不计分）。",
+    "reviewOnly": true
+  }
+]
