@@ -1,7 +1,7 @@
 name: Study Hub Public Relations source QA
 on:
   push:
-    branches: ['feature/public-relations-finals-20261229','fix/pr-answer-display-20261229']
+    branches: ['feature/public-relations-finals-20261229','fix/pr-answer-display-20261229','fix/pr-dedup-20261229']
 permissions:
   contents: read
 jobs:
