@@ -245,7 +245,7 @@ with sync_playwright() as pw:
   page.evaluate("""()=>{window.modeRequests=[];const f=window.fetch.bind(window);window.fetch=async(url,init)=>{if(!String(url).includes('/chat/completions'))return f(url,init);const b=JSON.parse(init.body);window.modeRequests.push(b);const result=JSON.stringify({name:'propose_knowledge_note',arguments:{title:'模式笔记',points:['**核心概念**：==关键条件==。'],pitfalls:[]}});return new Response('data: '+JSON.stringify({choices:[{delta:{content:result}}]})+'\\n\\ndata: [DONE]\\n\\n',{headers:{'content-type':'text/event-stream'}})}}""")
   plus=page.get_by_role('button',name='学习快捷操作');chip=page.locator('.agent-note-mode-chip');send=page.get_by_role('button',name='发送',exact=True)
   def arm():
-   plus.tap();target=page.locator('.agent-tray-rows .sh-note-agent-trigger');target.wait_for(state='visible');page.wait_for_timeout(350)
+   plus.tap();page.wait_for_timeout(350);target=page.locator('#studyhub-quiz-plus-actions .sh-note-agent-trigger');target.wait_for(state='visible')
    target.tap();chip.wait_for(state='visible');page.wait_for_timeout(300)
   composer_input.fill('保留这行文字');arm()
   assert page.evaluate('modeRequests.length')==0
