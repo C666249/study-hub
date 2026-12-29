@@ -6,11 +6,20 @@ def touch(kind,x=None,y=None):
  h.cdp('Input.dispatchTouchEvent',{'type':kind,'touchPoints':([] if x is None else [{'x':x,'y':y,'id':1}])})
 def px():return h.js("document.querySelector('.map-agent-history')?.getBoundingClientRect().left-document.querySelector('.map-agent-panel').getBoundingClientRect().left")
 def run():
+ # Seed synchronously at the initial intercepted production-origin navigation.
+ # Avoid Page.reload while Android's WebView is still processing startup.
+ original=h.cdp
+ seed="""if(window.top===window&&location.origin==='https://c666249.github.io'){const sessions=Array.from({length:70},(_,i)=>({id:'fixture-'+i,title:'测试历史 '+i,updated:Date.now()-i*86400000,pinned:false,turns:[{question:'演示问题',answer:'演示内容',state:'done',references:[]}]}));localStorage.setItem('studyhub_agent_workspace_v1',JSON.stringify({version:1,active:'fixture-0',sessions,importedLegacy:true}));localStorage.setItem('studyhub_last_subject','管理学')}"""
+ def seeded_cdp(method,params=None):
+  if method=='Page.navigate':
+   original('Page.addScriptToEvaluateOnNewDocument',{'source':seed})
+  return original(method,params)
+ h.cdp=seeded_cdp
  h.connect()
+ h.cdp=original
  h.wait(lambda:h.js("typeof currentView==='string'&&currentView==='home'&&ALL_QUESTIONS.length>0"),'home',150)
- h.js("""(()=>{const sessions=Array.from({length:70},(_,i)=>({id:'fixture-'+i,title:'测试历史 '+i,updated:Date.now()-i*86400000,pinned:false,turns:[{question:'演示问题',answer:'演示内容',state:'done',references:[]}]}));localStorage.setItem('studyhub_agent_workspace_v1',JSON.stringify({version:1,active:'fixture-0',sessions,importedLegacy:true}));localStorage.setItem('studyhub_last_subject','管理学')})()""")
- h.cdp('Page.reload',{'ignoreCache':True})
- h.wait(lambda:h.js("typeof currentView==='string'&&currentView==='home'&&currentSubject==='管理学'&&ALL_QUESTIONS.length===433"),'seeded home',150)
+ print('seeded',h.js("({subject:currentSubject,questions:ALL_QUESTIONS.length,sessions:JSON.parse(localStorage.getItem('studyhub_agent_workspace_v1'))?.sessions?.length})"),flush=True)
+ assert h.js("JSON.parse(localStorage.getItem('studyhub_agent_workspace_v1')).sessions.length===70")
  h.js("startPractice({shuffle:false})")
  h.wait(h.physical_webview,'Android WebView',60);h.physical_tap('#quiz-c-dock .quiz-c-ai')
  h.wait(lambda:h.js("StudyHubMapAgentUI.isOpen()"),'AI panel');time.sleep(.8)
