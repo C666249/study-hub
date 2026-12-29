@@ -234,12 +234,12 @@ function bindSelection(container,{toolbar,buttonCopy,buttonQuote,resolve,onQuote
  container.addEventListener('scroll',()=>{if(touch)touch.moved=true;cancelledTouch=null;if(hold)stopHold();if(current)paint()},{passive:true});
  root.addEventListener('resize',()=>{if(current)paint()},{passive:true});
  root.visualViewport?.addEventListener('resize',()=>{if(current)paint()},{passive:true});
- // Do not depend on WebView synthesizing a click after cancelled pointerdown.
- const nativeWebView=/StudyHubAndroid\/|; wv\)/i.test(navigator.userAgent);
+ // Mobile browser, installed PWA and WebView can all suppress a synthesized
+ // click after pointerdown is prevented. Commit only a verified touch release.
  let actionTouch=null;
  toolbar.addEventListener('pointerdown',e=>e.preventDefault());
  for(const b of [buttonQuote,buttonCopy]){
- b.addEventListener('pointerdown',e=>{if(!nativeWebView||e.pointerType!=='touch')return;actionTouch={id:e.pointerId,x:e.clientX,y:e.clientY,b};e.preventDefault()});
+ b.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;actionTouch={id:e.pointerId,x:e.clientX,y:e.clientY,b};e.preventDefault()});
  b.addEventListener('pointerup',e=>{const t=actionTouch;actionTouch=null;if(t?.id!==e.pointerId||t.b!==b)return;const r=b.getBoundingClientRect();if(Math.hypot(e.clientX-t.x,e.clientY-t.y)<=9&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){e.preventDefault();b.click()}});
  b.addEventListener('pointercancel',()=>{actionTouch=null});
  }
