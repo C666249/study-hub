@@ -732,3 +732,8 @@ body.dark :is(.map-agent-host,.sh-note-rich),body.hub-dark :is(.map-agent-host,.
 .map-agent-host .agent-log-shell::before{top:0;background:linear-gradient(to bottom,var(--agent-surface),transparent)}
 .map-agent-host .agent-log-shell::after{bottom:0;background:linear-gradient(to top,var(--agent-surface),transparent)}
 .map-agent-host .agent-log-shell:focus-within::before,.map-agent-host .agent-log-shell:focus-within::after{visibility:hidden}
+
+/* Shared native MathML: no runtime CDN, preserve text scale and theme. */
+.agent-math-inline{display:inline;white-space:normal}
+.agent-math-display{display:block;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x pan-y;text-align:center;margin:.45em 0;padding:.15em 0}
+.agent-math-inline math,.agent-math-display math{font-size:1em;color:inherit}
