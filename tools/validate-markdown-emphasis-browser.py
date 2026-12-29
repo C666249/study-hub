@@ -44,7 +44,7 @@ with sync_playwright() as pw:
   p.screenshot(path=str(out/f'{width}-{theme}-chat.png'))
   # The real note shortcut uses a mocked model only; no network credentials.
   p.evaluate("""(draft)=>{const f=fetch.bind(window);window.fetch=(url,init)=>{if(!String(url).includes('/chat/completions'))return f(url,init);const b=JSON.parse(init.body);window.qaPrompt=b.messages[0].content;return Promise.resolve(new Response('data: '+JSON.stringify({choices:[{delta:{content:JSON.stringify({name:'propose_knowledge_note',arguments:draft})}}]})+'\\n\\ndata: [DONE]\\n\\n',{headers:{'content-type':'text/event-stream'}}));};}""",note)
-  p.locator('.agent-composer-plus').click();p.locator('.sh-note-agent-trigger').click()
+  p.locator('.agent-composer-plus').click();p.wait_for_function("!document.querySelector('.quiz-popover-morph') && document.querySelector('.map-agent-shortcuts')?.style.height==='auto'");p.locator('#studyhub-quiz-plus-actions .sh-note-agent-trigger').click()
   card=p.locator('.sh-note-preview').first
   card.wait_for();verify(card.locator('.sh-note-draft-content .sh-note-rich').first,theme=='dark')
   assert '==关键判断条件==' in p.evaluate('window.qaPrompt')
