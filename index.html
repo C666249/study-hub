@@ -4260,7 +4260,7 @@ function renderHome() {
     const isDark = currentTheme === 'dark';
 
     // 动态作业列表
-    const hwGroups = publicSecurityTopics?publicSecurityHomeworkGroups(ALL_QUESTIONS):getHwGroups([...new Set(ALL_QUESTIONS.map(q => q.homework))]);
+    const hwGroups = currentSubject==='公关'?[{key:'public-relations-finals',label:'三套期末试卷',items:[...new Set(ALL_QUESTIONS.map(q=>q.homework))],minNum:0}]:publicSecurityTopics?publicSecurityHomeworkGroups(ALL_QUESTIONS):getHwGroups([...new Set(ALL_QUESTIONS.map(q => q.homework))]);
     if(currentSubject==='行测'){
         const imageGroup=hwGroups.findIndex(g=>g.items.includes('图形推理·图片专项'));
         if(imageGroup>=0){const [g]=hwGroups.splice(imageGroup,1);g.items=['图形推理·图片专项',...g.items.filter(hw=>hw!=='图形推理·图片专项')];hwGroups.unshift(g);}
