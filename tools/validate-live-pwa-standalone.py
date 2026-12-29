@@ -30,6 +30,7 @@ with tempfile.TemporaryDirectory() as profile:
     except Exception:time.sleep(.25)
    browser=pw.chromium.connect_over_cdp('http://localhost:9225')
    context=browser.contexts[0]
+   context.grant_permissions(['clipboard-read','clipboard-write'],origin=url.rsplit('/',2)[0])
    context.route('https://cdn.tailwindcss.com/**',lambda r:r.fulfill(path=args.tailwind,content_type='application/javascript'))
    context.route('https://**',lambda r:r.abort() if 'cdn.tailwindcss.com' not in r.request.url else r.fallback())
    context.add_init_script('if(!localStorage.getItem("quote_fixture_seed")){localStorage.setItem("quote_fixture_seed","1");localStorage.setItem("studyhub_last_subject","管理学");localStorage.setItem("studyhub_agent_workspace_v1",'+json.dumps(json.dumps(seed,ensure_ascii=False))+');}')
@@ -69,7 +70,7 @@ with tempfile.TemporaryDirectory() as profile:
    tool,live=select_live()
    tool.get_by_role('button',name='复制选中文字').click();page.get_by_text('已复制',exact=True).wait_for()
    for sid in ['other','fixture']:
-    page.locator('.map-agent-host .agent-session-history').click()
+    page.get_by_role('button',name='历史会话').click()
     page.locator('[data-session-id="'+sid+'"] .agent-session-open').click()
     page.wait_for_timeout(700)
    tool,live=select_live();tool.get_by_role('button',name='引用',exact=True).click();quote.wait_for(state='visible')
