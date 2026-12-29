@@ -27,15 +27,14 @@ def verify(locator,dark):
  return v
 with sync_playwright() as pw:
  browser=pw.chromium.launch(executable_path=args.chrome,headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
- for width,theme in [(320,'pink'),(390,'ice'),(390,'dark'),(1280,'ice')]:
+ for width,theme in [(320,'light'),(390,'ice'),(390,'dark'),(1280,'ice')]:
   c=browser.new_context(viewport={'width':width,'height':844},is_mobile=width<500,has_touch=width<500)
   p=c.new_page();p.set_default_timeout(20000)
   p.route('https://cdn.tailwindcss.com/**',lambda r:r.fulfill(path=args.tailwind,content_type='application/javascript'))
   p.route('https://**',lambda r:r.abort() if 'cdn.tailwindcss.com' not in r.request.url else r.fallback())
-  p.add_init_script("localStorage.setItem('studyhub_last_subject','刑事诉讼法学');localStorage.setItem('studyhub_agent_workspace_v1',"+json.dumps(json.dumps(seed,ensure_ascii=False))+");")
+  p.add_init_script("localStorage.setItem('studyhub_theme',"+json.dumps(theme)+");localStorage.setItem('studyhub_last_subject','刑事诉讼法学');localStorage.setItem('studyhub_agent_workspace_v1',"+json.dumps(json.dumps(seed,ensure_ascii=False))+");")
   p.goto(url,wait_until='domcontentloaded')
   p.wait_for_function("currentSubject==='刑事诉讼法学'&&ALL_QUESTIONS.length>0&&currentView==='home'")
-  if theme in ('ice','dark'):p.evaluate("applyHubTheme("+json.dumps(theme)+",null)")
   p.evaluate("startPractice({searchIds:'cxlf-hw1-q09',startId:'cxlf-hw1-q09'})")
   p.locator('#quiz-c-dock .quiz-c-ai').click();p.wait_for_function("window.StudyHubMapAgentUI.isOpen()")
   chat=p.locator('.map-agent-msg.is-ai .map-agent-copy').first
