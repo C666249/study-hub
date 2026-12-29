@@ -22,7 +22,7 @@ https://c666249.github.io/study-hub/
 因此 GitHub Pages 部署完成后，题库、科目和页面更新会在 App 下次加载页面时
 生效。网页的 `localStorage` 保存在这个 application ID 自己的 Android 数据目录中。
 
-首页「导入题库」打开 Android 系统文件选择器。题库 JSON 保存到这个 WebView 的 IndexedDB。浏览器端和 App 端各自导入同一份文件。参见 [题库 JSON 规范](question-bank-import.md)。
+首页「导入题库」打开 Android 系统文件选择器。题库 JSON 保存到这个 WebView 的 IndexedDB。浏览器端和 App 端各自导入同一份文件。教材阅读器的 PDF 选择使用独立的 Android Storage Access Framework 路由（仅 application/pdf）；阅读器自行验证页数、导入并保存在本机 IndexedDB，不上传服务器，不申请全盘权限。参见 [题库 JSON 规范](question-bank-import.md)。
 
 App 使用沉浸式全屏：状态栏和导航栏默认隐藏；用户从屏幕边缘滑动时，系统栏会
 临时出现，随后由 Android 自动隐藏。
