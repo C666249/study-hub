@@ -14,9 +14,17 @@ def run():
  h.cdp('Page.addScriptToEvaluateOnNewDocument',{'source':"localStorage.setItem('studyhub_last_subject','刑事诉讼法学');"})
  h.cdp('Page.navigate',{'url':h.STATIC_ORIGIN+'?notesFloatQa=1'})
  h.wait(lambda:h.js("typeof currentView==='string'&&currentView==='home'&&currentSubject==='刑事诉讼法学'&&ALL_QUESTIONS.length>0"),'loaded',120)
- h.js("startPractice({searchIds:'cxlf-hw1-q09,cxlf-hw1-q10',startId:'cxlf-hw1-q09'})")
- h.wait(lambda:h.js("!!document.querySelector('#quiz-screen')"),'quiz')
  h.wait(h.physical_webview,'real Android WebView',60)
+ # Enter from a genuine tap, exactly as a student does. Chromium intentionally
+ # skips SPA history entries generated without a user activation on browser Back.
+ selector='button[data-float-qa-entry]'
+ h.js("""(()=>{const buttons=[...document.querySelectorAll('button[onclick*="startPractice"]')];const b=buttons.find(b=>b.textContent.trim()==='全部刷题'&&b.getClientRects().length);if(!b)throw Error('real practice button missing');b.dataset.floatQaEntry='';b.scrollIntoView({block:'center'});})()""")
+ time.sleep(.35)
+ h.physical_tap(selector)
+ h.wait(lambda:h.js("typeof currentView==='string'&&currentView==='quiz'&&!!document.querySelector('#quiz-screen')"),'quiz via real tap')
+ assert h.js("navigator.userActivation.hasBeenActive"),'browser must record user activation'
+ h.js("window.scrollTo(0,0)")
+ time.sleep(.2)
  h.js("""(async()=>{const q=questionList[currentQuestionIndex],source=StudyHubKnowledgeNotes.sourceFrom(q,{subject:currentSubject,chapterId:'test-chapter',chapterTitle:'测试知识点'}),draft={title:'Android 悬浮笔记',points:['**核心** 和 ==条件=='],pitfalls:[],bodyMarkdown:'复习内容'};await StudyHubKnowledgeNotes.save(StudyHubKnowledgeNotes.prepare(source,draft,[],'manual'));})()""")
  before=h.js("({view:currentView,route:routeId,q:questionList[currentQuestionIndex].id,ids:questionList.map(q=>q.id),answers:userAnswers,draft:currentMultipleSelections,loc:localStorage.getItem('studyhub_location_v1')})")
  # Source coordinates are CSS pixels, sent to the native WebView's CDP input.
@@ -33,7 +41,7 @@ def run():
  assert q['modal']=='notes-float' and abs(q['top']-100)<3 and abs(q['bottom']-100)<3 and q['w']<q['vw'],q
  h.shot('floating-note-android')
  h.adb('shell','input','keyevent','4')
- h.wait(lambda:h.js("!document.querySelector('.sh-note-floating-overlay')"),'system back closes only overlay')
+ h.wait(lambda:h.js("typeof currentView==='string'&&currentView==='quiz'&&history.state?.modal===null&&!document.querySelector('.sh-note-floating-overlay')"),'system back closes only overlay')
  after=h.js("({view:currentView,route:routeId,q:questionList[currentQuestionIndex].id,ids:questionList.map(q=>q.id),answers:userAnswers,draft:currentMultipleSelections,loc:localStorage.getItem('studyhub_location_v1')})")
  assert before==after,(before,after)
  h.shot('original-quiz-android')
