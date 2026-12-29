@@ -142,20 +142,21 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
  check(normalHeight>300,'fixture viewport too small');
  const vvDescriptor=Object.getOwnPropertyDescriptor(window,'visualViewport');
  const simulated={height:visible,offsetTop:offset,scale:1};
+ const viewportPaint=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
  Object.defineProperty(window,'visualViewport',{configurable:true,value:simulated});
- input.focus();window.dispatchEvent(new Event('resize'));
+ input.focus();window.dispatchEvent(new Event('resize'));await viewportPaint();
  check(host.classList.contains('agent-ime'),'visual viewport IME not detected');
  let panelBounds=panel.getBoundingClientRect();
  check(Math.abs(panelBounds.bottom-(offset+visible))<2&&panelBounds.top>=offset-2,'layout viewport browser: keyboard gap or clipping');
  // Simulate a resize-content host that already excludes the keyboard.
  simulated.offsetTop=0;host.style.height=visible+'px';host.style.bottom='auto';
- window.dispatchEvent(new Event('resize'));
+ window.dispatchEvent(new Event('resize'));await viewportPaint();
  panelBounds=panel.getBoundingClientRect();
  check(Math.abs(parseFloat(host.style.getPropertyValue('--agent-keyboard')))<1,'double keyboard compensation');
  check(Math.abs(panelBounds.bottom-host.getBoundingClientRect().bottom)<2&&panelBounds.top>=-2,'resized host: map leaked below composer');
  host.style.removeProperty('height');host.style.removeProperty('bottom');
  if(vvDescriptor)Object.defineProperty(window,'visualViewport',vvDescriptor);else delete window.visualViewport;
- input.blur();window.dispatchEvent(new Event('resize'));
+ input.blur();window.dispatchEvent(new Event('resize'));await viewportPaint();
  check(!host.classList.contains('agent-ime'),'keyboard dismissal did not restore normal geometry');
  // IME-open effort controls must not take composer focus or dismiss the popover.
  input.focus();input.value='保留输入草稿';input.setSelectionRange(2,2);
@@ -203,7 +204,7 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
  let previousTop=panel.getBoundingClientRect().top;
  window.studyHubAgentImeFrame('start',h*nativeRatio,false);
  for(const delta of [24,72,145,220]){
-  window.studyHubAgentImeFrame('progress',(h-delta)*nativeRatio,true);
+  window.studyHubAgentImeFrame('progress',(h-delta)*nativeRatio,true);await viewportPaint();
   const p=panel.getBoundingClientRect(),d=dock.getBoundingClientRect();
   const gap=parseFloat(host.style.getPropertyValue('--agent-dock-gap'));
   check(Math.abs(p.bottom-(h-delta))<2,'native frame did not own bottom '+delta);
@@ -211,7 +212,7 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
   check(Math.abs(d.height-delta)<2&&Math.abs(d.top-p.bottom)<2&&gap===0,'IME dock failed to bridge panel bottom');
   check(Math.abs(header.getBoundingClientRect().height-headH)<2,'header changed dimensions during IME motion');
  }
- window.studyHubAgentImeFrame('end',h*nativeRatio,false);
+ window.studyHubAgentImeFrame('end',h*nativeRatio,false);await viewportPaint();
  check(parseFloat(host.style.getPropertyValue('--agent-keyboard'))===0,'stale visual viewport overrode native closed keyboard');
  if(vvDescriptor)Object.defineProperty(window,'visualViewport',vvDescriptor);else delete window.visualViewport;
  }

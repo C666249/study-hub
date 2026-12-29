@@ -36,7 +36,7 @@ jobs:
           mkdir -p "$NOTE_EVIDENCE_DIR"
           node tools/validate-knowledge-notes.js
       - name: Verify existing Agent streaming, controls and IME models
-        if: github.ref_name == 'feature/ai-quote-polish'
+        if: github.ref_name == 'feature/ai-quote-polish' || github.ref_name == 'feature/ai-note-compose-mode'
         env:
           CHROME_BIN: google-chrome
         run: node tools/validate-agent-rich.js
