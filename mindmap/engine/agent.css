@@ -192,14 +192,17 @@ body.dark .map-agent-host{--agent-surface:#20283a;--agent-ink:#f1f4fc;--agent-su
 @media(prefers-reduced-motion:reduce){.agent-workspace-shade{transition:none}}
 
 /* Preserve the original quiz AI's indigo emphasis and visible paragraph hierarchy. */
-.map-agent-host{--agent-emphasis:#4338ca;--agent-highlight:#eee9ff;--agent-highlight-ink:#4338ca}
-body.dark .map-agent-host,.map-agent-host.agent-dark{--agent-emphasis:#c4b5fd;--agent-highlight:#433b65;--agent-highlight-ink:#e4dcff}
+/* Shared Markdown semantic colors: bold concept vs marked decision condition.
+   Scoped to rich text; controls, question annotations and source excerpts are unchanged. */
+.map-agent-host,.sh-note-rich{--agent-emphasis:#4338ca;--agent-highlight:#eee9ff;--agent-highlight-ink:#4338ca;--markdown-condition:#175a9b;--markdown-condition-fill:#e7f1ff}
+body.dark :is(.map-agent-host,.sh-note-rich),body.hub-dark :is(.map-agent-host,.sh-note-rich),.map-agent-host.agent-dark,.agent-dark .sh-note-rich{--agent-emphasis:#c4b5fd;--agent-highlight:#433b65;--agent-highlight-ink:#e4dcff;--markdown-condition:#afd7ff;--markdown-condition-fill:#263f5b}
 .map-agent-host .map-agent-msg.is-ai .map-agent-copy{font-size:14px;line-height:1.75;letter-spacing:.015em}
 .map-agent-host .map-agent-msg.is-ai .map-agent-copy p{margin:0 0 .72em}
 .map-agent-host .map-agent-msg.is-ai .map-agent-copy p:last-child{margin-bottom:0}
-.map-agent-host .map-agent-msg.is-ai .map-agent-copy strong{color:var(--agent-emphasis);font-weight:700}
+.map-agent-host .map-agent-msg.is-ai .map-agent-copy strong,.sh-note-rich strong{color:var(--agent-emphasis);font-weight:700}
 .map-agent-host .map-agent-msg.is-ai .map-agent-copy em{font-style:italic}
-.map-agent-host .map-agent-copy .agent-key-highlight,.agent-file-body .agent-key-highlight{color:var(--agent-highlight-ink);background:var(--agent-highlight);border-radius:4px;padding:1px 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.map-agent-host .map-agent-copy .agent-key-highlight,.agent-file-body .agent-key-highlight,.sh-note-rich .agent-key-highlight{color:var(--markdown-condition);background:var(--markdown-condition-fill);font-weight:700;border-radius:4px;padding:1px 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.map-agent-host .map-agent-msg.is-ai .map-agent-copy .agent-key-highlight strong,.sh-note-rich .agent-key-highlight strong{color:inherit}
 .map-agent-host .map-agent-copy h1,.map-agent-host .map-agent-copy h2,.map-agent-host .map-agent-copy h3,.map-agent-host .map-agent-copy h4{font-weight:700;margin:1.1em 0 .5em;line-height:1.4;color:var(--agent-emphasis)}
 .map-agent-host .map-agent-copy h1{font-size:1.35em}.map-agent-host .map-agent-copy h2{font-size:1.19em}.map-agent-host .map-agent-copy h3{font-size:1.08em}
 .map-agent-host .map-agent-copy ul,.map-agent-host .map-agent-copy ol{margin:.45em 0 .85em;padding-left:1.5em}

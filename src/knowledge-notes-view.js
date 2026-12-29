@@ -72,7 +72,7 @@ function richNote(node,text){
 }
 function markdownEditor(value){
  const textarea=fieldText('textarea',value,notes.MARKDOWN_MAX);
- textarea.dataset.noteMarkdown='true';textarea.placeholder='## 小标题、**加粗**、==高亮==，也可以粘贴 Markdown 表格';
+ textarea.dataset.noteMarkdown='true';textarea.placeholder='## 小标题、**核心概念**（紫色）、==判断条件==（蓝色）、Markdown 表格';
  const group=el('details','sh-note-format-editor'),preview=el('details','sh-note-format-preview');
  group.open=!!value;
  const rendered=el('div','sh-note-rich');

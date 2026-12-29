@@ -182,7 +182,7 @@ body.hub-dark :is(.sh-notebook,.sh-note-preview,.sh-note-scrim),.agent-dark .sh-
 .sh-note-rich :is(p,pre,blockquote){margin:4px 0 7px}
 .sh-note-rich pre{overflow:auto;white-space:pre;max-width:100%}
 .sh-note-rich ul,.sh-note-rich ol,.sh-note-rich-items{margin:5px 0;padding-inline-start:1.22em}
-.sh-note-rich mark{color:var(--note-ink);font-weight:700;background:color-mix(in srgb,var(--note-button) 17%,var(--note-paper));border-radius:3px;padding:0 .15em}
+/* Bold and ==highlight== use the shared agent Markdown semantic palette. */
 .sh-note-rich a{color:var(--note-blue);text-decoration:underline}
 .sh-note-rich .agent-rich-table-scroll{margin-block:8px;overflow-x:auto;max-width:100%;overscroll-behavior-x:contain;touch-action:pan-x pan-y;border:1px solid var(--note-line);border-radius:12px}
 .sh-note-rich .agent-rich-table{font-size:13px}

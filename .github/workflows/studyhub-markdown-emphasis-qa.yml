@@ -1,0 +1,27 @@
+name: Study Hub Markdown semantic colors QA
+on:
+  push:
+    branches: ['fix/markdown-emphasis']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: |
+          node --test tests/knowledge-notes.test.js
+          node tools/validate-stable-pages.js
+          node tools/validate-map-agent.js
+          python -m pip install playwright
+          if ! fc-list :lang=zh | grep -q .; then sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk; fi
+          curl -L --retry 3 --fail --max-time 60 https://cdn.tailwindcss.com -o /tmp/tailwind.js
+      - run: python tools/validate-markdown-emphasis-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/md-emphasis
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: markdown-emphasis, path: /tmp/md-emphasis}
