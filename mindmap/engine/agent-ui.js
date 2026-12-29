@@ -833,7 +833,7 @@ function historyAxis(e){
 }
 panel.addEventListener('pointermove',historyAxis,{passive:true});
 panel.addEventListener('pointercancel',e=>{if(historyGesture?.id===e.pointerId)cancelHistoryGesture()},{passive:true});
-panel.addEventListener('lostpointercapture',e=>{if(historyGesture?.id===e.pointerId)cancelHistoryGesture()},{passive:true});
+panel.addEventListener('lostpointercapture',e=>{if(e.target===panel&&historyGesture?.id===e.pointerId)cancelHistoryGesture()},{passive:true});
 panel.addEventListener('pointerup',e=>{
  const g=historyAxis(e);if(historyGesture?.id===e.pointerId)historyGesture=null;
  if(!g||g.axis!=='x')return;
