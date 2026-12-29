@@ -1,7 +1,7 @@
 name: Study Hub Android physical quote QA
 on:
   push:
-    branches: ['fix/studyhub-integrated-quote-notes', 'fix/studyhub-webview-quote']
+    branches: ['fix/studyhub-integrated-quote-notes', 'fix/studyhub-webview-quote', 'fix/studyhub-live-reply-selection']
 permissions:
   contents: read
 jobs:
