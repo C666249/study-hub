@@ -38,7 +38,7 @@ import android.animation.ArgbEvaluator
 
 class MainActivity : Activity() {
     private val update by lazy { StudyHubUpdate(this) { chromeDark } }
-    private enum class PickerKind { PHOTO, DOCUMENT }
+    private enum class PickerKind { PHOTO, DOCUMENT, PDF }
     private data class PendingPicker(val callback: ValueCallback<Array<Uri>>, val kind: PickerKind, val page: Uri)
     private var pendingPicker: PendingPicker? = null
     private val artifactBusy = java.util.concurrent.atomic.AtomicBoolean(false)
@@ -595,6 +595,16 @@ class MainActivity : Activity() {
             webView.url?.let { url -> pickerPage(url) } == pending.page }
         if (uri == null || pending.kind == PickerKind.DOCUMENT) {
             finishPicker(uri)
+        } else if (pending.kind == PickerKind.PDF) {
+            // The system picker filters application/pdf; the reader validates
+            // the actual PDF and page count. Do not copy or read a large
+            // textbook on the Android UI thread.
+            val type = runCatching { contentResolver.getType(uri)?.lowercase(java.util.Locale.ROOT) }.getOrNull()
+            if (type == "application/pdf") finishPicker(uri)
+            else {
+                finishPicker(null)
+                pickerNotice("请选择 PDF 教材")
+            }
         } else {
             val type = runCatching { contentResolver.getType(uri)?.lowercase(java.util.Locale.ROOT) }.getOrNull()
             if (type !in PHOTO_TYPES) {
@@ -612,6 +622,7 @@ class MainActivity : Activity() {
         if (types.isEmpty()) return null
         return when {
             types.all { it in PHOTO_TYPES || it == "image/*" } -> PickerKind.PHOTO
+            types.all { it in PDF_ACCEPT_TYPES } -> PickerKind.PDF
             types.all { it in DOCUMENT_ACCEPT_TYPES } -> PickerKind.DOCUMENT
             else -> null
         }
@@ -627,6 +638,9 @@ class MainActivity : Activity() {
             // Keep this an image-only gallery route; never fall back to the file manager for photos.
             return start(Intent(Intent.ACTION_PICK).setDataAndType(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, "image/*"))
         }
+        if (kind == PickerKind.PDF) return start(Intent(Intent.ACTION_OPEN_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE).setType("application/pdf")
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
         return start(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
             .putExtra(Intent.EXTRA_MIME_TYPES, DOCUMENT_PROVIDER_TYPES))
     }
@@ -756,6 +770,7 @@ class MainActivity : Activity() {
     companion object {
         private const val WEB_PICKER_REQUEST = 302
         private val PHOTO_TYPES = setOf("image/jpeg", "image/png", "image/webp")
+        private val PDF_ACCEPT_TYPES = setOf(".pdf", "application/pdf")
         private val DOCUMENT_ACCEPT_TYPES = setOf(".txt", ".md", ".csv", ".json", "text/plain", "text/markdown", "text/csv", "application/json")
         private val DOCUMENT_PROVIDER_TYPES = arrayOf("application/json", "text/plain", "text/markdown", "text/csv", "application/octet-stream")
         private const val AGENT_ARTIFACT_REQUEST = 303

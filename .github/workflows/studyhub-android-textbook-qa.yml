@@ -1,0 +1,51 @@
+name: Study Hub Android textbook picker QA
+on:
+  push:
+    branches: ['fix/android-textbook-pdf']
+permissions:
+  contents: read
+jobs:
+  physical:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: |
+          node --test tests/core.test.js tests/question-bank.test.js tests/android-contract.test.js tests/android-update-contract.test.js
+          node tools/validate-stable-pages.js
+          python -m pip install websocket-client reportlab
+          mkdir -p android-ime-deps/reader/v0.11
+          curl -L --fail --retry 3 https://cdn.tailwindcss.com -o android-ime-deps/tailwind.js
+          curl -L --fail --retry 3 https://cdn.jsdelivr.net/npm/marked/marked.min.js -o android-ime-deps/marked.js
+          curl -L --fail --retry 3 https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js -o android-ime-deps/mermaid.js
+          base=https://raw.githubusercontent.com/C666249/pages/2f1fde96a0585bf92790a2e7d1c8df08b1716aae/criminal-reader
+          for file in index.html v0.11/page-curl.js v0.11/turn-physics.js; do
+            curl -L --fail --retry 3 "$base/$file" -o "android-ime-deps/reader/$file"
+          done
+          for file in pdf.min.mjs pdf.worker.min.mjs; do
+            curl -L --fail --retry 3 "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/$file" -o "android-ime-deps/reader/$file"
+          done
+          cd android
+          bash gradlew :app:assembleDebug :app:testDebugUnitTest
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+            python tools/validate-android-textbook-picker.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: android-textbook-qa, path: android-textbook-qa}

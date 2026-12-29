@@ -292,14 +292,15 @@ def run():
     wait(lambda:js("document.querySelector('.agent-text-selection-layer').hidden"),'fresh live physical copy')
     print('PASS physical Android WebView touch long press, cross-paragraph drag, quote and copy, emoji boundary and IME',flush=True)
 
-try:
-    run()
-except Exception as exc:
+if __name__ == "__main__":
     try:
-        shot('failure')
-        print('diagnostic',js("(()=>({url:location.href,selection:document.querySelector('.agent-text-selection-layer')?.hidden,geometry:document.querySelector('.agent-text-selection-layer')?.dataset.geometry,toolbar:document.querySelector('.agent-selection-toolbar')?.hidden,quote:document.querySelector('.agent-quote-row')?.hidden,answer:document.querySelector('.map-agent-msg.is-ai > .map-agent-copy')?.textContent}))()"),flush=True)
-    except Exception:pass
-    raise
-finally:
-    (OUTPUT/'resources.json').write_text(json.dumps(EVENTS,indent=2,ensure_ascii=False))
-    if ws:ws.close()
+        run()
+    except Exception as exc:
+        try:
+            shot('failure')
+            print('diagnostic',js("(()=>({url:location.href,selection:document.querySelector('.agent-text-selection-layer')?.hidden,geometry:document.querySelector('.agent-text-selection-layer')?.dataset.geometry,toolbar:document.querySelector('.agent-selection-toolbar')?.hidden,quote:document.querySelector('.agent-quote-row')?.hidden,answer:document.querySelector('.map-agent-msg.is-ai > .map-agent-copy')?.textContent}))()"),flush=True)
+        except Exception:pass
+        raise
+    finally:
+        (OUTPUT/'resources.json').write_text(json.dumps(EVENTS,indent=2,ensure_ascii=False))
+        if ws:ws.close()

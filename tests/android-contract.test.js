@@ -158,7 +158,7 @@ test('Agent native IME root owns viewport geometry and consumes child IME insets
 test('system photo picker is isolated from user-selected text documents', () => {
   const activity = read('app/src/main/java/io/github/c666249/studyhub/MainActivity.kt');
   const picker = activity.slice(activity.indexOf('private fun launchPicker'),activity.indexOf('private fun finishPicker'));
-  const [photo,document] = picker.split('return start(Intent(Intent.ACTION_OPEN_DOCUMENT)');
+  const [photo,document] = picker.split('if (kind == PickerKind.PDF)');
   assert.ok(document, 'the document route must use Android Storage Access Framework');
   assert.match(photo,/MediaStore\.ACTION_PICK_IMAGES\)\.setType\("image\/\*"\)/);
   assert.match(photo,/Intent\.ACTION_PICK\)\.setDataAndType\(MediaStore\.Images\.Media\.EXTERNAL_CONTENT_URI, "image\/\*"\)/);
@@ -169,4 +169,16 @@ test('system photo picker is isolated from user-selected text documents', () => 
   assert.match(activity,/pickerPage\(url\) \} == pending\.page/);
   assert.match(activity,/if \(type !in PHOTO_TYPES\)/);
   assert.doesNotMatch(read('app/src/main/AndroidManifest.xml'),/READ_MEDIA_(?:IMAGES|VISUAL_USER_SELECTED)|READ_EXTERNAL_STORAGE/);
+});
+
+test('textbook PDF selection is a distinct SAF route with no storage permission or file copies', () => {
+  const activity=read('app/src/main/java/io/github/c666249/studyhub/MainActivity.kt');
+  assert.match(activity,/PDF_ACCEPT_TYPES = setOf\("\.pdf", "application\/pdf"\)/);
+  assert.match(activity,/types\.all \{ it in PDF_ACCEPT_TYPES \} -> PickerKind\.PDF/);
+  assert.match(activity,/if \(kind == PickerKind\.PDF\) return start\(Intent\(Intent\.ACTION_OPEN_DOCUMENT\)\s*\.addCategory\(Intent\.CATEGORY_OPENABLE\)\.setType\("application\/pdf"\)/);
+  assert.match(activity,/pending\.kind == PickerKind\.PDF/);
+  assert.match(activity,/if \(type == "application\/pdf"\) finishPicker\(uri\)/);
+  assert.match(activity,/params\.mode != FileChooserParams\.MODE_OPEN/);
+  assert.match(activity,/allowFileAccess = false/);
+  assert.match(activity,/allowContentAccess = true/);
 });
