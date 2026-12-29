@@ -35,6 +35,9 @@ with sync_playwright() as pw:
   firstmsg.scroll_into_view_if_needed();p1=firstmsg.locator('p').nth(1);p2=firstmsg.locator('p').nth(2)
   p1.scroll_into_view_if_needed()
   cdp=context.new_cdp_session(page)
+  if width==390:
+   cdp.send('Emulation.setEmulatedMedia',{'features':[{'name':'display-mode','value':'standalone'}]})
+   print('standalone media query:',page.evaluate("matchMedia('(display-mode: standalone)').matches"),flush=True)
   def composer():
    return page.evaluate("""()=>{const c=document.querySelector('.agent-composer-capsule'),i=c.querySelector('textarea'),p=c.querySelector('.agent-composer-plus'),e=c.querySelector('.agent-effort-trigger'),b=c.querySelector('.map-agent-send'),rect=x=>{const r=x.getBoundingClientRect();return{l:r.left,r:r.right,t:r.top,b:r.bottom,w:r.width,h:r.height}};return {capsule:rect(c),input:rect(i),plus:rect(p),effort:rect(e),send:rect(b),expanded:c.classList.contains('is-expanded'),line:parseFloat(getComputedStyle(i).lineHeight),pad:parseFloat(getComputedStyle(i).paddingTop)+parseFloat(getComputedStyle(i).paddingBottom),scroll:i.scrollHeight,client:i.clientHeight,focus:document.activeElement===i}}""")
   composer_input=page.locator('.map-agent-input');composer_input.tap();composer_input.fill('测试')
@@ -145,6 +148,17 @@ with sync_playwright() as pw:
    raise
   notes=page.evaluate("window.StudyHubKnowledgeNotes.list()");assert notes[0]['source']['questionId']==cid and notes[0]['source']['subject']=='刑事诉讼法学' and notes[0]['followUps'][0]['answer']==selected
   assert page.evaluate("currentSubject")=='管理学'
+  # Newly completed live answer (trace is prepended) must be selectable without session restoration.
+  live=page.locator('.map-agent-msg.is-ai > .map-agent-copy').last.locator('p').first
+  live.scroll_into_view_if_needed();page.wait_for_timeout(400)
+  print('LIVE_REPLY_SELECTION',page.locator('.map-agent-msg.is-ai').last.evaluate("e=>[...e.children].map(c=>c.className)"),flush=True)
+  hold(live)
+  toolbar.get_by_role('button',name='引用',exact=True).click();quote.wait_for(state='visible')
+  assert quote.locator('p').text_content() in live.text_content()
+  quote.get_by_role('button',name='取消引用').click();quote.wait_for(state='hidden')
+  # Second consecutive interaction must work without changing conversations.
+  hold(live);toolbar.get_by_role('button',name='复制选中文字').click();page.wait_for_timeout(200)
+  assert page.evaluate('navigator.clipboard.readText()') in live.text_content()
   # Drag handle to lower edge and keep it there; our custom drag scrolls the real transcript.
   long_msg=page.locator('.map-agent-msg.is-ai > .map-agent-copy').nth(2)
   long_p=long_msg.locator('p').nth(0);long_p.scroll_into_view_if_needed();hold(long_p)
