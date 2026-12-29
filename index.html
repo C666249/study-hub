@@ -1023,6 +1023,49 @@ html.quiz-textbook-open{overflow:hidden;overscroll-behavior:none}
 #ai-settings-sheet a,#ai-settings-sheet .ai-settings-status{color:var(--config-blue)}
 #ai-settings-sheet .ai-choice-option.is-selected,#ai-settings-sheet [data-save]{background:var(--config-solid);color:white}
 .quiz-c-ai svg text{font:700 16px/1 system-ui;letter-spacing:0;transform-box:fill-box;transform-origin:center;transform:skewX(-13deg)}
+/* FMV lifecycle receipt: only the glyph inside the permanent 43×36 SVG moves. */
+.quiz-c-ai .quiz-ai-dots,.quiz-c-ai .quiz-ai-shine{opacity:0;pointer-events:none}
+.quiz-c-ai .quiz-ai-dot{fill:currentColor;stroke:none;transform-box:fill-box;transform-origin:center}
+.quiz-c-ai[data-ai-state="thinking"] .quiz-ai-letter{opacity:0}
+.quiz-c-ai[data-ai-state="thinking"] .quiz-ai-dots{opacity:1}
+.quiz-c-ai[data-ai-state="thinking"] .quiz-ai-dot{
+    animation:quizAiBreath 1200ms ease-in-out infinite;
+    animation-delay:calc(var(--quiz-ai-phase,0ms) + var(--dot-lag));
+}
+@keyframes quizAiBreath{0%,100%{opacity:.24}35%{opacity:1}69%{opacity:.24}}
+.quiz-c-ai[data-ai-state="finishing"] .quiz-ai-dots{opacity:1}
+.quiz-c-ai[data-ai-state="finishing"] .quiz-ai-dot{
+    animation:quizAiGather 760ms cubic-bezier(.25,.7,.22,1) both;
+    animation-delay:var(--quiz-ai-phase,0ms)
+}
+@keyframes quizAiGather{
+    0%{transform:translateX(0) scale(1);opacity:var(--dot-start,.7)}
+    24%{transform:translateX(calc(var(--dot-to) * .90)) scale(.87);opacity:.95}
+    37%{transform:translateX(var(--dot-to)) scale(.55);opacity:.75}
+    48%,100%{transform:translateX(var(--dot-to)) scale(.08);opacity:0}
+}
+.quiz-c-ai[data-ai-state="finishing"] .quiz-ai-letter{
+    animation:quizAiReturn 760ms cubic-bezier(.2,.75,.25,1) both;
+    animation-delay:var(--quiz-ai-phase,0ms)
+}
+@keyframes quizAiReturn{0%,35%{opacity:0;transform:skewX(-13deg) scale(.7)}62%,100%{opacity:1;transform:skewX(-13deg) scale(1)}}
+.quiz-c-ai[data-ai-state="finishing"] .quiz-ai-shine{
+    animation:quizAiShineOpacity 760ms linear both;animation-delay:var(--quiz-ai-phase,0ms)
+}
+.quiz-c-ai[data-ai-state="finishing"] .quiz-ai-shine-strip{
+    animation:quizAiShineTravel 760ms ease-out both;animation-delay:var(--quiz-ai-phase,0ms)
+}
+@keyframes quizAiShineOpacity{0%,54%,100%{opacity:0}63%,83%{opacity:.95}}
+@keyframes quizAiShineTravel{0%,54%{transform:translateX(-13px)}91%,100%{transform:translateX(24px)}}
+.quiz-c-ai .quiz-ai-shine text{fill:white;stroke:none}
+.quiz-c-ai .quiz-ai-letter[data-quiz-hero-hidden]~.quiz-ai-dots,
+.quiz-c-ai .quiz-ai-letter[data-quiz-hero-hidden]~.quiz-ai-shine{visibility:hidden}
+@media(prefers-reduced-motion:reduce){
+    .quiz-c-ai[data-ai-state="thinking"] .quiz-ai-dot{animation:none;opacity:.85}
+    .quiz-c-ai[data-ai-state="finishing"] .quiz-ai-dot,.quiz-c-ai[data-ai-state="finishing"] .quiz-ai-shine{animation:none;opacity:0}
+    .quiz-c-ai[data-ai-state="finishing"] .quiz-ai-letter{animation:none;opacity:1;transform:skewX(-13deg)}
+}
+
 [data-quiz-hero-hidden]{visibility:hidden!important}
 .map-agent-head .quiz-ai-title-mark{display:inline-block;line-height:1;font-family:system-ui;font-weight:700}
 .quiz-ai-hero-glyph{position:fixed;display:grid;place-items:center;z-index:2147480000;pointer-events:none;line-height:1;white-space:nowrap;transform-origin:0 0;will-change:transform}
@@ -4487,7 +4530,38 @@ function renderQuizLawSource(q){
     return '<details class="quiz-c-source"><summary>'+icon+escapeContentHtml(entry.title)+'</summary><blockquote>'+escapeContentHtml(a)+'<mark>'+escapeContentHtml(entry.keyword)+'</mark>'+escapeContentHtml(b)+'</blockquote><a target="_blank" rel="noopener noreferrer" href="'+escapeContentHtml(entry.url+'#:~:text='+encodeURIComponent(entry.keyword))+'">打开国家政务服务平台原文</a></details>';
 }
 const quizChevron=(right)=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(right?'m10 5 7 7-7 7':'m14 5-7 7 7 7')+'"/></svg>';
-const quizAiBubble='<svg viewBox="0 0 44 37" aria-hidden="true"><path d="M9 4.5h26c3 0 5.5 2.6 5.5 5.5v13c0 3-2.5 5.5-5.5 5.5H21L14.5 33v-4.5H9A5.5 5.5 0 0 1 3.5 23V10c0-3 2.5-5.5 5.5-5.5Z"/><text text-anchor="middle" x="21.6" y="22">AI</text></svg>';
+const quizAiBubble='<svg viewBox="0 0 44 37" aria-hidden="true"><path d="M9 4.5h26c3 0 5.5 2.6 5.5 5.5v13c0 3-2.5 5.5-5.5 5.5H21L14.5 33v-4.5H9A5.5 5.5 0 0 1 3.5 23V10c0-3 2.5-5.5 5.5-5.5Z"/><text class="quiz-ai-letter" text-anchor="middle" x="21.6" y="22">AI</text><g class="quiz-ai-dots"><circle class="quiz-ai-dot" cx="13.6" cy="16.5" r="2.2" style="--dot-lag:0ms;--dot-to:8px"/><circle class="quiz-ai-dot" cx="21.6" cy="16.5" r="2.2" style="--dot-lag:180ms;--dot-to:0px"/><circle class="quiz-ai-dot" cx="29.6" cy="16.5" r="2.2" style="--dot-lag:360ms;--dot-to:-8px"/></g><defs><linearGradient id="quiz-ai-shine-gradient"><stop offset="0" stop-color="black"/><stop offset=".5" stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient><mask id="quiz-ai-shine-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="44" height="37"><rect class="quiz-ai-shine-strip" x="10" y="3" width="11" height="27" fill="url(#quiz-ai-shine-gradient)" stroke="none"/></mask></defs><g class="quiz-ai-shine" mask="url(#quiz-ai-shine-mask)"><text text-anchor="middle" x="21.6" y="22">AI</text></g></svg>';
+// A single live-run identity, independent of question DOM and chat visibility.
+// No persisted state, render(), question transitions, audio or network work.
+const QUIZ_AI_RECEIPT_MS=760;
+let quizAiStatus={kind:'idle',id:null,since:0,opacity:[]},quizAiStatusTimer=0;
+function quizAiStatusLabel(kind){return kind==='thinking'?'AI 答疑 · 正在思考':kind==='finishing'?'AI 答疑 · 已完成':'AI 答疑';}
+function quizAiStatusPhase(){return -Math.max(0,Math.round(performance.now()-quizAiStatus.since));}
+function quizAiStatusAttributes(){
+    const {kind}=quizAiStatus,label=quizAiStatusLabel(kind);
+    return 'data-ai-state="'+kind+'" style="--quiz-ai-phase:'+quizAiStatusPhase()+'ms" title="'+label+'" aria-label="'+label+'"';
+}
+function syncQuizAiStatus(){
+    const button=document.querySelector('#quiz-c-dock .quiz-c-ai');if(!button)return;
+    const {kind,opacity}=quizAiStatus,label=quizAiStatusLabel(kind);
+    button.style.setProperty('--quiz-ai-phase',quizAiStatusPhase()+'ms');
+    button.querySelectorAll('.quiz-ai-dot').forEach((dot,i)=>dot.style.setProperty('--dot-start',String(opacity[i]??.7)));
+    button.dataset.aiState=kind;button.setAttribute('aria-label',label);button.title=label;
+}
+window.StudyHubQuizAiStatus=Object.freeze({
+    start(id){
+        clearTimeout(quizAiStatusTimer);
+        quizAiStatus={kind:'thinking',id,since:performance.now(),opacity:[]};syncQuizAiStatus();
+    },
+    finish(id,success){
+        if(quizAiStatus.id!==id||quizAiStatus.kind!=='thinking')return;
+        clearTimeout(quizAiStatusTimer);
+        const opacity=[...document.querySelectorAll('#quiz-c-dock .quiz-ai-dot')].map(dot=>Number(getComputedStyle(dot).opacity));
+        if(!success||hubMotionReduced.matches){quizAiStatus={kind:'idle',id:null,since:0,opacity:[]};syncQuizAiStatus();return;}
+        const receipt=quizAiStatus={kind:'finishing',id,since:performance.now(),opacity};syncQuizAiStatus();
+        quizAiStatusTimer=setTimeout(()=>{if(quizAiStatus!==receipt)return;quizAiStatus={kind:'idle',id:null,since:0,opacity:[]};syncQuizAiStatus();},QUIZ_AI_RECEIPT_MS);
+    }
+});
 function renderStudyDetail(detail){
     return '<div class="study-detail">'+String(detail).split(/\r?\n+/).filter(Boolean).map(line=>'<p>'+studyExplanationLine(line)+'</p>').join('')+'</div>';
 }
@@ -5073,7 +5147,7 @@ function renderQuiz() {
             <div id="quiz-c-dock" class="max-w-md mx-auto px-4">
                 <button id="quiz-annotation-eye" class="quiz-annotation-eye" type="button" onclick="toggleQuizAnnotations()" aria-pressed="${quizAnnotationsVisible}" aria-label="${quizAnnotationsVisible?'隐藏选项标注':'显示选项标注'}" ${annotationAvailable?'':'hidden'}>${quizAnnotationEyeIcon}</button>
                 <button onclick="prevQuestion()" id="quiz-prev-button" ${currentQuestionIndex===0?'disabled':''}>${quizChevron(false)}上一题</button>
-                <button onclick="toggleAiChat(this)" class="quiz-c-ai" title="AI 答疑" aria-label="AI 答疑">${quizAiBubble}</button>
+                <button onclick="toggleAiChat(this)" class="quiz-c-ai" ${quizAiStatusAttributes()}>${quizAiBubble}</button>
                 <button onclick="${currentQuestionIndex>=total-1?'showResult()':'nextQuestion()'}" id="quiz-next-button">${currentQuestionIndex>=total-1?'查看结果':'下一题'}${quizChevron(true)}</button>
             </div>
         </div>
@@ -5755,7 +5829,7 @@ function render(options={}) {
     else if (currentView === 'knowledge') app.innerHTML = renderKnowledge();
     else if (currentView === 'mine') app.innerHTML = renderMine();
     else if (currentView === 'notes') {if(!app.querySelector('.sh-notebook'))window.StudyHubKnowledgeNotesView.mount(app,{back:goBack,destinations:knowledgeNoteDestinations(),openSource:revisitNotebookQuestion,openLayer:openNoteOverlay,closeLayer:closeNoteOverlay,focusId:agentNoteTargets.get(routeId)?.noteId||null,fromAgent:agentNoteTargets.has(routeId)});}
-    else if (currentView === 'quiz') {app.innerHTML = renderQuiz();refreshQuizAnnotationLayout(options.quizInkMode||'restore');scheduleStudyMedia(questionList,currentQuestionIndex);}
+    else if (currentView === 'quiz') {app.innerHTML = renderQuiz();syncQuizAiStatus();refreshQuizAnnotationLayout(options.quizInkMode||'restore');scheduleStudyMedia(questionList,currentQuestionIndex);}
     else if (currentView === 'result') app.innerHTML = renderResult();
     persistStudyLocation();
     finishThemeChoiceDrawer();

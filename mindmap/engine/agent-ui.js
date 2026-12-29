@@ -1314,6 +1314,7 @@ function finishQuizHero(record){
  record.to.removeAttribute('data-quiz-hero-hidden');
  record.glyph.remove();
  delete host.dataset.quizHero;
+ if(record.dockReceipt){window.StudyHubQuizAiStatus?.finish(record.dockReceipt,!opened);record.dockReceipt=null;}
 }
 function runQuizHero(from,initial,closing=false){
  const to=title.querySelector('.quiz-ai-title-mark');
@@ -1464,7 +1465,7 @@ async function submit(question,useAttachment=true,explicitNote=false){
  const user=appendMessage(question,true,turn.context);if(forceNote)user.prepend(el('small','agent-context-label','整理笔记'));if(attachment)user.prepend(el('small','agent-context-label','本轮附件 · '+attachment.name));if(turn.context?.label)user.prepend(el('small','agent-context-label',turn.context.label));showTurnQuote(user,turn);const reply=appendMessage('',false),copy=reply.firstChild;
  const names={search_nodes:'检索知识点',read_nodes:'读取节点正文',compare_nodes:'比较分支',chapter_outline:'读取章节结构',focus_node:'验证定位目标'};
  const owner=Object.freeze({sessionId:session.id,turnId:turn.id,scene:Object.freeze({...sceneMeta()}),tools,mode:turnMode,config:cfg,history:Object.freeze(history.map(x=>Object.freeze({...x})))});
- const run={owner,controller,turn,user,reply,copy,trace:null};activeRun=run;
+ const run={owner,controller,turn,user,reply,copy,trace:null};activeRun=run;window.StudyHubQuizAiStatus?.start(owner.turnId);
  const visible=()=>ownsRun(run)&&reply.isConnected;
  const trace=traceUI.createTrace('map-'+seq,()=>{if(visible())scroll()});run.trace=trace;activeTrace=trace;reply.prepend(trace.node);trace.dispatch({type:'start'});
  paintMode();syncComposer();
@@ -1519,7 +1520,7 @@ async function submit(question,useAttachment=true,explicitNote=false){
 
 }
 function retireTurn(run){
- if(activeRun!==run)return;activeRun=null;busy=false;paintMode();syncComposer();activeTrace=null;provider.disabled=false;settings.disabled=false;historyButton.disabled=false;controller=null;retireHistoryIndicator(run,run.historySuccess===true&&run.turn.state==='done'&&!run.controller.signal.aborted);
+ if(activeRun!==run)return;activeRun=null;busy=false;paintMode();syncComposer();activeTrace=null;provider.disabled=false;settings.disabled=false;historyButton.disabled=false;controller=null;const success=run.historySuccess===true&&run.turn.state==='done'&&!run.controller.signal.aborted;retireHistoryIndicator(run,success);if(success&&!opened&&quizHero)quizHero.dockReceipt=run.owner.turnId;else window.StudyHubQuizAiStatus?.finish(run.owner.turnId,success&&!opened);
  if(pendingContext){const {next,nextTools,replace}=pendingContext;pendingContext=null;offerContext(next,nextTools,replace)}
 }
 function offerContext(next,nextTools,replace=false){
@@ -1589,7 +1590,7 @@ if(window.StudyHubAiControls)window.StudyHubAiControls.bindProvider(provider,{ta
 function closeLayer(fromRoute=false){if(!opened)return false;if(photoSheet)closePhotoSheet(fromRoute);else if(readerSheet)closeReader();else if(historySheet)hideHistory(fromRoute);else if(settingsSheet)dismissSettings();else if(effortOpen)closeEffort();else if(shortcutsOpen)toggleShortcuts(false);else hide(fromRoute);return true}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened){e.preventDefault();e.stopImmediatePropagation();if(selectionUI?.hasSelection())selectionUI.clear();else closeLayer()}},true);
 window.addEventListener('resize',scheduleViewport,{passive:true});window.visualViewport?.addEventListener('resize',scheduleViewport,{passive:true});window.visualViewport?.addEventListener('scroll',scheduleViewport,{passive:true});
-window.addEventListener('storage',refresh);window.addEventListener('pagehide',()=>{closePhotoSheet(true,true);clearAttachment();clearQuote();retireNoteDraft();if(activeRun){activeRun.turn.state='cancelled';activeRun.turn.failureMessage='已停止生成';persistOwnedRun(activeRun);activeRun.controller.abort();activeRun.trace?.dispose();activeRun=null;}generation++;busy=false;paintMode();syncComposer();provider.disabled=false;settings.disabled=false;historyButton.disabled=false});refresh();viewport();restoreSession();host.dataset.agentReady='true';
+window.addEventListener('storage',refresh);window.addEventListener('pagehide',()=>{closePhotoSheet(true,true);clearAttachment();clearQuote();retireNoteDraft();if(activeRun){activeRun.turn.state='cancelled';activeRun.turn.failureMessage='已停止生成';persistOwnedRun(activeRun);activeRun.controller.abort();activeRun.trace?.dispose();window.StudyHubQuizAiStatus?.finish(activeRun.owner.turnId,false);activeRun=null;}generation++;busy=false;paintMode();syncComposer();provider.disabled=false;settings.disabled=false;historyButton.disabled=false});refresh();viewport();restoreSession();host.dataset.agentReady='true';
 function closeOwnedLayer(kind){if(kind==='photos')closePhotoSheet(true);else if(kind==='reader')closeReader();else if(kind==='settings')dismissSettings();else if(kind==='history')hideHistory()}
 window.StudyHubMapAgentUI=Object.freeze({isOpen:()=>opened,close:closeLayer,hide:()=>hide(true),show,setContext,offerContext,closeOwnedLayer,captureJumpState,restoreJumpState,isBusy:()=>busy});
 })();

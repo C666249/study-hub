@@ -1,0 +1,38 @@
+name: Study Hub AI dock local status QA
+on:
+  push:
+    branches: ['fix/quiz-ai-dock-status']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Stable source and request ownership
+        run: |
+          node tools/validate-stable-pages.js
+          node tools/validate-map-agent.js
+          node tools/validate-random-round.js
+          node tools/validate-agent-rich.js
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare browser fixtures
+        run: |
+          python -m pip install playwright
+          if ! fc-list :lang=zh | grep -q .; then sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk || true; fi
+          curl -L --retry 3 --fail --max-time 40 https://cdn.tailwindcss.com -o /tmp/tailwind.js
+      - name: Real touch navigation, background stream/glyph-only transition
+        run: python tools/validate-ai-dock-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/dock-status-qa
+      - name: Existing full agent session regression
+        run: python tools/validate-busy-browsing-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/dock-status-qa
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studyhub-quiz-ai-dock
+          path: /tmp/dock-status-qa
