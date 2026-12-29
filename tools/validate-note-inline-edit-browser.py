@@ -88,9 +88,11 @@ with sync_playwright() as pw:
   # Stale snapshot refuses update; provenance is immutable.
   assert p.evaluate("async ({old,draft})=>{try{await StudyHubKnowledgeNotes.update(old,draft);return false}catch(e){return /其他页面/.test(e.message)}}", {'old':data[0],'draft':data[0]['draft']})
   assert p.evaluate("StudyHubKnowledgeNotes.list()")==after
-  p.reload(wait_until='domcontentloaded');p.wait_for_function("currentView==='home' && ALL_QUESTIONS.length>0")
-  p.locator('#hub-mine').click();p.evaluate("openKnowledgeNotes()")
-  record=p.locator('.sh-note-record').first;record.wait_for();record.locator(':scope > summary').click()
+  p.reload(wait_until='domcontentloaded');p.wait_for_function("typeof currentView==='string' && (currentView==='notes' || ALL_QUESTIONS.length>0)")
+  if p.evaluate('currentView')!='notes':
+   p.locator('#hub-mine').click();p.evaluate("openKnowledgeNotes()")
+  record=p.locator('.sh-note-record').first;record.wait_for()
+  if not record.evaluate('(e)=>e.open'):record.locator(':scope > summary').click()
   assert record.locator('.sh-note-rich').first.locator('mark').first.text_content()=='条件'
   assert p.evaluate("StudyHubKnowledgeNotes.list()")==after
   record.get_by_role('button',name='回到原题').click();p.wait_for_function("currentView==='quiz'")
