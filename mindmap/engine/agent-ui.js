@@ -131,7 +131,7 @@ quoteEdit.onclick=()=>{
  const anim=flight.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:'translate('+(to.left-from.left+5)+'px,'+(to.top-from.top+6)+'px) scale('+Math.min(1.15,(to.width-10)/Math.max(1,from.width))+',1)',opacity:1,offset:.65},{transform:'translate('+(to.left-from.left+5)+'px,'+(to.top-from.top+6)+'px)',opacity:0}],{duration:240,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});
  anim.onfinish=()=>{if(quoteFlight===flight)finishQuoteFlight()};setTimeout(()=>{if(quoteFlight===flight)finishQuoteFlight()},320)
 };
-function markReply(b,t,session,index){if(t.state!=='done'||!t.answer.trim())return;replyOrigins.set(b.firstChild,{context:t.context||null,sessionId:session.id,replyId:t.id||session.id+':'+index})}
+function markReply(copy,t,session,index){if(t.state!=='done'||!t.answer.trim()||!copy?.classList.contains('map-agent-copy'))return;replyOrigins.set(copy,{context:t.context||null,sessionId:session.id,replyId:t.id||session.id+':'+index})}
 function showTurnQuote(b,t){if(t.quote?.text){const q=el('div','agent-message-quote');q.append(el('strong','',t.quote.edited?'引用 AI 回答 · 已编辑':'引用 AI 回答'),el('span','',t.quote.text));b.prepend(q)}}
 const rich=window.StudyHubAgentRich,traceUI=window.StudyHubAgentTrace;
 if(!rich||!traceUI)return;
@@ -369,7 +369,7 @@ function restoreSession(){
   if(activeRun?.owner.sessionId===session.id&&activeRun.owner.turnId===t.id){log.append(activeRun.user,activeRun.reply);continue;}
   const user=appendMessage(t.question,true,t.context);if(t.context?.label)user.prepend(el('small','agent-context-label',t.context.label));showTurnQuote(user,t);
   let b=null;
-  if(t.answer){b=appendMessage('',false);const copy=b.firstChild;copy.dataset.rawMessage=t.answer;rich.render(copy,t.answer,true);markReply(b,t,session,index);if(Array.isArray(t.references))references(b,t.references,t.context,t.legacyReferences)}
+  if(t.answer){b=appendMessage('',false);const copy=b.firstChild;copy.dataset.rawMessage=t.answer;rich.render(copy,t.answer,true);markReply(copy,t,session,index);if(Array.isArray(t.references))references(b,t.references,t.context,t.legacyReferences)}
   const saved=receipts.filter(r=>r.afterTurn===index),inline=saved.filter(r=>r.inline);
   for(const record of inline)appendSavedReceipt(record,b);
   const draft=ownedNotePreviews.get(t.id);if(draft?.sessionId===session.id&&!inline.length)(b||log).append(draft.node);
@@ -1515,7 +1515,7 @@ async function submit(question,useAttachment=true){
    turn.noteProposal=true;
    attachOwnedNotePreview(reply,session,turn,noteSource,noteDraft,[...noteTurns.slice(-2),{question:question.slice(0,850),answer:''}]);
   }
-  turn.answer=out.answer;turn.state='done';markReply(reply,turn,session,session.turns.indexOf(turn));run.historySuccess=persistOwnedRun(run);if(!run.historySuccess)reply.append(el('p','agent-rich-note','本机历史保存失败，请检查存储空间。'));if(visible()){history.push({role:'user',content:(turn.context?.label?'【当时场景：'+turn.context.label+'】\n':'')+question+(quote?'\n【当时引用的 AI 文本资料】\n'+quote.text:'')},{role:'assistant',content:out.answer});history=history.slice(-8);scroll();}
+  turn.answer=out.answer;turn.state='done';markReply(copy,turn,session,session.turns.indexOf(turn));run.historySuccess=persistOwnedRun(run);if(!run.historySuccess)reply.append(el('p','agent-rich-note','本机历史保存失败，请检查存储空间。'));if(visible()){history.push({role:'user',content:(turn.context?.label?'【当时场景：'+turn.context.label+'】\n':'')+question+(quote?'\n【当时引用的 AI 文本资料】\n'+quote.text:'')},{role:'assistant',content:out.answer});history=history.slice(-8);scroll();}
   if(out.focus&&opened&&visible()&&scene?.id===owner.scene.id){const ok=openRef(makeRef(out.focus,owner.tools,owner.scene));if(!ok){reply.append(el('p','agent-rich-note','定位未成功，请点击引用重试。'))}}
  }catch(e){if(seq===generation){const partial=exportFormat?'':api.streamPreview(pendingText);pendingText=partial;paint(true);turn.answer=partial;turn.state=signal.aborted?'cancelled':'error';turn.failureMessage=signal.aborted?'已停止生成':'暂未完成：'+e.message;persistOwnedRun(run);trace.dispatch(signal.aborted?{type:'cancel'}:{type:'error',message:e.message});reply.append(el('p','agent-rich-note',turn.failureMessage));const retry=el('button','map-agent-ref','重新发送');retry.type='button';if(attachment)retry.textContent='不带附件重发';retry.onclick=()=>{if(busy||!ownsRun(run)||scene?.id!==owner.scene.id){nextRoundNotice('请在原题、原会话中等当前任务结束后重发');return;}if(quote){setQuote({text:quote.text,origin:quote});submit(question,true)}else submit(question,false)};reply.append(retry);if(visible())scroll()}}
  finally{clearTimeout(paintTimer);if(seq===generation)retireTurn(run)}
