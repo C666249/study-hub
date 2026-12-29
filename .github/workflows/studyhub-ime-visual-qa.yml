@@ -1,7 +1,7 @@
 name: Study Hub keyboard visual stability QA
 on:
   push:
-    branches: ['fix/quiz-agent-ime-visual']
+    branches: ['fix/quiz-agent-ime-visual', 'fix/motion-release-gate-20261229']
 permissions:
   contents: read
 jobs:
@@ -22,10 +22,18 @@ jobs:
           node tools/validate-map-agent.js
           node tools/validate-random-round.js
       - name: Reproduce old invalidation, verify zero background mutations
+        if: github.ref_name == 'fix/quiz-agent-ime-visual'
         run: |
           git worktree add --detach /tmp/studyhub-ime-baseline dd7867d4047dcd81e60ef37d2a13a34aaa7d3091
           python tools/validate-ime-background-browser.py --baseline --root /tmp/studyhub-ime-baseline --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js
           python tools/validate-ime-background-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js
+      - name: Combined release motion quality
+        run: |
+          python tools/validate-motion-quality-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/studyhub-motion-quality
+          python tools/validate-ime-background-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: motion-quality-browser, path: /tmp/studyhub-motion-quality}
       - name: Regression of existing native/browser geometry and agent state
         run: |
           python tools/validate-quiz-agent-ime-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js
@@ -64,7 +72,10 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
             adb install -r android/app/build/outputs/apk/debug/app-debug.apk
-            python tools/validate-android-ime-render.py
+            IME_QA_OUTPUT=android-ime-qa/keyboard python tools/validate-android-ime-render.py
+            adb shell am force-stop io.github.c666249.studyhub
+            adb shell pm clear io.github.c666249.studyhub
+            IME_QA_OUTPUT=android-ime-qa/history python tools/validate-android-history-interactive.py
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: ime-visual-evidence, path: android-ime-qa}

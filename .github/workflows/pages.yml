@@ -126,6 +126,17 @@ jobs:
         run: node tools/validate-chat-actions.js
       - name: Validate FMV agent streaming and rich outputs in Chromium
         run: node tools/validate-agent-rich.js
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Mandatory motion quality release gate
+        run: |
+          python -m pip install playwright
+          curl -L --fail --retry 3 --max-time 60 https://cdn.tailwindcss.com -o /tmp/studyhub-motion-tailwind.js
+          python tools/validate-motion-quality-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/studyhub-motion-tailwind.js --captures /tmp/studyhub-motion-quality
+          python tools/validate-ime-background-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/studyhub-motion-tailwind.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: stable-motion-quality, path: /tmp/studyhub-motion-quality}
       - name: Prepare pinned local OCR assets and validate Study Hub Knowledge Notes
         env:
           CHROME_BIN: google-chrome

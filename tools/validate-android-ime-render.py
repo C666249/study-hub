@@ -1,7 +1,7 @@
 """Actual system keyboard, physical screen recording, DOM and page stability.
 No API calls; use real app WebView plus deterministic local question/history data.
 """
-import importlib.util,pathlib,time,json,subprocess,re,os
+import importlib.util,pathlib,time,json,subprocess,re,os,statistics
 from PIL import Image,ImageStat
 spec=importlib.util.spec_from_file_location('harness',pathlib.Path(__file__).with_name('validate-android-quote-webview.py'))
 h=importlib.util.module_from_spec(spec);spec.loader.exec_module(h)
@@ -50,7 +50,7 @@ def check(frames,name,note):
  if note:
   assert all(f['chip'] for f in frames)
   for prop in ['chipX','chipBottom']:assert max(f[prop] for f in frames)-min(f[prop] for f in frames)<2
- print(name,len(frames),'actual WebView animation frames, stable background/input/ink',flush=True)
+ dt=sorted(b['t']-a['t'] for a,b in zip(frames,frames[1:]));p95=round(dt[min(len(dt)-1,int(.95*len(dt)))],2);print(name,len(frames),'actual WebView animation frames, stable background/input/ink; RAF median',round(statistics.median(dt),2),'p95',p95,'max',round(max(dt),2),flush=True)
 def run():
  h.connect()
  h.wait(lambda:h.js("typeof currentView==='string'&&currentView==='home'&&ALL_QUESTIONS.length>0"),'home',150)
@@ -61,7 +61,7 @@ def run():
  h.wait(lambda:h.js("StudyHubMapAgentUI.isOpen()"),'AI panel')
  time.sleep(.9)
  # Seed long *synthetic* chat content to expose visual blank frames.
- h.js("""(()=>{const log=document.querySelector('.map-agent-log');for(let i=0;i<5;i++){const p=document.createElement('p');p.className='map-agent-msg is-ai';p.textContent=('渲染测试 '+i+' · 每次键盘开合保持聊天正文、题目与输入框稳定。').repeat(4);log.append(p)}log.scrollTop=log.scrollHeight})()""")
+ h.js(r"""(()=>{const log=document.querySelector('.map-agent-log');for(let i=0;i<5;i++){const p=document.createElement('p');p.className='map-agent-msg is-ai';const body=document.createElement('div');body.className='map-agent-copy';StudyHubAgentRich.render(body,('渲染测试 '+i+' · 每次键盘开合保持聊天正文、题目与输入框稳定。').repeat(4)+'\n\n| 统计 | 公式 |\n|---|---|\n| 甲<br>乙 | $E(X)=np$ |\n\n'+String.raw`$\frac{\lambda^k}{k!}$`,true);p.append(body);log.append(p)}log.scrollTop=log.scrollHeight})()""")
  traces={}
  for name,note in [('plain',False),('note-long',True),('note-long-repeat',True)]:
   if name=='note-long':
