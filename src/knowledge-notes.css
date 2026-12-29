@@ -325,8 +325,8 @@ details[data-expanded=true]>.sh-note-disclosure-label>.sh-note-disclosure-chevro
 
 /* The legacy dark root background was only applied to the home/map routes.
    Give the notebook a real dark canvas as well; all other screens are untouched. */
-body:has(.sh-notebook){min-height:100dvh;background-repeat:no-repeat!important}
-body.hub-dark:has(.sh-notebook){background:#080c14!important;color-scheme:dark}
+body:has(.sh-notebook):not(:has(.sh-note-floating-overlay)){min-height:100dvh;background-repeat:no-repeat!important}
+body.hub-dark:has(.sh-notebook):not(:has(.sh-note-floating-overlay)){background:#080c14!important;color-scheme:dark}
 
 /* Receipt is text navigation, not another card or control. */
 .sh-note-receipt-link{color:#2563eb;text-decoration:underline;text-underline-offset:3px;font-size:13px;line-height:1.55;cursor:pointer}
@@ -355,9 +355,9 @@ body.hub-dark:has(.sh-notebook){background:#080c14!important;color-scheme:dark}
 
 /* Knowledge notebook · floating paper. Shared content UI, independent geometry
    from full-page navigation; no full-height sheet or blur over the question. */
-.sh-note-floating-overlay{position:fixed;inset:0;z-index:221;isolation:isolate;overflow:clip;pointer-events:none;--note-float-vh:100dvh;--note-float-top:0px;--note-float-gap:clamp(14px,calc((var(--note-float-vh) - 330px)/2),100px)}
+.sh-note-floating-overlay{position:fixed;inset:0;z-index:221;isolation:isolate;overflow:clip;pointer-events:none;--note-float-vh:100dvh;--note-float-vw:100vw;--note-float-top:0px;--note-float-right:0px;--note-float-gap:clamp(14px,calc((var(--note-float-vh) - 330px)/2),100px)}
 .sh-note-floating-backdrop{position:absolute;inset:0;pointer-events:auto;touch-action:none;opacity:0;background:rgba(56,45,31,.075);transition:opacity 245ms cubic-bezier(.22,.75,.28,1)}
-.sh-note-floating-panel{position:absolute;top:calc(var(--note-float-top) + var(--note-float-gap));height:calc(var(--note-float-vh) - 2 * var(--note-float-gap));right:max(12px,env(safe-area-inset-right));width:min(440px,calc(100vw - 38px));max-width:calc(100vw - 24px);min-width:0;pointer-events:auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;touch-action:pan-y pinch-zoom;border-radius:25px;background:linear-gradient(142deg,#fff9e8 0%,#f8eacb 100%);box-shadow:0 18px 45px #604a2b36,0 4px 13px #70502b22,inset 0 1px 0 #fffaf2;transform:translate3d(calc(100% + 30px),0,0);transition:transform 320ms cubic-bezier(.22,1,.36,1);will-change:transform}
+.sh-note-floating-panel{position:absolute;top:calc(var(--note-float-top) + var(--note-float-gap));height:calc(var(--note-float-vh) - 2 * var(--note-float-gap));right:calc(var(--note-float-right) + max(12px,env(safe-area-inset-right)));width:min(440px,calc(var(--note-float-vw) - 38px));max-width:calc(var(--note-float-vw) - 24px);min-width:0;pointer-events:auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;touch-action:pan-y pinch-zoom;border-radius:25px;background:linear-gradient(142deg,#fff9e8 0%,#f8eacb 100%);box-shadow:0 18px 45px #604a2b36,0 4px 13px #70502b22,inset 0 1px 0 #fffaf2;transform:translate3d(calc(100% + 30px),0,0);transition:transform 320ms cubic-bezier(.22,1,.36,1);will-change:transform}
 .sh-note-floating-overlay.is-open{pointer-events:auto}
 .sh-note-floating-overlay.is-open .sh-note-floating-backdrop{opacity:1}
 .sh-note-floating-overlay.is-open .sh-note-floating-panel{transform:translate3d(0,0,0)}

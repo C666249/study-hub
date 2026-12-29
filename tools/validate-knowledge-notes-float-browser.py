@@ -40,6 +40,8 @@ with sync_playwright() as pw:
    p.evaluate("window.scrollTo(0,0)")
    # Pinch apart and upward motion are never considered shortcuts.
    drag(p,cdp,[(1,x,y),(2,x+78,y)],None,{1:(-30,9),2:(35,10)});assert_closed(p)
+   print('Pinch scale',p.evaluate('visualViewport.scale'),flush=True)
+   cdp.send('Emulation.setPageScaleFactor',{'pageScaleFactor':1});p.wait_for_timeout(150)
    drag(p,cdp,[(1,x,y+75),(2,x+78,y+75)],None,{1:(0,-80),2:(0,-80)});assert_closed(p)
    p.evaluate("window.scrollTo(0,0)")
    # Real two-contact input from CDP, no synthetic events dispatched on DOM.
@@ -49,7 +51,7 @@ with sync_playwright() as pw:
   p.wait_for_function("document.querySelector('.sh-note-floating-overlay')?.classList.contains('is-open')")
   record=panel.locator('.sh-note-record').first;record.wait_for()
   p.wait_for_timeout(365)
-  v=panel.bounding_box();assert abs(v['y']-100)<2 and abs((height-v['y']-v['height'])-100)<2,(width,v)
+  v=panel.bounding_box();viewport=p.evaluate('({height:visualViewport.height,top:visualViewport.offsetTop,scale:visualViewport.scale})');assert abs(v['y']-viewport['top']-100)<2 and abs((viewport['height']-(v['y']-viewport['top'])-v['height'])-100)<2,(width,v,viewport)
   assert v['x']>0 and v['width']<width and p.evaluate("currentView==='quiz'&&history.state.modal==='notes-float'&&document.querySelector('#app').inert")
   assert p.evaluate("routeId")==before['route']
   p.screenshot(path=str(out/f'{width}-{theme}-{reduced}-open.png'))

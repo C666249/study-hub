@@ -1,4 +1,4 @@
-"""Two physical touch contacts dispatched to actual Android WebView's input pipeline.
+"""Two touch contacts dispatched to actual Android WebView's input pipeline.
 The debug shell serves the exact repository snapshot at its fixed origin, not a fake page."""
 import importlib.util, pathlib, time, json
 spec=importlib.util.spec_from_file_location('harness',pathlib.Path(__file__).with_name('validate-android-quote-webview.py'))
@@ -23,6 +23,7 @@ def run():
  y=180;x=50
  drag([(1,x,y),(2,x+78,y)],{1:(-25,5),2:(30,6)})
  assert h.js("!document.querySelector('.sh-note-floating-panel')")
+ h.cdp("Emulation.setPageScaleFactor",{"pageScaleFactor":1});time.sleep(.15)
  h.js("window.scrollTo(0,0)")
  drag([(1,x,y),(2,x+78,y)],{1:(0,90),2:(1,94)})
  h.wait(lambda:h.js("!!document.querySelector('.sh-note-floating-overlay.is-open')"),'two fingers native WebView')

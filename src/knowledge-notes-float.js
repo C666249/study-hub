@@ -14,6 +14,8 @@ function create({canOpen,requestOpen,requestClose,mount,unmount}){
   const v=window.visualViewport, h=v?.height||innerHeight;
   root.style.setProperty('--note-float-vh',h+'px');
   root.style.setProperty('--note-float-top',(v?.offsetTop||0)+'px');
+  root.style.setProperty('--note-float-vw',(v?.width||innerWidth)+'px');
+  root.style.setProperty('--note-float-right',Math.max(0,innerWidth-(v?.offsetLeft||0)-(v?.width||innerWidth))+'px');
  }
  function lock(){
   // Inert underlying controls without removing or repainting the quiz tree.
