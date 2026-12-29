@@ -36,9 +36,10 @@ with tempfile.TemporaryDirectory() as profile:
    context.add_init_script('if(!localStorage.getItem("quote_fixture_seed")){localStorage.setItem("quote_fixture_seed","1");localStorage.setItem("studyhub_last_subject","管理学");localStorage.setItem("studyhub_agent_workspace_v1",'+json.dumps(json.dumps(seed,ensure_ascii=False))+');}')
    page=context.pages[0];page.goto(url,wait_until='domcontentloaded')
    page.wait_for_function("currentSubject==='管理学'&&ALL_QUESTIONS.length===425&&currentView==='home'&&!requestedSubject")
-   cdp=browser.new_browser_cdp_session()
+   cdp=context.new_cdp_session(page)
    manifest=context.new_cdp_session(page).send('Page.getAppManifest');print('Manifest',manifest,flush=True)
    cdp.send('PWA.install',{'manifestId':url,'installUrlOrBundleUrl':url})
+   cdp.send('PWA.changeAppUserSettings',{'manifestId':url,'displayMode':'standalone'})
    launch=cdp.send('PWA.launch',{'manifestId':url});print('PWA launch',launch,flush=True)
    for i in range(80):
     page.wait_for_timeout(250)
