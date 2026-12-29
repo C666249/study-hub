@@ -1,0 +1,22 @@
+name: Actual installed Chromium Study Hub PWA QA
+on:
+  push:
+    branches: ['test/studyhub-live-pwa-standalone']
+permissions:
+  contents: read
+jobs:
+  real-standalone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: |
+          if ! fc-list :lang=zh | grep -q .; then sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk; fi
+          python -m pip install playwright
+          curl -L --retry 3 --fail --max-time 60 https://cdn.tailwindcss.com -o /tmp/tailwind.js
+          xvfb-run -a python tools/validate-live-pwa-standalone.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/pwa-qa
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: installed-pwa-qa, path: /tmp/pwa-qa}
