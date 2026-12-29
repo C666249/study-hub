@@ -14,6 +14,7 @@ jobs:
         with: {python-version: '3.12'}
       - run: |
           if ! fc-list :lang=zh | grep -q .; then sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk; fi
+          if ! command -v xdotool >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq xdotool; fi
           python -m pip install playwright
           curl -L --retry 3 --fail --max-time 60 https://cdn.tailwindcss.com -o /tmp/tailwind.js
           xvfb-run -a python tools/validate-live-pwa-standalone.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/pwa-qa
