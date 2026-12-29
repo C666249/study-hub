@@ -47,14 +47,21 @@ jobs:
       - name: Prepare deterministic WebView QA resources
         run: |
           set -euo pipefail
-          python3 -m pip install websocket-client==1.8.0
-          mkdir -p android-ime-deps
+          python3 -m pip install websocket-client==1.8.0 reportlab
+          mkdir -p android-ime-deps/reader/v0.11
           # Download the real libraries used by the checked-in production HTML.
           # Android CDP serves these bytes and the exact checkout at its real
           # HTTPS origin; emulator connectivity/Pages propagation cannot race QA.
           curl --fail --location --retry 3 --max-time 120 https://cdn.tailwindcss.com -o android-ime-deps/tailwind.js
           curl --fail --location --retry 3 --max-time 120 https://cdn.jsdelivr.net/npm/marked/marked.min.js -o android-ime-deps/marked.js
           curl --fail --location --retry 3 --max-time 120 https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js -o android-ime-deps/mermaid.js
+          base=https://raw.githubusercontent.com/C666249/pages/2f1fde96a0585bf92790a2e7d1c8df08b1716aae/criminal-reader
+          for file in index.html v0.11/page-curl.js v0.11/turn-physics.js; do
+            curl --fail --location --retry 3 --max-time 120 "$base/$file" -o "android-ime-deps/reader/$file"
+          done
+          for file in pdf.min.mjs pdf.worker.min.mjs; do
+            curl --fail --location --retry 3 --max-time 120 "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/$file" -o "android-ime-deps/reader/$file"
+          done
           sha256sum android-ime-deps/*.js
       - name: Verify real system keyboard layout on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
@@ -67,12 +74,22 @@ jobs:
           script: |
             adb install -r android/app/build/outputs/apk/debug/app-debug.apk
             python3 tools/validate-android-agent-ime.py
+            # Only disposable debug emulator data, never a real device.
+            adb shell pm clear io.github.c666249.studyhub
+            python3 tools/validate-android-textbook-picker.py
       - name: Retain real Android keyboard screenshots and report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: studyhub-android-ime-qa
           path: android-ime-qa/
+          if-no-files-found: ignore
+      - name: Retain actual textbook picker and rendering evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: studyhub-android-textbook-qa
+          path: android-textbook-qa/
           if-no-files-found: ignore
       - name: Sign and verify APK
         id: apk
@@ -125,6 +142,26 @@ jobs:
             '{schemaVersion:1,channel:"stable",packageName:$package,versionName:$version,versionCode:$code,certificateSha256:$cert,sha256:$sha,bytes:$bytes,commit:$commit,apkUrl:$url}' \
             > "$RUNNER_TEMP/studyhub-release/stable.json"
           printf 'version=%s\nasset=%s\nsha=%s\ncode=%s\n' "$version" "$asset" "$sha" "$code" >> "$GITHUB_OUTPUT"
+      - name: Verify signed upgrade from existing Stable on real emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          NEXT_ASSET: ${{ steps.apk.outputs.asset }}
+          NEXT_CODE: ${{ steps.apk.outputs.code }}
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash tools/verify-signed-upgrade.sh
+      - name: Retain signed upgrade report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: studyhub-signed-upgrade-qa
+          path: signed-upgrade-qa/
+          if-no-files-found: ignore
       - name: Publish immutable release and advance the channel
         env:
           VERSION: ${{ steps.apk.outputs.version }}
@@ -144,7 +181,7 @@ jobs:
           fi
           tag="study-hub-v$VERSION"
           gh release create "$tag" "$directory/$ASSET" "$directory/stable.json" --target "$GITHUB_SHA" \
-            --title "Study Hub Android $VERSION" --notes "Study Hub Android stable · $GITHUB_SHA" --latest=false
+            --title "Study Hub Android $VERSION" --notes "修复 Android 内嵌教材 PDF 文件选择器；原学习记录和教材数据保留。Study Hub Android stable · $GITHUB_SHA" --latest=false
           gh release download "$tag" --pattern "$ASSET" --dir "$RUNNER_TEMP/studyhub-verification"
           printf '%s  %s\n' "$SHA" "$RUNNER_TEMP/studyhub-verification/$ASSET" | sha256sum -c -
           if [[ -z "$ref" ]]; then

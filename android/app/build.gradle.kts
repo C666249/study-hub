@@ -12,8 +12,8 @@ android {
         minSdk = 26
         targetSdk = 35
         // Give the native root sole ownership of keyboard insets. Preserve signing identity.
-        versionCode = 18
-        versionName = "1.2.13"
+        versionCode = 19
+        versionName = "1.2.14"
     }
 
     buildTypes {
