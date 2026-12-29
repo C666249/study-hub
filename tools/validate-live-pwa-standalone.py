@@ -43,7 +43,25 @@ with tempfile.TemporaryDirectory() as profile:
    page.evaluate("""()=>{const b=document.createElement('button');b.id='qa-real-install';b.textContent='安装 Study Hub';b.style.cssText='position:fixed;top:100px;left:20px;z-index:999999';b.onclick=()=>installStudyHub();document.body.append(b)}""")
    page.locator('#qa-real-install').click(no_wait_after=True)
    time.sleep(1.5)
+   # Xvfb has no window manager: explicitly focus the Chrome browser window
+   # before confirming its native install prompt.
+   windows=subprocess.check_output(['xdotool','search','--onlyvisible','--name','Study Hub']).decode().split()
+   print('Chrome prompt visible windows',windows,flush=True)
+   if windows: subprocess.run(['xdotool','windowfocus',windows[-1]],check=False)
+   subprocess.run(['import','-window','root',str(out/'install-dialog.png')],check=False)
    subprocess.run(['xdotool','key','Return'],check=True)
+   time.sleep(1.5)
+   subprocess.run(['import','-window','root',str(out/'after-install-dialog.png')],check=False)
+   # A successful OS installation may not launch automatically in this runner.
+   # Inspect Chrome's actual installed-webapp registry (not a fake display mode).
+   introspect=context.new_page();introspect.goto('chrome://web-app-internals/')
+   introspect.wait_for_timeout(500);internals=introspect.locator('body').inner_text()
+   print('Installed registry',internals[:7000],flush=True)
+   import hashlib
+   if url in internals and 'InstalledWebApps' in internals:
+    ident=''.join(chr(97+int(x,16)) for x in hashlib.sha256(url.encode()).hexdigest()[:32])
+    subprocess.Popen([args.chrome,'--no-sandbox','--user-data-dir='+profile,'--app-id='+ident])
+   introspect.close()
    for i in range(80):
     page.wait_for_timeout(250)
     installed=next((p for p in context.pages if p.evaluate("matchMedia('(display-mode: standalone)').matches")),None)
