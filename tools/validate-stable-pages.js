@@ -115,7 +115,7 @@ for(const q of coveredManagement){
  assert.match(l.node,/^root(?:-\d+)+$/,'Do not send management question to chapter root '+q.id);
  assert.equal(metaByChapter.get(l.subject+'/'+l.chapter)?.get(l.node),l.pages,'Broken management focus citation '+q.id);
 }
-assert.equal(coveredManagement.length,395);
+assert.equal(coveredManagement.length,403);
 console.log(coveredManagement.length+' / '+coveredManagement.length+' management questions (chapters 1–13) link to verified nodes; chapter 14 pending source');
 // The textbook topic list is a curated, complete, stable ID partition, not a tag cloud.
 const topics=load('src/criminal-procedure-topics.js','StudyHubCriminalTopics');

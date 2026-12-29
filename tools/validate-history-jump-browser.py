@@ -31,7 +31,7 @@ with sync_playwright() as pw:
   page.route('https://cdn.tailwindcss.com/**',lambda r:r.fulfill(path=args.tailwind,content_type='application/javascript'))
   page.route('https://**',lambda r:r.abort() if 'cdn.tailwindcss.com' not in r.request.url else r.fallback())
   page.add_init_script('if(!localStorage.getItem("jump_fixture_seed")){localStorage.setItem("jump_fixture_seed","1");localStorage.setItem("studyhub_last_subject","管理学");localStorage.setItem('+json.dumps(key)+','+json.dumps(json.dumps(seed,ensure_ascii=False))+');}')
-  page.goto(url,wait_until='domcontentloaded');page.wait_for_function("currentSubject==='管理学'&&ALL_QUESTIONS.length===425&&currentView==='home'&&!requestedSubject")
+  page.goto(url,wait_until='domcontentloaded');page.wait_for_function("currentSubject==='管理学'&&ALL_QUESTIONS.length===433&&currentView==='home'&&!requestedSubject")
   page.evaluate("""(id)=>{startPractice({redo:true});const i=questionList.findIndex(q=>q.id!==id&&q.type==='multiple');turnQuizQuestion(i);currentMultipleSelections={A:true};persistStudyLocation()}""",mid)
   def route():
    return page.evaluate("()=>({subject:currentSubject,id:questionList[currentQuestionIndex]?.id,index:currentQuestionIndex,ids:questionList.map(q=>q.id),answers:userAnswers,draft:currentMultipleSelections,redo:currentRedoSession,mock:currentMockSession,exam:isExamMode,route:routeId,view:currentView,location:localStorage.getItem('studyhub_location_v1')})")

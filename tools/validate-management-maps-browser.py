@@ -19,8 +19,8 @@ with sync_playwright() as pw:
   ctx.route('https://**',lambda r:r.fallback() if ('cdn.tailwindcss.com' in r.request.url or 'mermaid@10/dist/mermaid.min.js' in r.request.url) else r.abort())
   ctx.add_init_script("Object.defineProperty(navigator,'connection',{configurable:true,value:{saveData:true,effectiveType:'4g'}});localStorage.setItem('studyhub_last_subject','管理学');")
   p=ctx.new_page();errors=[];p.on('pageerror',lambda e:errors.append(str(e)));p.goto(url,wait_until='domcontentloaded')
-  p.wait_for_function("ALL_QUESTIONS.length===425&&!requestedSubject")
-  cases=[f'mgmt2026-ch{i}-single-1' for i in range(6,14)]+['mgmt2026-ch12-single-12','mgmt2026-ch7-single-14','mgmt2026-ch2-single-13']
+  p.wait_for_function("ALL_QUESTIONS.length===433&&!requestedSubject")
+  cases=[f'mgmt2026-ch{i}-single-1' for i in range(6,14)]+['mgmt2026-ch12-single-12','mgmt2026-ch7-single-14','mgmt2026-ch2-single-13','mgmt2026-ch13-single-12','mgmt2026-ch13-single-13','mgmt2026-ch13-single-14','mgmt2026-ch13-single-15','mgmt2026-ch13-single-16','mgmt2026-ch13-single-20']
   for qid in cases:
    p.evaluate("qid=>startPractice({searchIds:qid})",qid);p.wait_for_selector('#quiz-screen')
    p.locator('.option-btn').first.click()

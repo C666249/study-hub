@@ -1,10 +1,10 @@
 {
   "counts": {
     "管理学": {
-      "questions": 369,
-      "marks": 816,
+      "questions": 379,
+      "marks": 844,
       "judge": 0,
-      "choice": 369
+      "choice": 379
     },
     "刑事诉讼法学": {
       "questions": 619,
@@ -14,23 +14,23 @@
     }
   },
   "sourceTotals": {
-    "管理学": 425,
+    "管理学": 433,
     "刑事诉讼法学": 1190
   },
   "management": {
     "source": "v1.2/data/管理学.json",
-    "totalQuestions": 425,
-    "annotatedQuestions": 369,
+    "totalQuestions": 433,
+    "annotatedQuestions": 379,
     "counts": {
-      "annotations": 816,
+      "annotations": 844,
       "preciseFragment": 83,
-      "positiveStemAnnotations": 762,
-      "wholeOption": 733,
+      "positiveStemAnnotations": 790,
+      "wholeOption": 761,
       "skippedOptions": 48,
-      "allCorrectQuestions": 29,
-      "disputedQuestions": 13,
+      "allCorrectQuestions": 31,
+      "disputedQuestions": 12,
       "negativeStemAnnotations": 54,
-      "noSafeTargetQuestions": 14
+      "noSafeTargetQuestions": 0
     },
     "byChapter": {
       "第一章 管理导论": {
@@ -65,13 +65,13 @@
       },
       "第七章 人员配备": {
         "questions": 30,
-        "annotatedQuestions": 23,
-        "annotations": 43
+        "annotatedQuestions": 24,
+        "annotations": 46
       },
       "第八章 组织文化": {
         "questions": 30,
-        "annotatedQuestions": 28,
-        "annotations": 48
+        "annotatedQuestions": 29,
+        "annotations": 50
       },
       "第九章 领导的一般理论": {
         "questions": 30,
@@ -80,13 +80,13 @@
       },
       "第十章 激励": {
         "questions": 30,
-        "annotatedQuestions": 27,
-        "annotations": 55
+        "annotatedQuestions": 28,
+        "annotations": 57
       },
       "第十一章 沟通": {
         "questions": 30,
-        "annotatedQuestions": 25,
-        "annotations": 60
+        "annotatedQuestions": 26,
+        "annotations": 63
       },
       "第十二章 控制的类型与过程": {
         "questions": 30,
@@ -94,9 +94,9 @@
         "annotations": 58
       },
       "第十三章 控制的方法与技术": {
-        "questions": 30,
-        "annotatedQuestions": 27,
-        "annotations": 61
+        "questions": 38,
+        "annotatedQuestions": 33,
+        "annotations": 79
       },
       "第十四章 风险控制与危机管理": {
         "questions": 30,
@@ -104,7 +104,7 @@
         "annotations": 56
       }
     },
-    "method": "只使用原始 answer 与明确 optionAnalysis；负向题按题干选择的例外或错误项标注；未将其余正向正确陈述标错；优先在长命题中定位精确短语，分类/术语可标整项；旁注原样摘自解析（仅去 Markdown、末尾句号），不编造；已知争议和不确定项跳过。",
+    "method": "只使用原始 answer 与明确 optionAnalysis；负向题按题干选择的例外或错误项标注；未将其余正向正确陈述标错；优先在长命题中定位精确短语，分类/术语可标整项；旁注原样摘自解析（仅去 Markdown、末尾句号），不编造；已知争议和不确定项跳过。 2026新版答案口径清晰的选项可加据解析直接旁注；新旧卷判分差异仍单列争议说明。",
     "skipped": [
       {
         "id": "mgmt2026-ch1-single-8",
@@ -283,10 +283,6 @@
         "reason": "原题已有争议说明，保留教师答案，不生成批注"
       },
       {
-        "id": "mgmt2026-ch7-single-2",
-        "reason": "原题已有争议说明，保留教师答案，不生成批注"
-      },
-      {
         "id": "mgmt2026-ch7-single-7",
         "option": "D",
         "reason": "原解析为条件性/相对性/部分成立表述或教材特定口径，不能精确标作错误"
@@ -342,10 +338,6 @@
         "reason": "原解析为条件性/相对性/部分成立表述或教材特定口径，不能精确标作错误"
       },
       {
-        "id": "mgmt2026-ch8-multiple-6",
-        "reason": "原题已有争议说明，保留教师答案，不生成批注"
-      },
-      {
         "id": "mgmt2026-ch9-single-16",
         "option": "A",
         "reason": "原解析为条件性/相对性/部分成立表述或教材特定口径，不能精确标作错误"
@@ -393,17 +385,9 @@
         "reason": "原题已有争议说明，保留教师答案，不生成批注"
       },
       {
-        "id": "mgmt2026-ch10-multiple-2",
-        "reason": "原题已有争议说明，保留教师答案，不生成批注"
-      },
-      {
         "id": "mgmt2026-ch10-multiple-8",
         "option": "B",
         "reason": "原解析为条件性/相对性/部分成立表述或教材特定口径，不能精确标作错误"
-      },
-      {
-        "id": "mgmt2026-ch11-single-2",
-        "reason": "原题已有争议说明，保留教师答案，不生成批注"
       },
       {
         "id": "mgmt2026-ch11-single-6",
@@ -512,6 +496,14 @@
       },
       {
         "id": "mgmt2026-ch14-multiple-8",
+        "reason": "全部选项均正确，无可标的错误选项"
+      },
+      {
+        "id": "mgmt2026-ch13-multiple-7",
+        "reason": "全部选项均正确，无可标的错误选项"
+      },
+      {
+        "id": "mgmt2026-ch13-multiple-10",
         "reason": "全部选项均正确，无可标的错误选项"
       }
     ],
@@ -10939,6 +10931,146 @@
       "source": "reviewed-judgment-explanation",
       "scope": "precise-fragment",
       "answer": "错"
+    },
+    "mgmt2026-ch7-single-2:A": {
+      "source": "optionAnalysis",
+      "scope": "whole-proposition-or-term",
+      "answer": "C"
+    },
+    "mgmt2026-ch7-single-2:B": {
+      "source": "optionAnalysis",
+      "scope": "whole-proposition-or-term",
+      "answer": "C"
+    },
+    "mgmt2026-ch7-single-2:D": {
+      "source": "optionAnalysis",
+      "scope": "whole-proposition-or-term",
+      "answer": "C"
+    },
+    "mgmt2026-ch8-multiple-6:B": {
+      "source": "optionAnalysis",
+      "scope": "whole-proposition-or-term",
+      "answer": "AC"
+    },
+    "mgmt2026-ch8-multiple-6:D": {
+      "source": "optionAnalysis",
+      "scope": "whole-proposition-or-term",
+      "answer": "AC"
+    },
+    "mgmt2026-ch10-multiple-2:B": {
+      "source": "optionAnalysis",
+      "scope": "whole-proposition-or-term",
+      "answer": "AC"
+    },
+    "mgmt2026-ch10-multiple-2:D": {
+      "source": "optionAnalysis",
+      "scope": "whole-proposition-or-term",
+      "answer": "AC"
+    },
+    "mgmt2026-ch11-single-2:A": {
+      "source": "optionAnalysis",
+      "scope": "whole-proposition-or-term",
+      "answer": "B"
+    },
+    "mgmt2026-ch11-single-2:C": {
+      "source": "optionAnalysis",
+      "scope": "whole-proposition-or-term",
+      "answer": "B"
+    },
+    "mgmt2026-ch11-single-2:D": {
+      "source": "optionAnalysis",
+      "scope": "whole-proposition-or-term",
+      "answer": "B"
+    },
+    "mgmt2026-ch13-single-12:A": {
+      "source": "optionAnalysis",
+      "scope": "whole-proposition-or-term",
+      "answer": "C"
+    },
+    "mgmt2026-ch13-single-12:B": {
+      "source": "optionAnalysis",
+      "scope": "whole-proposition-or-term",
+      "answer": "C"
+    },
+    "mgmt2026-ch13-single-12:D": {
+      "source": "optionAnalysis",
+      "scope": "whole-proposition-or-term",
+      "answer": "C"
+    },
+    "mgmt2026-ch13-single-13:A": {
+      "source": "optionAnalysis",
+      "scope": "whole-proposition-or-term",
+      "answer": "B"
+    },
+    "mgmt2026-ch13-single-13:C": {
+      "source": "optionAnalysis",
+      "scope": "whole-proposition-or-term",
+      "answer": "B"
+    },
+    "mgmt2026-ch13-single-13:D": {
+      "source": "optionAnalysis",
+      "scope": "whole-proposition-or-term",
+      "answer": "B"
+    },
+    "mgmt2026-ch13-single-14:A": {
+      "source": "optionAnalysis",
+      "scope": "whole-proposition-or-term",
+      "answer": "C"
+    },
+    "mgmt2026-ch13-single-14:B": {
+      "source": "optionAnalysis",
+      "scope": "whole-proposition-or-term",
+      "answer": "C"
+    },
+    "mgmt2026-ch13-single-14:D": {
+      "source": "optionAnalysis",
+      "scope": "whole-proposition-or-term",
+      "answer": "C"
+    },
+    "mgmt2026-ch13-single-15:A": {
+      "source": "optionAnalysis",
+      "scope": "whole-proposition-or-term",
+      "answer": "D"
+    },
+    "mgmt2026-ch13-single-15:B": {
+      "source": "optionAnalysis",
+      "scope": "whole-proposition-or-term",
+      "answer": "D"
+    },
+    "mgmt2026-ch13-single-15:C": {
+      "source": "optionAnalysis",
+      "scope": "whole-proposition-or-term",
+      "answer": "D"
+    },
+    "mgmt2026-ch13-single-16:A": {
+      "source": "optionAnalysis",
+      "scope": "whole-proposition-or-term",
+      "answer": "B"
+    },
+    "mgmt2026-ch13-single-16:C": {
+      "source": "optionAnalysis",
+      "scope": "whole-proposition-or-term",
+      "answer": "B"
+    },
+    "mgmt2026-ch13-single-16:D": {
+      "source": "optionAnalysis",
+      "scope": "whole-proposition-or-term",
+      "answer": "B"
+    },
+    "mgmt2026-ch13-single-20:A": {
+      "source": "optionAnalysis",
+      "scope": "whole-proposition-or-term",
+      "answer": "C"
+    },
+    "mgmt2026-ch13-single-20:B": {
+      "source": "optionAnalysis",
+      "scope": "whole-proposition-or-term",
+      "answer": "C"
+    },
+    "mgmt2026-ch13-single-20:D": {
+      "source": "optionAnalysis",
+      "scope": "whole-proposition-or-term",
+      "answer": "C"
     }
   }
 }

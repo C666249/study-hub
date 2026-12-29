@@ -64,7 +64,7 @@ with sync_playwright() as pw:
   page.wait_for_function("!searchRouteActive&&routeDepth===0&&!history.state.modal")
   assert page.locator('#hub-home-normal').is_visible()
   # Change subjects from results; no stale search level or old subject restored.
-  search();page.evaluate("switchSubject('管理学')");page.wait_for_function("currentSubject==='管理学'&&ALL_QUESTIONS.length===425&&!requestedSubject")
+  search();page.evaluate("switchSubject('管理学')");page.wait_for_function("currentSubject==='管理学'&&ALL_QUESTIONS.length===433&&!requestedSubject")
   assert page.evaluate("!searchRouteActive&&routeDepth===0")
   page.evaluate("switchSubject('治安管理学')");page.wait_for_function("currentSubject==='治安管理学'&&ALL_QUESTIONS.length===978&&!requestedSubject")
   assert page.evaluate("localStorage.getItem('studyhub_progress_管理学')")=='{"keep":"A"}'

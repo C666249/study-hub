@@ -1,0 +1,26 @@
+name: Study Hub Management 2026 question bank QA
+on:
+  push:
+    branches: ['feature/management-2026-question-merge']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Source provenance and integrated graph
+        run: |
+          node tools/validate-stable-pages.js
+          node tools/validate-random-round.js
+          python -m pip install playwright
+          curl -L --retry 3 --fail https://cdn.tailwindcss.com -o /tmp/tailwind.js
+          curl -L --retry 3 --fail https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js -o /tmp/mermaid.js
+      - name: Actual mobile browser grading, retained historical records and knowledge map links
+        run: python tools/validate-management-2026-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --mermaid /tmp/mermaid.js

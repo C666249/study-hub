@@ -29,7 +29,7 @@ with sync_playwright() as pw:
   }""")
   page.goto(url,wait_until='domcontentloaded')
   def wait_home():
-   page.wait_for_function("currentSubject==='管理学'&&ALL_QUESTIONS.length===425&&currentView==='home'&&!requestedSubject&&!searchRouteActive")
+   page.wait_for_function("currentSubject==='管理学'&&ALL_QUESTIONS.length===433&&currentView==='home'&&!requestedSubject&&!searchRouteActive")
   def back():
    page.get_by_role('button',name='← 返回',exact=True).click();wait_home()
   wait_home()

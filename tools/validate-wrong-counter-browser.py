@@ -21,7 +21,7 @@ with sync_playwright() as pw:
   page.route('https://**',lambda r:r.abort() if 'cdn.tailwindcss.com' not in r.request.url else r.fallback())
   page.add_init_script("""localStorage.setItem('studyhub_last_subject','管理学');""")
   page.goto(url,wait_until='domcontentloaded')
-  page.wait_for_function("currentSubject==='管理学'&&ALL_QUESTIONS.length===425&&currentView==='home'")
+  page.wait_for_function("currentSubject==='管理学'&&ALL_QUESTIONS.length===433&&currentView==='home'")
   page.evaluate("""()=>startPractice({hw:ALL_QUESTIONS[0].homework,type:'single',redo:true})""")
   page.wait_for_selector('#quiz-screen')
   q=page.evaluate("questionList[0]");assert q['type']=='single'

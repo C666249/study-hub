@@ -126,7 +126,7 @@ async function validateSubjectSwitch(){
    await until(async()=>{const x=await state();return x?.current===mgmt&&x.ready>=400},'management did not load');
 
    if(!warm){
-    const source=require('./management-pdf-answer-audit.json').questions.map(([id,answer])=>({id,answer}));
+    const source=require('./management-2026-merge-audit.json').questions.map(([id,answer])=>({id,answer}));
     assert(await ev(`(()=>{
       const expected=${JSON.stringify(source)}, saved={questionList,userAnswers,currentQuestionIndex};
       try {
@@ -147,21 +147,28 @@ async function validateSubjectSwitch(){
         }
         return true;
       }finally{questionList=saved.questionList;userAnswers=saved.userAnswers;currentQuestionIndex=saved.currentQuestionIndex;}
-    })()`),'renderQuiz did not display source key and corresponding green/analysis marks for all 425');
+    })()`),'renderQuiz did not display source key and corresponding green/analysis marks for all 433');
     // Synthetic old key and legacy-identity records. No real user data.
     assert(await ev(`(()=>{
       const id='mgmt2026-ch7-single-9',legacy='mgmt2026-ch13-single-12',other='mgmt2026-ch1-single-1';
-      localStorage.removeItem('studyhub_management_pdf_keys_20261222');
-      localStorage.setItem(STORAGE_KEY,JSON.stringify({[id]:'A',[legacy]:'C',[other]:'B'}));
-      localStorage.setItem(WRONG_KEY,JSON.stringify([id,legacy,other]));
+      localStorage.removeItem('studyhub_management_pdf_keys_20261229');
+      const a='mgmt2026-ch7-single-2',b='mgmt2026-ch10-multiple-2',c='mgmt2026-ch11-single-2';
+      localStorage.setItem(STORAGE_KEY,JSON.stringify({[id]:'A',[legacy]:'C',[other]:'B',[a]:'C',[b]:'ABC',[c]:'B'}));
+      const countsKey=wrongAttemptKey(),countsBefore=localStorage.getItem(countsKey);localStorage.setItem(countsKey,JSON.stringify({[a]:3,[legacy]:2}));
+      const savedCounts=localStorage.getItem(countsKey);
+      localStorage.setItem(WRONG_KEY,JSON.stringify([id,legacy,other,a,c]));
       localStorage.setItem(FAVORITES_KEY,JSON.stringify([legacy,other]));
       const original=localStorage.getItem(STORAGE_KEY);reconcileManagementPdfKeys();
       const wrong=getWrongQuestions(),fav=getFavorites();
       saveWrongQuestions(wrong);saveFavorites(fav);
-      const ok=localStorage.getItem(STORAGE_KEY)===original&&!wrong.includes(id)&&wrong.includes(other)&&
-        !wrong.includes(legacy)&&!fav.includes(legacy)&&fav.includes(other)&&
+      const ok=localStorage.getItem(STORAGE_KEY)===original&&localStorage.getItem(countsKey)===savedCounts&&!wrong.includes(a)&&wrong.includes(b)&&!wrong.includes(c)&&!wrong.includes(id)&&wrong.includes(other)&&
+        wrong.includes(legacy)&&fav.includes(legacy)&&fav.includes(other)&&
         JSON.parse(localStorage.getItem(WRONG_KEY)).includes(legacy)&&JSON.parse(localStorage.getItem(FAVORITES_KEY)).includes(legacy)&&
-        !!ALL_QUESTIONS.find(q=>q.id===legacy+'-pdf')&&!ALL_QUESTIONS.find(q=>q.id===legacy);
+        !!ALL_QUESTIONS.find(q=>q.id===legacy+'-pdf')&&!!ALL_QUESTIONS.find(q=>q.id===legacy)&&
+        ALL_QUESTIONS.find(q=>q.id===legacy).question!==ALL_QUESTIONS.find(q=>q.id===legacy+'-pdf').question;
+      saveFavorites(fav.filter(x=>x!==legacy));saveWrongQuestions(wrong.filter(x=>x!==legacy));
+      if(getFavorites().includes(legacy)||getWrongQuestions().includes(legacy))return false;
+      if(countsBefore===null)localStorage.removeItem(countsKey);else localStorage.setItem(countsKey,countsBefore);
       [STORAGE_KEY,WRONG_KEY,FAVORITES_KEY].forEach(k=>localStorage.removeItem(k));return ok;
     })()`),'source correction mixed historical answers or failed to reclassify earlier grading');
     await ev(`startPractice({searchIds:'mgmt2026-ch7-single-9',startId:'mgmt2026-ch7-single-9'})`);
@@ -185,7 +192,8 @@ async function validateSubjectSwitch(){
     await until(()=>ev('currentView==="home"'),'management source drill back failed');
     // A different disputed question times out without moving the page.
     await ev(`startPractice({searchIds:'mgmt2026-ch7-single-2'})`);
-    await ev(`[...document.querySelectorAll('.quiz-c-option')].find(b=>b.querySelector('.quiz-c-letter').textContent==='A').click()`);
+    await ev(`[...document.querySelectorAll('.quiz-c-option')].find(b=>b.querySelector('.quiz-c-letter').textContent==='C').click()`);
+    assert(await ev("document.querySelector('.quiz-answer-comparison dd:last-child').textContent==='C'"),'new source answer C did not render');
     assert(await ev("!!document.querySelector('.quiz-dispute-toast:not(.is-leaving)')"),'second disputed question warning missing');
     const autoScroll=await ev('window.scrollY');
     await sleep(1000);
@@ -202,7 +210,7 @@ async function validateSubjectSwitch(){
 
     await ev('goBack()');await until(()=>ev('currentView==="home"'),'management second drill back failed');
     await ev('[STORAGE_KEY,WRONG_KEY,FAVORITES_KEY].forEach(k=>localStorage.removeItem(k));render({subjectCommit:true})');
-    console.log('Management PDF: all 425 actual quiz renderings and source-key marks, real single/multi clicks, historical data isolation verified');
+    console.log('Management PDF: all 433 actual quiz renderings and source-key marks, real single/multi clicks, historical data isolation verified');
    }
    if(warm){await until(()=>count===1,'adjacent bank did not prefetch');}
    else assert(count===0,'Save-Data must not prefetch');

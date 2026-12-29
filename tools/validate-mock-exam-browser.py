@@ -27,7 +27,7 @@ with sync_playwright() as pw:
     localStorage.setItem('studyhub_progress_统计学','{"keep":"B"}');
   }""")
   page.goto(url,wait_until='domcontentloaded')
-  def wait_home():page.wait_for_function("currentSubject==='管理学'&&ALL_QUESTIONS.length===425&&currentView==='home'&&!requestedSubject")
+  def wait_home():page.wait_for_function("currentSubject==='管理学'&&ALL_QUESTIONS.length===433&&currentView==='home'&&!requestedSubject")
   def back_home():
    page.get_by_role('button',name='← 返回',exact=True).click();wait_home()
   def open_panel():
@@ -60,12 +60,12 @@ with sync_playwright() as pw:
    assert page.locator('#mock-exam-toggle').get_attribute('aria-expanded')=='true'
    assert page.evaluate("document.getElementById('mock-exam-drawer').style.height==='auto'")
   assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+2")
-  assert '范围' in page.locator('#mock-scope-toggle').inner_text() and '425题' in page.locator('#mock-scope-toggle').inner_text()
+  assert '范围' in page.locator('#mock-scope-toggle').inner_text() and '433题' in page.locator('#mock-scope-toggle').inner_text()
   assert '全科题库' in page.locator('#mock-scope-toggle').get_attribute('aria-label')
   assert '最多' not in page.locator('#mock-setting-row').inner_text()
   assert page.locator('#mock-setting-row').bounding_box()['height']<=58
   assert page.locator('#mock-exam-all').is_checked()
-  assert page.locator('#mock-exam-count').input_value()=='425'
+  assert page.locator('#mock-exam-count').input_value()=='433'
   assert page.evaluate("document.getElementById('mock-scope-drawer').getBoundingClientRect().height<1")
   page.screenshot(path=str(captures/f'{width}-mock-compact.png'))
   # Numeric keyboard-compatible text control selects on its first actual tap,
@@ -108,7 +108,7 @@ with sync_playwright() as pw:
   assert ime_geometry()['spacer']<2
   page.keyboard.press('Enter')
   assert page.evaluate("document.activeElement.id!=='mock-exam-count'&&!document.documentElement.classList.contains('mock-ime-editing')")
-  field.fill('425')
+  field.fill('433')
   field.press('Enter')
   print(f'{width}px numeric-first-tap and both layout/visual viewport IME avoidance PASS',flush=True)
   # Position the row toward the lower screen before opening; the in-flow

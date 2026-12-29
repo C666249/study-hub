@@ -132,7 +132,7 @@ window.KnowledgeCatalog={
           "label": "第十三章",
           "title": "控制的方法与技术",
           "pages": 48,
-          "nodes": 82,
+          "nodes": 83,
           "href": "chapters/management/chapter-13/v1/index.html",
           "sourceVersion": "V1"
         },

@@ -4033,7 +4033,7 @@ window.StudyHubKnowledgeLinks={
   "mgmt2026-ch11-single-17": {"subject":"management","chapter":"chapter-11","node":"root-5-0","title":"托马斯冲突管理模型","pages":"43–46"},
   "mgmt2026-ch11-single-18": {"subject":"management","chapter":"chapter-11","node":"root-4-1-3","title":"组织间冲突","pages":"38"},
   "mgmt2026-ch11-single-19": {"subject":"management","chapter":"chapter-11","node":"root-5-0-4","title":"妥协","pages":"45"},
-  "mgmt2026-ch11-single-2": {"subject":"management","chapter":"chapter-11","node":"root-0-4","title":"建立联系（题库口径）","pages":"4"},
+  "mgmt2026-ch11-single-2": {"subject":"management","chapter":"chapter-11","node":"root-0-0","title":"沟通的含义","pages":"4"},
   "mgmt2026-ch11-single-20": {"subject":"management","chapter":"chapter-11","node":"root-5-0-3","title":"迁就","pages":"45"},
   "mgmt2026-ch11-single-3": {"subject":"management","chapter":"chapter-11","node":"root-0-3-3","title":"单向与双向（题库补充）","pages":"7–8"},
   "mgmt2026-ch11-single-4": {"subject":"management","chapter":"chapter-11","node":"root-1-0-1","title":"书面沟通","pages":"9"},
@@ -4177,7 +4177,7 @@ window.StudyHubKnowledgeLinks={
   "mgmt2026-ch8-multiple-3": {"subject":"management","chapter":"chapter-08","node":"root-0-3-1","title":"内部因素","pages":"15"},
   "mgmt2026-ch8-multiple-4": {"subject":"management","chapter":"chapter-08","node":"root-1-0","title":"组织文化的层次构成","pages":"17–19"},
   "mgmt2026-ch8-multiple-5": {"subject":"management","chapter":"chapter-08","node":"root-1-0-0","title":"物质层（表层）","pages":"17–19"},
-  "mgmt2026-ch8-multiple-6": {"subject":"management","chapter":"chapter-08","node":"root-1-0-5","title":"题库口径辨析","pages":"17–19"},
+  "mgmt2026-ch8-multiple-6": {"subject":"management","chapter":"chapter-08","node":"root-1-0-3","title":"精神（理念）层","pages":"17–19"},
   "mgmt2026-ch8-multiple-7": {"subject":"management","chapter":"chapter-08","node":"root-1-0-4","title":"各层关系","pages":"17–19"},
   "mgmt2026-ch8-multiple-8": {"subject":"management","chapter":"chapter-08","node":"root-1-1","title":"组织文化的正向功能","pages":"20–24"},
   "mgmt2026-ch8-multiple-9": {"subject":"management","chapter":"chapter-08","node":"root-1-2","title":"组织文化的负面功能","pages":"25–27"},
@@ -4230,5 +4230,13 @@ window.StudyHubKnowledgeLinks={
   "mgmt2026-ch9-single-6": {"subject":"management","chapter":"chapter-09","node":"root-3-0-1","title":"民主型","pages":"23–24"},
   "mgmt2026-ch9-single-7": {"subject":"management","chapter":"chapter-09","node":"root-4-1-0","title":"交换四维度","pages":"54–55"},
   "mgmt2026-ch9-single-8": {"subject":"management","chapter":"chapter-09","node":"root-4-2-0","title":"人际关系角色","pages":"58–59"},
-  "mgmt2026-ch9-single-9": {"subject":"management","chapter":"chapter-09","node":"root-5-0-0","title":"LPC领导风格","pages":"65–69"}
+  "mgmt2026-ch9-single-9": {"subject":"management","chapter":"chapter-09","node":"root-5-0-0","title":"LPC领导风格","pages":"65–69"},
+  "mgmt2026-ch13-single-12": {"subject":"management","chapter":"chapter-13","node":"root-1-2-0","title":"四个维度","pages":"28–30"},
+  "mgmt2026-ch13-single-13": {"subject":"management","chapter":"chapter-13","node":"root-1-1-3","title":"ISO 9000质量管理标准（题库补充）","pages":"2026复习卷第十三章单选13（题库补充）"},
+  "mgmt2026-ch13-single-14": {"subject":"management","chapter":"chapter-13","node":"root-2-0","title":"信息与现代信息技术","pages":"36–37"},
+  "mgmt2026-ch13-single-15": {"subject":"management","chapter":"chapter-13","node":"root-2-1","title":"电子数据处理系统 EDPS/TPS","pages":"38"},
+  "mgmt2026-ch13-single-16": {"subject":"management","chapter":"chapter-13","node":"root-2-2","title":"管理信息系统 MIS","pages":"39"},
+  "mgmt2026-ch13-single-20": {"subject":"management","chapter":"chapter-13","node":"root-2-2","title":"管理信息系统 MIS","pages":"39"},
+  "mgmt2026-ch13-multiple-7": {"subject":"management","chapter":"chapter-13","node":"root-1-2-0","title":"四个维度","pages":"28–30"},
+  "mgmt2026-ch13-multiple-10": {"subject":"management","chapter":"chapter-13","node":"root-2-4","title":"控制信息技术发展趋势","pages":"41–42"}
 };

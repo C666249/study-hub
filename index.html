@@ -1188,20 +1188,20 @@ let STORAGE_KEY = 'studyhub_progress_马原';
 let WRONG_KEY = 'studyhub_wrong_马原';
 let FAVORITES_KEY = 'studyhub_fav_马原';
 
-// Eight unrelated legacy questions occupied the source PDF's Chapter 13 slots.
-// Preserve their saved IDs in storage, but never attach them to the replacement
-// questions or return them as active favorites/wrong answers.
+// The 2026 source restores eight exact historical IDs alongside the older PDF variants.
+// Preserve their saved IDs when an older cached bank does not contain them, but
+// allow ordinary favorite/wrong-book removal when the actual question is active.
 const RETIRED_MANAGEMENT_PDF_IDS = new Set([
     'mgmt2026-ch13-single-12','mgmt2026-ch13-single-13','mgmt2026-ch13-single-14','mgmt2026-ch13-single-15',
     'mgmt2026-ch13-single-16','mgmt2026-ch13-single-20','mgmt2026-ch13-multiple-7','mgmt2026-ch13-multiple-10'
 ]);
 const MANAGEMENT_PDF_KEY_CHANGES = Object.freeze({
-    'mgmt2026-ch3-single-3':'C','mgmt2026-ch7-single-2':'A','mgmt2026-ch7-single-9':'A',
-    'mgmt2026-ch10-multiple-2':'ABC','mgmt2026-ch11-single-2':'A'
+    'mgmt2026-ch3-single-3':'C','mgmt2026-ch7-single-2':'C','mgmt2026-ch7-single-9':'A',
+    'mgmt2026-ch10-multiple-2':'AC','mgmt2026-ch11-single-2':'B'
 });
 function retiredManagementIds(key, ids) {
     return (key==='studyhub_wrong_管理学'||key==='studyhub_fav_管理学')
-        ? ids.filter(id=>RETIRED_MANAGEMENT_PDF_IDS.has(id)) : [];
+        ? ids.filter(id=>RETIRED_MANAGEMENT_PDF_IDS.has(id)&&!ALL_QUESTIONS.some(q=>q.id===id)) : [];
 }
 function saveActiveIds(key,ids) {
     let old=[];
@@ -1358,7 +1358,7 @@ function getFavorites() { return getValidIds(FAVORITES_KEY); }
 function saveFavorites(ids) { saveActiveIds(FAVORITES_KEY,ids); }
 function reconcileManagementPdfKeys() {
     if(currentSubject!=='管理学')return;
-    const stamp='studyhub_management_pdf_keys_20261222';
+    const stamp='studyhub_management_pdf_keys_20261229';
     try {
         if(localStorage.getItem(stamp)==='1')return;
         const progress=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');

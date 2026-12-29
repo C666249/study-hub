@@ -17,7 +17,7 @@ with sync_playwright() as pw:
   c.route('https://cdn.tailwindcss.com/**',lambda r:r.fulfill(path=args.tailwind,content_type='application/javascript'))
   c.route('https://**',lambda r:r.abort() if 'cdn.tailwindcss.com' not in r.request.url else r.fallback())
   c.add_init_script("""if(!localStorage.getItem('statistics_seed')){localStorage.setItem('statistics_seed','1');localStorage.setItem('studyhub_last_subject','管理学');localStorage.setItem('studyhub_progress_马原','{"keep":"A"}');localStorage.setItem('studyhub_progress_管理学','{"keep":"B"}');}""")
-  p=c.new_page();p.goto(url,wait_until='domcontentloaded');p.wait_for_function("currentSubject==='管理学'&&ALL_QUESTIONS.length===425&&!requestedSubject")
+  p=c.new_page();p.goto(url,wait_until='domcontentloaded');p.wait_for_function("currentSubject==='管理学'&&ALL_QUESTIONS.length===433&&!requestedSubject")
   pills=p.locator('.subject-pill');assert pills.all_text_contents()==['刑事诉讼法学','治安管理学','管理学','统计学','行政法','行测','马原']
   pills.get_by_text('统计学',exact=True).click();p.wait_for_function("currentSubject==='统计学'&&ALL_QUESTIONS.length===58&&!requestedSubject")
   assert '统计学' in p.locator('.subject-pill[aria-pressed=true]').inner_text()
