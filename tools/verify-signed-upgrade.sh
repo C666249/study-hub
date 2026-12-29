@@ -25,7 +25,7 @@ adb install "$old"
 adb shell am start -W -n "$package/.MainActivity"
 adb shell am force-stop "$package"
 adb shell dumpsys package "$package" > signed-upgrade-qa/before.txt
-uid_before=$(sed -n 's/.*userId=\([0-9]*\).*/\1/p' signed-upgrade-qa/before.txt | head -1)
+uid_before=$(adb shell cmd package list packages -U "$package" | tr -d '\r' | sed -n 's/.* uid:\([0-9]*\)$/\1/p')
 [[ -n "$uid_before" ]]
 # Verify a synthetic private app-data marker in the disposable emulator.
 # google_apis images permit adb root; no production app data is accessed.
@@ -36,11 +36,11 @@ for _ in $(seq 1 30); do
   sleep 1
 done
 [[ "$(adb shell id -u | tr -d '\r')" == "0" ]]
-marker="/data/user/0/$package/files/studyhub-upgrade-qa.txt"
-adb shell "mkdir -p /data/user/0/$package/files; printf 'synthetic-upgrade-marker-19' > '$marker'; chown $uid_before:$uid_before '$marker'"
+marker="/data/user/0/$package/studyhub-upgrade-qa.txt"
+adb shell "printf 'synthetic-upgrade-marker-19' > '$marker'; chown $uid_before:$uid_before '$marker'"
 adb install -r "$new"
 adb shell dumpsys package "$package" > signed-upgrade-qa/after.txt
-uid_after=$(sed -n 's/.*userId=\([0-9]*\).*/\1/p' signed-upgrade-qa/after.txt | head -1)
+uid_after=$(adb shell cmd package list packages -U "$package" | tr -d '\r' | sed -n 's/.* uid:\([0-9]*\)$/\1/p')
 [[ "$uid_after" == "$uid_before" ]]
 grep -q "versionCode=$NEXT_CODE " signed-upgrade-qa/after.txt
 [[ "$(adb shell cat "$marker" | tr -d '\r')" == "synthetic-upgrade-marker-19" ]]
