@@ -1,0 +1,19 @@
+name: Study Hub history release fixture QA
+on:
+  push:
+    branches: ['fix/history-release-fixture-20261229']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - name: Run the exact Pages Agent regression twice
+        env: {CHROME_BIN: google-chrome}
+        run: |
+          node tools/validate-agent-rich.js
+          node tools/validate-agent-rich.js

@@ -258,28 +258,45 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
  const chatLog=document.querySelector('.map-agent-log'),chatRect=chatLog.getBoundingClientRect(),startX=chatRect.left+chatRect.width*.4,startY=chatRect.top+Math.min(40,chatRect.height*.3);
  function historyPointer(target,type,x,y,id=23,primary=true){return target.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,isPrimary:primary,pointerId:id,pointerType:'touch',button:0,clientX:x,clientY:y}))}
  const drawer=()=>document.querySelector('.map-agent-history');
- function gesture(target,points){for(const [i,[x,y]] of points.entries())historyPointer(target,i===0?'pointerdown':i===points.length-1?'pointerup':'pointermove',x,y)}
- gesture(chatLog,[[startX,startY],[startX+12,startY+35],[startX+100,startY+40],[startX+110,startY+8]]);
+ async function gesture(target,points,interval=16){for(const [i,[x,y]] of points.entries()){if(i)await delay(interval);historyPointer(target,i===0?'pointerdown':i===points.length-1?'pointerup':'pointermove',x,y)}}
+ await gesture(chatLog,[[startX,startY],[startX+12,startY+35],[startX+100,startY+40],[startX+110,startY+8]]);
  check(!drawer(),'vertical lock turned into history navigation');
- gesture(chatLog,[[startX,startY],[startX+28,startY+19],[startX+100,startY+60]]);
+ await gesture(chatLog,[[startX,startY],[startX+28,startY+19],[startX+100,startY+60]]);
  check(!drawer(),'diagonal scroll opened history');
- gesture(chatLog,[[startX,startY],[startX+16,startY+1],[startX+40,startY+2]]);
+ await gesture(chatLog,[[startX,startY],[startX+16,startY+1],[startX+40,startY+2]]);
  await until(()=>!drawer(),'short swipe opened history');
- gesture(chatLog,[[startX,startY],[startX-18,startY],[startX+90,startY]]);
+ await gesture(chatLog,[[startX,startY],[startX-18,startY],[startX+90,startY]]);
  check(!drawer(),'wrong-way swipe rearmed');
  historyPointer(chatLog,'pointerdown',startX,startY);historyPointer(chatLog,'pointermove',startX+22,startY);historyPointer(chatLog,'pointerdown',startX+30,startY+10,24,false);historyPointer(chatLog,'pointerup',startX+90,startY);
  await until(()=>!drawer(),'multi-touch opened history');
- gesture(input,[[startX,startY],[startX+25,startY],[startX+100,startY]]);
+ await gesture(input,[[startX,startY],[startX+25,startY],[startX+100,startY]]);
  check(!drawer(),'input swipe opened history');
- const table=chatLog.querySelector('.agent-rich-table-scroll,.fmv-output-viewport');if(table){gesture(table,[[startX,startY],[startX+30,startY],[startX+100,startY]]);check(!drawer(),'table swipe opened history')}
- gesture(chatLog,[[startX,startY],[startX+21,startY+2],[startX+75,startY+6]]);
+ const table=chatLog.querySelector('.agent-rich-table-scroll,.fmv-output-viewport');if(table){await gesture(table,[[startX,startY],[startX+30,startY],[startX+100,startY]]);check(!drawer(),'table swipe opened history')}
+ await gesture(chatLog,[[startX,startY],[startX+21,startY+2],[startX+Math.min(chatRect.width*.45,155),startY+6]]);
  check(drawer()&&document.querySelector('.map-agent-history-button').getAttribute('aria-expanded')==='true','center chat right swipe failed');
  const dr=drawer(),drRect=dr.getBoundingClientRect(),x=drRect.left+drRect.width*.7,y=drRect.top+Math.min(100,drRect.height*.5);
- gesture(dr,[[x,y],[x-14,y+30],[x-90,y+50]]);
+ await gesture(dr,[[x,y],[x-14,y+30],[x-90,y+50]]);
  check(drawer()&&!dr.inert,'vertical drawer gesture closed history');await delay(400);
- gesture(dr,[[x,y],[x-22,y+1],[x-80,y+4]]);
+ await gesture(dr,[[x,y],[x-22,y+1],[x-drRect.width*.50,y+4]]);
  await until(()=>!drawer(),'left swipe did not close history');
  check(!chatLog.inert&&!form.inert,'history close did not restore reading surface');
+ // Velocity-specific fixture: explicitly sample a reproducible 16ms gesture clock.
+ // No fake production animation; only the synchronous test events use this clock.
+ const savedNow=performance.now.bind(performance),ownNow=Object.getOwnPropertyDescriptor(performance,'now');let sampleTime=savedNow();
+ function sampledGesture(target,points,interval){
+  Object.defineProperty(performance,'now',{configurable:true,value:()=>sampleTime});
+  try{for(const [i,[x,y]] of points.entries()){if(i)sampleTime+=interval;historyPointer(target,i===0?'pointerdown':i===points.length-1?'pointerup':'pointermove',x,y);}}
+  finally{if(ownNow)Object.defineProperty(performance,'now',ownNow);else delete performance.now;sampleTime=savedNow();}
+ }
+ sampledGesture(chatLog,[[startX,startY],[startX+21,startY+1],[startX+80,startY+2]],240);
+ await until(()=>!drawer(),'slow short drag should return');
+ sampledGesture(chatLog,[[startX,startY],[startX+21,startY+1],[startX+80,startY+2]],16);
+ check(drawer()&&document.querySelector('.map-agent-history-button').getAttribute('aria-expanded')==='true','fast short opening flick failed');
+ await delay(400);
+ const fastDrawer=drawer(),fastRect=fastDrawer.getBoundingClientRect(),fx=fastRect.left+fastRect.width*.7,fy=fastRect.top+Math.min(100,fastRect.height*.5);
+ sampledGesture(fastDrawer,[[fx,fy],[fx-21,fy+1],[fx-80,fy+2]],16);
+ await until(()=>!drawer(),'fast short closing flick failed');
+
 
  // Verify idle and running reopen preserve the active conversation; explicit new stays lazy.
  const before=JSON.parse(localStorage.getItem(key)).sessions.length;
