@@ -4911,7 +4911,7 @@ function layoutQuizAnnotationCircles(animated=false){
     if(animated)fadeNewQuizInk(inkCard);
 }
 let quizAnnotationLayoutFrame=0,quizAnnotationSettleTimer=0,quizAnnotationFontPromise=null,quizInkFontFailed=false,quizInkLayoutEpoch=0;
-let quizInkResizeWidth=0,quizInkResizeFrame=0;
+let quizInkResizeWidth=0,quizInkViewportWidth=0,quizInkResizeFrame=0;
 function warmQuizInkFont(){
     if(!document.fonts||document.fonts.check('15px "StudyHub Brush"'))return Promise.resolve(true);
     if(quizInkFontFailed)return Promise.resolve(false);
@@ -4922,7 +4922,7 @@ function warmQuizInkFont(){
 }
 function refreshQuizAnnotationLayout(mode='restore'){
     const epoch=++quizInkLayoutEpoch,card=document.getElementById('quiz-question-card');
-    quizInkResizeWidth=card?.clientWidth||0;
+    quizInkResizeWidth=card?.clientWidth||0;quizInkViewportWidth=window.innerWidth;
     cancelAnimationFrame(quizAnnotationLayoutFrame);clearTimeout(quizAnnotationSettleTimer);
     cancelQuizInkProgressive(true);
     if(!card)return;
@@ -4949,11 +4949,11 @@ function refreshQuizAnnotationLayout(mode='restore'){
 // Never cancel an in-flight ink placement or rebuild its DOM on those frames.
 window.addEventListener('resize',()=>{
     const card=document.getElementById('quiz-question-card');
-    if(!card||Math.abs(card.clientWidth-quizInkResizeWidth)<1||quizInkResizeFrame)return;
+    if(!card||Math.abs(window.innerWidth-quizInkViewportWidth)<2||Math.abs(card.clientWidth-quizInkResizeWidth)<1||quizInkResizeFrame)return;
     quizInkResizeFrame=requestAnimationFrame(()=>{
         quizInkResizeFrame=0;
         const live=document.getElementById('quiz-question-card');
-        if(live===card&&Math.abs(live.clientWidth-quizInkResizeWidth)>=1)refreshQuizAnnotationLayout('resize');
+        if(live===card&&Math.abs(window.innerWidth-quizInkViewportWidth)>=2&&Math.abs(live.clientWidth-quizInkResizeWidth)>=1)refreshQuizAnnotationLayout('resize');
     });
 },{passive:true});
 
