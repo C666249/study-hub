@@ -20,3 +20,5 @@ jobs:
           python -m pip install playwright
           curl -L --retry 3 --fail --max-time 60 https://cdn.tailwindcss.com -o /tmp/tailwind.js
           python tools/validate-public-relations-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js
+          python tools/validate-motion-quality-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js --captures /tmp/studyhub-motion-quality
+          python tools/validate-ime-background-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/tailwind.js

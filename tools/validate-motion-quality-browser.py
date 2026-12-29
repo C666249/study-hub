@@ -35,17 +35,27 @@ with sync_playwright() as pw:
    return page.evaluate("(()=>{const d=document.querySelector('.map-agent-history');return d?d.getBoundingClientRect().left-d.closest('.map-agent-panel').getBoundingClientRect().left:null})()")
   page.evaluate("""()=>{const q=document.querySelector('#quiz-question-card'),p=document.querySelector('.map-agent-panel'),c=document.querySelector('.agent-composer-capsule');window.motionQA={frames:[],mutations:0,active:true,long:[],q,p,c};motionQA.obs=new MutationObserver(r=>motionQA.mutations+=r.length);motionQA.obs.observe(q,{subtree:true,childList:true,attributes:true});try{motionQA.po=new PerformanceObserver(l=>motionQA.long.push(...l.getEntries().map(e=>e.duration)));motionQA.po.observe({entryTypes:['longtask']})}catch(_){};const tick=t=>{if(!motionQA.active)return;const rect=q.getBoundingClientRect(),cap=c.getBoundingClientRect(),dr=document.querySelector('.map-agent-history');motionQA.frames.push({t,y:rect.y,h:rect.height,cx:cap.x,cy:cap.y,cw:cap.width,ch:cap.height,opacity:getComputedStyle(p).opacity,scroll:scrollY,drawer:dr?dr.getBoundingClientRect().x:null,same:q===document.querySelector('#quiz-question-card')});requestAnimationFrame(tick)};requestAnimationFrame(tick)}""")
   log=page.locator('.map-agent-log').bounding_box();x=35;y=log['y']+log['height']*.48;travel=min(340,page.locator('.map-agent-panel').bounding_box()['width']*.82)
-  errors=[]
+  errors=[];ack_times=[]
+  # CDP may acknowledge dispatch one frame before delivering the coalesced move.
+  # Compare geometry to the actual delivered pointer sample, not a queued input.
+  page.evaluate("""()=>{window.qaPointer=null;document.addEventListener('pointermove',e=>{if(e.isPrimary&&e.pointerType==='touch')window.qaPointer={x:e.clientX,y:e.clientY,t:performance.now()}},{capture:true,passive:true})}""")
+  def moved(target_x,target_y):
+   started=time.monotonic()
+   touch('touchMove',target_x,target_y)
+   page.wait_for_function("(x)=>qaPointer&&Math.abs(qaPointer.x-x)<2.5",arg=target_x,timeout=1000)
+   # One actual animation frame after pointer event ownership, independent of the desired drawer coordinate.
+   page.evaluate('()=>new Promise(requestAnimationFrame)')
+   ack_times.append((time.monotonic()-started)*1000)
+   return position()
   touch('touchStart',x,y)
   for fraction in [.10,.18,.26,.34,.42,.50,.60,.50,.40,.30,.20,.08]:
-   touch('touchMove',x+travel*fraction,y);page.wait_for_timeout(16);actual=position()
+   actual=moved(x+travel*fraction,y)
    assert actual is not None
    errors.append(abs(actual+travel*(1-fraction)))
   touch('touchEnd');page.wait_for_function("!document.querySelector('.map-agent-history')")
   touch('touchStart',x,y)
   for fraction in [.15,.25,.35,.45,.55,.65,.75]:
-   touch('touchMove',x+travel*fraction,y);page.wait_for_timeout(16)
-   errors.append(abs(position()+travel*(1-fraction)))
+   actual=moved(x+travel*fraction,y);errors.append(abs(actual+travel*(1-fraction)))
   touch('touchEnd');page.wait_for_function("document.querySelector('.map-agent-history-button').getAttribute('aria-expanded')==='true'");page.wait_for_timeout(380)
   assert abs(position())<3
   listbox=drawer.locator('.agent-session-list');listbox.evaluate('e=>e.scrollTop=e.scrollHeight')
@@ -55,7 +65,7 @@ with sync_playwright() as pw:
   bounds=drawer.bounding_box();x=bounds['x']+travel*.70;y=bounds['y']+bounds['height']*.65
   touch('touchStart',x,y)
   for fraction in [.10,.20,.30,.40,.50,.60,.70]:
-   touch('touchMove',x-travel*fraction,y);page.wait_for_timeout(16);errors.append(abs(position()+travel*fraction))
+   actual=moved(x-travel*fraction,y);errors.append(abs(actual+travel*fraction))
   touch('touchEnd');page.wait_for_function("!document.querySelector('.map-agent-history')");page.wait_for_timeout(100)
   frame=page.evaluate("()=>{motionQA.active=false;motionQA.obs.disconnect();motionQA.po?.disconnect();return {frames:motionQA.frames,mutations:motionQA.mutations,long:motionQA.long}}")
   frames=frame['frames'];deltas=[b['t']-a['t'] for a,b in zip(frames,frames[1:])]
@@ -64,6 +74,7 @@ with sync_playwright() as pw:
   for prop in ['y','h','cx','cy','cw','ch','scroll']:
    assert max(f[prop] for f in frames)-min(f[prop] for f in frames)<2,(prop,frames[0],frames[-1])
   assert max(errors)<8,errors
+  ack=metrics(ack_times);assert ack['p95']<120 and ack['max']<250,ack
   raf=metrics(deltas)
   # Generous CI ceiling: report timing and fail severe visible stalls, not a hard FPS claim.
   assert raf['p95']<60 and raf['max']<200,(width,raf)
@@ -77,7 +88,7 @@ with sync_playwright() as pw:
   render=metrics(report['durations']);stream=metrics(report['frames'][1:])
   assert render['p95']<50 and render['max']<150,(width,render)
   assert stream['p95']<65 and stream['max']<200,(width,stream)
-  evidence={'width':width,'theme':theme,'sideRAF':raf,'maxFingerError':round(max(errors),3),'backgroundMutations':frame['mutations'],'longTasks':frame['long'],'renderMs':render,'streamRAF':stream,'math':report['math'],'br':report['br']}
+  evidence={'width':width,'theme':theme,'sideRAF':raf,'maxFingerError':round(max(errors),3),'inputDeliveryAndRAFMs':ack,'backgroundMutations':frame['mutations'],'longTasks':frame['long'],'renderMs':render,'streamRAF':stream,'math':report['math'],'br':report['br']}
   (out/f'{width}-motion.json').write_text(json.dumps(evidence,indent=2));print('PASS',json.dumps(evidence,ensure_ascii=False),flush=True)
   assert len(page.evaluate('JSON.parse(localStorage.getItem('+json.dumps(key)+')).sessions'))==70
   page.close()
