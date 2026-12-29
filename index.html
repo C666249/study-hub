@@ -686,6 +686,8 @@ html.study-analysis-transition,html.study-analysis-transition body{overflow-anch
 .study-dispute-title{display:flex;align-items:baseline;gap:6px;margin:0 0 3px;font-size:13px}
 .study-dispute-title strong{color:#93620d;font-weight:800}
 .study-dispute p{margin:0}
+#quiz-screen .study-dispute--knowledge .study-dispute-body{font-size:15px;line-height:1.65;color:var(--q-ink)}
+#quiz-screen .study-dispute--knowledge .study-dispute-exam-note{margin-top:7px;font-size:12px;line-height:1.6;color:var(--q-muted);font-weight:400}
 .study-dispute-sources{display:flex;flex-wrap:wrap;gap:3px 10px;margin-top:4px}
 .study-dispute-sources a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .quiz-dispute-toast{position:absolute;width:max-content;max-width:calc(100% - 112px);z-index:48;left:50%;bottom:calc(100% + 16px);transform:translateX(-50%);display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;border:1px solid rgba(222,173,60,.24);border-radius:999px;background:linear-gradient(160deg,rgba(255,252,234,.96),rgba(255,243,194,.88));color:#865608;font:650 13px/1.35 system-ui;box-shadow:0 5px 22px #88600c21,inset 0 1px 1px #fff9;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);outline:none;cursor:pointer;white-space:normal;text-align:center;-webkit-tap-highlight-color:transparent;animation:quiz-dispute-in .18s cubic-bezier(.2,.8,.3,1) both;transition:opacity .24s ease,transform .24s ease}
@@ -4627,7 +4629,8 @@ function renderStudyDispute(note,kind='dispute'){
             return '<a href="'+escapeContentHtml(u.href)+'" target="_blank" rel="noopener noreferrer">'+escapeContentHtml(source.label)+'</a>';
         }catch{return '';}
     }).filter(Boolean).join('');
-    return '<aside class="study-dispute" aria-label="'+(kind==='incomplete'?'不完整提示':'争议提示')+'"><h3 class="study-dispute-title"><span aria-hidden="true">⚠️</span><strong>'+escapeContentHtml(note.headline)+'</strong></h3><p>'+escapeContentHtml(note.body)+'</p>'+(links?'<div class="study-dispute-sources">'+links+'</div>':'')+'</aside>';
+    const examNote=typeof note.examNote==='string'?note.examNote.trim():'';
+    return '<aside class="study-dispute'+(examNote?' study-dispute--knowledge':'')+'" aria-label="'+(kind==='incomplete'?'不完整提示':'争议提示')+'"><h3 class="study-dispute-title"><span aria-hidden="true">⚠️</span><strong>'+escapeContentHtml(note.headline)+'</strong></h3><p'+(examNote?' class="study-dispute-body"':'')+'>'+escapeContentHtml(note.body)+'</p>'+(examNote?'<p class="study-dispute-exam-note">题目说明：'+escapeContentHtml(examNote)+'</p>':'')+(links?'<div class="study-dispute-sources">'+links+'</div>':'')+'</aside>';
 }
 // The bank may include a second copy of A–D in the long explanation.
 function normalizedStudyReason(text){
@@ -4664,6 +4667,13 @@ function uniqueStudyDetail(q){
     return blocks;
 }
 function renderStudyAnalysis(q,hasExplanation,explanationBody){
+    // Public Relations is an answer-recall bank, not a forced explanation feed.
+    // Preserve the original key and internal study material; only display a real warning when needed.
+    if(q.answerSource==='peer-corrected-compilation'){
+        const notice=renderStudyDispute(q.dispute);
+        return notice?'<section class="study-c-analysis" aria-label="知识点争议">'+notice+'</section>':'';
+    }
+
     const separate=q.optionAnalysis&&Object.keys(q.options||{}).length;
     const onlyVerdict=text=>/^(?:(?:答案|判断结果)(?:为|是)?)?(?:对|错|正确|错误|true|false)$/i.test(normalizedStudyReason(text));
     const summary=Array.isArray(q.explanationContent)&&q.explanationContent.length?q.explanationContent:null;
@@ -5112,11 +5122,11 @@ function renderQuiz() {
     } else if (q.type === 'short') {
         answerSection = `
         <div class="p-4 bg-orange-50 rounded-xl border border-orange-200">
-            <div class="quiz-review-head"><h3 class="font-bold text-orange-700 text-sm">参考答案</h3>${quizReviewControl(isAns)}</div>
-            <div class="text-orange-800 text-sm leading-relaxed">${escHtml(q.answer||q.explanation||'暂无参考答案')}</div>
+            <div class="quiz-review-head"><h3 class="font-bold text-orange-700 text-sm">${q.answerSource==='peer-corrected-compilation'?'汇编答案':'参考答案'}</h3>${quizReviewControl(isAns)}</div>
+            <div class="text-orange-800 text-sm leading-relaxed">${q.answerSource==='peer-corrected-compilation'?renderContentBlocks(null,q.answer,{analysis:true}):escHtml(q.answer||q.explanation||'暂无参考答案')}</div>
         </div>
-        ${hasExplanation ? `<div class="mt-3 text-sm text-gray-600">${explanationBody}</div>` : ''}
-        ${hasDetail ? `<div class="mt-3 text-sm text-gray-600">${detailBody}</div>` : ''}
+        ${hasExplanation && q.answerSource!=='peer-corrected-compilation' ? `<div class="mt-3 text-sm text-gray-600">${explanationBody}</div>` : ''}
+        ${hasDetail && q.answerSource!=='peer-corrected-compilation' ? `<div class="mt-3 text-sm text-gray-600">${detailBody}</div>` : ''}
         ${renderStudyDispute(q.dispute)}
 `;
     }
@@ -5159,13 +5169,13 @@ function renderQuiz() {
                     ${q.pendingPlatform?'<p class="study-archive-note">已记录本次选择；学习通尚未公布答案，暂不判分。</p>':''}
                     <dl class="quiz-answer-comparison" aria-label="${q.pendingPlatform?'已记录选择，待公布答案':(isArchive(q)?'原卷判分：':'答题结果：')+(feedback?.matches?'正确':'错误')}">
                         <dt>我的答案：</dt><dd class="${compareClass}">${escHtml(quizAnswerLetters(ua,q))}</dd>
-                        ${q.pendingPlatform?'<dt>平台答案：</dt><dd>待公布</dd>':`<dt title="${isArchive(q)?'历史试卷参考答案':q.answerSource==='platform'?'学习通判分答案':q.answerSource==='book'?'题册参考答案（未逐题复核）':q.answerSource==='peer-corrected-compilation'?'同学订正汇编（按此判分）':'正确答案'}">${isArchive(q)?'原卷答案':q.answerSource==='peer-corrected-compilation'?'汇编答案':q.unpublishedPlatform?'参考答案':'正确答案'}：</dt><dd class="${feedback?'is-correct':''}">${escHtml(quizAnswerLetters(q.answer,q))}</dd>`}
+                        ${q.pendingPlatform?'<dt>平台答案：</dt><dd>待公布</dd>':`<dt title="${isArchive(q)?'历史试卷参考答案':q.answerSource==='platform'?'学习通判分答案':q.answerSource==='book'?'题册参考答案（未逐题复核）':q.answerSource==='peer-corrected-compilation'?'汇编答案':'正确答案'}">${isArchive(q)?'原卷答案':q.answerSource==='peer-corrected-compilation'?'汇编答案':q.unpublishedPlatform?'参考答案':'正确答案'}：</dt><dd class="${feedback?'is-correct':''}">${escHtml(quizAnswerLetters(q.answer,q))}</dd>`}
                     </dl>
                     ${renderStudyAnalysis(q,hasExplanation,explanationBody)}
-                    <div class="quiz-answer-actions">
+                    ${q.answerSource==='peer-corrected-compilation'?'':`<div class="quiz-answer-actions">
                         ${quizBookAction(q)}
                         ${knowledgeQuestionLink(q)}
-                    </div>
+                    </div>`}
                 </div>` : ''}
             </div>
         </div>

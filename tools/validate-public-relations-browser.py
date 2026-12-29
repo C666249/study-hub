@@ -26,15 +26,28 @@ with sync_playwright() as pw:
    p.evaluate("(q)=>startPractice({searchIds:q,startId:q})",q);p.wait_for_selector('#quiz-question-card')
   def home():
    p.evaluate("goHome()");p.wait_for_function("currentView==='home'")
+  entry('pr-2026-p1-single-01');p.locator('.quiz-c-option').nth(0).click()
+  p.wait_for_selector('#quiz-answer-feedback .quiz-answer-comparison')
+  assert p.locator('#quiz-answer-feedback dt').all_inner_texts()==['我的答案：','汇编答案：']
+  assert p.locator('#quiz-answer-feedback .study-c-analysis,#quiz-answer-feedback .quiz-answer-actions').count()==0
+  assert '同学' not in p.locator('#quiz-answer-feedback').inner_text()
+  home()
   entry('pr-2026-p1-single-04');p.locator('.quiz-c-option').nth(1).click()
   p.wait_for_selector('#quiz-answer-feedback .study-dispute');assert '汇编答案' in p.locator('.quiz-answer-comparison').inner_text();assert 'A' in p.locator('.quiz-answer-comparison dd').last.inner_text()
+  notice=p.locator('#quiz-answer-feedback .study-dispute')
+  assert notice.locator('h3 strong').inner_text()=='有争议'
+  assert '沟通原则' in notice.locator('.study-dispute-body').inner_text()
+  assert '题目说明：' in notice.locator('.study-dispute-exam-note').inner_text()
+  assert notice.locator('.study-dispute-exam-note').evaluate('(e)=>parseFloat(getComputedStyle(e).fontSize)')<notice.locator('.study-dispute-body').evaluate('(e)=>parseFloat(getComputedStyle(e).fontSize)')
+  assert '同学' not in p.locator('#quiz-answer-feedback').inner_text()
+  assert p.locator('#quiz-answer-feedback .study-c-detail,#quiz-answer-feedback .quiz-answer-actions').count()==0
   assert p.evaluate("userAnswers['pr-2026-p1-single-04']")== 'B';home()
   entry('pr-2026-p3-multiple-09')
   for k in ['A','B','C']:p.locator('[data-multi-key="'+k+'"]').click()
   p.locator('#quiz-multi-confirm').click();p.wait_for_selector('#quiz-answer-feedback .study-dispute')
   assert p.evaluate("userAnswers['pr-2026-p3-multiple-09']")== 'ABC';assert '正确' in p.locator('.quiz-answer-comparison').get_attribute('aria-label');home()
-  entry('pr-2026-p3-judge-01');p.evaluate("submitAnswer('pr-2026-p3-judge-01','错')");p.wait_for_selector('.quiz-answer-comparison');assert '正确' in p.locator('.quiz-answer-comparison').get_attribute('aria-label');home()
-  entry('pr-2026-p3-short-09');assert '平安出行' in p.locator('[data-quiz-turn=stem]').inner_text();p.locator('#quiz-review-state').click();assert p.evaluate("userAnswers['pr-2026-p3-short-09']")=='已复习';home()
+  entry('pr-2026-p3-judge-01');p.evaluate("submitAnswer('pr-2026-p3-judge-01','错')");p.wait_for_selector('.quiz-answer-comparison');assert '正确' in p.locator('.quiz-answer-comparison').get_attribute('aria-label');assert p.locator('#quiz-answer-feedback .study-c-analysis').count()==0;home()
+  entry('pr-2026-p3-short-09');assert '平安出行' in p.locator('[data-quiz-turn=stem]').inner_text();assert p.locator('#quiz-screen .quiz-review-head h3').inner_text()=='汇编答案';assert '同学订正汇编' not in p.locator('#quiz-screen').inner_text();p.locator('#quiz-review-state').click();assert p.evaluate("userAnswers['pr-2026-p3-short-09']")=='已复习';home()
   p.evaluate("switchSubject('管理学')");p.wait_for_function("currentSubject==='管理学'&&ALL_QUESTIONS.length===433&&!requestedSubject")
   assert p.evaluate("localStorage.getItem('studyhub_progress_管理学')")=='{}'
   p.evaluate("switchSubject('公关')");p.wait_for_function("currentSubject==='公关'&&ALL_QUESTIONS.length===147&&!requestedSubject")
