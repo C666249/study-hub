@@ -280,7 +280,7 @@ async function probe({width,height,image,capture,dark}){
  await until(()=>find('.map-agent-host.is-open'),'historical-summary current question failed to open');
  // The latest substantive answer came from qid, not the visible oldId.
  send('只保存那个总结即可，其他都不保存');
- const summaryCard=await until(()=>find('.sh-note-preview:not([data-note-saved])'),'historical summary draft not generated');
+ const summaryCard=await until(()=>find('.sh-note-preview:not([data-note-saved])'),'historical summary draft not generated').catch(e=>{throw Error(e.message+': '+JSON.stringify(counter)+' '+testFailures.join('; ')+' '+find('.map-agent-log')?.textContent.slice(-1000));});
  assert(summaryCard.querySelector('.sh-note-draft-content').textContent.includes('法院层级')&&summaryCard.querySelector('.sh-note-draft-content').textContent.includes('地点')&&!summaryCard.querySelector('.sh-note-draft-content').textContent.includes('例外'),'explicit summary included unrelated content');
  assert(summaryCard.querySelector('.sh-note-sources').textContent.includes('级别管辖')&&questionList[currentQuestionIndex].id===oldId,'summary did not retain correct scope without navigating');
  await wait(160);

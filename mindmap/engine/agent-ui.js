@@ -391,7 +391,7 @@ function restoreSession(){
    (b||log).append(notesUI.savedNoteLink(id,openSavedNote));
   }
   for(const record of saved.filter(r=>!r.inline))appendSavedReceipt(record);
-  if(t.state==='done')history.push({role:'user',content:(t.context?.label?'【当时场景：'+t.context.label+'】\n':'')+t.question+(t.quote?.text?'\n【当时引用的 AI 文本资料】\n'+t.quote.text:'')},{role:'assistant',content:t.answer});
+  if(t.state==='done'){if(!t.noteMode)history.push({role:'user',content:(t.context?.label?'【当时场景：'+t.context.label+'】\n':'')+t.question+(t.quote?.text?'\n【当时引用的 AI 文本资料】\n'+t.quote.text:'')},{role:'assistant',content:t.answer});}
   else {const note=el('p','agent-rich-note',t.failureMessage||(t.state==='error'?'该次回答未完成':'该次回答已中断'));log.append(note)}
  }
  history=history.slice(-8);scroll();
@@ -1501,7 +1501,7 @@ async function submit(question,useAttachment=true,explicitNote=false){
    turn.noteProposal=true;
    attachOwnedNotePreview(reply,session,turn,noteSource,noteDraft,[...noteTurns.slice(-2),{question:question.slice(0,850),answer:''}]);
   }
-  turn.answer=out.answer;turn.state='done';markReply(copy,turn,session,session.turns.indexOf(turn));run.historySuccess=persistOwnedRun(run);if(!run.historySuccess)reply.append(el('p','agent-rich-note','本机历史保存失败，请检查存储空间。'));if(visible()){history.push({role:'user',content:(turn.context?.label?'【当时场景：'+turn.context.label+'】\n':'')+question+(quote?'\n【当时引用的 AI 文本资料】\n'+quote.text:'')},{role:'assistant',content:out.answer});history=history.slice(-8);scroll();}
+  turn.answer=out.answer;turn.state='done';markReply(copy,turn,session,session.turns.indexOf(turn));run.historySuccess=persistOwnedRun(run);if(!run.historySuccess)reply.append(el('p','agent-rich-note','本机历史保存失败，请检查存储空间。'));if(visible()){if(!forceNote)history.push({role:'user',content:(turn.context?.label?'【当时场景：'+turn.context.label+'】\n':'')+question+(quote?'\n【当时引用的 AI 文本资料】\n'+quote.text:'')},{role:'assistant',content:out.answer});history=history.slice(-8);scroll();}
   if(out.focus&&opened&&visible()&&scene?.id===owner.scene.id){const ok=openRef(makeRef(out.focus,owner.tools,owner.scene));if(!ok){reply.append(el('p','agent-rich-note','定位未成功，请点击引用重试。'))}}
  }catch(e){if(seq===generation){const partial=exportFormat?'':api.streamPreview(pendingText);pendingText=partial;paint(true);turn.answer=partial;turn.state=signal.aborted?'cancelled':'error';turn.failureMessage=signal.aborted?'已停止生成':'暂未完成：'+e.message;persistOwnedRun(run);trace.dispatch(signal.aborted?{type:'cancel'}:{type:'error',message:e.message});reply.append(el('p','agent-rich-note',turn.failureMessage));const retry=el('button','map-agent-ref','重新发送');retry.type='button';if(attachment)retry.textContent='不带附件重发';retry.onclick=()=>{if(busy||!ownsRun(run)||scene?.id!==owner.scene.id){nextRoundNotice('请在原题、原会话中等当前任务结束后重发');return;}if(quote){setQuote({text:quote.text,origin:quote});submit(question,true,forceNote)}else submit(question,false,forceNote)};reply.append(retry);if(forceNote&&!quote&&noteSource&&!signal.aborted){const manual=el('button','map-agent-ref','手动记笔记');manual.type='button';manual.onclick=()=>{if(!ownsRun(run)&&sessionId!==owner.sessionId)return;manual.remove();attachOwnedNotePreview(reply,session,turn,noteSource,null,noteTurns,'manual');if(visible())scroll();};reply.append(manual)}if(visible())scroll()}}
  finally{clearTimeout(paintTimer);if(seq===generation)retireTurn(run)}
