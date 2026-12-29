@@ -39,8 +39,8 @@ def run():
  h.wait(lambda:h.js("!!document.querySelector('.sh-note-floating-overlay.is-open')"),'two fingers native WebView')
  h.wait(lambda:h.js("!!document.querySelector('.sh-note-floating-panel .sh-note-record')"),'saved note')
  time.sleep(.45)
- q=h.js("(()=>{const b=document.querySelector('.sh-note-floating-panel').getBoundingClientRect(),v=visualViewport;return {top:b.top-v.offsetTop,bottom:v.height-(b.bottom-v.offsetTop),w:b.width,vw:v.width,modal:history.state.modal}})()")
- assert q['modal']=='notes-float' and abs(q['top']-100)<3 and abs(q['bottom']-100)<3 and q['w']<q['vw'],q
+ q=h.js("(()=>{const b=document.querySelector('.sh-note-floating-panel').getBoundingClientRect(),v=visualViewport;return {top:b.top-v.offsetTop,bottom:v.height-(b.bottom-v.offsetTop),w:b.width,vw:v.width,left:b.left-v.offsetLeft,right:v.width-(b.right-v.offsetLeft),modal:history.state.modal}})()")
+ assert q['modal']=='notes-float' and abs(q['top']-100)<3 and abs(q['bottom']-100)<3 and abs(q['left']-50)<3 and abs(q['right'])<3,q
  h.shot('floating-note-android')
  print('Before Android Back',h.cdp('Page.getNavigationHistory'),flush=True)
  h.adb('shell','input','keyevent','4')

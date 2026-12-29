@@ -52,6 +52,9 @@ with sync_playwright() as pw:
   record=panel.locator('.sh-note-record').first;record.wait_for()
   p.wait_for_timeout(365)
   v=panel.bounding_box();viewport=p.evaluate('({height:visualViewport.height,top:visualViewport.offsetTop,scale:visualViewport.scale})');assert abs(v['y']-viewport['top']-100)<2 and abs((viewport['height']-(v['y']-viewport['top'])-v['height'])-100)<2,(width,v,viewport)
+  assert abs(v['x']-max(50,width-650))<2 and abs(v['x']+v['width']-width)<2,(width,v)
+  colors=p.evaluate("""(()=>{const panel=document.querySelector('.sh-note-floating-panel'),note=panel.querySelector('.sh-notebook'),cs=getComputedStyle(note),base=document.createElement('div');base.className='sh-notebook';document.body.append(base);const bs=getComputedStyle(base),props=['--note-ink','--note-paper','--note-wash','--note-blue','--note-line','--note-tab-blue'],ok=props.every(k=>cs.getPropertyValue(k)===bs.getPropertyValue(k));base.remove();return {ok,bg:getComputedStyle(panel).backgroundImage,body:getComputedStyle(document.body).backgroundImage};})()""");assert colors['ok'],colors
+  if theme=='ice':assert colors['bg']==colors['body'],colors
   assert v['x']>0 and v['width']<width and p.evaluate("currentView==='quiz'&&history.state.modal==='notes-float'&&document.querySelector('#app').inert")
   assert p.evaluate("routeId")==before['route']
   p.screenshot(path=str(out/f'{width}-{theme}-{reduced}-open.png'))
@@ -74,6 +77,6 @@ with sync_playwright() as pw:
   assert not p.evaluate("document.querySelector('#app').inert")
   assert len(p.evaluate('StudyHubKnowledgeNotes.list()'))==1
   assert not errors,errors
-  print(f'PASS {width}/{theme}/{reduced}: true two-touch or keyboard, pinch/up rejected, 100px sidecard, edit/import/return, exact quiz state',flush=True)
+  print(f'PASS {width}/{theme}/{reduced}: true two-touch or keyboard, pinch/up rejected, 100px vertical / 50px left / flush right, notebook theme, edit/import/return, exact quiz state',flush=True)
   c.close()
  browser.close()

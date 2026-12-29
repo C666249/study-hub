@@ -353,27 +353,26 @@ body.hub-dark:has(.sh-notebook):not(:has(.sh-note-floating-overlay)){background:
 .sh-note-editor-preview>small{color:var(--note-muted);font-size:11px}
 .sh-note-editor-controls{justify-content:flex-end}
 
-/* Knowledge notebook · floating paper. Shared content UI, independent geometry
-   from full-page navigation; no full-height sheet or blur over the question. */
+/* Floating notes reuse the notebook theme and content, not a second color system. */
 .sh-note-floating-overlay{position:fixed;inset:0;z-index:221;isolation:isolate;overflow:clip;pointer-events:none;--note-float-vh:100dvh;--note-float-vw:100vw;--note-float-top:0px;--note-float-right:0px;--note-float-gap:clamp(14px,calc((var(--note-float-vh) - 330px)/2),100px)}
-.sh-note-floating-backdrop{position:absolute;inset:0;pointer-events:auto;touch-action:none;opacity:0;background:rgba(56,45,31,.075);transition:opacity 245ms cubic-bezier(.22,.75,.28,1)}
-.sh-note-floating-panel{position:absolute;top:calc(var(--note-float-top) + var(--note-float-gap));height:calc(var(--note-float-vh) - 2 * var(--note-float-gap));right:calc(var(--note-float-right) + max(12px,env(safe-area-inset-right)));width:min(440px,calc(var(--note-float-vw) - 38px));max-width:calc(var(--note-float-vw) - 24px);min-width:0;pointer-events:auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;touch-action:pan-y pinch-zoom;border-radius:25px;background:linear-gradient(142deg,#fff9e8 0%,#f8eacb 100%);box-shadow:0 18px 45px #604a2b36,0 4px 13px #70502b22,inset 0 1px 0 #fffaf2;transform:translate3d(calc(100% + 30px),0,0);transition:transform 320ms cubic-bezier(.22,1,.36,1);will-change:transform}
+.sh-note-floating-backdrop{position:absolute;inset:0;pointer-events:auto;touch-action:none;opacity:0;background:rgba(31,48,58,.07);transition:opacity 245ms cubic-bezier(.22,.75,.28,1)}
+.sh-note-floating-panel{position:absolute;top:calc(var(--note-float-top) + var(--note-float-gap));height:calc(var(--note-float-vh) - 2 * var(--note-float-gap));right:var(--note-float-right);width:min(650px,calc(var(--note-float-vw) - 50px));min-width:0;pointer-events:auto;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;touch-action:pan-y pinch-zoom;border-radius:25px 0 0 25px;background:linear-gradient(180deg,#fef2f2 0%,#fff7ed 50%,#fffbeb 100%);box-shadow:-8px 12px 36px #223b5624,-2px 3px 10px #223b5617;transform:translate3d(calc(100% + 30px),0,0);transition:transform 320ms cubic-bezier(.22,1,.36,1);will-change:transform;container-type:inline-size}
+body[data-hub-theme="ice"]:not(.hub-dark) .sh-note-floating-panel{background:var(--hub-ice-background)}
+body.hub-dark .sh-note-floating-panel{background:#080c14;color-scheme:dark;box-shadow:-8px 12px 36px #0007,-2px 3px 10px #0004}
 .sh-note-floating-overlay.is-open{pointer-events:auto}
 .sh-note-floating-overlay.is-open .sh-note-floating-backdrop{opacity:1}
 .sh-note-floating-overlay.is-open .sh-note-floating-panel{transform:translate3d(0,0,0)}
 .sh-note-floating-overlay[data-state="closing"] .sh-note-floating-panel{transition-duration:245ms;transition-timing-function:cubic-bezier(.36,0,.70,.34)}
 .sh-note-floating-overlay[data-state="closing"] .sh-note-floating-backdrop{pointer-events:none}
-body .sh-note-floating-panel .sh-notebook{--note-ink:#493b26;--note-muted:#76634a;--note-paper:#fff9e9;--note-wash:#f2e2bd;--note-line:#e7d8b5;--note-blue:#8b6128;--note-button:#936922;--note-ok:#246850;--note-bg-a:#fff9ed;--note-bg-b:#f1e2c3;--note-focus-a:#fffaf0;--note-focus-b:#f7e8ca;--note-shadow:0 4px 12px #926b321b,0 1px 3px #926b320c;color:var(--note-ink);padding:12px 13px 24px;width:100%}
-body.hub-dark .sh-note-floating-panel{background:linear-gradient(142deg,#443823,#30291f);box-shadow:0 18px 46px #0006,0 4px 13px #0005,inset 0 1px 0 #b89e6866}
-body.hub-dark .sh-note-floating-panel .sh-notebook{--note-ink:#fff1d8;--note-muted:#d4c3a2;--note-paper:#3d3325;--note-wash:#4d402e;--note-line:#66543a;--note-blue:#f0d397;--note-button:#90672d;--note-ok:#97dfc1;--note-bg-a:#493e30;--note-bg-b:#352e24;--note-focus-a:#504333;--note-focus-b:#3c3327;--note-shadow:0 4px 12px #0004,0 1px 3px #0003}
-.sh-note-floating-panel .sh-notebook-header{position:sticky;top:-12px;z-index:3;padding:7px 0 8px;margin-bottom:5px;background:linear-gradient(180deg,#fff8e8fa,#faedcff8);border-radius:12px}
-body.hub-dark .sh-note-floating-panel .sh-notebook-header{background:linear-gradient(180deg,#443823fa,#3b3124f8)}
-.sh-note-floating-panel .sh-note-title-line h1{font-size:clamp(18px,5.2vw,23px)}
-.sh-note-floating-panel .sh-note-title-line{gap:6px}
-.sh-note-floating-panel .sh-note-title-line .sh-notebook-controls{gap:5px}
-.sh-note-floating-panel .sh-note-well{min-height:44px;padding-inline:10px}
-.sh-note-floating-panel .sh-note-input{min-height:44px}
-.sh-note-floating-panel .sh-note-new-image{min-height:44px}
-.sh-note-floating-panel .sh-note-document{padding-inline:10px}
-.sh-note-floating-panel .sh-note-subject-rail{margin-top:6px}
+.sh-note-floating-panel .sh-notebook{width:100%;padding-top:14px}
+@container (max-width:320px){
+ .sh-note-floating-panel .sh-notebook{padding-inline:10px}
+ .sh-note-floating-panel .sh-note-title-line{gap:6px}
+ .sh-note-floating-panel .sh-note-title-line h1{font-size:19px}
+ .sh-note-floating-panel .sh-note-title-line .sh-notebook-controls{gap:5px}
+ .sh-note-floating-panel .sh-note-well{gap:5px;padding-inline:8px}
+ .sh-note-floating-panel .sh-note-input{font-size:13px}
+ .sh-note-floating-panel .sh-note-document{padding-inline:10px}
+ .sh-note-floating-panel .sh-note-subject-tab{padding-inline:9px}
+}
 @media(prefers-reduced-motion:reduce){.sh-note-floating-panel,.sh-note-floating-backdrop{transition:none}}
