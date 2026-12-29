@@ -918,7 +918,7 @@ function layoutComposer(){
  const width=capsule.clientWidth;if(width<100)return;
  composerWidth=width;
  const style=getComputedStyle(input),line=parseFloat(style.lineHeight)||20.72,pad=parseFloat(style.paddingTop)+parseFloat(style.paddingBottom);
- const effortWidth=modeTrigger.offsetWidth||32,baseLeft=5+36+4+effortWidth+4,chipWidth=noteComposeMode?noteModeChip.offsetWidth+5:0,left=baseLeft+chipWidth,right=45,fullInset=10,expandedLeft=fullInset+chipWidth;
+ const effortWidth=modeTrigger.offsetWidth||32,baseLeft=5+36+4+effortWidth+4,chipWidth=noteComposeMode?noteModeChip.offsetWidth+5:0,left=baseLeft+chipWidth,right=45,fullInset=10,expandedLeft=fullInset;
  Object.assign(composerMeasure.style,{font:style.font,letterSpacing:style.letterSpacing,lineHeight:style.lineHeight,padding:style.padding,boxSizing:'border-box'});
  composerMeasure.value=input.value;
  const heightAt=w=>{composerMeasure.style.width=Math.max(40,w)+'px';return composerMeasure.scrollHeight};

@@ -252,6 +252,18 @@ with sync_playwright() as pw:
   coords=chip.bounding_box();editor=composer_input.bounding_box()
   assert coords['x']+coords['width']<=editor['x']+2,(coords,editor)
   page.screenshot(path=str(out/f'{width}-note-mode-chip.png'))
+  # The note chip keeps the exact bottom-row coordinates while the editor grows.
+  # Sample actual animation frames, not only terminal geometry.
+  anchors=page.evaluate("""async()=>{const i=document.querySelector('.map-agent-input'),c=document.querySelector('.agent-composer-capsule'),n=document.querySelector('.agent-note-mode-chip');const snap=()=>{const cr=c.getBoundingClientRect(),r=n.getBoundingClientRect(),e=i.getBoundingClientRect();return {x:r.x-cr.x,b:cr.bottom-r.bottom,center:r.y+r.height/2,cb:cr.bottom,ew:e.width,cw:cr.width,eb:e.bottom,nt:r.top}};const out=[snap()];i.value=('整理一段需要保留的知识点，文字较长时让输入区域向上生长。').repeat(12);i.dispatchEvent(new Event('input'));return new Promise(resolve=>{let nframes=0;const f=()=>{out.push(snap());if(++nframes<26)requestAnimationFrame(f);else resolve(out)};requestAnimationFrame(f)})}""")
+  assert max(x['x'] for x in anchors)-min(x['x'] for x in anchors)<1.5 and max(x['b'] for x in anchors)-min(x['b'] for x in anchors)<1.5,anchors
+  assert anchors[-1]['ew']>anchors[-1]['cw']*.88 and anchors[-1]['eb']<=anchors[-1]['nt']+2,anchors[-1]
+  page.screenshot(path=str(out/f'{width}-note-mode-expanded-bottom.png'))
+  page.set_viewport_size({'width':width,'height':580});page.wait_for_timeout(280)
+  bottom=chip.bounding_box();editor=composer_input.bounding_box();plusbox=plus.bounding_box()
+  assert abs(bottom['y']+bottom['height']/2-(plusbox['y']+plusbox['height']/2))<2 and editor['y']+editor['height']<=bottom['y']+2
+  page.set_viewport_size({'width':width,'height':844});page.wait_for_timeout(220);composer_input.fill('保留这行文字');page.wait_for_timeout(250)
+  collapsed=chip.bounding_box();assert abs(collapsed['x']-coords['x'])<2 and abs(collapsed['y']-coords['y'])<2,(coords,collapsed)
+
   chip.get_by_role('button',name='取消整理笔记').tap();chip.wait_for(state='hidden');assert composer_input.input_value()=='保留这行文字' and page.evaluate('modeRequests.length')==0
   composer_input.fill('');arm();assert send.is_enabled() and page.evaluate('modeRequests.length')==0
   send.tap();page.wait_for_function("!StudyHubMapAgentUI.isBusy()&&window.modeRequests.length===1")
