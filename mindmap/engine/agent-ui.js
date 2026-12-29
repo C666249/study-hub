@@ -1291,7 +1291,13 @@ plus.addEventListener('keydown',e=>{
 });
 send.onclick=e=>{if(busy){e.preventDefault();if(ownsRun())activeRun.controller.abort()}};
 for(const event of ['pointerdown','mousedown'])send.addEventListener(event,e=>{if(document.activeElement===input)e.preventDefault()});
-input.addEventListener('input',syncComposer);input.addEventListener('focus',scheduleViewport);input.addEventListener('blur',scheduleViewport);
+input.addEventListener('input',syncComposer);
+input.addEventListener('focus',()=>{
+ // Establish the pre-IME frame synchronously before the user can open a
+ // neighboring tray. Subsequent OS/visualViewport events remain batched.
+ viewport();if(followLatest&&opened)scroll();scheduleViewport();
+});
+input.addEventListener('blur',scheduleViewport);
 syncComposer();
 // An actual shared letter, tracked against the final title in the mounted panel.
 const quizHeroMotion=matchMedia('(prefers-reduced-motion: reduce)');

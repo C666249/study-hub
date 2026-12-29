@@ -35,7 +35,7 @@ async function probe({width,height,image,capture,dark}){
  await until(()=>tray.style.height==='auto'&&!find('.quiz-popover-morph'),'three-tier drawer did not settle');
  const afterTray=transcript.getBoundingClientRect(),trayRect=tray.getBoundingClientRect();
  assert(Math.abs(afterTray.height-beforeTray.height)<1 && Math.abs(afterTray.bottom-beforeTray.bottom)<1 && transcript.scrollTop===beforeScroll,
-  'the floating tray resized or scrolled the transcript');
+  'the floating tray resized or scrolled the transcript: '+JSON.stringify({before:[beforeTray.height,beforeTray.bottom,beforeScroll],after:[afterTray.height,afterTray.bottom,transcript.scrollTop]}));
  const surface=getComputedStyle(tray);
  assert(surface.position==='absolute' && surface.backdropFilter.includes('blur') && trayRect.width<afterTray.width*.82,
   'menu is not a compact floating glass surface');

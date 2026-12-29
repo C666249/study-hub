@@ -247,7 +247,7 @@ with sync_playwright() as pw:
   def arm():
    plus.tap();page.wait_for_timeout(350);target=page.locator('#studyhub-quiz-plus-actions .sh-note-agent-trigger');target.wait_for(state='visible')
    target.tap();chip.wait_for(state='visible');page.wait_for_timeout(300)
-  composer_input.fill('保留这行文字');arm()
+  composer_input.fill('好');arm()
   assert page.evaluate('modeRequests.length')==0
   coords=chip.bounding_box();editor=composer_input.bounding_box()
   assert coords['x']+coords['width']<=editor['x']+2,(coords,editor)
@@ -261,10 +261,10 @@ with sync_playwright() as pw:
   page.set_viewport_size({'width':width,'height':580});page.wait_for_timeout(280)
   bottom=chip.bounding_box();editor=composer_input.bounding_box();plusbox=plus.bounding_box()
   assert abs(bottom['y']+bottom['height']/2-(plusbox['y']+plusbox['height']/2))<2 and editor['y']+editor['height']<=bottom['y']+2
-  page.set_viewport_size({'width':width,'height':844});page.wait_for_timeout(220);composer_input.fill('保留这行文字');page.wait_for_timeout(250)
+  page.set_viewport_size({'width':width,'height':844});page.wait_for_timeout(220);composer_input.fill('好');page.wait_for_timeout(250)
   collapsed=chip.bounding_box();assert abs(collapsed['x']-coords['x'])<2 and abs(collapsed['y']-coords['y'])<2,(coords,collapsed)
 
-  chip.get_by_role('button',name='取消整理笔记').tap();chip.wait_for(state='hidden');assert composer_input.input_value()=='保留这行文字' and page.evaluate('modeRequests.length')==0
+  chip.get_by_role('button',name='取消整理笔记').tap();chip.wait_for(state='hidden');assert composer_input.input_value()=='好' and page.evaluate('modeRequests.length')==0
   composer_input.fill('');arm();assert send.is_enabled() and page.evaluate('modeRequests.length')==0
   send.tap();page.wait_for_function("!StudyHubMapAgentUI.isBusy()&&window.modeRequests.length===1")
   draft=json.loads(page.evaluate('modeRequests[0].messages.at(-1).content'));assert draft['lengthPreference']=='brief' and '简练' in draft['request'],draft
