@@ -832,10 +832,14 @@ function freezeQuizBackdrop(){
  quizBackdrop={screen,width:innerWidth,scroll:window.scrollY};
  screen.style.setProperty('--quiz-agent-background-min',document.documentElement.clientHeight+'px');
  document.documentElement.classList.add('quiz-agent-backdrop');
+ // The backdrop lock can remove a scrollbar. Capture the final width before
+ // the IME starts; subsequent height-only events cannot be mistaken for it.
+ window.StudyHubQuizInkResizeBaseline?.();
 }
 function releaseQuizBackdrop(){
  if(!quizBackdrop)return;const old=quizBackdrop;quizBackdrop=null;
  old.screen.style.removeProperty('--quiz-agent-background-min');document.documentElement.classList.remove('quiz-agent-backdrop');
+ window.StudyHubQuizInkResizeBaseline?.();
  if(old.screen.isConnected&&Math.abs(window.scrollY-old.scroll)>1)window.scrollTo({top:old.scroll,behavior:'instant'});
 }
 function editableActive(){return !!document.activeElement?.closest?.('.map-agent-host textarea,.map-agent-host input:not([type=range]):not([type=file]),.map-agent-host [contenteditable=true]')}
