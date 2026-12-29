@@ -653,7 +653,8 @@ function mount(app,{back,destinations,openSource,openLayer,closeLayer,focusId=nu
    actions.append(origin);
   }
   let editing=false;
-  const edit=iconButton('edit','编辑笔记',async()=>{
+  const edit=iconButton('edit','编辑笔记',async event=>{
+   const keyboardLaunch=event.detail===0;
    if(editing)return;
    edit.disabled=true;feedback.textContent='';
    let baseline;
@@ -701,13 +702,13 @@ function mount(app,{back,destinations,openSource,openLayer,closeLayer,focusId=nu
     writing=true;save.disabled=cancel.disabled=true;
     feedback.textContent='正在保存并核对…';
     try{await notes.update(baseline,values());writing=false;
-     if(active()&&card.isConnected){finish(true);status.textContent='✓ 修改已保存';await refresh(n.id);}
+     if(active()&&card.isConnected){finish(true);status.textContent='✓ 修改已保存';await refresh();}
     }catch(err){writing=false;save.disabled=cancel.disabled=false;feedback.textContent=err.message;}
    };
    controls.append(cancel,save);form.append(field('笔记标题',name),toolbar,field('知识点（每行一条）',points),field('正文 · Markdown',markdown),preview,controls);
    content.hidden=true;content.after(form);
    if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&form.animate)form.animate([{opacity:0,transform:'translateY(-5px)'},{opacity:1,transform:'translateY(0)'}],{duration:200,easing:'cubic-bezier(.18,.86,.25,1)'});
-   name.focus({preventScroll:true});
+   if(keyboardLaunch)name.focus({preventScroll:true});
   },'sh-note-action sh-note-record-icon');
   const remove=iconButton('trash','删除笔记',()=>{
    if(actions.querySelector('.sh-note-delete-dialog'))return;
