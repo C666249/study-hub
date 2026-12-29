@@ -737,3 +737,7 @@ body.dark :is(.map-agent-host,.sh-note-rich),body.hub-dark :is(.map-agent-host,.
 .agent-math-inline{display:inline;white-space:normal}
 .agent-math-display{display:block;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x pan-y;text-align:center;margin:.45em 0;padding:.15em 0}
 .agent-math-inline math,.agent-math-display math{font-size:1em;color:inherit}
+
+/* FMV interactive transition: preview is visual only; real route ownership commits on release. */
+.map-agent-host .nexa-agent-history-layer.is-preview{visibility:visible;transition-delay:0s;pointer-events:none}
+.map-agent-host .nexa-agent-history-layer.is-dragging :is(.nexa-agent-history,.nexa-agent-history-shade){transition:none!important}

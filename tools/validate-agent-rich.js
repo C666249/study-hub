@@ -264,11 +264,11 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
  gesture(chatLog,[[startX,startY],[startX+28,startY+19],[startX+100,startY+60]]);
  check(!drawer(),'diagonal scroll opened history');
  gesture(chatLog,[[startX,startY],[startX+16,startY+1],[startX+40,startY+2]]);
- check(!drawer(),'short swipe opened history');
+ await until(()=>!drawer(),'short swipe opened history');
  gesture(chatLog,[[startX,startY],[startX-18,startY],[startX+90,startY]]);
  check(!drawer(),'wrong-way swipe rearmed');
  historyPointer(chatLog,'pointerdown',startX,startY);historyPointer(chatLog,'pointermove',startX+22,startY);historyPointer(chatLog,'pointerdown',startX+30,startY+10,24,false);historyPointer(chatLog,'pointerup',startX+90,startY);
- check(!drawer(),'multi-touch opened history');
+ await until(()=>!drawer(),'multi-touch opened history');
  gesture(input,[[startX,startY],[startX+25,startY],[startX+100,startY]]);
  check(!drawer(),'input swipe opened history');
  const table=chatLog.querySelector('.agent-rich-table-scroll,.fmv-output-viewport');if(table){gesture(table,[[startX,startY],[startX+30,startY],[startX+100,startY]]);check(!drawer(),'table swipe opened history')}
@@ -276,7 +276,7 @@ async function until(f,m){for(let i=0;i<100;i++){if(f())return;await delay(25)}t
  check(drawer()&&document.querySelector('.map-agent-history-button').getAttribute('aria-expanded')==='true','center chat right swipe failed');
  const dr=drawer(),drRect=dr.getBoundingClientRect(),x=drRect.left+drRect.width*.7,y=drRect.top+Math.min(100,drRect.height*.5);
  gesture(dr,[[x,y],[x-14,y+30],[x-90,y+50]]);
- check(drawer()&&!dr.inert,'vertical drawer gesture closed history');
+ check(drawer()&&!dr.inert,'vertical drawer gesture closed history');await delay(400);
  gesture(dr,[[x,y],[x-22,y+1],[x-80,y+4]]);
  await until(()=>!drawer(),'left swipe did not close history');
  check(!chatLog.inert&&!form.inert,'history close did not restore reading surface');

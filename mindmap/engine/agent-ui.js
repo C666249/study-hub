@@ -468,11 +468,18 @@ function dissolveHistoryLog(){
  }
  timer=setTimeout(finish,1050);frame=requestAnimationFrame(draw);
 }
+function activateHistory(sheet){
+ if(sheet!==historySheet||!sheet._preview)return;
+ sheet._preview=false;sheet._layer.inert=false;sheet._layer.classList.remove('is-preview');sheet._layer.classList.add('is-open');sheet._layer.setAttribute('aria-hidden','false');
+ stopSessionWave();closeEffort(true);toggleShortcuts(false);dismissSettings();input.blur();adapter?.onLayerOpen('history');historyButton.setAttribute('aria-expanded','true');
+ head.inert=true;subtitle.inert=true;log.inert=true;form.inert=true;shortcuts.inert=true;modeRow.inert=true;
+}
+function clearHistoryDrag(sheet){if(!sheet)return;sheet._layer.classList.remove('is-dragging');void sheet.offsetWidth;sheet.style.removeProperty('transform');sheet._shade.style.removeProperty('opacity');}
 function hideHistory(immediate=false){
  const sheet=historySheet;if(!sheet)return;
  if(historyClosing&&!immediate)return;
- if(!historyClosing){historyClosing=true;sheet._cleanupUI?.();adapter?.onLayerClose('history');historyButton.setAttribute('aria-expanded','false');}
- sheet._layer.inert=true;sheet._layer.setAttribute('aria-hidden','true');sheet._layer.classList.remove('is-open');
+ if(!historyClosing){historyClosing=true;sheet._cleanupUI?.();if(!sheet._preview)adapter?.onLayerClose('history');historyButton.setAttribute('aria-expanded','false');}
+ sheet._layer.inert=true;sheet._layer.setAttribute('aria-hidden','true');sheet._layer.classList.remove('is-open');clearHistoryDrag(sheet);
  const done=()=>{if(historySheet!==sheet)return;clearTimeout(sheet._retire);sheet._layer.remove();historySheet=null;historyClosing=false;head.inert=false;subtitle.inert=false;log.inert=false;form.inert=false;shortcuts.inert=false;modeRow.inert=false};
  if(immediate||matchMedia('(prefers-reduced-motion:reduce)').matches){done();return}
  sheet._retire=setTimeout(done,350);
@@ -497,13 +504,12 @@ function retireHistoryIndicator(run,success){
   setTimeout(done,success?830:340);
  }
 }
-function showHistory(){
- selectionUI?.clear();
- if(historySheet||historyDissolve)return;stopSessionWave();closeEffort(true);toggleShortcuts(false);dismissSettings();input.blur();
+function showHistory(preview=false){
+ if(historySheet||historyDissolve)return;selectionUI?.clear();
  const reduceMotion=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
  const button=(label,action)=>{const b=el('button','',label);b.type='button';b.onclick=action;return b};
  const drawerLayer=el('div','nexa-agent-history-layer'),drawerShade=button('',()=>hideHistory());drawerShade.className='nexa-agent-history-shade';drawerShade.setAttribute('aria-label','关闭历史会话');
- const sheet=el('aside','map-agent-history nexa-agent-history');historySheet=sheet;sheet._layer=drawerLayer;sheet.setAttribute('aria-label','对话历史');historyButton.setAttribute('aria-expanded','true');
+ const sheet=el('aside','map-agent-history nexa-agent-history');historySheet=sheet;sheet._layer=drawerLayer;sheet._shade=drawerShade;sheet._preview=true;sheet.setAttribute('aria-label','对话历史');
  const bar=el('header','agent-session-head'),label=el('strong','','对话历史'),back=button('关闭',()=>hideHistory());bar.append(label,back);
  const create=button('',e=>startNewSession(e,create));create.className='nexa-agent-history-new agent-session-new';create.setAttribute('aria-label','新建对话');create.title='新建对话';create.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.2 4.5Q11.5 11 12 19.5M4.5 12Q12 11.5 19.5 12.2"/></svg>';bar.append(create);
  const search=el('div','nexa-agent-history-search'),historyInput=el('input','agent-session-search');historyInput.type='search';historyInput.placeholder='搜索标题或聊天内容';historyInput.autocomplete='off';historyInput.setAttribute('aria-label','搜索历史对话');
@@ -513,8 +519,7 @@ function showHistory(){
  const historyCount=el('small','nexa-agent-history-count');historyCount.setAttribute('aria-live','polite');
  const feedback=m=>{historyCount.textContent=m||'本机历史保存失败，请检查存储空间。'};
  const historyList=el('div','nexa-agent-history-list agent-session-list');
- sheet.append(bar,search,historyCount,historyList);drawerLayer.append(drawerShade,sheet);panel.append(drawerLayer);adapter?.onLayerOpen('history');
- head.inert=true;subtitle.inert=true;log.inert=true;form.inert=true;shortcuts.inert=true;modeRow.inert=true;drawerLayer.setAttribute('aria-hidden','false');
+ sheet.append(bar,search,historyCount,historyList);drawerLayer.append(drawerShade,sheet);panel.append(drawerLayer);drawerLayer.setAttribute('aria-hidden','true');
  function persistHistoryArchive(next){const old=sessions;sessions=next;if(saveSessions())return true;sessions=old;return false}
  function switchSession(id,query=''){
   if(historyClosing)return;finishHistoryRename(true);const previous=sessionId;
@@ -569,17 +574,19 @@ function showHistory(){
   const previous=historyMotion.get(menu),rows=[...menu.firstElementChild.children];
   const height=menu.getBoundingClientRect().height;
   const states=rows.map(r=>{const style=getComputedStyle(r);return {opacity:style.opacity,transform:style.transform};});
-  if(previous){previous.height?.cancel();previous.rows.forEach(x=>x.cancel());}
-  const state={opening,height:null,rows:[]};historyMotion.set(menu,state);menu.inert=!opening;
+  if(previous){previous.height?.cancel();previous.rows.forEach(x=>x.cancel());cancelAnimationFrame(previous.reveal||0);}
+  const state={opening,height:null,rows:[],reveal:0};historyMotion.set(menu,state);menu.inert=!opening;
   const more=menu.parentElement.querySelector('.nexa-history-more');more?.setAttribute('aria-expanded',String(opening));
-  const finish=()=>{if(historyMotion.get(menu)!==state)return;menu.style.height=opening?'auto':'0px';state.height?.cancel();state.rows.forEach(x=>x.cancel());for(const r of rows){r.style.opacity=opening?'1':'0';r.style.transform=opening?'none':'translateY(-7px) scaleY(.86)';}if(!opening){historyMotion.delete(menu);menu.remove();}};
+  const reveal=()=>{if(!opening||historyMotion.get(menu)!==state||!menu.isConnected||historyClosing)return;const bounds=historyList.getBoundingClientRect(),end=menu.getBoundingClientRect().bottom;const difference=end-bounds.bottom+10;if(difference>0.5)historyList.scrollTop+=difference;};
+  const follow=()=>{if(historyMotion.get(menu)!==state||!menu.isConnected||historyClosing)return;reveal();state.reveal=requestAnimationFrame(follow);};
+  const finish=()=>{if(historyMotion.get(menu)!==state)return;cancelAnimationFrame(state.reveal);menu.style.height=opening?'auto':'0px';state.height?.cancel();state.rows.forEach(x=>x.cancel());for(const r of rows){r.style.opacity=opening?'1':'0';r.style.transform=opening?'none':'translateY(-7px) scaleY(.86)';}if(!opening){historyMotion.delete(menu);menu.remove();}else reveal();};
   if(reduceMotion()||!menu.animate){finish();return;}
   menu.style.height=height+'px';const target=opening?menu.firstElementChild.getBoundingClientRect().height:0;
   const duration=opening?422:324;
   state.height=menu.animate([{height:height+'px'},{height:target+'px'}],{duration,easing:opening?'cubic-bezier(.18,.82,.22,1)':'cubic-bezier(.28,.62,.30,1)',fill:'forwards'});
   const order=opening?rows:rows.slice().reverse();
   state.rows=order.map((r,i)=>{const from=states[rows.indexOf(r)];return r.animate([{opacity:from.opacity,transform:from.transform==='none'?'translateY(0) scaleY(1)':from.transform},{opacity:opening?1:0,transform:opening?'translateY(0) scaleY(1)':'translateY(-7px) scaleY(.86)'}],{duration:opening?245:175,delay:(opening?58:0)+i*(opening?42:32),easing:opening?'cubic-bezier(.18,.86,.25,1)':'cubic-bezier(.36,0,.70,.34)',fill:'both'});});
-  state.height.onfinish=finish;
+  state.height.onfinish=finish;if(opening)state.reveal=requestAnimationFrame(follow);
  }
  function dismissHistoryMenus(except=null){for(const m of historyList.querySelectorAll('.nexa-history-manage'))if(m!==except&&historyMotion.get(m)?.opening!==false)animateHistoryMenu(m,false);}
  let historyRename=null,historyRevealTimer=0,historyRevealFrame=0;
@@ -774,46 +781,65 @@ function showHistory(){
  historyInput.addEventListener('input',()=>{if(historySheet===sheet&&!historyClosing)paintHistory(false)});
  historyInput.addEventListener('compositionend',()=>paintHistory(false));
  sheet._cleanupUI=()=>{clearHistoryPinMotion();finishHistoryRename(true);dismissHistoryMenus();historyInput.blur();historyObserver?.disconnect();window.visualViewport?.removeEventListener('resize',scheduleHistoryCaret);window.visualViewport?.removeEventListener('scroll',scheduleHistoryCaret);};
- paintHistory();void drawerLayer.offsetWidth;drawerLayer.classList.add('is-present','is-open');
+ paintHistory(!preview);void drawerLayer.offsetWidth;drawerLayer.classList.add('is-present');if(preview){drawerLayer.classList.add('is-preview');drawerLayer.inert=true;}else activateHistory(sheet);return sheet;
 }
 historyButton.onclick=()=>historySheet?hideHistory():showHistory();
-// FMV direction lock: full conversation reading surface, vertical scroll wins.
+// FMV gesture-driven, cancelable drawer: preview and business ownership are separate.
 const HISTORY_SLOP=12,HISTORY_COMMIT=56,HISTORY_SLOPE=Math.tan(Math.PI/10);
 let historyGesture=null,suppressHistoryClick=0;
-const historyExcluded='input,textarea,[contenteditable],a,button,.agent-rich-table-scroll,.fmv-output-viewport,.agent-rich-code,pre,.agent-panel-grab,.map-agent-form,.agent-effort-popover,.agent-effort-trigger';
+const historyExcluded='input,textarea,[contenteditable],a,button,.agent-rich-table-scroll,.agent-math-display,.fmv-output-viewport,.agent-rich-code,pre,.agent-panel-grab,.map-agent-form,.agent-effort-popover,.agent-effort-trigger';
 function historySelection(){return selectionUI?.hasSelection()||String(window.getSelection?.()||'').trim()}
+function settleHistoryGesture(g,commit=false){
+ if(!g||g.axis!=='x'||!g.sheet||g.sheet!==historySheet)return;
+ suppressHistoryClick=performance.now()+300;
+ const sheet=g.sheet;
+ if(g.closing){if(commit)hideHistory();else clearHistoryDrag(sheet)}
+ else if(commit){activateHistory(sheet);clearHistoryDrag(sheet)}
+ else hideHistory();
+ try{if(panel.hasPointerCapture(g.id))panel.releasePointerCapture(g.id)}catch(_){}
+}
+function cancelHistoryGesture(){const g=historyGesture;historyGesture=null;settleHistoryGesture(g,false)}
 panel.addEventListener('pointerdown',e=>{
- if(!e.isPrimary){historyGesture=null;return}
- suppressHistoryClick=0;historyGesture=null;
+ if(!e.isPrimary){cancelHistoryGesture();return}
+ suppressHistoryClick=0;cancelHistoryGesture();
  if(e.pointerType==='mouse'||settingsSheet||readerSheet||effortOpen||historyClosing||!opened||historySelection())return;
  const closing=!!historySheet;
- // History rows are buttons: allow swipe over them to close, but never start
- // on action menus, inputs, links or other explicit controls.
  const excluded=closing?historyExcluded.replace(',button,',',button:not(.agent-session-open),'):historyExcluded;
  if(e.target.closest?.(excluded))return;
  if(closing?!historySheet.contains(e.target):!log.contains(e.target))return;
- historyGesture={id:e.pointerId,x:e.clientX,y:e.clientY,axis:null,closing,peak:0,time:performance.now(),text:!!e.target.closest?.(".map-agent-msg.is-ai > .map-agent-copy")};
+ historyGesture={id:e.pointerId,x:e.clientX,y:e.clientY,axis:null,closing,time:performance.now(),last:0,lastTime:performance.now(),velocity:0,text:!!e.target.closest?.(".map-agent-msg.is-ai > .map-agent-copy")};
 },{passive:true});
 function historyAxis(e){
  const g=historyGesture;if(!g||g.id!==e.pointerId)return null;
- const dx=e.clientX-g.x,dy=e.clientY-g.y,forward=g.closing?-dx:dx;
- if(historySelection()||(g.text&&!g.axis&&performance.now()-g.time>380)){g.axis='y';return {g,dx,dy}}
- // Once a scroll or wrong-way gesture owns the finger, it cannot turn into
- // navigation later in the same contact, even if its final delta is horizontal.
- if(!g.axis&&Math.hypot(dx,dy)>=HISTORY_SLOP)g.axis=forward>0&&Math.abs(dy)<=forward*HISTORY_SLOPE?'x':'y';
- if(g.axis==='x'){
-  if(forward<0||Math.abs(dy)>forward*HISTORY_SLOPE+4||g.peak-forward>HISTORY_SLOP)g.axis='y';
-  g.peak=Math.max(g.peak,forward)
+ const dx=e.clientX-g.x,dy=e.clientY-g.y,forward=g.closing?-dx:dx,now=performance.now();
+ if(!g.axis&&(historySelection()||(g.text&&now-g.time>380))){g.axis='y';return g}
+ if(!g.axis&&Math.hypot(dx,dy)>=HISTORY_SLOP){
+  if(forward<=0||Math.abs(dy)>forward*HISTORY_SLOPE){g.axis='y';return g}
+  g.axis='x';g.sheet=g.closing?historySheet:showHistory(true);
+  if(!g.sheet){g.axis='y';return g}
+  g.width=g.sheet.getBoundingClientRect().width;
+  g.sheet._layer.classList.add('is-dragging');
+  try{panel.setPointerCapture(g.id)}catch(_){}
  }
- return {g,dx,dy,forward}
+ if(g.axis==='x'){
+  const progress=Math.min(1,Math.max(0,forward/g.width));
+  const shown=g.closing?1-progress:progress;
+  g.sheet.style.transform='translate3d('+(-g.width*(1-shown))+'px,0,0)';
+  g.sheet._shade.style.opacity=String(shown);
+  if(now-g.lastTime>0&&forward!==g.last){g.velocity=(forward-g.last)/Math.max(1,now-g.lastTime);g.last=forward;g.lastTime=now}
+  g.forward=forward;g.progress=progress;
+ }
+ return g;
 }
 panel.addEventListener('pointermove',historyAxis,{passive:true});
-panel.addEventListener('pointercancel',e=>{if(historyGesture?.id===e.pointerId)historyGesture=null},{passive:true});
+panel.addEventListener('pointercancel',e=>{if(historyGesture?.id===e.pointerId)cancelHistoryGesture()},{passive:true});
+panel.addEventListener('lostpointercapture',e=>{if(historyGesture?.id===e.pointerId)cancelHistoryGesture()},{passive:true});
 panel.addEventListener('pointerup',e=>{
- const v=historyAxis(e);if(historyGesture?.id===e.pointerId)historyGesture=null;
- if(!v||v.g.axis!=='x'||v.forward<HISTORY_COMMIT||Math.abs(v.dy)>v.forward*HISTORY_SLOPE||historySelection()||settingsSheet||readerSheet||effortOpen||!opened)return;
- suppressHistoryClick=performance.now()+300;
- if(v.g.closing){if(historySheet&&!historyClosing)hideHistory()}else if(!historySheet)showHistory()
+ const g=historyAxis(e);if(historyGesture?.id===e.pointerId)historyGesture=null;
+ if(!g||g.axis!=='x')return;
+ const fast=performance.now()-g.lastTime<120&&g.velocity>.45;
+ const commit=!settingsSheet&&!readerSheet&&!effortOpen&&opened&&g.forward>=HISTORY_COMMIT&&(g.progress>=.42||fast);
+ settleHistoryGesture(g,commit);
 },{passive:true});
 panel.addEventListener('click',e=>{if(e.detail&&performance.now()<suppressHistoryClick){suppressHistoryClick=0;e.preventDefault();e.stopImmediatePropagation()}},true);
 
