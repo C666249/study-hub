@@ -61,12 +61,18 @@ const detach=inkIcon('agent-attachment-remove','移除此附件','<path d="m7 7 
 const attachmentHead=el('div','agent-attachment-head'),attachmentLabel=el('div','agent-attachment-label');
 attachmentLabel.append(attachmentTitle,attachmentHint);attachmentHead.append(attachmentLabel,detach);
 attachmentRow.append(attachmentHead,attachmentEditor,attachmentStatus);
-const capsule=el('div','agent-composer-capsule');capsule.append(plus,input,send);form.append(filePicker,attachmentRow,capsule);shortcuts.hidden=true;
+const noteModeChip=el('span','agent-note-mode-chip');noteModeChip.hidden=true;
+noteModeChip.append(el('span','','整理笔记'));
+const noteModeCancel=inkIcon('agent-note-mode-cancel','取消整理笔记','<path d="m7 7 10 10m0-10L7 17"/>');
+noteModeChip.append(noteModeCancel);
+const capsule=el('div','agent-composer-capsule');capsule.append(plus,noteModeChip,input,send);form.append(filePicker,attachmentRow,capsule);shortcuts.hidden=true;
 panel.append(head,subtitle,log,shortcuts,form);const shade=el('div','agent-workspace-shade');shade.setAttribute('aria-hidden','true');const imeDock=el('div','agent-ime-dock');imeDock.setAttribute('aria-hidden','true');host.append(launch,shade,imeDock,panel);document.body.append(host);if(adapter){host.classList.add('is-hub-workspace');launch.hidden=true;}else host.classList.add('agent-map-mode');
 let opened=false,busy=false,generation=0,history=[],settingsSheet=null,followLatest=true,activeTrace=null;
 const messageContexts=new WeakMap(),replyOrigins=new WeakMap();
 let selectedQuote=null,selectionUI=null,editedQuote=null,quoteFlight=null;
-let pendingContext=null,sessionWave=null,noteTask=null,noteViewEpoch=0;
+let pendingContext=null,sessionWave=null,noteComposeMode=false;
+function setNoteComposeMode(active){noteComposeMode=!!active;noteModeChip.hidden=!noteComposeMode;capsule.classList.toggle('has-note-mode',noteComposeMode);noteButton.setAttribute('aria-pressed',String(noteComposeMode));syncComposer()}
+noteModeCancel.onclick=()=>setNoteComposeMode(false);
 let activeRun=null,nextRoundToast=null,nextRoundToastTimer=0;
 const browsingDrafts=new Map(),ownedNotePreviews=new Map();
 const ownsRun=(run=activeRun)=>!!run&&sessionId===run.owner.sessionId;
@@ -79,11 +85,11 @@ function recordNoteReceipt(ownerId,afterTurn,inline,record){
  const entries=receiptRows(target);if(!entries.some(r=>r.id===record.id))target.noteReceipts=[...entries,{id:record.id,title:record.draft.title,subject:record.source.subject,chapterTitle:record.source.chapterTitle,origin:record.origin,afterTurn,inline}];
  return saveSessions();
 }
-function attachOwnedNotePreview(parent,session,turn,source,args,followUps){
+function attachOwnedNotePreview(parent,session,turn,source,args,followUps,origin='ai'){
  let item=ownedNotePreviews.get(turn.id);
  if(!item){
   const afterTurn=session.turns.indexOf(turn);
-  const node=notesUI.preview({source,args,followUps,onOpen:openSavedNote,onSaved:record=>{if(recordNoteReceipt(session.id,afterTurn,true,record))ownedNotePreviews.delete(turn.id)},active:()=>opened&&sessionId===session.id&&node.isConnected});
+  const node=notesUI.preview({source,args,followUps,origin,onOpen:openSavedNote,onSaved:record=>{if(recordNoteReceipt(session.id,afterTurn,true,record))ownedNotePreviews.delete(turn.id)},active:()=>opened&&sessionId===session.id&&node.isConnected});
   item={sessionId:session.id,node};ownedNotePreviews.set(turn.id,item);node.addEventListener('click',e=>{const b=e.target.closest?.('button');if(b&&['取消','收起'].includes(b.textContent.trim()))ownedNotePreviews.delete(turn.id)},true);
  }
  parent.append(item.node);
@@ -353,7 +359,7 @@ function ensureSession(question){
  return session;
 }
 function openSavedNote(noteId){
- if(!opened||noteTask)return '请先完成当前笔记整理，再查看知识笔记';
+ if(!opened)return false;
  return adapter?.openSavedNote?.(noteId,captureJumpState())||false;
 }
 function receiptRows(session){
@@ -372,7 +378,7 @@ function restoreSession(){
  for(const record of receipts.filter(r=>r.afterTurn<0))appendSavedReceipt(record);
  for(const [index,t] of session.turns.entries()){
   if(activeRun?.owner.sessionId===session.id&&activeRun.owner.turnId===t.id){log.append(activeRun.user,activeRun.reply);continue;}
-  const user=appendMessage(t.question,true,t.context);if(t.context?.label)user.prepend(el('small','agent-context-label',t.context.label));showTurnQuote(user,t);
+  const user=appendMessage(t.question,true,t.context);if(t.noteMode)user.prepend(el('small','agent-context-label','整理笔记'));if(t.context?.label)user.prepend(el('small','agent-context-label',t.context.label));showTurnQuote(user,t);
   let b=null;
   if(t.answer){b=appendMessage('',false);const copy=b.firstChild;copy.dataset.rawMessage=t.answer;rich.render(copy,t.answer,true);markReply(copy,t,session,index);if(Array.isArray(t.references))references(b,t.references,t.context,t.legacyReferences)}
   const saved=receipts.filter(r=>r.afterTurn===index),inline=saved.filter(r=>r.inline);
@@ -912,17 +918,19 @@ function layoutComposer(){
  const width=capsule.clientWidth;if(width<100)return;
  composerWidth=width;
  const style=getComputedStyle(input),line=parseFloat(style.lineHeight)||20.72,pad=parseFloat(style.paddingTop)+parseFloat(style.paddingBottom);
- const effortWidth=modeTrigger.offsetWidth||32,left=5+36+4+effortWidth+4,right=45,fullInset=10;
+ const effortWidth=modeTrigger.offsetWidth||32,baseLeft=5+36+4+effortWidth+4,chipWidth=noteComposeMode?noteModeChip.offsetWidth+5:0,left=baseLeft+chipWidth,right=45,fullInset=10,expandedLeft=fullInset+chipWidth;
  Object.assign(composerMeasure.style,{font:style.font,letterSpacing:style.letterSpacing,lineHeight:style.lineHeight,padding:style.padding,boxSizing:'border-box'});
  composerMeasure.value=input.value;
  const heightAt=w=>{composerMeasure.style.width=Math.max(40,w)+'px';return composerMeasure.scrollHeight};
  const one=line+pad,compact=heightAt(width-left-right);
  const expanded=input.value.includes('\n')||compact>one+2;
- const editorHeight=expanded?Math.max(36,Math.min(Math.ceil(line*5+pad),heightAt(width-2*fullInset))):36;
+ const editorHeight=expanded?Math.max(36,Math.min(Math.ceil(line*5+pad),heightAt(width-expandedLeft-fullInset))):36;
  const h=expanded?editorHeight+48:48;
- composerLayout={height:h,editor:editorHeight,left:expanded?fullInset:left,right:expanded?fullInset:right};
+ composerLayout={height:h,editor:editorHeight,left:expanded?expandedLeft:left,right:expanded?fullInset:right};
  capsule.classList.toggle('is-expanded',expanded);
  capsule.style.setProperty('--composer-compact-left',left+'px');
+ capsule.style.setProperty('--composer-note-left',baseLeft+'px');
+ capsule.style.setProperty('--composer-expanded-left',expandedLeft+'px');
  capsule.style.setProperty('--composer-editor-height',editorHeight+'px');
  capsule.style.setProperty('--composer-height',h+'px');
 }
@@ -935,7 +943,7 @@ const ink=send.querySelector('path');let composerProgress=0,composerTarget=0,com
 ink.setAttribute('d',composerMorphPath(0));
 function syncComposer(){
  layoutComposer();
- const ownerBusy=busy&&ownsRun(),target=ownerBusy?1:0;send.dataset.mode=ownerBusy?'stop':'send';send.type=busy?'button':'submit';send.setAttribute('aria-label',ownerBusy?'停止生成':busy?'另一个会话正在生成':'发送');send.title=busy&&!ownerBusy?'另一个会话正在生成，任务完成后可发送':'';send.classList.toggle('agent-stop',ownerBusy);send.disabled=busy?!ownerBusy:(!input.value.trim()||!!attachmentRead||(selectedAttachment&&!attachmentEditor.value.trim()));plus.disabled=busy;noteButton.disabled=busy||!!noteTask;
+ const ownerBusy=busy&&ownsRun(),target=ownerBusy?1:0;send.dataset.mode=ownerBusy?'stop':'send';send.type=busy?'button':'submit';send.setAttribute('aria-label',ownerBusy?'停止生成':busy?'另一个会话正在生成':'发送');send.title=busy&&!ownerBusy?'另一个会话正在生成，任务完成后可发送':'';send.classList.toggle('agent-stop',ownerBusy);send.disabled=busy?!ownerBusy:((!input.value.trim()&&!noteComposeMode)||!!attachmentRead||(selectedAttachment&&!attachmentEditor.value.trim()));plus.disabled=busy;noteButton.disabled=busy;
  if(target===composerTarget)return;composerTarget=target;clearTimeout(composerWatchdog);if(composerFrame)cancelAnimationFrame(composerFrame);composerFrame=0;const from=composerProgress,started=performance.now(),duration=360*Math.max(.35,Math.abs(target-from));const paint=p=>{composerProgress=p;ink.setAttribute('d',composerMorphPath(p))};
  if(matchMedia('(prefers-reduced-motion:reduce)').matches){paint(target);return}
  const step=now=>{const u=Math.min(1,(now-started)/duration),e=u*u*u*(10-15*u+6*u*u);paint(from+(target-from)*e);composerFrame=u<1?requestAnimationFrame(step):0};composerFrame=requestAnimationFrame(step);
@@ -1374,47 +1382,14 @@ function locate(id){if(!tools?.get(id))return false;const ref=makeRef(id);return
 function scroll(){if(notePress)return;if(followLatest){log.scrollTop=log.scrollHeight;jump.hidden=true}else jump.hidden=distance()<22}
 function appendMessage(text,user,context){const b=el('div','map-agent-msg '+(user?'is-user':'is-ai'));if(user&&context)messageContexts.set(b,context);b.append(el('div','map-agent-copy',text));log.append(b);scroll();return b}
 function retireNoteDraft(){
- noteViewEpoch++;
- if(noteTask){noteTask.abort();noteTask=null;noteButton.disabled=busy}
- log.querySelectorAll('[data-note-pending]').forEach(x=>x.remove());
- log.querySelectorAll('[data-note-preview]:not([data-note-saved])').forEach(x=>x.remove());
+ // A pending composer mode belongs to the current scene/session. Do not
+ // accidentally carry a write intent into another quiz or history session.
+ if(noteComposeMode)setNoteComposeMode(false);
 }
-function insertNoteDraft(parent,source,args,followUps,origin='ai'){
- if(!notesUI||!source)return;
- const epoch=noteViewEpoch,captured=scene?.id,session=sessionId,owner=currentSession();
- const afterTurn=(owner?.turns.length||0)-1,inline=parent.classList.contains('map-agent-msg');
- const onSaved=record=>{
-  // Persist receipt metadata only (not another copy of the note). Never attach
-  // an asynchronously saved note to a different session.
-  let target=owner?sessions.find(s=>s.id===owner.id):null;
-  if(!target&&!owner&&sessionId===session)target=ensureSession(record.draft.title);
-  if(target)recordNoteReceipt(target.id,afterTurn,inline,record);
- };
- parent.append(notesUI.preview({source,args,followUps,origin,onSaved,onOpen:openSavedNote,active:()=>opened&&epoch===noteViewEpoch&&scene?.id===captured&&sessionId===session}));scroll();
-}
-noteButton.onclick=async()=>{
+noteButton.onclick=()=>{
+ if(!tools?.noteSource||!notesAPI||!notesUI||!opened||busy)return;
  toggleShortcuts(false);
- if(selectedQuote){if(editedQuote){const packet=parseEditedQuote(input.value);if(packet){input.value=packet.prefix+'将引用片段整理到知识笔记';input.dispatchEvent(new Event('input'));await submit(input.value);return}clearQuote();}else{await submit('将引用片段整理到知识笔记');return}}
- const source=tools?.noteSource,context=scene?.id;
- if(!source||!notesAPI||!notesUI||!opened||busy||noteTask)return;
- const turns=notesAPI.scopedTurns(currentSession()?.turns,context,source.questionId);
- const wrap=el('div','sh-note-agent-task');wrap.dataset.notePending='true';log.append(wrap);followLatest=true;scroll();
- const status=el('p','agent-rich-note','正在整理题目、解析和这道题的追问…');status.setAttribute('role','status');wrap.append(status);
- const task=new AbortController();noteTask=task;noteButton.disabled=true;
- const guard=()=>!task.signal.aborted&&opened&&scene?.id===context&&wrap.isConnected;
- try{
-  const cfg=config();
-  if(!client.canRequest(cfg))throw Error('还没配置 AI 线路');
-  const args=await notesAPI.draft(client,cfg,source,turns,task.signal);
-  if(!guard())return;
-  status.remove();delete wrap.dataset.notePending;insertNoteDraft(wrap,source,args,turns);
- }catch(e){
-  if(!guard())return;
-  delete wrap.dataset.notePending;wrap.dataset.notePreview='true';
-  status.textContent='未生成笔记：'+e.message+'。没有保存任何内容。';
-  const manual=el('button','map-agent-ref','手动记笔记');manual.type='button';manual.onclick=()=>{manual.remove();delete wrap.dataset.notePreview;insertNoteDraft(wrap,source,null,turns,'manual')};
-  wrap.append(manual);scroll();
- }finally{if(noteTask===task){noteTask=null;noteButton.disabled=busy}}
+ setNoteComposeMode(true);
 };
 function sceneMeta(){return scene?{kind:scene.kind,id:scene.id,label:scene.label,chapterId:scene.chapterId||scene.chapter?.id,questionId:scene.questionId,subject:scene.subject}:null}
 function makeRef(id,sourceTools=tools,sourceScene=sceneMeta()){const n=sourceTools?.get(id);return n?{id,title:n.title,pages:n.pages||'',context:sourceScene}:null}
@@ -1456,20 +1431,26 @@ function showSettings(){
  populate();save.onclick=()=>{try{storageSet('studyhub_ai_provider',p.value);if(p.value==='agnes'){storageSet('studyhub_agnes_region',reg.value);storageSet('studyhub_agnes_route',route.value);storageSet('studyhub_agnes_model',mA.value);storageSet(reg.value==='china'?'studyhub_agnes_key_cn':'studyhub_agnes_key',key.value.trim())}else{storageSet('studyhub_deepseek_model',mD.value);storageSet('studyhub_deepseek_key',key.value.trim())}dismissSettings();refresh()}catch(_){status.textContent='本地保存失败，请检查浏览器存储权限'}};
  log.inert=true;form.inert=true;shortcuts.inert=true;modeRow.inert=true;panel.append(layer);adapter?.onLayerOpen('settings');void layer.offsetWidth;if(settingsSheet===layer)layer.classList.add('is-open');
 }
-async function submit(question,useAttachment=true){
+async function submit(question,useAttachment=true,explicitNote=false){
+ const forceNote=explicitNote||(useAttachment&&noteComposeMode);
  const rawQuestion=String(question||'');const editedPacket=useAttachment?parseEditedQuote(rawQuestion):null;
- question=editedPacket?editedPacket.prompt:rawQuestion.trim();if(!question||busy||historyDissolve||!tools||useAttachment&&(attachmentRead||selectedAttachment&&!attachmentEditor.value.trim()))return;
+ if(forceNote&&useAttachment&&editedQuote&&!editedPacket){nextRoundNotice('引用边界已改变，请重新选择或取消引用');return;}
+ question=editedPacket?editedPacket.prompt:rawQuestion.trim();
+ if(forceNote&&!question)question=selectedQuote&&useAttachment?'只整理引用片段，简练总结核心重点':'简练整理本题核心知识点，突出关键概念与条件';
+ if(!question||busy||historyDissolve||!tools||useAttachment&&(attachmentRead||selectedAttachment&&!attachmentEditor.value.trim()))return;
+ if(forceNote&&!tools.noteSource&&!selectedQuote){nextRoundNotice('请先进入有明确来源的题目');return;}
  const cfg=Object.freeze({...config()});if(!(client.canRequest?client.canRequest(cfg):cfg.apiKey)){input.value=rawQuestion;input.dispatchEvent(new Event('input'));showSettings();return;}
  const attachment=useAttachment&&selectedAttachment?.sceneId===scene?.id&&selectedAttachment.sessionId===sessionId?{kind:selectedAttachment.type==='image'?'图片识别转写':'文件文字',name:selectedAttachment.name,text:attachmentEditor.value.trim().slice(0,6000)}:null;
  const quote=useAttachment&&selectedQuote?.sessionId===sessionId&&(!editedQuote||editedPacket)?{...selectedQuote,...(editedPacket?{text:editedPacket.text,...(editedPacket.edited?{edited:true,originalText:selectedQuote.text}:{})}:{})}:null;
  if(quote&&attachment){const hint=el('p','agent-rich-note','请先移除附件或引用，本轮只处理一份明确的资料。');log.append(hint);setTimeout(()=>hint.remove(),3000);scroll();return}
  if(useAttachment){clearAttachment();clearQuote()}
+ if(noteComposeMode)setNoteComposeMode(false);
  input.value='';closeEffort(true);toggleShortcuts(false);followLatest=true;busy=true;provider.disabled=false;settings.disabled=false;historyButton.disabled=false;controller=new AbortController();const signal=controller.signal,seq=++generation;
  let noteSource=tools.noteSource;const notebookContext=scene?.id;
  const session=ensureSession(question),priorNoteTurns=session.turns.slice();let noteTurns=noteSource?notesAPI.scopedTurns(priorNoteTurns,notebookContext,noteSource.questionId,question):[];
  const quoteContext=quote?.context?.kind==='quiz'&&quote.context.questionId&&quote.context.subject?quote.context:null;
- const turn={id:newId(),question,answer:'',references:[],state:'pending',context:quoteContext||sceneMeta(),...(quote?{quote}: {})};session.turns.push(turn);session.updated=Date.now();saveSessions();const exportFormat=attachment||quote?null:api.fileIntent(question),turnMode=responseMode,modeSpec=api.modeFor(turnMode);turn.mode=turnMode;turn.request={provider:cfg.provider,model:cfg.model,mode:turnMode};
- const user=appendMessage(question,true,turn.context);if(attachment)user.prepend(el('small','agent-context-label','本轮附件 · '+attachment.name));if(turn.context?.label)user.prepend(el('small','agent-context-label',turn.context.label));showTurnQuote(user,turn);const reply=appendMessage('',false),copy=reply.firstChild;
+ const turn={id:newId(),question,answer:'',references:[],state:'pending',context:quoteContext||sceneMeta(),...(quote?{quote}: {}),...(forceNote?{noteMode:true}:{})};session.turns.push(turn);session.updated=Date.now();saveSessions();const exportFormat=forceNote||attachment||quote?null:api.fileIntent(question),turnMode=responseMode,modeSpec=api.modeFor(turnMode);turn.mode=turnMode;turn.request={provider:cfg.provider,model:cfg.model,mode:turnMode};
+ const user=appendMessage(question,true,turn.context);if(forceNote)user.prepend(el('small','agent-context-label','整理笔记'));if(attachment)user.prepend(el('small','agent-context-label','本轮附件 · '+attachment.name));if(turn.context?.label)user.prepend(el('small','agent-context-label',turn.context.label));showTurnQuote(user,turn);const reply=appendMessage('',false),copy=reply.firstChild;
  const names={search_nodes:'检索知识点',read_nodes:'读取节点正文',compare_nodes:'比较分支',chapter_outline:'读取章节结构',focus_node:'验证定位目标'};
  const owner=Object.freeze({sessionId:session.id,turnId:turn.id,scene:Object.freeze({...sceneMeta()}),tools,mode:turnMode,config:cfg,history:Object.freeze(history.map(x=>Object.freeze({...x})))});
  const run={owner,controller,turn,user,reply,copy,trace:null};activeRun=run;
@@ -1481,7 +1462,7 @@ async function submit(question,useAttachment=true){
    if(!next&&!final)return;if(next===rendered&&!final)return;rendered=next;turn.answer=next;copy.dataset.rawMessage=next;rich.render(copy,next,final);if(visible())scroll();if(Date.now()-lastSaved>350){lastSaved=Date.now();persistOwnedRun(run)}}
  function schedule(){if(!rendered&&api.streamPreview(pendingText)){paint();return}if(!paintTimer)paintTimer=setTimeout(()=>{if(seq===generation)paint()},32)}
  try{
-  const out=await api.run({tools:owner.tools,question,attachment,quote,history:quote?[]:owner.history,mode:owner.mode,active:()=>seq===generation&&!signal.aborted,
+  const out=forceNote?{noteRequested:true,answer:'',references:[],focus:null}:await api.run({tools:owner.tools,question,attachment,quote,history:quote?[]:owner.history,mode:owner.mode,active:()=>seq===generation&&!signal.aborted,
    ask:async messages=>{pendingText='';rendered='';rich.render(copy,'');const result=await client.request(cfg,{messages,signal,maxTokens:exportFormat?(cfg.model==='deepseek-reasoner'?8000:4000):(cfg.model==='deepseek-reasoner'?modeSpec.reasonerTokens:modeSpec.tokens),timeout:25000,idle:90000,
      onRoute:(_,backup)=>{if(backup&&seq===generation)trace.dispatch({type:'status',summary:'正在尝试备用线路'})},
      onToken:token=>{if(seq!==generation||signal.aborted)return;pendingText+=token;if(!exportFormat)schedule()}
@@ -1522,7 +1503,7 @@ async function submit(question,useAttachment=true){
   }
   turn.answer=out.answer;turn.state='done';markReply(copy,turn,session,session.turns.indexOf(turn));run.historySuccess=persistOwnedRun(run);if(!run.historySuccess)reply.append(el('p','agent-rich-note','本机历史保存失败，请检查存储空间。'));if(visible()){history.push({role:'user',content:(turn.context?.label?'【当时场景：'+turn.context.label+'】\n':'')+question+(quote?'\n【当时引用的 AI 文本资料】\n'+quote.text:'')},{role:'assistant',content:out.answer});history=history.slice(-8);scroll();}
   if(out.focus&&opened&&visible()&&scene?.id===owner.scene.id){const ok=openRef(makeRef(out.focus,owner.tools,owner.scene));if(!ok){reply.append(el('p','agent-rich-note','定位未成功，请点击引用重试。'))}}
- }catch(e){if(seq===generation){const partial=exportFormat?'':api.streamPreview(pendingText);pendingText=partial;paint(true);turn.answer=partial;turn.state=signal.aborted?'cancelled':'error';turn.failureMessage=signal.aborted?'已停止生成':'暂未完成：'+e.message;persistOwnedRun(run);trace.dispatch(signal.aborted?{type:'cancel'}:{type:'error',message:e.message});reply.append(el('p','agent-rich-note',turn.failureMessage));const retry=el('button','map-agent-ref','重新发送');retry.type='button';if(attachment)retry.textContent='不带附件重发';retry.onclick=()=>{if(busy||!ownsRun(run)||scene?.id!==owner.scene.id){nextRoundNotice('请在原题、原会话中等当前任务结束后重发');return;}if(quote){setQuote({text:quote.text,origin:quote});submit(question,true)}else submit(question,false)};reply.append(retry);if(visible())scroll()}}
+ }catch(e){if(seq===generation){const partial=exportFormat?'':api.streamPreview(pendingText);pendingText=partial;paint(true);turn.answer=partial;turn.state=signal.aborted?'cancelled':'error';turn.failureMessage=signal.aborted?'已停止生成':'暂未完成：'+e.message;persistOwnedRun(run);trace.dispatch(signal.aborted?{type:'cancel'}:{type:'error',message:e.message});reply.append(el('p','agent-rich-note',turn.failureMessage));const retry=el('button','map-agent-ref','重新发送');retry.type='button';if(attachment)retry.textContent='不带附件重发';retry.onclick=()=>{if(busy||!ownsRun(run)||scene?.id!==owner.scene.id){nextRoundNotice('请在原题、原会话中等当前任务结束后重发');return;}if(quote){setQuote({text:quote.text,origin:quote});submit(question,true,forceNote)}else submit(question,false,forceNote)};reply.append(retry);if(forceNote&&!quote&&noteSource&&!signal.aborted){const manual=el('button','map-agent-ref','手动记笔记');manual.type='button';manual.onclick=()=>{if(!ownsRun(run)&&sessionId!==owner.sessionId)return;manual.remove();attachOwnedNotePreview(reply,session,turn,noteSource,null,noteTurns,'manual');if(visible())scroll();};reply.append(manual)}if(visible())scroll()}}
  finally{clearTimeout(paintTimer);if(seq===generation)retireTurn(run)}
 
 }

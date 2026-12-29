@@ -240,6 +240,33 @@ with sync_playwright() as pw:
   assert not page.locator('.sh-note-record[data-note-located="true"]').count()
   page.go_back();page.wait_for_function("currentView==='quiz'&&StudyHubMapAgentUI.isOpen()");page.wait_for_timeout(550);assert quizstate()==reopened,[k for k in reopened if quizstate()[k]!=reopened[k]]
   print(f'{width}px exact saved-ID link, same-question decoy, history reload, legacy ID/list, deleted target and return PASS',flush=True)
+  # Explicit note mode: no call when selected or cancelled; only Send dispatches
+  # the bounded draft tool with source selection and exact author requirements.
+  page.evaluate("""()=>{window.modeRequests=[];const f=window.fetch.bind(window);window.fetch=async(url,init)=>{if(!String(url).includes('/chat/completions'))return f(url,init);const b=JSON.parse(init.body);window.modeRequests.push(b);const result=JSON.stringify({name:'propose_knowledge_note',arguments:{title:'模式笔记',points:['**核心概念**：==关键条件==。'],pitfalls:[]}});return new Response('data: '+JSON.stringify({choices:[{delta:{content:result}}]})+'\\n\\ndata: [DONE]\\n\\n',{headers:{'content-type':'text/event-stream'}})}}""")
+  plus=page.get_by_role('button',name='学习快捷操作');chip=page.locator('.agent-note-mode-chip');send=page.get_by_role('button',name='发送',exact=True)
+  def arm():
+   plus.tap();page.locator('.sh-note-agent-trigger').wait_for(state='visible');page.wait_for_timeout(300)
+   page.locator('.sh-note-agent-trigger').tap();chip.wait_for(state='visible');page.wait_for_timeout(300)
+  composer_input.fill('保留这行文字');arm()
+  assert page.evaluate('modeRequests.length')==0
+  coords=chip.bounding_box();editor=composer_input.bounding_box()
+  assert coords['x']+coords['width']<=editor['x']+2,(coords,editor)
+  page.screenshot(path=str(out/f'{width}-note-mode-chip.png'))
+  chip.get_by_role('button',name='取消整理笔记').tap();chip.wait_for(state='hidden');assert composer_input.input_value()=='保留这行文字' and page.evaluate('modeRequests.length')==0
+  composer_input.fill('');arm();assert send.is_enabled() and page.evaluate('modeRequests.length')==0
+  send.tap();page.wait_for_function("!StudyHubMapAgentUI.isBusy()&&window.modeRequests.length===1")
+  draft=json.loads(page.evaluate('modeRequests[0].messages.at(-1).content'));assert draft['lengthPreference']=='brief' and '简练' in draft['request'],draft
+  assert not chip.is_visible() and page.locator('.sh-note-preview').filter(has_text='核心概念').count()>=1
+  page.locator('.sh-note-preview').filter(has_text='核心概念').get_by_role('button',name='取消',exact=True).tap()
+  select_exact();toolbar.get_by_role('button',name='引用',exact=True).tap();quote.wait_for(state='visible')
+  arm();assert quote.is_visible() and page.evaluate('modeRequests.length')==1
+  composer_input.fill('只提炼我引用的两种管辖，简洁一点');page.wait_for_timeout(250)
+  send.tap();page.wait_for_function("!StudyHubMapAgentUI.isBusy()&&window.modeRequests.length===2")
+  draft=json.loads(page.evaluate('modeRequests[1].messages.at(-1).content'))
+  assert draft['focusExcerpt']==selected and draft['followUps']==[] and draft['request']=='只提炼我引用的两种管辖，简洁一点' and draft['currentQuestion']['subject']=='刑事诉讼法学',draft
+  assert '不要收录' not in json.dumps(draft,ensure_ascii=False) and not quote.is_visible() and not chip.is_visible()
+  assert len(page.evaluate('StudyHubKnowledgeNotes.list()'))==1,'note mode silently saved'
+  print(f'{width}px explicit mode: arm/cancel preserves text, zero premature request, brief blank Send, exact quoted context and custom instruction; PASS',flush=True)
   # User action remains intact; quote is cleared after send.
   assert not quote.is_visible()
   old=page.locator('.map-agent-msg.is-user').filter(has_text='普通管理题');old.scroll_into_view_if_needed();old.click(button='right')

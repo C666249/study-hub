@@ -27,7 +27,7 @@ async function probe({width,height,image,capture,dark}){
  await wait(515);
  await until(()=>!find('.map-agent-host').dataset.quizHero&&find('.quiz-ai-title-mark')?.getAttribute('data-quiz-hero-hidden')===null,'quiz AI transition did not settle');
  const offer=()=>{if(tray.hidden||plus.getAttribute('aria-expanded')==='false')tap(plus);};
- const chooseNote=()=>{offer();tap(find('.sh-note-agent-trigger'));};
+ const chooseNote=async(prompt='')=>{const before=JSON.stringify(counter);offer();tap(find('.sh-note-agent-trigger'));await until(()=>!find('.agent-note-mode-chip').hidden,'note mode chip not shown');await wait(100);assert(JSON.stringify(counter)===before,'choosing note mode sent an unapproved request');input.value=prompt;input.dispatchEvent(new Event('input'));assert(!find('.map-agent-send').disabled,'empty explicit note send unavailable');find('.map-agent-form').requestSubmit();};
  assert(document.activeElement!==input,'extra unintended keyboard focus');
  input.focus({preventScroll:true});plus.dispatchEvent(new MouseEvent('mousedown',{bubbles:true,cancelable:true}));
  const transcript=find('.map-agent-log'),beforeTray=transcript.getBoundingClientRect(),beforeScroll=transcript.scrollTop;
@@ -175,7 +175,7 @@ async function probe({width,height,image,capture,dark}){
    const supplied=JSON.parse(user);
    const throughChat=supplied.request.includes('收到我的学习笔记')||supplied.request.includes('只保存那个总结');
    if(supplied.request.includes('只保存那个总结')){assert(supplied.lengthPreference==='excerpt'&&supplied.focusExcerpt.includes('**级别**'),'summary scope not enforced in actual request');}
-   if(throughChat)counter.naturalDraft++;else counter.shortcut++;
+   if(throughChat)counter.naturalDraft++;else{counter.shortcut++;assert(supplied.lengthPreference==='brief','default shortcut should request brief note');}
    assert(!JSON.stringify(supplied).includes('OTHER_SCENE_ONLY'),'older question leaked into scoped draft');
    assert(supplied.currentQuestion.questionId===qid&&supplied.currentQuestion.chapterTitle==='管辖','wrong tool source');
    assert(supplied.followUps.some(x=>x.question.includes('级别管辖')),'prior quiz follow-up not included');
@@ -265,12 +265,14 @@ async function probe({width,height,image,capture,dark}){
  const save=byText(card,'保存到知识笔记');save.click();save.click();
  await until(()=>card.dataset.noteSaved==='true','actual IndexedDB readback did not succeed');
  assert((await StudyHubKnowledgeNotes.list()).length===1&&!card.querySelector('textarea'),'duplicate write or lingering completed editor');
- chooseNote();
+ await chooseNote();
  const shortcut=await until(()=>[...document.querySelectorAll('.sh-note-preview')].find(x=>x.querySelector('input')?.value==='快捷整理笔记'),'shortcut note draft missing');
  byText(shortcut,'取消').click();
  assert((await StudyHubKnowledgeNotes.list()).length===1,'cancel wrote a note');
+ await until(()=>!window.StudyHubMapAgentUI.isBusy(),'shortcut did not retire');
+ const counts=JSON.stringify(counter);offer();tap(find('.sh-note-agent-trigger'));await wait(80);input.value='待保留的文字';input.dispatchEvent(new Event('input'));tap(find('.agent-note-mode-cancel'));assert(find('.agent-note-mode-chip').hidden&&input.value==='待保留的文字'&&JSON.stringify(counter)===counts,'cancel changed draft or sent a request');input.value='';input.dispatchEvent(new Event('input'));
  localStorage.setItem('studyhub_agnes_key_cn','fixture-only-does-not-leave-browser');
- chooseNote();
+ await chooseNote();
  const native=await until(()=>[...document.querySelectorAll('.sh-note-preview')].find(x=>x.querySelector('input')?.value==='个人模型笔记'),'private model native tool draft missing');
  byText(native,'取消').click();localStorage.removeItem('studyhub_agnes_key_cn');
  find('.map-agent-close').click();await until(()=>!history.state?.modal&&!find('.map-agent-host.is-open'),'close for history summary failed');
@@ -293,12 +295,12 @@ async function probe({width,height,image,capture,dark}){
  let releaseSlow;
  const requests=counter.shortcut;
  defer=new Promise(resolve=>{releaseSlow=resolve});
- chooseNote();
- await until(()=>counter.shortcut===requests+1&&find('[data-note-pending]'),'slow draft state not shown');
+ await chooseNote();
+ await until(()=>counter.shortcut===requests+1&&window.StudyHubMapAgentUI.isBusy(),'slow explicit draft state not shown');
  find('.map-agent-close').click();
  await until(()=>!history.state?.modal&&!find('.map-agent-host.is-open'),'AI did not close');
- releaseSlow();defer=null;await wait(80);
- assert(!find('[data-note-pending]')&&!find('[data-note-preview]:not([data-note-saved])')&&(await StudyHubKnowledgeNotes.list()).length===1,'late result wrote or kept an obsolete pending draft');
+ releaseSlow();defer=null;await until(()=>!window.StudyHubMapAgentUI.isBusy(),'owner-bound note generation did not finish');
+ assert((await StudyHubKnowledgeNotes.list()).length===1,'late result saved before explicit confirmation');
  assert(find('#quiz-index-label').textContent===qLabel,'lost original quiz position');
  goBack();await until(()=>currentView==='home','could not return to the quiz home');
  const psChapter=window.StudyHubPublicSecurityChapters.chapters.find(c=>c.label.includes('户政'))||window.StudyHubPublicSecurityChapters.chapters[0];
