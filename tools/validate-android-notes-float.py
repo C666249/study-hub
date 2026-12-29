@@ -18,8 +18,9 @@ def run():
  # Enter from a genuine tap, exactly as a student does. Chromium intentionally
  # skips SPA history entries generated without a user activation on browser Back.
  selector='button[data-float-qa-entry]'
- h.js("""(()=>{const buttons=[...document.querySelectorAll('button[onclick*="startPractice"]')];const b=buttons.find(b=>b.textContent.trim()==='全部刷题'&&b.getClientRects().length);if(!b)throw Error('real practice button missing');b.dataset.floatQaEntry='';b.scrollIntoView({block:'center',behavior:'instant'});})()""")
+ h.js("""(()=>{const b=document.querySelector('.mock-exam-card button[onclick="startPractice({shuffle:false})"]');if(!b)throw Error('real practice button missing');b.dataset.floatQaEntry='';b.scrollIntoView({block:'center',behavior:'instant'});})()""")
  time.sleep(.35)
+ hit=h.js("""(()=>{const b=document.querySelector('[data-float-qa-entry]'),r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return {x,y,hit:document.elementFromPoint(x,y)?.closest('button')===b,visible:visualViewport.height,scroll:window.scrollY};})()""");assert hit['hit'],hit
  h.tap(selector)
  h.wait(lambda:h.js("typeof currentView==='string'&&currentView==='quiz'&&!!document.querySelector('#quiz-screen')"),'quiz via real WebView touch',25)
  assert h.js("navigator.userActivation.hasBeenActive"),'browser must record user activation'
