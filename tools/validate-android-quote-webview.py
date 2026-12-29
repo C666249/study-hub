@@ -279,6 +279,17 @@ def run():
     wait(lambda:js("document.querySelector('.map-agent-input').value.includes('👩‍💻')"),'edit quote handoff')
     wait(keyboard_shown,'system IME after edit',30)
     shot('04-edit-ime')
+    # Fresh completion must also be registered without restoring the chat.
+    js("""(()=>{const f=window.fetch.bind(window);window.fetch=async(url,init)=>{if(!String(url).includes('/chat/completions'))return f(url,init);const body=JSON.parse(init.body);const result=body.messages[0].content.includes('你是 Study Hub 的复习编辑')?JSON.stringify({name:'propose_knowledge_note',arguments:{title:'测试',points:['测试选区'],pitfalls:[]}}):JSON.stringify({tool_calls:[{name:'prepare_knowledge_note',arguments:{}}]});return new Response('data: '+JSON.stringify({choices:[{delta:{content:result}}]})+'\\n\\ndata: [DONE]\\n\\n',{headers:{'content-type':'text/event-stream'}})}})()""")
+    js("(()=>{const i=document.querySelector('.map-agent-input');i.value+='整理为知识笔记';i.dispatchEvent(new Event('input'));document.querySelector('.map-agent-send').click();i.blur()})()")
+    wait(lambda:js("!StudyHubMapAgentUI.isBusy()&&!!document.querySelector('[data-note-preview]')"),'live synthetic completed note')
+    if keyboard_shown(): adb('shell','input','keyevent','4')
+    time.sleep(.5)
+    live=js("""(()=>{const p=[...document.querySelectorAll('.map-agent-msg.is-ai > .map-agent-copy')].at(-1).querySelector('p');p.scrollIntoView({block:'center'});const r=document.createRange();r.setStart(p.firstChild,0);r.setEnd(p.firstChild,1);const b=r.getBoundingClientRect();return {x:b.x+b.width/2,y:b.y+b.height/2}})()""")
+    time.sleep(.3)
+    hold(live);shot('05-fresh-live-reply-selection')
+    physical_tap('.agent-selection-toolbar button:nth-child(2)')
+    wait(lambda:js("document.querySelector('.agent-text-selection-layer').hidden"),'fresh live physical copy')
     print('PASS physical Android WebView touch long press, cross-paragraph drag, quote and copy, emoji boundary and IME',flush=True)
 
 try:
