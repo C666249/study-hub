@@ -38,9 +38,12 @@ with tempfile.TemporaryDirectory() as profile:
    page.wait_for_function("currentSubject==='管理学'&&ALL_QUESTIONS.length===425&&currentView==='home'&&!requestedSubject")
    cdp=context.new_cdp_session(page)
    manifest=context.new_cdp_session(page).send('Page.getAppManifest');print('Manifest',manifest,flush=True)
-   cdp.send('PWA.install',{'manifestId':url,'installUrlOrBundleUrl':url})
-   cdp.send('PWA.changeAppUserSettings',{'manifestId':url,'displayMode':'standalone'})
-   launch=cdp.send('PWA.launch',{'manifestId':url});print('PWA launch',launch,flush=True)
+   # This Chrome build lacks the experimental CDP PWA domain. Use its real native install prompt.
+   page.wait_for_function("typeof studyHubInstallEvent!=='undefined'&&!!studyHubInstallEvent",timeout=20000)
+   page.evaluate("""()=>{const b=document.createElement('button');b.id='qa-real-install';b.textContent='安装 Study Hub';b.style.cssText='position:fixed;top:100px;left:20px;z-index:999999';b.onclick=()=>installStudyHub();document.body.append(b)}""")
+   page.locator('#qa-real-install').click(no_wait_after=True)
+   time.sleep(1.5)
+   subprocess.run(['xdotool','key','Return'],check=True)
    for i in range(80):
     page.wait_for_timeout(250)
     installed=next((p for p in context.pages if p.evaluate("matchMedia('(display-mode: standalone)').matches")),None)
