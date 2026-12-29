@@ -55,7 +55,7 @@ with sync_playwright() as pw:
   assert fully_visible() and listbox.evaluate('e=>e.scrollTop')>initial
   page.screenshot(path=str(captures/f'{width}-last-menu.png'))
   row.locator('.nexa-history-more').tap();page.wait_for_timeout(370)
-  bounds=drawer.bounding_box();x=bounds['x']+w*.85;y=bounds['y']+bounds['height']*.65
+  bounds=drawer.bounding_box();x=bounds['x']+w*.72;y=bounds['y']+bounds['height']*.65
   touch('touchStart',x,y);touch('touchMove',x-w*.50,y);page.wait_for_timeout(130)
   assert abs(px()+w*.50)<6,('closing half',px(),w)
   touch('touchMove',x-18,y);page.wait_for_timeout(100);touch('touchEnd');page.wait_for_timeout(400)

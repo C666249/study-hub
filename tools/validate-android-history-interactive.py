@@ -24,7 +24,7 @@ def run():
  assert h.js("(()=>{const l=document.querySelector('.agent-session-list'),m=document.querySelector('.nexa-history-wrap:last-child .nexa-history-manage');return !!m&&m.querySelectorAll('button').length===3&&m.getBoundingClientRect().bottom<=l.getBoundingClientRect().bottom+1&&l.scrollTop>"+str(initial)+"})()")
  h.shot('android-history-last-menu')
  h.tap('.nexa-history-wrap:last-child .nexa-history-more');time.sleep(.4)
- x,y=h.js("(()=>{const r=document.querySelector('.map-agent-history').getBoundingClientRect();return [r.x+r.width*.85,r.y+r.height*.65]})()")
+ x,y=h.js("(()=>{const r=document.querySelector('.map-agent-history').getBoundingClientRect();return [r.x+r.width*.72,r.y+r.height*.65]})()")
  touch('touchStart',x,y);touch('touchMove',x-w*.5,y);time.sleep(.15);assert abs(px()+w*.5)<6;h.shot('android-history-half-close')
  touch('touchMove',x-18,y);time.sleep(.15);touch('touchEnd');time.sleep(.4);assert abs(px())<3
  touch('touchStart',x,y);touch('touchMove',x-w*.7,y);time.sleep(.15);touch('touchEnd');h.wait(lambda:h.js("!document.querySelector('.map-agent-history')&&!document.querySelector('.map-agent-log').inert"),'close commit')
