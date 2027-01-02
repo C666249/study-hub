@@ -131,7 +131,7 @@ jobs:
       - name: Mandatory motion quality release gate
         run: |
           python -m pip install playwright
-          curl -L --fail --retry 3 --max-time 60 https://cdn.tailwindcss.com -o /tmp/studyhub-motion-tailwind.js
+          cp assets/vendor/tailwindcss/3.4.17.js /tmp/studyhub-motion-tailwind.js
           python tools/validate-motion-quality-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/studyhub-motion-tailwind.js --captures /tmp/studyhub-motion-quality
           python tools/validate-ime-background-browser.py --chrome "$(command -v google-chrome)" --tailwind /tmp/studyhub-motion-tailwind.js
       - uses: actions/upload-artifact@v4

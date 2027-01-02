@@ -108,3 +108,6 @@ subprocess.run([sys.executable,str(root/'tools/validate-composer-alignment-brows
 
 # Personal key onboarding must never request the retired shared backend.
 subprocess.run([sys.executable,str(root/'tools/validate-personal-key-browser.py'),'--chrome',args.chrome,'--tailwind',args.tailwind,'--captures',str(out/'personal-key')],check=True)
+
+# No external CDN may be required for the stable homepage's basic layout.
+subprocess.run([sys.executable,str(root/'tools/validate-local-layout-browser.py'),'--chrome',args.chrome,'--captures',str(out/'local-layout')],check=True)
