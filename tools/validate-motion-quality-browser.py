@@ -105,3 +105,6 @@ subprocess.run([sys.executable,str(root/'tools/validate-mock-relation-browser.py
 
 # The compact composer must preserve its exact centerline and real focus under resizing.
 subprocess.run([sys.executable,str(root/'tools/validate-composer-alignment-browser.py'),'--chrome',args.chrome,'--tailwind',args.tailwind,'--captures',str(out/'composer-alignment')],check=True)
+
+# Personal key onboarding must never request the retired shared backend.
+subprocess.run([sys.executable,str(root/'tools/validate-personal-key-browser.py'),'--chrome',args.chrome,'--tailwind',args.tailwind,'--captures',str(out/'personal-key')],check=True)

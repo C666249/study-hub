@@ -156,8 +156,10 @@ async function probe({width,height,image,capture,dark}){
  const configSheet=await until(()=>find('.agent-config-layer.is-open .map-agent-config'),'connection settings did not open');
  assert(!configSheet.querySelector('input[type=range]')&&!configSheet.textContent.includes('面板开合时长'),'obsolete motion slider still visible');
  assert(configSheet.textContent.includes('服务商')&&configSheet.textContent.includes('API Key')&&!!byText(configSheet,'保存'),'other settings were removed');
+ assert(configSheet.querySelector('.map-agent-key').value===''&&!configSheet.querySelector('.map-agent-key').readOnly&&configSheet.querySelector('a').href==='https://platform.agnes-ai.cn/'&&configSheet.textContent.includes('② API Key → 创建并复制')&&configSheet.textContent.includes('③ 返回此处粘贴')&&!configSheet.textContent.includes('班级'),'fresh device must request a personal Key');
  tap(byText(configSheet,'返回'));
  await until(()=>!find('.agent-config-layer'),'connection settings close failed');
+ localStorage.setItem('studyhub_agnes_key_cn','fixture-only-legacy');localStorage.setItem('studyhub_agnes_model','agnes-2.5-flash');
  const realFetch=window.fetch.bind(window);
  let counter={regular:0,natural:0,naturalDraft:0,shortcut:0,native:0,attachment:0},defer;
  const table='## 区分管辖\n\n**先看** ==法院层级==\n\n| 判断依据 | 级别管辖 | 地域管辖 | 附注 | 其他 |\n| --- | --- | --- | --- | --- |\n| 依据 | 法院层级 | 地点 | 核对教材 | 测试 |\n\n<script>window.noteInjected=true;<\/script>\n![外链图片](https://example.invalid/tracker)';
@@ -171,7 +173,7 @@ async function probe({width,height,image,capture,dark}){
    return new Response(JSON.stringify({choices:[{finish_reason:'tool_calls',message:{role:'assistant',content:null,tool_calls:[{id:'fixture-1',type:'function',function:{name:'propose_knowledge_note',arguments:JSON.stringify({...answer,title:'个人模型笔记'})}}]}}]}),{headers:{'content-type':'application/json'}});
   }
   if(body.messages[0].content.includes('你是 Study Hub 的复习编辑')){
-   assert(body.tools===undefined,'class route used native tools');
+   assert(body.tools===undefined,'legacy model used native tools');
    const supplied=JSON.parse(user);
    const throughChat=supplied.request.includes('收到我的学习笔记')||supplied.request.includes('只保存那个总结');
    if(supplied.request.includes('只保存那个总结')){assert(supplied.lengthPreference==='excerpt'&&supplied.focusExcerpt.includes('**级别**'),'summary scope not enforced in actual request');}
@@ -271,10 +273,10 @@ async function probe({width,height,image,capture,dark}){
  assert((await StudyHubKnowledgeNotes.list()).length===1,'cancel wrote a note');
  await until(()=>!window.StudyHubMapAgentUI.isBusy(),'shortcut did not retire');
  const counts=JSON.stringify(counter);offer();tap(find('.sh-note-agent-trigger'));await wait(80);input.value='待保留的文字';input.dispatchEvent(new Event('input'));tap(find('.agent-note-mode-cancel'));assert(find('.agent-note-mode-chip').hidden&&input.value==='待保留的文字'&&JSON.stringify(counter)===counts,'cancel changed draft or sent a request');input.value='';input.dispatchEvent(new Event('input'));
- localStorage.setItem('studyhub_agnes_key_cn','fixture-only-does-not-leave-browser');
+ localStorage.setItem('studyhub_agnes_key_cn','fixture-only-does-not-leave-browser');localStorage.setItem('studyhub_agnes_model','agnes-3.0-flash');
  await chooseNote();
  const native=await until(()=>[...document.querySelectorAll('.sh-note-preview')].find(x=>x.querySelector('input')?.value==='个人模型笔记'),'private model native tool draft missing');
- byText(native,'取消').click();localStorage.removeItem('studyhub_agnes_key_cn');
+ byText(native,'取消').click();localStorage.setItem('studyhub_agnes_key_cn','fixture-only-legacy');localStorage.setItem('studyhub_agnes_model','agnes-2.5-flash');
  find('.map-agent-close').click();await until(()=>!history.state?.modal&&!find('.map-agent-host.is-open'),'close for history summary failed');
  startPractice({searchIds:oldId,startId:oldId});find('.quiz-c-ai').click();
  await until(()=>find('.map-agent-host.is-open'),'historical-summary current question failed to open');

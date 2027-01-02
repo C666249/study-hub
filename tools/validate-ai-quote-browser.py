@@ -25,7 +25,7 @@ with sync_playwright() as pw:
   page=context.new_page();page.set_default_timeout(12000);errors=[];page.on('pageerror',lambda err:errors.append(str(err)))
   page.route('https://cdn.tailwindcss.com/**',lambda r:r.fulfill(path=args.tailwind,content_type='application/javascript'))
   page.route('https://**',lambda r:r.abort() if 'cdn.tailwindcss.com' not in r.request.url else r.fallback())
-  page.add_init_script('if(!localStorage.getItem("quote_fixture_seed")){localStorage.setItem("quote_fixture_seed","1");localStorage.setItem("studyhub_last_subject","管理学");localStorage.setItem("studyhub_theme",'+json.dumps('dark' if theme=='dark' else 'ice')+');localStorage.setItem("studyhub_agent_workspace_v1",'+json.dumps(json.dumps(seed,ensure_ascii=False))+');}')
+  page.add_init_script('if(!localStorage.getItem("quote_fixture_seed")){localStorage.setItem("quote_fixture_seed","1");localStorage.setItem("studyhub_last_subject","管理学");localStorage.setItem("studyhub_agnes_key_cn","fixture-only");localStorage.setItem("studyhub_agnes_model","agnes-2.5-flash");localStorage.setItem("studyhub_theme",'+json.dumps('dark' if theme=='dark' else 'ice')+');localStorage.setItem("studyhub_agent_workspace_v1",'+json.dumps(json.dumps(seed,ensure_ascii=False))+');}')
   page.goto(url,wait_until='domcontentloaded');page.wait_for_function("currentSubject==='管理学'&&ALL_QUESTIONS.length===433&&currentView==='home'&&!requestedSubject")
   page.evaluate("startPractice({redo:true})")
   page.locator('#quiz-c-dock .quiz-c-ai').click();page.wait_for_function("window.StudyHubMapAgentUI.isOpen()")
@@ -119,7 +119,7 @@ with sync_playwright() as pw:
   page.wait_for_timeout(550);assert not quote.is_visible() and page.locator('.map-agent-input').input_value()==''
   select_exact();toolbar.get_by_role('button',name='引用',exact=True).click();quote.wait_for(state='visible')
   quote.get_by_role('button',name='编辑引用').click();quote.wait_for(state='hidden');page.wait_for_timeout(350)
-  # Class transport stays fixture-only. Verify both request payloads and final persisted source.
+  # Legacy model transport stays fixture-only. Verify both request payloads and final persisted source.
   page.evaluate("""()=>{window.quoteRequests=[];const f=window.fetch.bind(window);window.fetch=async(url,init)=>{if(!String(url).includes('/chat/completions'))return f(url,init);const body=JSON.parse(init.body);window.quoteRequests.push(body.messages);let result;
    if(body.messages[0].content.includes('你是 Study Hub 的复习编辑'))result=JSON.stringify({name:'propose_knowledge_note',arguments:{title:'审判管辖区分',points:['级别管辖：法院层级。','地域管辖：案件地点。'],pitfalls:[]}});
    else result=JSON.stringify({tool_calls:[{name:'prepare_knowledge_note',arguments:{}}]});

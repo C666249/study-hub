@@ -4,7 +4,7 @@ const src=p=>fs.readFileSync(path.join(root,p),'utf8');
 const scripts=['src/ai-client-stable.js','mindmap/engine/agent-core.js','mindmap/engine/agent-presentation.js','mindmap/engine/agent-rich.js','mindmap/engine/agent-trace.js','mindmap/engine/agent-ui.js'];
 const setup=String.raw`
 window.KnowledgeChapter={title:'管理学测试',data:{t:'管理学',c:[{t:'泰勒',d:'科学管理',c:[]}]}};
-window.StudyHubMapNavigation={focus:()=>true};localStorage.setItem('studyhub_agnes_key','fixture-not-real-key');
+window.StudyHubMapNavigation={focus:()=>true};localStorage.setItem('studyhub_agnes_key_cn','fixture-not-real-key');
 localStorage.removeItem('studyhub_agent_workspace_v1');
 const oldMapKey='studyhub_map_agent_sessions_v1:旧章节',oldQuizKey='studyhub_ai_history_stable_v2';
 const oldMap=JSON.stringify({version:1,active:'old',sessions:[{id:'old',title:'旧知图记录',updated:1,turns:[{question:'旧知图问题',answer:'旧知图答案',state:'done',references:[]}]}]});

@@ -6,7 +6,15 @@ const msgs=[{role:'user',content:'test'}];
 const ok=()=>new Response(JSON.stringify({choices:[{message:{content:'OK'}}]}),{headers:{'Content-Type':'application/json'}});
 (async()=>{
  let urls=[];
- let result=await client.request(cfg,{messages:msgs,probe:true,fetcher:async(u,o)=>{urls.push(u);assert.equal(o.redirect,'error');if(urls.length===1)throw new TypeError('network');return ok()}});
+ for(const provider of ['agnes','deepseek']){
+   for(const apiKey of ['',undefined,'   ']){
+     const blank={...cfg,provider,apiKey};assert.equal(client.canRequest(blank),false);
+     await assert.rejects(client.request(blank,{messages:msgs,fetcher:async()=>{throw Error('unexpected network request')}}),e=>e.kind==='key');
+   }
+ }
+ assert.equal(client.canRequest(cfg),true);
+
+ let result=await client.request(cfg,{messages:msgs,probe:true,fetcher:async(u,o)=>{urls.push(u);assert.equal(o.redirect,'error');assert.equal(o.headers.Authorization,'Bearer '+cfg.apiKey);if(urls.length===1)throw new TypeError('network');return ok()}});
  assert.equal(result.text,'OK');assert.deepEqual(urls,client.routes.agnes.map(x=>x+'/chat/completions'));
  for(const status of [400,401,402,403,404,429,503]){urls=[];await assert.rejects(client.request(cfg,{messages:msgs,probe:true,fetcher:async u=>{urls.push(u);return new Response('',{status})}}),e=>e.status===status);assert.equal(urls.length,1)}
  urls=[];await assert.rejects(client.request({...cfg,region:'china'},{messages:msgs,probe:true,fetcher:async u=>{urls.push(u);throw new TypeError('network')}}),e=>e.kind==='network');assert.deepEqual(urls,[client.routes.agnesChina[0]+'/chat/completions']);

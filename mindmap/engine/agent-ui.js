@@ -1474,27 +1474,29 @@ function showSettings(){
  const h=el('div','map-agent-config-head');h.append(el('strong','','连接设置'));const back=el('button','','返回');back.type='button';back.onclick=dismissSettings;h.append(back);sheet.append(h);
  function choice(label,options,value,change){const row=el('div','map-agent-field');row.append(el('span','',label));const opts=el('div','map-agent-options');let selected=value;const buttons=[];function paint(){buttons.forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.value===selected));b.classList.toggle('selected',b.dataset.value===selected)})}for(const [v,t] of options){const b=el('button','',t);b.type='button';b.dataset.value=v;b.onclick=()=>{selected=v;paint();change?.(v)};buttons.push(b);opts.append(b)}row.append(opts);sheet.append(row);paint();return {get value(){return selected},row}}
  function chooseProvider(v){const before=config().provider;try{storageSet('studyhub_ai_provider',v);refresh();if(busy&&before!==v)nextRoundNotice()}catch(_){}populate()}
- function chooseModel(service,v){const key=service==='agnes'?'studyhub_agnes_model':'studyhub_deepseek_model',before=client.modelFor(service,storageGet(key));try{storageSet(key,v);refresh();if(busy&&before!==v){const current=config();nextRoundNotice(service==='agnes'&&current.provider==='agnes'&&!current.apiKey?'班级线路固定 3.0 Flash，个人 Key 配置后生效':undefined)}}catch(_){}}
+ function chooseModel(service,v){const key=service==='agnes'?'studyhub_agnes_model':'studyhub_deepseek_model',before=client.modelFor(service,storageGet(key));try{storageSet(key,v);refresh();if(busy&&before!==v)nextRoundNotice()}catch(_){}}
  const p=choice('服务商',[['agnes','Agnes AI'],['deepseek','DeepSeek']],c.provider,chooseProvider);
  const reg=choice('账户地区',[['international','国际站'],['china','中国站']],c.region,()=>populate());
  const route=choice('线路',[['auto','自动'],['primary','主线'],['alternate','备用优先']],c.route);
  const mA=choice('Agnes 模型',[['agnes-3.0-flash','3.0 Flash'],['agnes-2.0-flash','2.0 Flash'],['agnes-2.5-flash','2.5 Flash']],client.modelFor('agnes',storageGet('studyhub_agnes_model')),v=>chooseModel('agnes',v));
  const mD=choice('DeepSeek 模型',[['deepseek-chat','Chat'],['deepseek-reasoner','Reasoner']],client.modelFor('deepseek',storageGet('studyhub_deepseek_model')),v=>chooseModel('deepseek',v));
  const keyLabel=el('label','map-agent-field','API Key'),key=el('input','map-agent-key');key.type='password';key.autocomplete='off';key.placeholder='本设备保存';keyLabel.append(key);sheet.append(keyLabel);
- const status=el('p','map-agent-config-status','与刷题答疑共用本设备配置，不会上传仓库。');sheet.append(status);
- const ownKey=el('button','map-agent-save','使用个人 Key');ownKey.type='button';ownKey.hidden=true;sheet.append(ownKey);
- let classCheck=0;
- ownKey.onclick=()=>{key.readOnly=false;key.placeholder='本设备保存';key.setAttribute('aria-label','API Key');ownKey.hidden=true;status.textContent='不填个人 Key 则默认使用班级 Agnes AI。';key.focus()};
+ const status=el('p','map-agent-config-status');sheet.append(status);
+ const platform=el('a','','获取 API Key ↗');platform.target='_blank';platform.rel='noopener noreferrer';platform.style.color='var(--agent-accent, #2563eb)';
  const save=el('button','map-agent-save','保存');save.type='button';sheet.append(save);
  function populate(){
-  const seq=++classCheck,ag=p.value==='agnes';reg.row.hidden=!ag;route.row.hidden=!ag||reg.value==='china';mA.row.hidden=!ag;mD.row.hidden=ag;
-  key.readOnly=false;key.placeholder='本设备保存';key.removeAttribute('aria-label');ownKey.hidden=true;status.textContent='与刷题答疑共用本设备配置，不会上传仓库。';
+  const ag=p.value==='agnes';reg.row.hidden=!ag;route.row.hidden=!ag||reg.value==='china';mA.row.hidden=!ag;mD.row.hidden=ag;
+  key.placeholder='输入自己的 API Key';key.setAttribute('aria-label','API Key');
   key.value=storageGet(ag?(reg.value==='china'?'studyhub_agnes_key_cn':'studyhub_agnes_key'):'studyhub_deepseek_key');
-  if(ag&&!key.value&&client.classConfigured)client.classConfigured({provider:p.value,apiKey:key.value}).then(configured=>{
-   if(!configured||seq!==classCheck||settingsSheet!==layer||key.value||document.activeElement===key)return;
-   key.readOnly=true;key.placeholder='••••••••';key.setAttribute('aria-label','班级 Agnes AI 已配置');ownKey.hidden=false;
-   status.textContent='班级 Agnes AI 已配置，无需填 Key。';
-  });
+  platform.href=ag?(reg.value==='china'?'https://platform.agnes-ai.cn/':'https://platform.agnes-ai.com/'):'https://platform.deepseek.com/';
+  if(ag&&!key.value){
+   platform.textContent='① 打开 Agnes '+(reg.value==='china'?'中国站':'国际站')+' ↗';
+   status.replaceChildren(platform,document.createTextNode('，注册或登录。'),document.createElement('br'),document.createTextNode('② API Key → 创建并复制（若有免费额度可选择）。'),document.createElement('br'),document.createTextNode('③ 返回此处粘贴，点击保存。'));
+  }else{
+   platform.textContent='获取 API Key ↗';
+   status.replaceChildren(document.createTextNode('Key 仅保存在本设备。 '),platform);
+  }
+
  }
  populate();save.onclick=()=>{try{storageSet('studyhub_ai_provider',p.value);if(p.value==='agnes'){storageSet('studyhub_agnes_region',reg.value);storageSet('studyhub_agnes_route',route.value);storageSet('studyhub_agnes_model',mA.value);storageSet(reg.value==='china'?'studyhub_agnes_key_cn':'studyhub_agnes_key',key.value.trim())}else{storageSet('studyhub_deepseek_model',mD.value);storageSet('studyhub_deepseek_key',key.value.trim())}dismissSettings();refresh()}catch(_){status.textContent='本地保存失败，请检查浏览器存储权限'}};
  log.inert=true;form.inert=true;shortcuts.inert=true;modeRow.inert=true;panel.append(layer);adapter?.onLayerOpen('settings');void layer.offsetWidth;if(settingsSheet===layer)layer.classList.add('is-open');

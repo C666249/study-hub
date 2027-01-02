@@ -2,30 +2,8 @@
  * Never send credentials to an unlisted origin. No network retry after answer streaming starts. */
 (function(root){
 'use strict';
-// Set to the verified Study Hub deployment origin to enable class-default Agnes.
-const CLASS_AGNES_BASE='https://study-hub-class-ai.gentle-lake-9369.chatgpt.site';
-const CLASS_AGNES_MODEL='agnes-3.0-flash';
-let classHealth={until:0,result:false,pending:null};
 function personalKey(cfg){return String(cfg?.apiKey||'').trim();}
-function classRoute(cfg){
- if(cfg?.provider!=='agnes'||personalKey(cfg)||!CLASS_AGNES_BASE)return '';
- try{const u=new URL(CLASS_AGNES_BASE);return u.protocol==='https:'&&!u.username&&!u.password&&!u.search&&!u.hash?(u.origin+u.pathname).replace(/\/$/,''):''}catch(_){return '';}
-}
-function canRequest(cfg){return !!(personalKey(cfg)||classRoute(cfg));}
-async function classConfigured(cfg){
- const url=classRoute(cfg);if(!url)return false;
- if(classHealth.pending)return classHealth.pending;
- if(Date.now()<classHealth.until)return classHealth.result;
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),4500);
- classHealth.pending=(async()=>{
-  let configured=false;
-  try{const r=await root.fetch(url+'/health',{cache:'no-store',credentials:'omit',redirect:'error',signal:controller.signal});configured=r.ok&&(await r.json()).configured===true}catch(_){}
-  finally{clearTimeout(timer)}
-  classHealth={pending:null,result:configured,until:Date.now()+(configured?30000:3000)};
-  return configured;
- })();
- return classHealth.pending;
-}
+function canRequest(cfg){return !!personalKey(cfg);}
 const routes=Object.freeze({agnes:Object.freeze(['https://apihub.agnes-ai.com/v1','https://apihub.agnes-ai.cn/v1']),agnesChina:Object.freeze(['https://api.agnes-ai.cn/v1']),deepseek:Object.freeze(['https://api.deepseek.com/v1'])});
 function error(kind,message,status){return Object.assign(new Error(message),{kind,status:status||0});}
 function statusError(status){
@@ -41,12 +19,12 @@ function canProposeKnowledgeNote(cfg){
  return !!personalKey(cfg)&&(cfg.provider==='agnes'&&modelFor('agnes',cfg.model)==='agnes-3.0-flash'||cfg.provider==='deepseek'&&modelFor('deepseek',cfg.model)==='deepseek-chat');
 }
 async function request(cfg,options){
- const key=personalKey(cfg),shared=classRoute(cfg);if(!key&&!shared)throw error('key','请先配置自己的 API Key');
+ const key=personalKey(cfg);if(!key)throw error('key','请先配置自己的 API Key');
  const noteTool=options.knowledgeNoteTool;
  if(noteTool&&(!canProposeKnowledgeNote(cfg)||noteTool?.function?.name!=='propose_knowledge_note'))throw error('capability','当前线路未启用原生笔记工具');
- const model=shared?CLASS_AGNES_MODEL:modelFor(cfg.provider,cfg.model);
+ const model=modelFor(cfg.provider,cfg.model);
  const service=cfg.provider==='deepseek'?'deepseek':regionFor(cfg.region)==='china'?'agnesChina':'agnes';
- const list=shared?[shared+'/v1']:routes[service],order=cfg.route==='alternate'&&list.length===2?[list[1],list[0]]:cfg.route==='primary'?[list[0]]:list;
+ const list=routes[service],order=cfg.route==='alternate'&&list.length===2?[list[1],list[0]]:cfg.route==='primary'?[list[0]]:list;
  const fetcher=options.fetcher||root.fetch.bind(root),timeout=options.timeout||18000,idle=options.idle||45000;
  let last;
  for(let i=0;i<order.length;i++){
@@ -57,8 +35,8 @@ async function request(cfg,options){
   try{
    options.onRoute?.(url,i>0);
    arm(timeout);
-   const response=await fetcher(url+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',...(shared?{}:{'Authorization':'Bearer '+key})},body:JSON.stringify({model,messages:options.messages,max_tokens:options.maxTokens||600,temperature:noteTool?0.2:0.7,stream:!(options.probe||noteTool),...(noteTool?{tools:[noteTool],tool_choice:{type:'function',function:{name:'propose_knowledge_note'}}}:{})}),signal:controller.signal,cache:'no-store',redirect:'error',credentials:'omit'});
-   clearTimeout(timer);if(!response.ok){if(shared&&response.status===429)throw error('http','班级答疑当前请求较多，请稍后再试',429);if(shared&&(response.status===401||response.status===403||response.status===503))throw error('http','班级 Agnes 服务暂不可用，请稍后再试',response.status);throw statusError(response.status);}
+   const response=await fetcher(url+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model,messages:options.messages,max_tokens:options.maxTokens||600,temperature:noteTool?0.2:0.7,stream:!(options.probe||noteTool),...(noteTool?{tools:[noteTool],tool_choice:{type:'function',function:{name:'propose_knowledge_note'}}}:{})}),signal:controller.signal,cache:'no-store',redirect:'error',credentials:'omit'});
+   clearTimeout(timer);if(!response.ok)throw statusError(response.status);
    phase='body';arm(idle);
    const type=response.headers?.get('content-type')||'';
    let result='';
@@ -107,6 +85,6 @@ async function request(cfg,options){
  }
  throw last||error('network','无法连接服务商');
 }
-const api={routes,request,modelFor,regionFor,canRequest,classConfigured,canProposeKnowledgeNote};
+const api={routes,request,modelFor,regionFor,canRequest,canProposeKnowledgeNote};
 if(typeof module==='object'&&module.exports)module.exports=api;else root.StudyHubAiClient=api;
 })(globalThis);

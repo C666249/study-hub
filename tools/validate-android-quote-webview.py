@@ -226,7 +226,7 @@ def run():
     connect()
     mid=json.loads((ROOT/'v1.2/data/管理学.json').read_text())[4]['id']
     fixture={'version':1,'active':'quote-fixture','importedLegacy':True,'sessions':[{'id':'quote-fixture','title':'WebView precise quote','updated':int(time.time()*1000),'turns':[{'id':'fixture-turn','question':'历史题','answer':'证据规则第一行。\n\n级别管辖第二行：支持 emoji 👩‍💻 与组合字符 é。\n\n地域管辖第三行。','state':'done','context':{'kind':'quiz','label':'管理学 · 历史题','id':'quiz:管理学:'+mid,'questionId':mid,'subject':'管理学'}}]}]}
-    seed="localStorage.setItem('studyhub_agent_workspace_v1',"+json.dumps(json.dumps(fixture,ensure_ascii=False))+");localStorage.setItem('studyhub_last_subject','管理学');Object.defineProperty(Intl,'Segmenter',{value:undefined,configurable:true});"
+    seed="localStorage.setItem('studyhub_agent_workspace_v1',"+json.dumps(json.dumps(fixture,ensure_ascii=False))+");localStorage.setItem('studyhub_last_subject','管理学');localStorage.setItem('studyhub_agnes_key_cn','fixture-only');localStorage.setItem('studyhub_agnes_model','agnes-2.5-flash');Object.defineProperty(Intl,'Segmenter',{value:undefined,configurable:true});"
     cdp('Page.addScriptToEvaluateOnNewDocument', {'source':seed})
     cdp('Page.navigate', {'url':STATIC_ORIGIN+'?quoteWebViewQA=1'})
     wait(lambda: js("typeof ALL_QUESTIONS!=='undefined'&&ALL_QUESTIONS.length>0&&currentView==='home'"),'bank ready',150)

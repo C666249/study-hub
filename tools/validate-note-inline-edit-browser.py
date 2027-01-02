@@ -32,7 +32,7 @@ with sync_playwright() as pw:
   p=c.new_page();p.set_default_timeout(20000)
   p.route('https://cdn.tailwindcss.com/**',lambda r:r.fulfill(path=args.tailwind,content_type='application/javascript'))
   p.route('https://**',lambda r:r.abort() if 'cdn.tailwindcss.com' not in r.request.url else r.fallback())
-  p.add_init_script("localStorage.setItem('studyhub_theme',"+json.dumps(theme)+");localStorage.setItem('studyhub_last_subject','刑事诉讼法学');localStorage.setItem('studyhub_agent_workspace_v1',"+json.dumps(json.dumps(seed,ensure_ascii=False))+");")
+  p.add_init_script("localStorage.setItem('studyhub_theme',"+json.dumps(theme)+");localStorage.setItem('studyhub_last_subject','刑事诉讼法学');localStorage.setItem('studyhub_agnes_key_cn','fixture-only');localStorage.setItem('studyhub_agnes_model','agnes-2.5-flash');localStorage.setItem('studyhub_agent_workspace_v1',"+json.dumps(json.dumps(seed,ensure_ascii=False))+");")
   p.goto(url,wait_until='domcontentloaded')
   p.wait_for_function("currentSubject==='刑事诉讼法学'&&ALL_QUESTIONS.length>0&&currentView==='home'")
   p.evaluate("startPractice({searchIds:'cxlf-hw1-q09',startId:'cxlf-hw1-q09'})")

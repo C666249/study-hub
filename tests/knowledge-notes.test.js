@@ -49,17 +49,17 @@ test('ordinary chat, no-tool standalone map, and proposal are separate behaviors
  const proposed=notes.messagesFor(source,[{question:'本题追问',answer:'本题回答'}],true,'收进笔记吧');
  const input=JSON.parse(proposed[1].content);assert.equal(input.request,'收进笔记吧');assert.equal(input.followUps.length,1);
 });
-test('class default proposes from a complete response without native tools or class credentials',async()=>{
+test('personally keyed legacy model proposes from a complete response without native tools',async()=>{
  let sent;
  const fake={...client,request:(cfg,opts)=>client.request(cfg,{...opts,fetcher:async(url,init)=>{
    sent={url,body:JSON.parse(init.body),headers:init.headers};
    return new Response('data: '+JSON.stringify({choices:[{delta:{content:JSON.stringify({name:notes.NAME,arguments:args})}}]})+'\n\ndata: [DONE]\n\n',{headers:{'content-type':'text/event-stream'}});
  }})};
- assert.deepEqual(await notes.draft(fake,{provider:'agnes',model:'agnes-3.0-flash'},source,[]),{...args,pitfalls:[],bodyMarkdown:'**注意：** '+args.pitfalls[0]});
- assert.equal(sent.body.tools,undefined);assert.equal(sent.headers.Authorization,undefined);assert.equal(sent.body.stream,true);
+ assert.deepEqual(await notes.draft(fake,{provider:'agnes',model:'agnes-2.5-flash',apiKey:'fixture-only'},source,[]),{...args,pitfalls:[],bodyMarkdown:'**注意：** '+args.pitfalls[0]});
+ assert.equal(sent.body.tools,undefined);assert.equal(sent.headers.Authorization,'Bearer fixture-only');assert.equal(sent.body.stream,true);
 });
 
-test('optional rich-text body is bounded, round-trips native and class protocols and does not change legacy drafts',()=>{
+test('optional rich-text body is bounded, round-trips native and structured text protocols and does not change legacy drafts',()=>{
  const bodyMarkdown='## 规则\n\n**实体** ==重点==\n\n| 项目 | 区别 |\n| --- | --- |\n| 级别 | 法院层级 |';
  const extended={...args,bodyMarkdown},serialized=JSON.stringify({name:notes.NAME,arguments:extended});
  assert.deepEqual(notes.readDraftResponse(serialized),extended);
