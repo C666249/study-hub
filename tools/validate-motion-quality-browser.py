@@ -102,3 +102,6 @@ subprocess.run([sys.executable,str(root/'tools/validate-mock-history-browser.py'
 
 # Relation filter correctness and retained-thumb motion are production gates.
 subprocess.run([sys.executable,str(root/'tools/validate-mock-relation-browser.py'),'--chrome',args.chrome,'--tailwind',args.tailwind,'--captures',str(out/'mock-relation')],check=True)
+
+# The compact composer must preserve its exact centerline and real focus under resizing.
+subprocess.run([sys.executable,str(root/'tools/validate-composer-alignment-browser.py'),'--chrome',args.chrome,'--tailwind',args.tailwind,'--captures',str(out/'composer-alignment')],check=True)

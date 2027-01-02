@@ -256,6 +256,8 @@ function retainComposerFocus(e){if(e.button===0||e.button===undefined)e.preventD
 for(const event of ['pointerdown','mousedown']){
  modeTrigger.addEventListener(event,retainComposerFocus);
  modeRow.addEventListener(event,retainComposerFocus);
+ // The inline note cancel is a composer action, not a new text-focus target.
+ noteModeCancel.addEventListener(event,retainComposerFocus);
 }
 modeRow.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
 slider.addEventListener('mousedown',e=>e.preventDefault());
@@ -986,7 +988,7 @@ function layoutComposer(){
 }
 function targetComposerRect(){
  layoutComposer();const r=capsule.getBoundingClientRect(),l=composerLayout;
- return {left:r.left+l.left,top:r.bottom-l.height+5,width:r.width-l.left-l.right,height:l.editor}
+ return {left:r.left+l.left,top:r.bottom-l.height+input.offsetTop,width:r.width-l.left-l.right,height:l.editor}
 }
 if(typeof ResizeObserver==='function')new ResizeObserver(()=>{if(capsule.clientWidth>100&&capsule.clientWidth!==composerWidth)layoutComposer()}).observe(capsule);
 const ink=send.querySelector('path');let composerProgress=0,composerTarget=0,composerFrame=0,composerWatchdog=0;
