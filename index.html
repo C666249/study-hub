@@ -5332,7 +5332,7 @@ function renderResult() {
             ${isExamMode ? `
             <div class="bg-gradient-to-r from-red-50 to-amber-50 rounded-xl p-4 mb-4 text-center border border-red-200">
                 <div class="text-xs text-red-400 mb-1">模拟考试成绩</div>
-                <div class="text-3xl font-extrabold text-red-500">${correct} <span class="text-lg text-gray-300">/ ${gradableTotal}</span></div>
+                <div class="text-3xl font-extrabold text-emerald-500">${correct} <span class="text-lg text-black">/ ${gradableTotal}</span></div>
                 <div class="text-xs text-gray-400 mt-1">已判分 ${scored}/${gradableTotal} · 已答正确率 ${scored>0?Math.round(correct/scored*100)+'%':'暂无'}</div>
                 ${currentMockSession&&answered<total?'<div class="text-xs text-gray-500 mt-2">本轮未完成，继续答题后才计入模拟记录。</div>':''}
             </div>` : ''}
