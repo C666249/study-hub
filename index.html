@@ -482,7 +482,14 @@ html.hub-theme-wave::view-transition-new(root) { z-index:2; animation:hub-theme-
 .mock-history h3{padding-bottom:4px}
 .mock-history p,.mock-history time{font-size:12px;color:#718096}
 .mock-history ol{list-style:none;padding:0;margin:0}
-.mock-history li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 1px;border-bottom:1px solid #8b9aaa22;font-size:12px}
+.mock-history li{padding:8px 1px;border-bottom:1px solid #8b9aaa22;font-size:12px}
+.mock-history .mock-history-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+.mock-history-head>div:first-child{min-width:0}
+.mock-history .mock-history-score{display:flex;align-items:center;gap:7px;flex-shrink:0}
+.mock-history .hw-action-row{grid-template-columns:repeat(2,minmax(0,1fr));padding-top:0;border:0}
+.mock-history .hw-action-inner{padding-top:7px;padding-bottom:4px}
+.mock-history .hw-action-row button:disabled{opacity:.45;cursor:default}
+.mock-history .mock-history-unavailable{margin:0 0 6px;color:#718096;font-size:11px}
 .mock-history li:last-child{border:0}
 .mock-history li span{display:block;margin-top:2px;color:#718096}
 .mock-history strong{font-size:16px;color:#2d8667;white-space:nowrap}
@@ -1741,7 +1748,7 @@ function persistStudyLocation(){
         if(!q)return;
         Object.assign(saved,{ids:questionList.map(q=>q.id),cursor:q.id,homework:currentHomework,type:currentType,tag:currentTag,
             shuffle:currentShuffleMode,wrongOnly:currentWrongOnlyMode,favOnly:currentFavoritesOnlyMode,favReview:currentFavReviewMode,
-            independent:currentIndependentDrill,exam:isExamMode,redo:currentRedoSession,mock:currentMockSession,
+            independent:currentIndependentDrill,exam:isExamMode,redo:currentRedoSession,mock:currentMockSession,mockReview:currentMockReview,
             answers:currentIndependentDrill&&!currentRedoSession?Object.fromEntries(questionList.filter(q=>userAnswers[q.id]).map(q=>[q.id,userAnswers[q.id]])):null,
             draft:!userAnswers[q.id]&&q.type==='multiple'?Object.keys(currentMultipleSelections).filter(key=>currentMultipleSelections[key]):[]});
     }
@@ -1759,8 +1766,13 @@ function restoreStudyLocation(saved){
     if(!Array.isArray(saved.ids)||typeof saved.cursor!=='string')return false;
     const bank=new Map(ALL_QUESTIONS.map(q=>[q.id,q]));
     let ids=saved.ids,cursor=saved.cursor;
-    let redo=null,mock=null,answers=readStudyMap(STORAGE_KEY);
-    if(saved.mock){
+    let redo=null,mock=null,review=null,reviewPool=null,answers=readStudyMap(STORAGE_KEY);
+    if(saved.mockReview){
+        const identity=saved.mockReview,run=mockData().history.find(x=>x.id===identity.id);
+        if(identity.subject!==currentSubject||!run)return false;
+        reviewPool=mockReviewQuestions(run,!!identity.wrongOnly);if(!reviewPool?.length)return false;
+        review=identity;answers=run.answers;ids=reviewPool.map(q=>q.id);
+    }else if(saved.mock){
         const identity=saved.mock,active=mockData().active,questions=mockRoundQuestions(active);
         if(identity.subject!==currentSubject||identity.id!==active?.id||!questions.length)return false;
         mock=identity;answers=active.answers;ids=active.ids;cursor=active.cursor||cursor;
@@ -1774,7 +1786,7 @@ function restoreStudyLocation(saved){
         cursor=typeof round.cursor==='string'?round.cursor:cursor;
     }else if(saved.independent)answers=saved.answers||{};
     else if(saved.wrongOnly)answers={...answers,...readStudyMap(latestWrongKey())};
-    const pool=[...new Set(ids)].filter(id=>bank.has(id)).map(id=>bank.get(id));
+    const pool=reviewPool||[...new Set(ids)].filter(id=>bank.has(id)).map(id=>bank.get(id));
     const index=pool.findIndex(q=>q.id===cursor);
     // Never substitute an unrelated question by ordinal after a bank update.
     if(index<0)return false;
@@ -1783,7 +1795,7 @@ function restoreStudyLocation(saved){
     userAnswers=Object.fromEntries(pool.map(q=>[q.id,typeof answers[q.id]==='string'?answers[q.id]:null]));
     currentHomework=saved.homework??'all';currentType=saved.type??'all';currentTag=saved.tag??null;
     currentShuffleMode=!!(redo||mock||saved.shuffle);currentWrongOnlyMode=!!saved.wrongOnly;currentFavoritesOnlyMode=!!saved.favOnly;currentFavReviewMode=!!saved.favReview;
-    currentRedoSession=redo;currentMockSession=mock;currentIndependentDrill=!!(mock||saved.independent);isExamMode=!!mock;
+    currentRedoSession=redo;currentMockSession=mock;currentMockReview=review;currentIndependentDrill=!!(mock||review||saved.independent);isExamMode=!!mock;
     currentMultipleSelections={};
     const q=pool[index];
     if(!userAnswers[q.id]&&q.type==='multiple'&&Array.isArray(saved.draft)){
@@ -2589,7 +2601,7 @@ function startPractice(opts = {}, replaceLevel=false) {
     if(opts.topic!=null&&!spec)return;
     if(spec&&!ALL_QUESTIONS.some(matchesTopic))return;
     rememberRoute();
-    isExamMode = false;currentMockSession=null;currentAgentQuestionJump=false;
+    isExamMode = false;currentMockSession=null;currentMockReview=null;currentAgentQuestionJump=false;
     sessionWrongIds = [];
     currentHomework = opts.hw || 'all';
     currentType = opts.type || 'all';
@@ -2667,16 +2679,81 @@ function startPractice(opts = {}, replaceLevel=false) {
 
 // Each exam owns an immutable sampled ID order and its own answers. The shared
 // wrong-attempt ledger is updated only through submitAnswer's existing grading path.
-let currentMockSession=null,currentAgentQuestionJump=false;
+let currentMockSession=null,currentMockReview=null,currentAgentQuestionJump=false;
+const mockHistoryOpen=new Map();
 const mockPaneOpen=new Set(),mockDrafts=new Map(),mockPaneMotion=new WeakMap();
 const mockScopeOpen=new Set(),mockScopeTab=new Map(),mockScopeMotion=new WeakMap(),mockScopeJellyMotion=new WeakMap();
 let mockLimitToast=null,mockLimitToastTimer=0;
 const mockStorageKey=()=> 'studyhub_mock_exam_v1_'+currentSubject;
 function mockData(){
     const data=readStudyMap(mockStorageKey());
-    return {active:data.active&&typeof data.active==='object'?data.active:null,
+    const normalized={active:data.active&&typeof data.active==='object'?data.active:null,
         history:Array.isArray(data.history)?data.history.filter(x=>x&&typeof x.id==='string'&&Number.isFinite(x.finishedAt)&&Number.isInteger(x.scored)&&Number.isInteger(x.correct)&&x.scored>=0&&x.correct>=0&&x.correct<=x.scored).slice(0,5):[],
         config:data.config&&typeof data.config==='object'?data.config:null};
+    // Earlier versions retained only totals; the last completed active round may
+    // still contain exact original answers. Recover it only when its grade agrees.
+    const active=normalized.active,legacy=normalized.history.find(x=>x.id===active?.id&&!x.ids);
+    if(legacy&&active.finishedAt===legacy.finishedAt){
+        const questions=mockRoundQuestions(active);
+        if(questions.length===legacy.total&&questions.every(q=>typeof active.answers[q.id]==='string'&&active.answers[q.id])){
+            const details=mockRecordDetails(questions,active.answers);
+            if(legacy.correct===details.correct&&legacy.scored===details.scored&&legacy.selfReview===details.selfReview)
+                Object.assign(legacy,details,{recovered:true});
+        }
+    }
+    return normalized;
+}
+function mockRecordDetails(questions,answers){
+    const gradeable=questions.filter(q=>!reviewOnly(q));
+    const wrongIds=gradeable.filter(q=>!isAnswerCorrect(answers[q.id],q.answer,q.type)).map(q=>q.id);
+    return {ids:questions.map(q=>q.id),answers:Object.fromEntries(questions.map(q=>[q.id,answers[q.id]])),
+        answerKeys:Object.fromEntries(questions.map(q=>[q.id,{type:q.type,answer:q.answer}])),
+        wrongIds,scored:gradeable.length,correct:gradeable.length-wrongIds.length,selfReview:questions.length-gradeable.length};
+}
+function mockReviewQuestions(run,wrongOnly=false){
+    if(!Array.isArray(run?.ids)||run.ids.length!==run.total||new Set(run.ids).size!==run.ids.length||
+        !run.answers||!run.answerKeys||!Array.isArray(run.wrongIds)||new Set(run.wrongIds).size!==run.wrongIds.length||
+        run.wrongIds.length!==run.scored-run.correct||!run.wrongIds.every(id=>run.ids.includes(id)))return null;
+    const bank=new Map(ALL_QUESTIONS.map(q=>[q.id,q]));
+    const ids=wrongOnly?run.ids.filter(id=>run.wrongIds.includes(id)):run.ids;
+    if(!ids.every(id=>bank.has(id)&&typeof run.answers[id]==='string'&&run.answers[id]&&run.answerKeys[id]?.type===bank.get(id).type))return null;
+    return ids.map(id=>({...bank.get(id),answer:run.answerKeys[id].answer}));
+}
+function launchMockReview(button,wrongOnly){
+    if(currentView!=='home'||requestedSubject)return;
+    const run=mockData().history.find(x=>x.id===button.dataset.mockRecord);
+    const questions=mockReviewQuestions(run,wrongOnly);if(!questions?.length)return;
+    rememberRoute();currentAgentQuestionJump=false;isExamMode=false;currentMockSession=null;
+    currentMockReview={id:run.id,subject:currentSubject,wrongOnly:!!wrongOnly};
+    currentHomework='all';currentType='all';currentTag=null;currentShuffleMode=false;
+    currentWrongOnlyMode=false;currentFavoritesOnlyMode=false;currentFavReviewMode=false;
+    currentRedoSession=null;currentIndependentDrill=true;seedWrongAttempts();
+    questionList=questions;userAnswers=Object.fromEntries(questions.map(q=>[q.id,run.answers[q.id]]));
+    currentQuestionIndex=0;currentMultipleSelections={};sessionWrongIds=practiceWrongIds();
+    enterRoute('quiz',false);render();
+}
+function toggleMockHistory(head){
+    const key=currentSubject+':'+head.dataset.mockRecord;
+    const open=head.getAttribute('aria-expanded')!=='true';
+    if(open)mockHistoryOpen.set(key,true);else mockHistoryOpen.delete(key);
+    toggleHwActionDrawer(head);
+    // Follow just the growing drawer when the bottom tab would cover its actions.
+    // Native scrolling remains interruptible; never change the route or rebuild the card.
+    const shell=document.getElementById(head.getAttribute('aria-controls'));
+    if(!open||!shell)return;
+    const owner=hwActionMotion.get(shell);
+    let cancelled=false,start=performance.now();
+    const stop=()=>{cancelled=true;};
+    const clean=()=>{removeEventListener('wheel',stop);removeEventListener('touchstart',stop);};
+    const follow=()=>{
+        if(cancelled||!shell.isConnected||head.getAttribute('aria-expanded')!=='true'||(owner&&hwActionMotion.has(shell)&&hwActionMotion.get(shell)!==owner)){clean();return;}
+        const bottom=Math.min(innerHeight,document.getElementById('hub-tabs')?.getBoundingClientRect().top??innerHeight)-10;
+        const excess=shell.getBoundingClientRect().bottom-bottom;
+        if(excess>1)window.scrollBy({top:excess,behavior:'instant'});
+        if(owner&&hwActionMotion.get(shell)===owner&&performance.now()-start<800)requestAnimationFrame(follow);else clean();
+    };
+    addEventListener('wheel',stop,{passive:true,once:true});addEventListener('touchstart',stop,{passive:true,once:true});
+    follow();
 }
 function saveMockData(data){localStorage.setItem(mockStorageKey(),JSON.stringify(data));}
 function mockEligible(){return [...new Map(regularQuestions().filter(q=>!q.pendingPlatform).map(q=>[q.id,q])).values()];}
@@ -2810,10 +2887,15 @@ function mockScopePanelMarkup(base,rows,draft,open){
         mockScopeTabs(rows)+'</div></div>';
 }
 function mockHistoryMarkup(data=mockData()){
-    return '<div class="mock-history"><h3>最近五次模拟记录</h3>'+(data.history.length?'<ol>'+data.history.map(run=>{
+    return '<div class="mock-history"><h3>最近五次模拟记录</h3>'+(data.history.length?'<ol>'+data.history.map((run,index)=>{
         const stamp=new Date(run.finishedAt),date=(stamp.getMonth()+1)+'月'+stamp.getDate()+'日 '+String(stamp.getHours()).padStart(2,'0')+':'+String(stamp.getMinutes()).padStart(2,'0');
         const score=run.scored?Math.round(run.correct/run.scored*100)+'%':'不计分';
-        return '<li><div><time>'+escapeContentHtml(date)+'</time><span>答对 '+run.correct+' / '+run.scored+' 题'+(run.selfReview?' · 自查 '+run.selfReview+' 题':'')+'</span></div><strong>'+score+'</strong></li>';
+        const record=escapeContentHtml(run.id),drawer='mock-history-drawer-'+index;
+        const open=mockHistoryOpen.has(currentSubject+':'+run.id);
+        const full=mockReviewQuestions(run),wrong=mockReviewQuestions(run,true);
+        const note=!run.ids?'旧版本仅保存成绩，原作答已不可恢复。':!full?'部分原题已变更或移除，成绩仍保留。':run.recovered?'旧版保留的原作答已恢复。':'';
+        return '<li><button type="button" class="hw-action-head mock-history-head" data-mock-record="'+record+'" aria-expanded="'+open+'" aria-controls="'+drawer+'" onclick="toggleMockHistory(this)"><div><time>'+escapeContentHtml(date)+'</time><span>答对 '+run.correct+' / '+run.scored+' 题'+(run.selfReview?' · 自查 '+run.selfReview+' 题':'')+'</span></div><div class="mock-history-score"><strong>'+score+'</strong><svg class="hw-action-chevron text-gray-400" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></div></button>'+
+            '<div id="'+drawer+'" class="hw-action-drawer" aria-hidden="'+(!open)+'" '+(open?'style="height:auto"':'inert')+'><div class="hw-action-inner">'+(note?'<p class="mock-history-unavailable">'+note+'</p>':'')+'<div class="hw-action-row"><button type="button" data-mock-record="'+record+'" onclick="launchMockReview(this,true)" class="bg-red-500 text-white hover:bg-red-600" '+(wrong?.length?'':'disabled')+'>仅看错题</button><button type="button" data-mock-record="'+record+'" onclick="launchMockReview(this,false)" class="bg-emerald-500 text-white hover:bg-emerald-600" '+(full?.length?'':'disabled')+'>答题记录</button></div></div></div></li>';
     }).join('')+'</ol>':'<p>暂无已完成记录</p>')+'</div>';
 }
 function renderMockPane(open){
@@ -3074,7 +3156,7 @@ function toggleMockExam(button){
     });
 }
 function launchMockRound(active,questions){
-    dismissMockLimitToast();rememberRoute();currentAgentQuestionJump=false;isExamMode=true;currentMockSession={id:active.id,subject:currentSubject};
+    dismissMockLimitToast();rememberRoute();currentAgentQuestionJump=false;isExamMode=true;currentMockSession={id:active.id,subject:currentSubject};currentMockReview=null;
     currentHomework='all';currentType='all';currentTag=null;
     currentShuffleMode=true;currentWrongOnlyMode=false;currentFavoritesOnlyMode=false;currentFavReviewMode=false;
     currentRedoSession=null;currentIndependentDrill=true;seedWrongAttempts();
@@ -3167,9 +3249,8 @@ function completeMockRound(){
     const data=activeMockData();if(!data)return false;
     const active=data.active,questions=mockRoundQuestions(active);
     if(active.finishedAt||!questions.length||questions.some(q=>!active.answers[q.id]))return false;
-    const gradeable=questions.filter(q=>!reviewOnly(q)),finishedAt=Date.now();
-    const record={id:active.id,finishedAt,total:questions.length,scored:gradeable.length,
-        correct:gradeable.filter(q=>isAnswerCorrect(active.answers[q.id],q.answer,q.type)).length,selfReview:questions.length-gradeable.length};
+    const finishedAt=Date.now();
+    const record={id:active.id,finishedAt,total:questions.length,...mockRecordDetails(questions,active.answers)};
     active.finishedAt=finishedAt;
     data.history=[record,...data.history.filter(x=>x.id!==record.id)].slice(0,5);
     try{saveMockData(data);return true;}catch(e){console.warn('模拟成绩未保存',e);return false;}
@@ -3252,7 +3333,7 @@ function requestRouteBack(steps=1){
 }
 const routeToken = 'studyhub-v12-' + Date.now() + '-' + Math.random().toString(36).slice(2);
 function snapshotRoute(){
-    return {view:currentView,subject:currentSubject,bankQuestions:[...ALL_QUESTIONS],bankMedia:activeBankMedia,questionList,userAnswers,currentQuestionIndex,currentHomework,currentType,currentTag,currentShuffleMode,currentWrongOnlyMode,currentFavoritesOnlyMode,currentFavReviewMode,currentRedoSession,currentIndependentDrill,isExamMode,currentMockSession,currentAgentQuestionJump,sessionWrongIds,currentMultipleSelections,searchQuery,savedScrollY,collapsed:[...collapsedSections],scroll:window.scrollY};
+    return {view:currentView,subject:currentSubject,bankQuestions:[...ALL_QUESTIONS],bankMedia:activeBankMedia,questionList,userAnswers,currentQuestionIndex,currentHomework,currentType,currentTag,currentShuffleMode,currentWrongOnlyMode,currentFavoritesOnlyMode,currentFavReviewMode,currentRedoSession,currentIndependentDrill,isExamMode,currentMockSession,currentMockReview,currentAgentQuestionJump,sessionWrongIds,currentMultipleSelections,searchQuery,savedScrollY,collapsed:[...collapsedSections],scroll:window.scrollY};
 }
 function rememberRoute(){routeSnapshots.set(routeId,snapshotRoute());}
 function routeState(modal){return {studyHub:routeToken,id:routeId,depth:routeDepth,view:currentView,searchResults:currentView==='home'&&searchRouteActive,modal:modal||null};}
@@ -3297,7 +3378,7 @@ function restoreRoute(s){
                 ALL_QUESTIONS.splice(0,ALL_QUESTIONS.length,...snap.bankQuestions);activeBankMedia=snap.bankMedia;
                 localStorage.setItem("studyhub_last_subject",currentSubject);
             }
-            ({view:currentView,questionList,userAnswers,currentQuestionIndex,currentHomework,currentType,currentTag,currentShuffleMode,currentWrongOnlyMode,currentFavoritesOnlyMode,currentFavReviewMode,currentRedoSession,currentIndependentDrill,isExamMode,currentMockSession,currentAgentQuestionJump,sessionWrongIds,currentMultipleSelections,searchQuery,savedScrollY}=snap);
+            ({view:currentView,questionList,userAnswers,currentQuestionIndex,currentHomework,currentType,currentTag,currentShuffleMode,currentWrongOnlyMode,currentFavoritesOnlyMode,currentFavReviewMode,currentRedoSession,currentIndependentDrill,isExamMode,currentMockSession,currentMockReview,currentAgentQuestionJump,sessionWrongIds,currentMultipleSelections,searchQuery,savedScrollY}=snap);
             // A stale browser-forward entry must never resurrect an abandoned
             // mock as a generic practice session or allow a second submission.
             if(currentMockSession&&mockData().active?.id!==currentMockSession.id){
@@ -3331,7 +3412,7 @@ function openAgentHistoryQuestion(subject,bank,media,id,state){
     clearRouteOverlays(true);
     currentSubject=subject;STORAGE_KEY='studyhub_progress_'+subject;WRONG_KEY='studyhub_wrong_'+subject;FAVORITES_KEY='studyhub_fav_'+subject;
     ALL_QUESTIONS.splice(0,ALL_QUESTIONS.length,...bank);activeBankMedia=media;
-    isExamMode=false;currentMockSession=null;currentRedoSession=null;currentIndependentDrill=true;currentAgentQuestionJump=true;
+    isExamMode=false;currentMockSession=null;currentMockReview=null;currentRedoSession=null;currentIndependentDrill=true;currentAgentQuestionJump=true;
     currentHomework='all';currentType='all';currentTag=null;currentShuffleMode=false;currentWrongOnlyMode=false;currentFavoritesOnlyMode=false;currentFavReviewMode=false;
     questionList=[q];userAnswers={[id]:typeof oldAnswer==='string'?oldAnswer:null};currentQuestionIndex=0;currentMultipleSelections={};
     sessionWrongIds=practiceWrongIds();
@@ -3382,7 +3463,7 @@ function goBack(){
 }
 function goHome(){
     if(routeDepth>0){requestRouteBack(routeDepth+(history.state?.modal?1:0));return;}
-    currentView='home';isExamMode=false;currentMockSession=null;currentAgentQuestionJump=false;render();
+    currentView='home';isExamMode=false;currentMockSession=null;currentMockReview=null;currentAgentQuestionJump=false;render();
 }
 window.addEventListener('popstate',e=>{
     unlockRouteBack();
@@ -3718,7 +3799,7 @@ async function revisitFloatingNotebookQuestion(source){
         rememberRoute();floatingNoteReturns.add(routeId);notesFloatController.close(true);
         currentSubject=subject;STORAGE_KEY='studyhub_progress_'+subject;WRONG_KEY='studyhub_wrong_'+subject;FAVORITES_KEY='studyhub_fav_'+subject;
         ALL_QUESTIONS.splice(0,ALL_QUESTIONS.length,...bank);activeBankMedia=media;
-        isExamMode=false;currentMockSession=null;currentRedoSession=null;currentIndependentDrill=true;currentAgentQuestionJump=true;
+        isExamMode=false;currentMockSession=null;currentMockReview=null;currentRedoSession=null;currentIndependentDrill=true;currentAgentQuestionJump=true;
         currentHomework='all';currentType='all';currentTag=null;currentShuffleMode=false;currentWrongOnlyMode=false;currentFavoritesOnlyMode=false;currentFavReviewMode=false;
         questionList=[q];userAnswers={[id]:typeof answer==='string'?answer:null};currentQuestionIndex=0;currentMultipleSelections={};sessionWrongIds=practiceWrongIds();
         enterRoute('quiz',false);render();return true;
@@ -3827,7 +3908,7 @@ function revealQuizAnswerInPlace(feedback,slot){
     exit.oncancel=retire;
 }
 function submitAnswer(qid, answer) {
-    if (userAnswers[qid]) return;
+    if (currentMockReview||userAnswers[qid]) return;
     const q = questionList.find(x => x.id === qid);
     if (!q) return;
     seedWrongAttempts();
@@ -5152,7 +5233,7 @@ function renderQuiz() {
         <div id="quiz-question-area" class="flex-1 px-4 py-3 pb-24">
             <div class="glass-card p-5 mb-4" id="quiz-question-card" data-annotation-visible="${quizAnnotationsVisible}" data-annotation-has-notes="${annotationAvailable}">
                 <div data-quiz-turn="tags" class="quiz-meta-row mb-3"><div class="quiz-meta-badges">
-                    ${isExamMode?'<span class="px-2 py-0.5 bg-red-100 text-red-500 rounded-full text-xs font-bold">考试</span>':''}
+                    ${isExamMode?'<span class="px-2 py-0.5 bg-red-100 text-red-500 rounded-full text-xs font-bold">考试</span>':currentMockReview?'<span class="px-2 py-0.5 bg-blue-100 text-blue-600 rounded-full text-xs font-bold">模拟'+(currentMockReview.wrongOnly?'错题':'记录')+'</span>':''}
                     <span class="px-2 py-0.5 bg-amber-50 text-amber-600 rounded-full text-xs font-bold">${escapeContentHtml(hwLabel)}</span>
                     <span class="px-2 py-0.5 ${tc.bg} ${tc.text} rounded-full text-xs font-bold">${typeLabels[q.type]||q.type}</span>
                     ${displayTags.map(t => '<span class="px-2 py-0.5 bg-red-50 text-red-400 rounded-full text-xs">'+escapeContentHtml(t)+'</span>').join('')}

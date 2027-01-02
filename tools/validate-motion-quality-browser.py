@@ -94,3 +94,8 @@ with sync_playwright() as pw:
   page.close()
  browser.close()
 server.shutdown()
+
+# Completed mock records have their own drawer and independent immutable scores.
+# Keep this regression alongside the existing production motion gate.
+import subprocess,sys
+subprocess.run([sys.executable,str(root/'tools/validate-mock-history-browser.py'),'--chrome',args.chrome,'--tailwind',args.tailwind,'--captures',str(out/'mock-history')],check=True)
