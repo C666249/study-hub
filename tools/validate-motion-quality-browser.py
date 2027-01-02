@@ -99,3 +99,6 @@ server.shutdown()
 # Keep this regression alongside the existing production motion gate.
 import subprocess,sys
 subprocess.run([sys.executable,str(root/'tools/validate-mock-history-browser.py'),'--chrome',args.chrome,'--tailwind',args.tailwind,'--captures',str(out/'mock-history')],check=True)
+
+# Relation filter correctness and retained-thumb motion are production gates.
+subprocess.run([sys.executable,str(root/'tools/validate-mock-relation-browser.py'),'--chrome',args.chrome,'--tailwind',args.tailwind,'--captures',str(out/'mock-relation')],check=True)

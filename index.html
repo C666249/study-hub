@@ -531,7 +531,20 @@ html.hub-theme-wave::view-transition-new(root) { z-index:2; animation:hub-theme-
 .mock-scope-head h3{margin:0;line-height:1.4}
 .mock-scope-head button{padding:6px 12px;color:#267b9e;font-size:12px;font-weight:700;border-radius:12px;background:#ddecf49c;min-height:34px}
 .mock-scope-head button:active{transform:scale(.97)}
-.mock-scope-caption{margin:0;font-size:10px;line-height:1.45;color:#78909f}
+/* Compact relation switch: a single, retained thumb and two drawn symbols. */
+.mock-relation{position:relative;isolation:isolate;display:flex;flex:none;gap:3px;padding:3px;margin-right:auto;border-radius:12px;background:#e5eff495}
+.mock-relation-thumb{position:absolute;z-index:0;pointer-events:none;top:3px;bottom:3px;left:0;width:35px;border-radius:9px;background:linear-gradient(145deg,#fff,#f6fbff);box-shadow:0 2px 6px #355b7520;transform:translateX(3px);transform-origin:center}
+.mock-relation[data-active="union"] .mock-relation-thumb{transform:translateX(41px)}
+.mock-scope-head .mock-relation button{position:relative;z-index:1;width:35px;min-width:35px;height:34px;min-height:34px;padding:0;display:grid;place-items:center;background:transparent;box-shadow:none;border:0;border-radius:9px;color:#8197a7;transition:color 160ms ease}
+.mock-scope-head .mock-relation button[aria-pressed="true"]{color:#267b9e}
+.mock-relation svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.05;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.mock-relation button:focus-visible{outline:2px solid #80a4bd;outline-offset:-2px}
+.mock-scope-relation-toast{white-space:nowrap;max-width:calc(100% - 32px);font-size:12px;min-height:34px;padding:8px 13px}
+.hub-dark .mock-relation{background:#233748}
+.hub-dark .mock-relation-thumb{background:#385269;box-shadow:none}
+.hub-dark .mock-scope-head .mock-relation button{color:#9eb0bd;background:transparent}
+.hub-dark .mock-scope-head .mock-relation button[aria-pressed="true"]{color:#e4f1ff}
+@media(prefers-reduced-motion:reduce){.mock-scope-head .mock-relation button{transition:none}}
 .mock-scope-tabs{display:flex;gap:6px;padding:3px;border-radius:12px;background:#e5eff495;flex:none}
 .mock-scope-tabs button{border:0;flex:1;min-width:0;min-height:34px;border-radius:10px;font-size:12px;font-weight:650;color:#658399;background:transparent;transition:background 190ms ease,color 190ms ease}
 .mock-scope-tabs button[aria-selected="true"]{background:#fff;color:#316b8c;box-shadow:0 2px 7px #355b751a}
@@ -543,7 +556,7 @@ html.hub-theme-wave::view-transition-new(root) { z-index:2; animation:hub-theme-
 .mock-scope-panel>.mock-all-row{flex:none;min-height:36px}
 .hub-dark .mock-scope-panel{background:linear-gradient(145deg,#243544,#20303e)}
 .hub-dark .mock-setting-box{background:linear-gradient(135deg,#273646,#20303f);color:#e0ebf4;box-shadow:0 3px 12px #0003}
-.hub-dark .mock-setting-label,.hub-dark .mock-setting-small,.hub-dark .mock-scope-caption{color:#a7b7c8}
+.hub-dark .mock-setting-label,.hub-dark .mock-setting-small{color:#a7b7c8}
 .hub-dark .mock-setting-box input{color:#e1ecf5}
 .hub-dark .mock-setting-box input[aria-invalid="true"]{color:#ffc0c5}
 .hub-dark .mock-setting-small button,.hub-dark .mock-scope-head button{color:#b4d8f5}
@@ -2786,15 +2799,19 @@ function mockDraft(){
     if(!mockDrafts.has(currentSubject)){
         const cfg=mockData().config;
         mockDrafts.set(currentSubject,{all:cfg?.all!==false,keys:new Set(Array.isArray(cfg?.keys)?cfg.keys:[]),
-            count:typeof cfg?.count==='string'?cfg.count:String(mockEligible().length)});
+            count:typeof cfg?.count==='string'?cfg.count:String(mockEligible().length),relation:cfg?.relation==='union'?'union':'intersection'});
     }
     return mockDrafts.get(currentSubject);
 }
 function mockScopePool(draft,pool=mockEligible(),rows=mockScopeRows(pool)){
     if(draft.all)return pool;
-    const wanted=new Set();
-    for(const row of [...rows.home,...rows.topics])if(draft.keys.has(row.key))for(const id of row.ids)wanted.add(id);
-    return pool.filter(q=>wanted.has(q.id));
+    const selectedRows=group=>group.filter(row=>draft.keys.has(row.key));
+    const home=selectedRows(rows.home),topics=selectedRows(rows.topics);
+    const homeIds=new Set(home.flatMap(row=>[...row.ids])),topicIds=new Set(topics.flatMap(row=>[...row.ids]));
+    // Union within each group. Only the relation between the two nonempty groups
+    // changes; a single selected group is never intersected with an empty set.
+    const intersect=draft.relation!=='union'&&home.length>0&&topics.length>0;
+    return pool.filter(q=>intersect?homeIds.has(q.id)&&topicIds.has(q.id):homeIds.has(q.id)||topicIds.has(q.id));
 }
 function mockRoundQuestions(active){
     if(!active||typeof active.id!=='string'||!Array.isArray(active.ids)||!active.answers||typeof active.answers!=='object')return [];
@@ -2827,22 +2844,22 @@ function mockScopeTabs(rows){
         renderMockScopeGroup('home','作业练习',rows.home,mockDraft().all?new Set():mockDraft().keys,tab==='home')+
         renderMockScopeGroup('topics','按知识点',rows.topics,mockDraft().all?new Set():mockDraft().keys,tab==='topics');
 }
-function moveMockScopeThumb(rail,button,animate=true){
+function moveMockScopeThumb(rail,button,animate=true,relation=null){
     if(!rail||!button)return;
-    const thumb=rail.querySelector('.mock-scope-thumb'),old=mockScopeJellyMotion.get(rail);
+    const thumb=rail.querySelector(relation?'.mock-relation-thumb':'.mock-scope-thumb'),old=mockScopeJellyMotion.get(rail);
     if(!thumb)return;
     const rendered=thumb.getBoundingClientRect(),base=rail.getBoundingClientRect();
     if(old){cancelAnimationFrame(old.frame);old.cancelled=true;mockScopeJellyMotion.delete(rail);}
     const box=button.getBoundingClientRect(),targetWidth=box.width,targetCenter=box.left-base.left+box.width*.5;
     const from=rendered.left-base.left+rendered.width*.5,initialWidth=rendered.width,travel=targetCenter-from;
-    const targetKey=button.id==='mock-tab-topics'?'topics':'home';
+    const targetKey=relation||(button.id==='mock-tab-topics'?'topics':'home');
     const finish=()=>{rail.dataset.active=targetKey;thumb.style.width='';thumb.style.transform='';};
     if(!animate||hubMotionReduced.matches||!initialWidth||Math.abs(travel)<.5){finish();return;}
     const run={frame:0,cancelled:false};mockScopeJellyMotion.set(rail,run);
     rail.dataset.active=targetKey;
     // FMV-NAV-LEDGER-TAB-001: the one persistent thumb stretches in travel,
     // contracts in height and lands exactly at the selected slot.
-    const stretch=Math.min(28,Math.abs(travel)*.24),start=performance.now(),duration=420,initialHeight=rendered.height/Math.max(1,button.offsetHeight);
+    const stretch=Math.min(relation?7:28,Math.abs(travel)*.24),start=performance.now(),duration=relation?275:420,initialHeight=rendered.height/Math.max(1,button.offsetHeight);
     function draw(center,width,height){
         thumb.style.width=width+'px';
         thumb.style.transform='translateX('+(center-width/2)+'px) scaleY('+height+')';
@@ -2879,10 +2896,15 @@ function mockScopeTabKey(event){
     event.preventDefault();const key=event.key==='Home'||event.key==='ArrowLeft'?'home':'topics',button=document.getElementById('mock-tab-'+key);
     if(button){switchMockScopeTab(button,key);button.focus();}
 }
+function mockRelationMarkup(draft){
+    const item=(mode,description,path)=>'<button type="button" data-mock-relation="'+mode+'" aria-label="'+description+'" aria-pressed="'+(draft.relation===mode)+'" onclick="setMockRelation(this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg></button>';
+    return '<div class="mock-relation" role="group" aria-label="范围组合方式" data-active="'+draft.relation+'"><span class="mock-relation-thumb" aria-hidden="true"></span>'+
+        item('intersection','交集：同时满足作业和知识点','M5.5 18.2 V11.8 C5.5 7 8.4 4.9 12 4.9 C15.8 4.9 18.5 7.5 18.5 11.8 V18.2')+
+        item('union','并集：满足任一类即可','M5.5 5.8 V12.2 C5.5 17 8.4 19.1 12 19.1 C15.8 19.1 18.5 16.5 18.5 12.2 V5.8')+'</div>';
+}
 function mockScopePanelMarkup(base,rows,draft,open){
     return '<div id="mock-scope-drawer" class="mock-scope-drawer" aria-hidden="'+(!open)+'" '+(open?'style="height:auto"':'inert')+'><div class="mock-scope-panel">'+
-        '<div class="mock-scope-head"><h3>选择范围</h3><button type="button" id="mock-scope-done" onclick="toggleMockScope(document.getElementById(\'mock-scope-toggle\'))">完成</button></div>'+
-        '<p class="mock-scope-caption">交叉多选，自动去重；历年卷独立练习，待公布题不纳入。</p>'+
+        '<div class="mock-scope-head"><h3>选择范围</h3>'+mockRelationMarkup(draft)+'<button type="button" id="mock-scope-done" onclick="toggleMockScope(document.getElementById(\'mock-scope-toggle\'))">完成</button></div>'+
         '<label class="mock-scope-row mock-all-row"><input type="checkbox" id="mock-exam-all" '+(draft.all?'checked':'')+' onchange="updateMockScope(this)"><span class="mock-check" aria-hidden="true"><svg viewBox="0 0 20 20"><path pathLength="1" d="m4 10 4 4 8-8"/></svg></span><span class="mock-scope-label">全科题库（常规）</span><small>'+base.length+'题</small></label>'+
         mockScopeTabs(rows)+'</div></div>';
 }
@@ -2932,14 +2954,15 @@ function dismissMockLimitToast(){
     if(!toast)return;toast.classList.remove('is-shown');
     setTimeout(()=>toast.remove(),hubMotionReduced.matches?0:195);
 }
-function showMockLimitToast(max){
+function showMockLimitToast(max,message=null){
     if(!mockLimitToast){
         mockLimitToast=document.createElement('div');mockLimitToast.className='mock-limit-toast';
         mockLimitToast.setAttribute('role','status');mockLimitToast.setAttribute('aria-live','polite');document.body.append(mockLimitToast);
     }
     const toast=mockLimitToast,nav=document.getElementById('hub-tabs')?.getBoundingClientRect().top||innerHeight,view=window.visualViewport;
     toast.style.bottom=Math.max(10,innerHeight-Math.min(nav,(view?.height||innerHeight)+(view?.offsetTop||0))+10)+'px';
-    toast.textContent='最多只能选 '+max+' 题';
+    toast.classList.toggle('mock-scope-relation-toast',message!==null);
+    toast.textContent=message??('最多只能选 '+max+' 题');
     clearTimeout(mockLimitToastTimer);
     requestAnimationFrame(()=>{if(mockLimitToast===toast)toast.classList.add('is-shown');});
     mockLimitToastTimer=setTimeout(dismissMockLimitToast,1500);
@@ -2950,6 +2973,20 @@ function clampMockCount(draft,input,max){
         draft.count=String(max);input.value=draft.count;
         showMockLimitToast(max);
     }
+}
+function setMockRelation(button){
+    if(!mockScopeOpen.has(currentSubject))return;
+    const mode=button.dataset.mockRelation;if(!['intersection','union'].includes(mode))return;
+    const draft=mockDraft(),rail=button.closest('.mock-relation');
+    if(draft.relation!==mode){
+        moveMockScopeThumb(rail,button,true,mode);
+        draft.relation=mode;
+        rail.querySelectorAll('[data-mock-relation]').forEach(el=>el.setAttribute('aria-pressed',String(el===button)));
+    }
+    const max=mockScopePool(draft).length,count=document.getElementById('mock-exam-count'),old=Number(draft.count);
+    clampMockCount(draft,count,max);syncMockControls();
+    const name=mode==='intersection'?'交集':'并集';
+    showMockLimitToast(max,max===0?name+'：暂无符合题目':old>max?name+' · 最多 '+max+' 题':mode==='intersection'?'交集：同时满足两类':'并集：满足任一类');
 }
 function updateMockScope(input){
     const draft=mockDraft();
@@ -3224,7 +3261,7 @@ function startExam(){
     // identical complete sets when a different order is possible.
     if(selected.length>1&&data.active?.ids?.length===selected.length&&selected.every((q,i)=>q.id===data.active.ids[i]))selected.push(selected.shift());
     const active={id:now.toString(36)+'-'+Math.random().toString(36).slice(2),ids:selected.map(q=>q.id),answers:{},startedAt:now,cursor:selected[0].id};
-    data.active=active;data.config={all:draft.all,keys:[...draft.keys],count:String(draft.count)};
+    data.active=active;data.config={all:draft.all,keys:[...draft.keys],count:String(draft.count),relation:draft.relation};
     try{saveMockData(data);}catch(_){const status=document.getElementById('mock-exam-status');if(status)status.textContent='暂时无法保存本次模拟，请稍后重试。';return;}
     launchMockRound(active,selected);
 }

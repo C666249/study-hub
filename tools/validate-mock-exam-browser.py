@@ -197,6 +197,7 @@ with sync_playwright() as pw:
    assert abs(page.locator('.mock-scope-thumb').bounding_box()['x']-page.locator('#mock-tab-topics').bounding_box()['x'])<1.1
   assert page.locator('#mock-scope-home').is_hidden() and page.locator('#mock-scope-topics').is_visible()
   page.locator(f'[data-mock-scope="{topic}"]').check(force=True)
+  page.locator('[data-mock-relation=union]').tap() # explicit union after new default intersection
   actual=page.evaluate("mockScopePool(mockDraft()).map(q=>q.id)")
   expected=page.evaluate("()=>{const rows=mockScopeRows();return [...new Set([...rows.home,...rows.topics].filter(r=>mockDraft().keys.has(r.key)).flatMap(r=>[...r.ids]))]}")
   assert set(actual)==set(expected) and len(actual)==len(set(actual)) and 'mgmt2026-ch1-single-1' in actual
